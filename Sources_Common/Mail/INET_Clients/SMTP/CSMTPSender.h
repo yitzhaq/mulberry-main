@@ -190,6 +190,7 @@ private:
 	void SMTPBegin();
 	void SMTPSendMessage(CMessage* theMsg);
 	void SMTPEnd();
+	bool SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid);
 
 	void SMTPSetStatus(const char* rsrc);
 	void SMTPHandleGeneralException(CGeneralException& ex);

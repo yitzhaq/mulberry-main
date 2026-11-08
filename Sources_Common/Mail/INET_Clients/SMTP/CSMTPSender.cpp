@@ -221,35 +221,7 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 										found->GetFlags().Set(NMessage::eSubmitPending, false);
 
 										if (drain_fcc_uid != 0)
-										{
-											const CINETAccount* acct = drain_fcc_mbox->GetProtocol()->GetAccount();
-											CIMAPUrl url;
-											url.SetServer(acct->GetServerIP());
-											url.SetUser(acct->GetAuthenticatorUserPswd()->GetUID());
-											url.SetMailbox(drain_fcc_mbox->GetName());
-											url.SetUIDValidity(drain_fcc_mbox->GetUIDValidity());
-											url.SetUID(drain_fcc_uid);
-											url.SetAccess(eIMAPUrlAccessSubmit,
-												acct->GetAuthenticatorUserPswd()->GetUID());
-
-											cdstrvect rump_urls;
-											rump_urls.push_back(url.ToRumpUrl());
-											cdstrvect auth_results;
-											drain_fcc_mbox->GetProtocol()->GenUrlAuth(
-												rump_urls, "INTERNAL", auth_results);
-
-											if (!auth_results.empty())
-											{
-												SetBurlUrl(auth_results[0]);
-
-												ulvector uids;
-												uids.push_back(drain_fcc_uid);
-												try {
-													drain_fcc_mbox->SetFlagMessage(
-														uids, true, NMessage::eSubmitted, true);
-												} catch (...) { CLOG_LOGCATCH(...); }
-											}
-										}
+											SMTPGenBurlUrl(drain_fcc_mbox, drain_fcc_uid);
 									}
 									catch (...)
 									{
@@ -442,43 +414,7 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 		}
 
 		if (fcc_appended)
-		{
-			try
-			{
-				const CINETAccount* acct = fcc_mbox->GetProtocol()->GetAccount();
-				CIMAPUrl url;
-				url.SetServer(acct->GetServerIP());
-				url.SetUser(acct->GetAuthenticatorUserPswd()->GetUID());
-				url.SetMailbox(fcc_mbox->GetName());
-				url.SetUIDValidity(fcc_mbox->GetUIDValidity());
-				url.SetUID(fcc_uid);
-				url.SetAccess(eIMAPUrlAccessSubmit,
-					acct->GetAuthenticatorUserPswd()->GetUID());
-
-				cdstrvect rump_urls;
-				rump_urls.push_back(url.ToRumpUrl());
-				cdstrvect auth_results;
-				fcc_mbox->GetProtocol()->GenUrlAuth(rump_urls, "INTERNAL", auth_results);
-
-				if (!auth_results.empty())
-				{
-					SetBurlUrl(auth_results[0]);
-					burl_ready = true;
-
-					ulvector uids;
-					uids.push_back(fcc_uid);
-					try {
-						fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
-					} catch (...) { CLOG_LOGCATCH(...); }
-				}
-			}
-			catch (...)
-			{
-				CLOG_LOGCATCH(...);
-				ClearBurlUrl();
-				burl_ready = false;
-			}
-		}
+			burl_ready = SMTPGenBurlUrl(fcc_mbox, fcc_uid);
 	}
 
 	try
@@ -528,6 +464,56 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 		*fcc_done = fcc_appended;
 
 	SMTPEnd();
+}
+
+// Get a BURL submit URL for a message already appended to the fcc mailbox
+bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid)
+{
+	CMboxProtocol* proto = fcc_mbox->GetProtocol();
+
+	// A refused URLAUTH falls back to DATA/BDAT, so do not alert the user -
+	// an alert left waiting would also time out the SMTP transaction
+	bool old_error_alert = proto->GetNoErrorAlert();
+	proto->SetNoErrorAlert(true);
+
+	try
+	{
+		const CINETAccount* acct = proto->GetAccount();
+		CIMAPUrl url;
+		url.SetServer(acct->GetServerIP());
+		url.SetUser(acct->GetAuthenticatorUserPswd()->GetUID());
+		url.SetMailbox(fcc_mbox->GetName());
+		url.SetUIDValidity(fcc_mbox->GetUIDValidity());
+		url.SetUID(fcc_uid);
+		url.SetAccess(eIMAPUrlAccessSubmit, acct->GetAuthenticatorUserPswd()->GetUID());
+
+		cdstrvect rump_urls;
+		rump_urls.push_back(url.ToRumpUrl());
+		cdstrvect auth_results;
+		proto->GenUrlAuth(rump_urls, "INTERNAL", auth_results);
+
+		proto->SetNoErrorAlert(old_error_alert);
+
+		if (auth_results.empty())
+			return false;
+
+		SetBurlUrl(auth_results[0]);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+		proto->SetNoErrorAlert(old_error_alert);
+		ClearBurlUrl();
+		return false;
+	}
+
+	ulvector uids;
+	uids.push_back(fcc_uid);
+	try {
+		fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
+	} catch (...) { CLOG_LOGCATCH(...); }
+
+	return true;
 }
 
 // Send mail with specified information
