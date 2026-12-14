@@ -101,7 +101,7 @@ protected:
 
 	virtual void AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component);
 	virtual void ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component);
-	virtual void WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item = false);
+	virtual bool WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item = false);
 
 	virtual void SizeCalendar_DAV(CCalendarStoreNode& node);
 	virtual void SizeCalendar_HTTP(CCalendarStoreNode& node);

@@ -28,6 +28,7 @@
 #include "CCalendarStoreNode.h"
 //#include "CDisplayItem.h"
 #include "CGeneralException.h"
+#include "CLog.h"
 #include "CStatusWindow.h"
 #include "CStreamFilter.h"
 #include "CStreamUtils.h"
@@ -788,8 +789,12 @@ void CCalDAVCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCa
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Changing", "Error::Calendar::OSErrChangingCalendar", "Error::Calendar::NoBadChangingCalendar", node.GetName());
 
-	// We will assume that we always overwrite the server even if the server copy has changed
-	ChangeComponent(node, cal, component);
+	// A component without a resource has never been written to the server, so write it as new
+	if (component.GetRURL().empty())
+		WriteCalendarComponent(node, cal, component);
+	else
+		// We will assume that we always overwrite the server even if the server copy has changed
+		ChangeComponent(node, cal, component);
 }
 
 void CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
@@ -986,43 +991,61 @@ void CCalDAVCalendarClient::AddComponent(const CCalendarStoreNode& node, iCal::C
 	// Once we have the lock, PUT it to create it
 	// Then unlock
 	
-	cdstring rurl;
-	cdstring lock_token;
-	while(true)
+	try
 	{
-		// Generate unqiue RURL
-		const_cast<iCal::CICalendarComponent&>(component).GenerateRURL();
+		cdstring rurl;
+		cdstring lock_token;
+		while(true)
+		{
+			// Generate unqiue RURL
+			const_cast<iCal::CICalendarComponent&>(component).GenerateRURL();
 
-		// Determine URL
-		rurl = node.GetName();
-		rurl.EncodeURL('/');
-		rurl += component.GetRURL();
+			// Determine URL
+			rurl = node.GetName();
+			rurl.EncodeURL('/');
+			rurl += component.GetRURL();
 
 #ifndef ORACLE_FIX_3
-		// Do LOCK NULL request (5 minute timeout)
-		lock_token = LockResource(rurl, 300, true);
+			// Do LOCK NULL request (5 minute timeout)
+			lock_token = LockResource(rurl, 300, true);
 
-		if (lock_token != "?")
+			if (lock_token != "?")
 #endif
-			break;
+				break;
+		}
+	
+		// Make sure we got the lock
+#ifndef ORACLE_FIX_3
+		if (lock_token.empty())
+		{
+			const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
+			return;
+		}
+	
+		// Add lock token to list
+		mLockTokens.insert(cdstrmap::value_type(rurl, lock_token));
+#endif
+
+		// Now PUT the resource - a resource that was not created must not keep the generated RURL,
+		// which may name an existing resource on the server
+		if (!WriteComponent(node, cal, component, true))
+			const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
+
+		// Now unlock
+#ifndef ORACLE_FIX_3
+		UnlockToken(rurl);
+#endif
 	}
-	
-	// Make sure we got the lock
-#ifndef ORACLE_FIX_3
-	if (lock_token.empty())
-		return;
-	
-	// Add lock token to list
-	mLockTokens.insert(cdstrmap::value_type(rurl, lock_token));
-#endif
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
 
-	// Now PUT the resource
-	WriteComponent(node, cal, component, true);
+		// The resource may not have been created
+		const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
 
-	// Now unlock
-#ifndef ORACLE_FIX_3
-	UnlockToken(rurl);
-#endif
+		CLOG_LOGRETHROW;
+		throw;
+	}
 }
 
 void CCalDAVCalendarClient::ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
@@ -1047,7 +1070,7 @@ void CCalDAVCalendarClient::ChangeComponent(const CCalendarStoreNode& node, iCal
 #endif
 }
 
-void CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item)
+bool CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item)
 {
 	// Determine URL
 	cdstring rurl = node.GetName();
@@ -1086,7 +1109,7 @@ void CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal:
 	default:
 		// Handle error and exit here
 		HandleHTTPError(request.get());
-		return;
+		return false;
 	}
 
 	// Get new location
@@ -1123,6 +1146,8 @@ void CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal:
 		const_cast<iCal::CICalendarComponent&>(component).SetETag(GetETag(rurl));
 	
 	const_cast<iCal::CICalendarComponent&>(component).SetChanged(false);
+	
+	return true;
 }
 
 void CCalDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
