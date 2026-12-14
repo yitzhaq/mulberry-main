@@ -25,6 +25,7 @@
 #include "CErrorDialog.h"
 #include "CErrorHandler.h"
 #include "CGetStringDialog.h"
+#include "CLog.h"
 #include "CPreferences.h"
 #if __dest_os != __win32_os
 #include "CWaitCursor.h"
@@ -316,8 +317,92 @@ void CCalendarStoreTable::OnImport()
 		}
 	}
 	
+	// Merging is only possible where new items can be added one at a time
+	if (merge && !calstore::CCalendarStoreManager::sCalendarStoreManager->CanMergeCalendar(node))
+	{
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::MergeNotAllowed");
+		return;
+	}
+
 	// Do actual import
 	DoImportCalendar(node, merge);
+}
+
+void CCalendarStoreTable::DoMergeCalendar(calstore::CCalendarStoreNode* node, std::istream& in)
+{
+	// Read in new calendar
+	iCal::CICalendar cal;
+	if (!cal.Parse(in))
+	{
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::InvalidICSFile");
+		return;
+	}
+
+	// Add its new items to the node
+	uint32_t added = 0;
+	uint32_t skipped = 0;
+	calstore::CCalendarStoreManager::EMergeResult result = calstore::CCalendarStoreManager::eMergeDone;
+	try
+	{
+		result = calstore::CCalendarStoreManager::sCalendarStoreManager->MergeCalendar(node, cal, added, skipped);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Show items added before the failure
+		CCalendarView::EventsChangedAll();
+		CCalendarView::ToDosChangedAll();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// Show new items
+	CCalendarView::EventsChangedAll();
+	CCalendarView::ToDosChangedAll();
+
+	const char* rsrc_id = NULL;
+	bool stop = true;
+	switch(result)
+	{
+	case calstore::CCalendarStoreManager::eMergeDone:
+		if (skipped != 0)
+		{
+			rsrc_id = "Alerts::Calendar::MergeSkipped";
+			stop = false;
+		}
+		break;
+	case calstore::CCalendarStoreManager::eMergeStopped:
+		rsrc_id = "Alerts::Calendar::MergeStopped";
+		break;
+	case calstore::CCalendarStoreManager::eMergeNotAllowed:
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::MergeNotAllowed");
+		break;
+	case calstore::CCalendarStoreManager::eMergeReadOnly:
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::MergeReadOnly");
+		break;
+	case calstore::CCalendarStoreManager::eMergePending:
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::MergePending");
+		break;
+	}
+
+	// Report the counts
+	if (rsrc_id != NULL)
+	{
+		cdstring added_str(static_cast<unsigned long>(added));
+		cdstring skipped_str(static_cast<unsigned long>(skipped));
+		cdstring temp;
+		temp.FromResource(rsrc_id);
+		size_t slen = temp.length() + added_str.length() + skipped_str.length() + 1;
+		cdstring txt;
+		txt.reserve(slen);
+		::snprintf(txt.c_str_mod(), slen, temp.c_str(), added_str.c_str(), skipped_str.c_str());
+		if (stop)
+			CErrorHandler::PutStopAlert(txt);
+		else
+			CErrorHandler::PutNoteAlert(txt);
+	}
 }
 
 void CCalendarStoreTable::OnExport()

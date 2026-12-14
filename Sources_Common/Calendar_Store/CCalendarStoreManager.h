@@ -53,6 +53,16 @@ public:
 		eBroadcast_ChangedNode = 'cach'
 	};
 
+	// Results of merging items into a calendar
+	enum EMergeResult
+	{
+		eMergeDone,
+		eMergeStopped,
+		eMergeNotAllowed,
+		eMergeReadOnly,
+		eMergePending
+	};
+
 	// Stack class to do activate/deactivate
 	class StNodeActivate
 	{
@@ -139,6 +149,8 @@ public:
 	void RenameCalendar(CCalendarStoreNode* node, const cdstring& new_name);
 	void DeleteCalendar(CCalendarStoreNode* node);
 	void SaveAllCalendars();		
+	bool CanMergeCalendar(const CCalendarStoreNode* node) const;
+	EMergeResult MergeCalendar(CCalendarStoreNode* node, const iCal::CICalendar& cal, uint32_t& added, uint32_t& skipped);
 	
     // Checking
 	void	SpendTime();							// Called during idle
@@ -194,6 +206,10 @@ protected:
     time_t                      mLastCheck;
 
 	uint32_t GetColourFromIndex(uint32_t index) const;
+
+	EMergeResult MergeCalendarItems(CCalendarStoreNode* node, const iCal::CICalendar& cal, uint32_t& added, uint32_t& skipped);
+	bool MergeComponent(iCal::CICalendar& node_cal, const iCal::CICalendarComponent& comp, bool component_calendar);
+	void RemoveMergedComponent(iCal::CICalendar& node_cal, iCal::CICalendarComponent* comp);
 	
 };
 

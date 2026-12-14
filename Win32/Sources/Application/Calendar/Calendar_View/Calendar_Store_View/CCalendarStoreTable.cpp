@@ -39,7 +39,6 @@
 #include "CCalendarStoreManager.h"
 
 #include "CICalendar.h"
-#include "CICalendarSync.h"
 
 #include <WIN_LTableArrayStorage.h>
 
@@ -719,15 +718,8 @@ void CCalendarStoreTable::DoImportCalendar(calstore::CCalendarStoreNode* node, b
 		{
 			if (merge)
 			{
-				// Read in new calendar
-				iCal::CICalendar cal_local;
-				cal_local.Parse(fin);
-				
-				// Do sync with node
-				iCal::CICalendarSync sync(*cal_server, cal_local);
-				sync.Sync();
-				cal_server->SetDirty(true);
-				cal_server->SetTotalReplace(true);
+				// Add new items from the file to the existing data
+				DoMergeCalendar(node, fin);
 			}
 			else
 			{

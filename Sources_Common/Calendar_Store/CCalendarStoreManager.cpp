@@ -42,6 +42,10 @@
 #include "CXStringResources.h"
 #include "C3PaneWindow.h"
 
+#include "CICalendarComponentRecur.h"
+#include "CICalendarVEvent.h"
+#include "CICalendarVToDo.h"
+
 #include "cdmutexprotect.h"
 
 #include <algorithm>
@@ -799,6 +803,156 @@ void CCalendarStoreManager::SaveAllCalendars()
 		if ((node != NULL) && ((*iter)->IsDirty()))
 			node->GetProtocol()->WriteFullCalendar(*node, **iter);
 	}
+}
+
+bool CCalendarStoreManager::CanMergeCalendar(const CCalendarStoreNode* node) const
+{
+	// Merging adds each new item individually, which only CalDAV (when connected) and local calendars can do
+	if ((node == NULL) || node->IsInbox() || node->IsOutbox())
+		return false;
+
+	const CCalendarProtocol* proto = node->GetProtocol();
+	if (proto->IsComponentCalendar())
+		return !proto->IsOffline() && !proto->IsDisconnected();
+	else
+		return proto->IsLocalCalendar();
+}
+
+CCalendarStoreManager::EMergeResult CCalendarStoreManager::MergeCalendar(CCalendarStoreNode* node, const iCal::CICalendar& cal, uint32_t& added, uint32_t& skipped)
+{
+	added = 0;
+	skipped = 0;
+
+	if (!CanMergeCalendar(node) || (node->GetCalendar() == NULL))
+		return eMergeNotAllowed;
+
+	// Must stop any calendar checks while merging
+	bool paused = CCalendarCheckThread::Pause(true);
+	EMergeResult result = eMergeDone;
+	try
+	{
+		// Try to acquire run lock which is released only when calendar check is no longer running
+		cdmutex::lock_cdmutex _lock(CCalendarCheckThread::RunLock());
+
+		result = MergeCalendarItems(node, cal, added, skipped);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		CCalendarCheckThread::Pause(paused);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	CCalendarCheckThread::Pause(paused);
+
+	return result;
+}
+
+CCalendarStoreManager::EMergeResult CCalendarStoreManager::MergeCalendarItems(CCalendarStoreNode* node, const iCal::CICalendar& cal, uint32_t& added, uint32_t& skipped)
+{
+	iCal::CICalendar* node_cal = node->GetCalendar();
+	CCalendarProtocol* proto = node->GetProtocol();
+
+	if (node_cal->IsReadOnly())
+		return eMergeReadOnly;
+
+	if (proto->IsComponentCalendar())
+	{
+		// Adding items clears the recording, so cached changes not yet on the server would be lost
+		if (proto->IsDisconnectedCache() && !node_cal->GetRecording().empty())
+			return eMergePending;
+
+		// Bring calendar up to date with the server so that items already there are found
+		proto->CheckCalendar(*node, *node_cal);
+	}
+
+	const iCal::CICalendarComponent::EComponentType types[] = {iCal::CICalendarComponent::eVEVENT, iCal::CICalendarComponent::eVTODO};
+	const iCal::CICalendarComponentDB* dbs[] = {&cal.GetVEvents(), &cal.GetVToDos()};
+	for(size_t i = 0; i < sizeof(types) / sizeof(types[0]); i++)
+	{
+		const iCal::CICalendarComponentDB& comps = *dbs[i];
+		for(iCal::CICalendarComponentDB::const_iterator iter = comps.begin(); iter != comps.end(); iter++)
+		{
+			const iCal::CICalendarComponent* comp = (*iter).second;
+			const cdstring& uid = comp->GetUID();
+
+			// Never replace existing items and do not import overridden instances (not yet supported)
+			iCal::CICalendarComponentRecurs instances;
+			cal.GetRecurrenceInstances(types[i], uid, instances);
+			bool exists = (node_cal->GetComponentByKey(iCal::CICalendarComponentRecur::MapKey(uid)) != NULL);
+			for(size_t j = 0; !exists && (j < sizeof(types) / sizeof(types[0])); j++)
+			{
+				iCal::CICalendarComponentRecurs existing;
+				node_cal->GetRecurrenceInstances(types[j], uid, existing);
+				exists = !existing.empty();
+			}
+			if (uid.empty() || !comp->CanGenerateInstance() || !instances.empty() || exists)
+			{
+				skipped++;
+				continue;
+			}
+
+			if (!MergeComponent(*node_cal, *comp, proto->IsComponentCalendar()))
+				return eMergeStopped;
+			added++;
+		}
+	}
+
+	skipped += static_cast<uint32_t>(cal.GetVJournals().size() + cal.GetVFreeBusy().size());
+
+	return eMergeDone;
+}
+
+bool CCalendarStoreManager::MergeComponent(iCal::CICalendar& node_cal, const iCal::CICalendarComponent& comp, bool component_calendar)
+{
+	// Add a copy as a new item - any resource it had belongs to another calendar
+	iCal::CICalendarComponent* copy = NULL;
+	if (comp.GetType() == iCal::CICalendarComponent::eVEVENT)
+		copy = new iCal::CICalendarVEvent(static_cast<const iCal::CICalendarVEvent&>(comp));
+	else
+		copy = new iCal::CICalendarVToDo(static_cast<const iCal::CICalendarVToDo&>(comp));
+	copy->SetRURL(cdstring::null_str);
+	copy->SetETag(cdstring::null_str);
+	copy->SetCalendar(node_cal.GetRef());
+
+	try
+	{
+		if (copy->GetType() == iCal::CICalendarComponent::eVEVENT)
+			node_cal.AddNewVEvent(static_cast<iCal::CICalendarVEvent*>(copy), true);
+		else
+			node_cal.AddNewVToDo(static_cast<iCal::CICalendarVToDo*>(copy), true);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Remove the item that may not be on the server (it has no resource so nothing is removed from the server)
+		if (node_cal.GetComponentByKey(copy->GetMapKey()) == copy)
+			RemoveMergedComponent(node_cal, copy);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// An item the server refused has no resource and must not remain
+	if (component_calendar && copy->GetRURL().empty())
+	{
+		RemoveMergedComponent(node_cal, copy);
+		return false;
+	}
+
+	return true;
+}
+
+void CCalendarStoreManager::RemoveMergedComponent(iCal::CICalendar& node_cal, iCal::CICalendarComponent* comp)
+{
+	if (comp->GetType() == iCal::CICalendarComponent::eVEVENT)
+		node_cal.RemoveVEvent(static_cast<iCal::CICalendarVEvent*>(comp), true);
+	else
+		node_cal.RemoveVToDo(static_cast<iCal::CICalendarVToDo*>(comp), true);
 }
 
 void CCalendarStoreManager::NewWebCalendar(const cdstring& url)

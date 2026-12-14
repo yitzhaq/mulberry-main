@@ -29,6 +29,8 @@
 
 #include "cdstring.h"
 
+#include <istream>
+
 class CCalendarStoreView;
 class CKeyModifiers;
 
@@ -104,6 +106,7 @@ protected:
 
 	afx_msg void		OnImport();
 			void		DoImportCalendar(calstore::CCalendarStoreNode* node, bool merge);
+			void		DoMergeCalendar(calstore::CCalendarStoreNode* node, std::istream& in);
 	afx_msg void		OnExport();
 			bool		ExportCalendar(TableIndexT row);
 	afx_msg void		OnUpdateLogin(CCmdUI* pCmdUI);

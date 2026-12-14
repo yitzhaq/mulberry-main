@@ -76,6 +76,11 @@
 	<string id="Alerts::Calendar::ImportPickEvents">Select a calendar to import %s events into:</string>
 	<string id="Alerts::Calendar::ImportPickToDos">Select a calendar to import %s tasks into:</string>
 	<string id="Alerts::Calendar::ImportPickMixed">Select a calendar to import %s into:</string>
+	<string id="Alerts::Calendar::MergeNotAllowed">Items can only be merged into a CalDAV calendar while connected, or into a local calendar, other than an inbox or outbox.</string>
+	<string id="Alerts::Calendar::MergeReadOnly">The calendar is read-only, so no items can be merged into it.</string>
+	<string id="Alerts::Calendar::MergePending">The calendar has changes that are not yet on the server. Check the calendar to send them, then import again.</string>
+	<string id="Alerts::Calendar::MergeStopped">Importing stopped because the server did not accept an item. %s items were imported and %s were skipped; the rest were not imported.</string>
+	<string id="Alerts::Calendar::MergeSkipped">%s items were imported and %s were skipped. Items already in the calendar, recurring items with changed instances, items without a UID, journals and free/busy data are not imported.</string>
 
 <!-- New Component Dialog Bits -->
 	<string id="CNewComponentDialog::MissingNewCalendar">The chosen calendar no longer exists or is not open. Choose another calendar for this item.</string>
