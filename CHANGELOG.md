@@ -820,6 +820,18 @@ X11 bitmap fonts).
 - Fix missing comma concatenating adjacent string literals in match
   descriptors, memory leaks on realloc failure, and uninitialized
   variables in HTTP content handling and window setup.
+- Fix calendar import with Merge emptying the calendar. Merging an
+  .ics file synchronised the calendar with the file, which removed
+  every item not in the file from the local copy of a CalDAV calendar
+  (where it stayed missing) and from WebDAV and local calendars
+  themselves. Merge now adds only the file's new events and tasks and
+  never changes or removes existing items; it is available for
+  connected CalDAV calendars and local calendars. Recurring events
+  with changed instances are not merged yet.
+- Fix a CalDAV item whose upload failed keeping a server name it did
+  not own, so that a later change or removal could overwrite or delete
+  another item stored under that name. Changing an item that was never
+  uploaded no longer sends it to the calendar's own address.
 
 ### Removed
 

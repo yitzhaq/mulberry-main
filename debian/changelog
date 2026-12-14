@@ -27,6 +27,8 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Accept bare mailto: URLs on command line
   * Fix 12-hour clock and day/month order detection for locales such as
     nb_NO (inspect locale time/date formats, not formatted output)
+  * Fix calendar import with Merge removing existing items; Merge now
+    only adds new events and tasks
   * IMAP ID extension (RFC 2971) with server ID parsing and display
   * User-Agent header on HTTP requests
   * Subject prefix stripping for multilingual Re:/Fwd: chains
