@@ -360,10 +360,40 @@ jobs:
         submodules: recursive
         fetch-depth: 0
 
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          python3 unicode-cldr-core \
+          libaspell-dev libbrotli-dev libfl-dev libfontconfig-dev \
+          libfreetype-dev libglib2.0-dev libkrb5-dev libldap-dev \
+          libpcre2-dev libsodium-dev libssl-dev libunistring-dev libxml2-dev \
+          libx11-dev libxext-dev libxft-dev libxpm-dev libzstd-dev
+
     - name: Download compilation database
       uses: actions/download-artifact@v8
       with:
         name: compilation-database
+
+    # Linux/Includes is left out on purpose: SonarCloud would index its
+    # symlinks as duplicate source files.
+    - name: Generate build artifacts required for analysis
+      run: |
+        python3 scripts/generate-emoji-table.py \
+          Sources_Common/i18n/Charsets/CEmojiTable.h \
+          /usr/share/unicode/cldr/common/annotations/en.xml \
+          /usr/share/unicode/cldr/common/annotationsDerived/en.xml
+        mkdir -p Libraries/JX/include/jx Libraries/JX/include/jcore Libraries/JX/include/jximage
+        for f in Libraries/JX/libjx/code/*; do
+          ln -sf "../../libjx/code/$(basename "$f")" "Libraries/JX/include/jx/$(basename "$f")"
+        done
+        for f in Libraries/JX/libjcore/code/*; do
+          ln -sf "../../libjcore/code/$(basename "$f")" "Libraries/JX/include/jcore/$(basename "$f")"
+        done
+        for f in Libraries/JX/libjx/image/*; do
+          ln -sf "../../libjx/image/$(basename "$f")" "Libraries/JX/include/jximage/$(basename "$f")"
+        done
+        ln -sf config-linux.h Libraries/JX/ACE/ACE_wrappers/ace/config.h
 
     - name: Normalize compilation database paths
       run: |
