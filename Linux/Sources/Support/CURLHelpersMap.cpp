@@ -27,7 +27,7 @@
 #include <jFileUtil.h>
 #include <jDirUtil.h>
 
-#include <JXHelpManager.h>
+#include <JXWebBrowser.h>
 #include <jXGlobals.h>
 
 CURLHelpersMap CURLHelpersMap::sURLHelpersMap;
@@ -84,7 +84,7 @@ void CURLHelpersMap::LoadDefaults(const cdstring& path)
 		sURLHelpersMap.ReadFromStream(itype);
 	}
 	
-	// Setup the JXHelpManager url helper
+	// Setup the JXWebBrowser url helper
 	SetupHelp();
 }
 
@@ -147,7 +147,7 @@ void CURLHelpersMap::SetupHelp()
 {
 	// Locate an http url
 	cdstring scheme("http");
-	cdstring url("$u");			// JXHelpManager substitute item
+	cdstring url("$u");			// JXWebBrowser substitute item
 
 	// Lookup scheme
 	cdstrmap::iterator found = sURLHelpersMap.mHelpers.find(scheme);
@@ -167,8 +167,8 @@ void CURLHelpersMap::SetupHelp()
 		cmd.reserve(cmd_reserve);
 		::snprintf(cmd.c_str_mod(), cmd_reserve, launch, url.c_str());
 		
-		// Now set this command as the JXHelpManager view item
-		//JXGetHelpManager()->SetViewURLCmd(cmd);	
+		// Now set this command as the JXWebBrowser view item
+		JXGetWebBrowser()->SetShowURLCmd(cmd);
 	}
 }
 

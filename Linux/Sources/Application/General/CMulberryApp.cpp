@@ -92,11 +92,13 @@
 #include "jxStringData.h"
 
 #include <JFontManager.h>
+#include <JStringManager.h>
 #include <JThisProcess.h>
 #include <JXChooseSaveFile.h>
 #include <JXColormap.h>
 #include <JXDisplay.h>
 #include <JXHelpManager.h>
+#include <JXWebBrowser.h>
 #include <JXWindowDirector.h>
 #include <jXGlobals.h>
 #include <jDirUtil.h>
@@ -117,7 +119,7 @@ cdstring openpreffile;
 cdstrvect openurls;
 static bool start_disconnected = false;
 
-const JCharacter* cSendMailHelpCmd = "mulberry -u \"$a\"";
+const JCharacter* cSendMailHelpCmd = "mulberry -u \"mailto:$a\"";
 
 void pwr_signal(int sigint);
 void pwr_signal(int sigint)
@@ -176,8 +178,12 @@ CMulberryApp::CMulberryApp(int *argc, char* argv[])
 	//the display)
 	CPreferences::sPrefs = new CPreferences;
 
+	// JXHelpManager looks up the text of a section by its name
+	for (JIndex i = 0; i < cHelpSectionCount; i++)
+		JGetStringManager()->SetNewElement(cHelpSectionName[i], JString(cHelpSectionText[i]));
+
 	JXInitHelp(HELP_NAME(TOC), cHelpSectionCount, cHelpSectionName);
-	//JXGetHelpManager()->SetSendMailCmd(cSendMailHelpCmd);
+	JXGetWebBrowser()->SetComposeMailCmd(cSendMailHelpCmd);
 	
 	// Setup sleep handling
 	//JThisProcess::ShouldCatchSignal(SIGPWR, kTrue);
