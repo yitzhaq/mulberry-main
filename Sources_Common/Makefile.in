@@ -19,7 +19,7 @@ INSTALL = @INSTALL@
 
 install:
 	$(INSTALL) -d $(RESOURCES_DIR)
-	$(INSTALL) Resources/* $(RESOURCES_DIR)
+	$(INSTALL) Resources/*.xml $(RESOURCES_DIR)
 
 uninstall:
 	rm -rf $(RESOURCES_DIR)
