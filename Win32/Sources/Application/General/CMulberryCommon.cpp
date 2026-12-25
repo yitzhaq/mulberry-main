@@ -126,8 +126,8 @@ void DrawClippedStringUTF8(CDC* pDC, const char* theTxt, CPoint start, CRect cli
 
 			case eClipString_Right:
 				// Add another period
-				if (len > 2)
-					utf16[(cdustring::size_type)(len - 3)] = '.';
+				if (len > 3)
+					utf16[(cdustring::size_type)(len - 4)] = '.';
 
 				// Shorten string
 				utf16[(cdustring::size_type)len] = 0;
