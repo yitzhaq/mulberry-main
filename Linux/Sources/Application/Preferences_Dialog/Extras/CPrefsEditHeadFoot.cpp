@@ -220,7 +220,7 @@ void CPrefsEditHeadFoot::ResizeToWrap(const CPreferences* prefs)
     mText->SetFontSize(finfo.size);
 
 	// Set spaces per tab
-	mText->SetDefaultTabWidth(prefs->spaces_per_tab.GetValue());
+	mText->SetSpacesPerTab(prefs->spaces_per_tab.GetValue());
 
 	// Make wrap safe
 	unsigned long wrap = prefs->wrap_length.GetValue();

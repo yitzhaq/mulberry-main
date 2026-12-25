@@ -531,8 +531,8 @@ void CPrefsEditCaption::ResizeToWrap(CPreferences* prefs)
     mEditFooter->SetFontSize(finfo.size);
 
 	// Set spaces per tab
-	mEditHeader->SetDefaultTabWidth(prefs->spaces_per_tab.GetValue());
-	mEditFooter->SetDefaultTabWidth(prefs->spaces_per_tab.GetValue());
+	mEditHeader->SetSpacesPerTab(prefs->spaces_per_tab.GetValue());
+	mEditFooter->SetSpacesPerTab(prefs->spaces_per_tab.GetValue());
 
 	unsigned long wrap = prefs->wrap_length.GetValue();
 	

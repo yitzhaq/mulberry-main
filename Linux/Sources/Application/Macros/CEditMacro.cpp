@@ -149,7 +149,7 @@ void CEditMacro::SetRuler()
     mText->SetFontSize(finfo.size);
 
 	// Set spaces per tab
-	mText->SetDefaultTabWidth(CPreferences::sPrefs->spaces_per_tab.GetValue());
+	mText->SetSpacesPerTab(CPreferences::sPrefs->spaces_per_tab.GetValue());
 
 	unsigned long spaces = CPreferences::sPrefs->spaces_per_tab.GetValue();
 	unsigned long wrap = CPreferences::sPrefs->wrap_length.GetValue();
