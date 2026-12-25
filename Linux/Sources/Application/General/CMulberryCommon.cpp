@@ -351,20 +351,16 @@ void ResizeWindowBy(JXWindow* pWnd, int dx, int dy, bool redraw)
 // Make sure some portion of title bar is on screen
 void RectOnScreen(JRect& rect)
 {
-#if NOTYET
-	// Get task bar pos and see if at top
-	CRect desktop;
-	::SystemParametersInfo(SPI_GETWORKAREA, 0, (Rect*) desktop, 0);
+	// Get screen bounds
+	JRect desktop = CMulberryApp::sApp->GetCurrentDisplay()->GetBounds();
 	desktop.right -= 32;
 	desktop.bottom -= 32;
 
-	POINT pt;
-	pt.x = rect.left;
-	pt.y = rect.top;
+	JPoint pt(rect.left, rect.top);
 
-	if (!desktop.PtInRect(pt))
+	if (!desktop.Contains(pt))
 	{
-		POINT diff = {0, 0};
+		JPoint diff(0, 0);
 
 		if (rect.left < desktop.left)
 			diff.x = desktop.left - rect.left;
@@ -375,10 +371,9 @@ void RectOnScreen(JRect& rect)
 			diff.y = desktop.top - rect.top;
 		else if (rect.top > desktop.bottom)
 			diff.y = desktop.bottom - rect.top;
-		
-		rect.OffsetRect(diff);
+
+		rect.Shift(diff.x, diff.y);
 	}
-#endif
 }
 
 cdstring GetNumericFormat(unsigned long number)
