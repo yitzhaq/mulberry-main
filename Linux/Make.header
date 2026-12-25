@@ -106,7 +106,6 @@ $./%.h %.h: %.fd
 MULINCS = ${JX_INC} -I./Resources \
 -I./Help \
 -I./Sources \
--I./Includes \
 -I./Sources/Utilities \
 -I../Sources_Common \
 -I../Sources_Common/Utilities \

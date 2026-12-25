@@ -97,10 +97,6 @@ jobs:
           /usr/share/unicode/cldr/common/annotations/en.xml \
           /usr/share/unicode/cldr/common/annotationsDerived/en.xml
 
-        # Mulberry header symlinks (same as build process)
-        mkdir -p Linux/Includes
-        cd Linux && bash links.sh && cd ..
-
         # JX include dirs (populated by JX build, not tracked in git)
         mkdir -p Libraries/JX/include/jx Libraries/JX/include/jcore Libraries/JX/include/jximage
         for f in Libraries/JX/libjx/code/*; do
@@ -128,7 +124,7 @@ jobs:
         sudo ln -sf ${{ github.workspace }}/Linux/Sources/Mulberry_Prefix.h /home/runner/work/Linux/Sources/Mulberry_Prefix.h
         ln -sf Linux/Sources Sources
 
-        echo "Symlinks: $(find Linux/Includes -type l | wc -l) Mulberry, $(ls Libraries/JX/include/jx/*.h | wc -l) jx, $(ls Libraries/JX/include/jcore/*.h | wc -l) jcore"
+        echo "Symlinks: $(ls Libraries/JX/include/jx/*.h | wc -l) jx, $(ls Libraries/JX/include/jcore/*.h | wc -l) jcore"
 
     - name: Filter compilation database to exclude third-party libraries
       run: |
@@ -300,8 +296,6 @@ jobs:
           Sources_Common/i18n/Charsets/CEmojiTable.h \
           /usr/share/unicode/cldr/common/annotations/en.xml \
           /usr/share/unicode/cldr/common/annotationsDerived/en.xml
-        mkdir -p Linux/Includes
-        cd Linux && bash links.sh && cd ..
         mkdir -p Libraries/JX/include/jx Libraries/JX/include/jcore Libraries/JX/include/jximage
         for f in Libraries/JX/libjx/code/*; do
           ln -sf "../../libjx/code/$(basename "$f")" "Libraries/JX/include/jx/$(basename "$f")"
@@ -375,8 +369,6 @@ jobs:
       with:
         name: compilation-database
 
-    # Linux/Includes is left out on purpose: SonarCloud would index its
-    # symlinks as duplicate source files.
     - name: Generate build artifacts required for analysis
       run: |
         python3 scripts/generate-emoji-table.py \

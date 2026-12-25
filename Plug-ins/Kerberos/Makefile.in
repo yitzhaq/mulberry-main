@@ -60,7 +60,7 @@ include $(JX_MAKE_INCLUDE_DIR)/jx_config
 CXXDEBUG = -g
 CXXOPT = @CXXOPT@
 CXXWARN = @CXXWARN@
-CPPFLAGS = @CPPFLAGS@ @KRB4INC@ $(J_RAW_SYSTEM_STUFF) -D_REENTRANT -I./sources -I../CRAM-MD5/sources/md5 -I../Common -I../../Linux/Includes -I../../Sources_Common -I../../Linux/Resources -I../../Sources_Common/Utilities/ -I$(JX_ROOT)/include/jcore -I$(JX_ROOT)/include/jx -I$(JX_ROOT)/include/jximage -I$(JX_ROOT)/ACE/ACE_wrappers
+CPPFLAGS = @CPPFLAGS@ @KRB4INC@ $(J_RAW_SYSTEM_STUFF) -D_REENTRANT -I./sources -I../CRAM-MD5/sources/md5 -I../Common -I../../Sources_Common -I../../Linux/Resources -I../../Sources_Common/Utilities/ -I$(JX_ROOT)/include/jcore -I$(JX_ROOT)/include/jx -I$(JX_ROOT)/include/jximage -I$(JX_ROOT)/ACE/ACE_wrappers
 CXXFLAGS = -include ../Common/Plugin_Prefix_Linux.h @CXXFLAGS@ $(CPPFLAGS) $(CXXOPT) $(CXXDEBUG) $(CXXWARN)
 COPT = @COPT@
 CDEBUG = -g

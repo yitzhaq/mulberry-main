@@ -29,7 +29,7 @@ override_dh_auto_configure:
 
 override_dh_auto_build:
 	# Create JX distribution directories
-	mkdir -p $(JXDIST)/lib $(JXDIST)/bin Linux/Includes
+	mkdir -p $(JXDIST)/lib $(JXDIST)/bin
 	# Build with custom JX paths, skip bundled OpenSSL
 	JX_INSTALL_ROOT="$(JXDIST)/bin" \
 	JX_LIB_ROOT="$(JXDIST)/lib" \
@@ -48,7 +48,7 @@ override_dh_auto_install:
 
 override_dh_auto_clean:
 	# Clean JX distribution and build artifacts
-	rm -rf $(JXDIST)/lib Linux/Includes
+	rm -rf $(JXDIST)/lib
 	# Run standard clean (includes timezone and emoji table cleanup)
 	-dh_auto_clean
 	# The Makefile that cleans can be from before an update and miss these

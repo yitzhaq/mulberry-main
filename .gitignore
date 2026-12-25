@@ -152,7 +152,6 @@ Linux/Resources/makeres*
 !Linux/Resources/makeres*.cpp
 
 # Build artifacts
-Linux/Includes/
 debian/.debhelper/
 debian/autoreconf.after
 debian/autoreconf.before

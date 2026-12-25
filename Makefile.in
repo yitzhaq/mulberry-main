@@ -21,7 +21,6 @@ include Build/make.version
 include Build/make.local
 
 all: timezones emoji-table
-	(cd Linux; ./links.sh)
 	$(MAKE) -C Libraries $@
 	$(MAKE) -C Plug-ins $@
 	$(MAKE) -C Linux $@
@@ -65,7 +64,6 @@ distclean:
 	$(MAKE) -C Linux $@
 	$(MAKE) -C Plug-ins $@
 	$(MAKE) -C Libraries $@
-	rm -rf Linux/Includes/*
 	find Sources_Common/Timezones/zoneinfo -name '*.ics' -delete 2>/dev/null; rm -f Sources_Common/Timezones/zoneinfo/version.txt Sources_Common/Timezones/zoneinfo/zones.h Sources_Common/Timezones/zoneinfo/zones.tab
 	rm -f Sources_Common/i18n/Charsets/CEmojiTable.h
 
@@ -73,7 +71,6 @@ clean:
 	$(MAKE) -C Linux $@
 	$(MAKE) -C Plug-ins $@
 	$(MAKE) -C Libraries $@
-	rm -rf Linux/Includes/*
 
 archive:
 	rm -rf Build/$(RELEASE_DIR)
