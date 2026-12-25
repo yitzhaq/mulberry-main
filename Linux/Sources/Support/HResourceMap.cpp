@@ -78,7 +78,7 @@ JXImage* iconFromResource(ResIDT resId, JXContainer* pCont, unsigned long size, 
 
 		try
 		{
-			return new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(IDI_DEFAULT));
+			return JXContainer::ScaleLayoutImage(new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(IDI_DEFAULT)));
 		}
 		catch (CGeneralException& ex)
 		{
@@ -94,7 +94,7 @@ JXImage* bmpFromResource(ResIDT resId, JXContainer* pCont)
 {
 	try
 	{
-		return new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(resId));
+		return JXContainer::ScaleLayoutImage(new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(resId)));
 	}
 	catch (CGeneralException& ex)
 	{
@@ -102,7 +102,7 @@ JXImage* bmpFromResource(ResIDT resId, JXContainer* pCont)
 
 		try
 		{
-			return new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(IDI_DEFAULT));
+			return JXContainer::ScaleLayoutImage(new JXImage(pCont->GetDisplay(), pCont->GetColormap(), GetGlobalResource<JXPM>(IDI_DEFAULT)));
 		}
 		catch (CGeneralException& ex)
 		{

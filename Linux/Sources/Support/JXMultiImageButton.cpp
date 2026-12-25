@@ -120,10 +120,12 @@ JXMultiImageButton::Draw
 	JXImage* draw_me = NULL;
 	JRect actual_rect(GetBounds());
 
+	// The border keeps its pixel width, so compare the whole frame with the unscaled size
+	const bool large = GetFrameWidth() >= ScaleLayout(26 + 2 * GetBorderWidth());
 	if (IsActive())
-		draw_me = CIconLoader::GetIcon(IsPushed() ? itsPushedImageID : itsImageID, this, actual_rect.width() >= 26 ? 32 : 16, bkgnd);
+		draw_me = CIconLoader::GetIcon(IsPushed() ? itsPushedImageID : itsImageID, this, large ? 32 : 16, bkgnd);
 	else
-		draw_me = CIconLoader::GetIcon(itsImageID, this, actual_rect.width() >= 26 ? 32 : 16, bkgnd, CIconLoader::eDisabled);
+		draw_me = CIconLoader::GetIcon(itsImageID, this, large ? 32 : 16, bkgnd, CIconLoader::eDisabled);
 
 	// Center icon in button area
 	int hoffset = (GetBoundsWidth() - draw_me->GetBounds().width())/2;

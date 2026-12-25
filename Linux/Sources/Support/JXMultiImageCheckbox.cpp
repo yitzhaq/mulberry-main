@@ -134,7 +134,9 @@ JXMultiImageCheckbox::Draw
 		iconID = itsOffImageID;
 		disabled = true;
 	}
-	draw_me = CIconLoader::GetIcon(iconID, this, actual_rect.width() >= 32 ? 32 : 16, bkgnd, disabled ? CIconLoader::eDisabled : CIconLoader::eNormal);
+	// The border keeps its pixel width, so compare the whole frame with the unscaled size
+	const bool large = GetFrameWidth() >= ScaleLayout(32 + 2 * GetBorderWidth());
+	draw_me = CIconLoader::GetIcon(iconID, this, large ? 32 : 16, bkgnd, disabled ? CIconLoader::eDisabled : CIconLoader::eNormal);
 
 	// Center icon in button area
 	int hoffset = (GetBoundsWidth() - draw_me->GetBounds().width())/2;

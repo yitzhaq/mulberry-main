@@ -296,7 +296,7 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 		title.FromResource(IDS_DialogWarning);
 		break;
 	}
-	mIconCtrl->SetImage(image, kTrue);
+	mIconCtrl->SetImage(JXWidget::ScaleLayoutImage(image), kTrue);
 	GetWindow()->SetTitle(title.c_str());
 
 	// Insert extra text and leave as c-str in case > 255 chars

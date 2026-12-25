@@ -32,6 +32,7 @@ public:
 
 private:
 	void ParseData(const unsigned long* data, unsigned long size, unsigned long bkgnd, unsigned long state);
+	void SetPixels(const unsigned long* pixels, unsigned long width, unsigned long height, unsigned long bkgnd, unsigned long state);
 };
 
 #endif

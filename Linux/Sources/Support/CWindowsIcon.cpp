@@ -23,8 +23,11 @@
 #include "CLog.h"
 
 #include <JColormap.h>
+#include <JXContainer.h>
 
 #include <cassert>
+#include <map>
+#include <vector>
 
 unsigned long AlphaBlend(unsigned long rgba, unsigned long back, unsigned long mask, unsigned long state);
 unsigned long AlphaBlend(unsigned long rgba, unsigned long back, unsigned long mask, unsigned long state)
@@ -108,32 +111,62 @@ void CWindowsIcon::ParseData(const unsigned long* ico, unsigned long size, unsig
 	if ((entry_count == 0) || (entry_count > 4))
 		throw CGeneralException(-1);
 
-	// Now look for an entry that matches the requested size
+	// Now look for an entry that matches the requested size, and for the entry that best fits
+	// that size on screen: an exact match, else the smallest larger one, else the largest.
+	// An entry within one pixel of the screen size is used as it is, since resampling by a
+	// single pixel only blurs it.
+	const unsigned long screen_size = JXContainer::ScaleLayout(size);
 	const unsigned long* entry = &ico[1 + ico[0]];
+	const unsigned long* best = NULL;
+	unsigned long best_size = 0;
+	const unsigned long* near = NULL;
+	unsigned long near_size = 0;
 	bool found = false;
 	for(unsigned long i = 0; i < entry_count; i++)
 	{
-		if (ico[i + 1] == size)
-		{
+		const unsigned long entry_size = ico[i + 1];
+		if (entry_size == size)
 			found = true;
-			break;
+		if ((entry_size + 1 >= screen_size) && (entry_size <= screen_size + 1) &&
+			((near == NULL) || (entry_size == screen_size)))
+		{
+			near = entry;
+			near_size = entry_size;
 		}
-		entry += ico[i + 1] * ico[i + 1];
+		if ((best == NULL) ||
+			((best_size < screen_size) ? (entry_size > best_size) : ((entry_size >= screen_size) && (entry_size < best_size))))
+		{
+			best = entry;
+			best_size = entry_size;
+		}
+		entry += entry_size * entry_size;
 	}
 	
 	if (!found)
 		//throw CGeneralException(-1);
 		return;
 
-	SetDimensions(size, size);
+	if (near != NULL)
+		SetPixels(near, near_size, near_size, bkgnd, state);
+	else
+	{
+		std::vector<unsigned long> pixels(screen_size * screen_size);
+		ResampleARGB(best, best_size, best_size, &pixels[0], screen_size, screen_size);
+		SetPixels(&pixels[0], screen_size, screen_size, bkgnd, state);
+	}
+}
+
+void CWindowsIcon::SetPixels(const unsigned long* pixels, unsigned long width, unsigned long height, unsigned long bkgnd, unsigned long state)
+{
+	SetDimensions(width, height);
 
 	std::set<unsigned long> colorset;
 	colorset.insert(0xBAADF00D);
-	for(unsigned long y = 0; y < size; y++)
+	for(unsigned long y = 0; y < height; y++)
 	{
-		for(unsigned long x = 0; x < size; x++)
+		for(unsigned long x = 0; x < width; x++)
 		{
-			unsigned long pixel = *(unsigned long*)(entry + size * y + x);
+			unsigned long pixel = pixels[width * y + x];
 			pixel = AlphaBlend(pixel, bkgnd, 0xBAADF00D, state);
 			
 			colorset.insert(pixel);
@@ -185,7 +218,7 @@ void CWindowsIcon::ParseData(const unsigned long* ico, unsigned long size, unsig
 
 	unsigned short* data = NULL;
 	unsigned short** cols = NULL;
-	const JError allocErr = AllocateImageData(size, size, &data, &cols);
+	const JError allocErr = AllocateImageData(width, height, &data, &cols);
 	if (!allocErr.OK())
 	{
 		delete [] data;
@@ -196,21 +229,20 @@ void CWindowsIcon::ParseData(const unsigned long* ico, unsigned long size, unsig
 
 	// decode image data
 
-	for (unsigned long y = 0; y < size; y++)
+	// Resampled bitmaps have many colours: look up their indices rather than scan the set per pixel
+	std::map<unsigned long, JIndex> colorindex;
+	i = 0;
+	for (std::set<unsigned long>::const_iterator iter = colorset.begin(); iter != colorset.end(); iter++, i++)
+		colorindex[*iter] = i;
+
+	for (unsigned long y = 0; y < height; y++)
 	{
-		for (unsigned long x = 0; x < size; x++)
+		for (unsigned long x = 0; x < width; x++)
 		{
-			unsigned long pixel = *(unsigned long*)(entry + size * y + x);
+			unsigned long pixel = pixels[width * y + x];
 			pixel = AlphaBlend(pixel, bkgnd, 0xBAADF00D, state);
 
-			JIndex i=0;
-			for (std::set<unsigned long>::const_iterator iter = colorset.begin(); iter != colorset.end(); iter++, i++)
-			{
-				if (*iter == pixel)
-					break;
-			}
-
-			cols[x][y] = i;
+			cols[x][y] = colorindex[pixel];
 		}
 	}
 
