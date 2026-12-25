@@ -199,6 +199,7 @@ bool CCalendarEventTableBase::HandleChar(const int key, const JXKeyModifiers& mo
 		else if (IsSelectionValid())
 		{
 			SelectDay();
+			return true;
 		}
 		break;
 	case kJDeleteKey:

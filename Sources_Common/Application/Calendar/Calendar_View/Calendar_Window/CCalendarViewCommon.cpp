@@ -23,6 +23,7 @@
 #include "CFreeBusyView.h"
 #include "CMonthView.h"
 #include "CPreferences.h"
+#include "CTaskClasses.h"
 #include "CToDoView.h"
 #include "CYearView.h"
 
@@ -183,8 +184,10 @@ void CCalendarView::ListenTo_Message(long msg, void* param)
 
 	case CCalendarViewBase::eBroadcast_DblClkToMonth:
 	{
+		// Do at idle time as this deletes the view that is broadcasting
 		iCal::CICalendarDateTime* dt = static_cast<iCal::CICalendarDateTime*>(param);
-		ResetView(NCalendarView::eViewMonth, dt);
+		CCalendarViewChangeTypeTask* task = new CCalendarViewChangeTypeTask(this, NCalendarView::eViewMonth, *dt);
+		task->Go();
 		break;
 	}
 	case CCalendarViewBase::eBroadcast_DblClkToDay:
@@ -192,8 +195,10 @@ void CCalendarView::ListenTo_Message(long msg, void* param)
 		// Only both if not already set to single day view
 		if (mViewType != NCalendarView::eViewDay)
 		{
+			// Do at idle time as this deletes the view that is broadcasting
 			iCal::CICalendarDateTime* dt = static_cast<iCal::CICalendarDateTime*>(param);
-			ResetView(NCalendarView::eViewDay, dt);
+			CCalendarViewChangeTypeTask* task = new CCalendarViewChangeTypeTask(this, NCalendarView::eViewDay, *dt);
+			task->Go();
 		}
 		break;
 	}

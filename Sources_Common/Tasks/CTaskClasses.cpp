@@ -40,6 +40,8 @@
 #include "CSearchWindow.h"
 #include "CStatusWindow.h"
 
+#include "CICalendarDateTime.h"
+
 #pragma mark ____________________________CUserPswdTask
 
 void CUserPswdTask::Work()
@@ -539,6 +541,28 @@ void CCalendarViewResetTask::Work()
 {
     // Reset all views
     CCalendarView::ResetAll();
+}
+
+#pragma mark ____________________________CCalendarViewChangeTypeTask
+
+CCalendarViewChangeTypeTask::CCalendarViewChangeTypeTask(CCalendarView* view, NCalendarView::EViewType type, const iCal::CICalendarDateTime& dt)
+{
+	mView = view;
+	mType = type;
+	mDate = new iCal::CICalendarDateTime(dt);
+}
+
+CCalendarViewChangeTypeTask::~CCalendarViewChangeTypeTask()
+{
+	delete mDate;
+	mDate = NULL;
+}
+
+void CCalendarViewChangeTypeTask::Work()
+{
+	// Check that view still exists and change it
+	if (CCalendarView::ViewExists(mView))
+		mView->ResetView(mType, mDate);
 }
 
 #pragma mark ____________________________CStopAlertTxtTask

@@ -20,6 +20,7 @@
 
 #include "CTaskQueue.h"
 
+#include "CCalendarViewTypes.h"
 #include "CErrorDialog.h"
 #include "CMessageFwd.h"
 #include "CMessageList.h"
@@ -32,6 +33,7 @@ class CAddressBook;
 class CAddressBookView;
 class CAddressBookWindow;
 class CAddressView;
+class CCalendarView;
 class CGroup;
 class CINETProtocol;
 class CMailboxInfoView;
@@ -46,6 +48,11 @@ class CServerView;
 class CServerWindow;
 class CLetterWindow;
 class CSearchEngine;
+
+namespace iCal
+{
+class CICalendarDateTime;
+}
 
 // Password at idle time
 class CUserPswdTask : public CTaskSync
@@ -523,6 +530,23 @@ public:
 	CCalendarViewResetTask() {}
     
 protected:
+	virtual void Work();
+};
+
+// Change the type of a calendar view always at idle time
+class CCalendarViewChangeTypeTask : public CTaskAlwaysQueued
+{
+public:
+	CCalendarViewChangeTypeTask(CCalendarView* view, NCalendarView::EViewType type, const iCal::CICalendarDateTime& dt);
+
+protected:
+	CCalendarView*				mView;
+	NCalendarView::EViewType	mType;
+	iCal::CICalendarDateTime*	mDate;
+
+	// Protect to ensure it cannot be created on the stack
+	virtual ~CCalendarViewChangeTypeTask();
+
 	virtual void Work();
 };
 

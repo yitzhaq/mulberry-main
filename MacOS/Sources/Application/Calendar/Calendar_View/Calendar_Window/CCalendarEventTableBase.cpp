@@ -229,6 +229,7 @@ Boolean CCalendarEventTableBase::HandleKeyPress(const EventRecord &inKeyEvent)
 		else if (IsSelectionValid())
 		{
 			SelectDay();
+			return true;
 		}
 		break;
 	case char_Backspace:

@@ -56,6 +56,8 @@ class CToolbar;
 
 class CCalendarView : public CBaseView
 {
+	friend class CCalendarViewChangeTypeTask;
+
 public:
 	typedef std::set<CCalendarView*>	CCalendarViewList;
 	static cdmutexprotect<CCalendarViewList> sCalendarViews;	// List of windows (protected for multi-thread access)
