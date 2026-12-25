@@ -402,6 +402,12 @@ X11 bitmap fonts).
     protocol parameter before verification.
   - Weak hash algorithm detection: signatures using MD5, SHA-1,
     or RIPEMD-160 trigger a warning (RFC 9580 §9.5).
+- On Linux, saved window sizes and positions, column widths and pane
+  splits are stored in 96 dpi units, so they keep their proportions
+  when the DPI changes. Values saved by an earlier version are read as
+  96 dpi values: on a screen above 96 dpi they open larger than
+  before, in step with the larger layout.
+- The text caret on Linux is black, as on Mac and Windows (it was red).
 
 ### Added
 
@@ -629,6 +635,15 @@ X11 bitmap fonts).
   space mapping (for passwords), and RFC 5893 Bidi Rule enforcement
   (for usernames). Full CONTEXTJ/CONTEXTO rule validation per RFC 5892
   Appendix A. New build dependency: libunistring.
+- On Linux, windows, dialogs and panes follow the desktop's text DPI
+  (Xft.dpi, as set by Xfce, GNOME, KDE or ~/.Xresources). Layouts,
+  column widths, toolbar buttons, scroll bars, pane dividers and
+  calendar views grow with the text instead of clipping it, so
+  Mulberry is usable on high resolution screens. Icons use the larger
+  artwork in each icon where there is one and are resampled otherwise;
+  the text caret, underlines and the spelling underline grow with the
+  text, and so do the distances a drag must travel. At 96 dpi and
+  below nothing changes.
 
 ### Fixed
 
@@ -832,6 +847,10 @@ X11 bitmap fonts).
   not own, so that a later change or removal could overwrite or delete
   another item stored under that name. Changing an item that was never
   uploaded no longer sends it to the calendar's own address.
+- On Linux, a window whose saved position is off the screen (for
+  example after moving from a larger monitor) opens at the nearest
+  edge, as on Mac and Windows, instead of wrapped round to another
+  part of the screen.
 
 ### Removed
 

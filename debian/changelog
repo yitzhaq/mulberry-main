@@ -29,6 +29,11 @@ mulberry (4.2.0a1) unstable; urgency=medium
     nb_NO (inspect locale time/date formats, not formatted output)
   * Fix calendar import with Merge removing existing items; Merge now
     only adds new events and tasks
+  * Follow the desktop's text DPI (Xft.dpi) on Linux: windows, dialogs,
+    columns, toolbars, icons and calendar views scale with the text on high
+    resolution screens; unchanged at 96 dpi
+  * Draw the text caret black on Linux, as on Mac and Windows
+  * Open a window saved off the screen at the nearest edge on Linux
   * IMAP ID extension (RFC 2971) with server ID parsing and display
   * User-Agent header on HTTP requests
   * Subject prefix stripping for multilingual Re:/Fwd: chains
