@@ -34,6 +34,10 @@ mulberry (4.2.0a1) unstable; urgency=medium
     resolution screens; unchanged at 96 dpi
   * Draw the text caret black on Linux, as on Mac and Windows
   * Open a window saved off the screen at the nearest edge on Linux
+  * Fix crashes in rule triggers, draft part properties and the calendar's
+    month view
+  * Show the icons in menus and the text in Help Topics on Linux
+  * Install only the XML files in the Resources folder
   * IMAP ID extension (RFC 2971) with server ID parsing and display
   * User-Agent header on HTTP requests
   * Subject prefix stripping for multilingual Re:/Fwd: chains

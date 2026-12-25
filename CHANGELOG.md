@@ -851,6 +851,28 @@ X11 bitmap fonts).
   example after moving from a larger monitor) opens at the nearest
   edge, as on Mac and Windows, instead of wrapped round to another
   part of the screen.
+- Fix crashes on Linux when adding a trigger to a rule, when opening
+  the properties of a draft part in a charset such as UTF-8, and when
+  pressing Return on a day in the calendar's month view.
+- On Linux, the rule trigger and alert preferences list the built-in
+  cabinets by name, and the draft part properties offer "Automatic"
+  and show the right charset; every choice was off by one. On Linux
+  and Mac, an existing trigger shows its own account instead of the
+  one before it.
+- Fix the attachment alert appearing, and messages being marked as
+  read, for a message in the Email tab while another tab is shown.
+- On Linux, show the icons in the account lists of the preferences and
+  in the toolbar's Add Button menu.
+- On Linux, show the arrows of the time and number fields, which were
+  drawn as question marks.
+- On Linux, Help Topics shows the help text instead of an error, and
+  its web and mail links work.
+- On Linux, Home selects the first row of a list.
+- On Linux, the macro, caption and header/footer editors use the
+  preferred tab width, and Tab types a tab there.
+- Shortened text always ends in three dots. On Linux they were missing
+  when the cut fell inside a letter such as ø, and on Windows one of
+  the three was lost.
 
 ### Removed
 
