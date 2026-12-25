@@ -198,6 +198,20 @@ bool CTable::HandleChar(const int key, const JXKeyModifiers& modifiers)
 		}
 		break;
 
+	case XK_Home:
+	case XK_KP_Home:
+		// Special case row/column table
+		if (mRowSelect || mColSelect)
+		{
+			ScrollPinnedImageTo(0, 0, true);
+			if ((mRows != 0) && (mCols != 0))
+			{
+				ClickSelect(STableCell(1, 1), modifiers);
+			}
+			return true;
+		}
+		break;
+
 	case XK_End:
 	case XK_KP_End:
 		// Special case row/column table
