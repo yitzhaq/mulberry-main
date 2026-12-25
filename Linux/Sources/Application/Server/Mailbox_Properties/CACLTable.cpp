@@ -373,7 +373,7 @@ void CACLTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols > 0)
 	{
 		// Name column has variable width
-		JCoordinate colwidth = GetApertureWidth() - (mMbox ? 9 : (mMbox ? 6 : 7)) * ScaleLayout(21);
+		JCoordinate colwidth = GetApertureWidth() - (mMbox ? 9 : (mAdbk ? 6 : 7)) * ScaleLayout(21);
 		if (colwidth < ScaleLayout(32))
 			colwidth = ScaleLayout(32);
 		SetColWidth(colwidth, 1, 1);
