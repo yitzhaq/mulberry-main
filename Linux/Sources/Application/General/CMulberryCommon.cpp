@@ -34,6 +34,7 @@
 #include "CTypographicSubs.h"
 #include "CEmojiTable.h"
 #include "CUTF8.h"
+#include "cdustring.h"
 
 cdstring FilterUTF8ForDisplay(const char* txt)
 {
@@ -213,15 +214,17 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 {
 	// Filter non-Latin-1 characters for display
 	cdstring filtered = FilterUTF8ForDisplay(theTxt);
-	theTxt = filtered.c_str();
+
+	// Get utf16 string
+	cdustring utf16(filtered.c_str());
 
 	// Adjust width for slop
 	const unsigned long cSlop = 4;
 	long width = clip.right - start.x - cSlop;
-	size_t len = ::strlen(theTxt);
+	size_t len = utf16.length();
 
 	// Check actual width against allowed width
-	int str_width = pDC->GetStringWidth(theTxt);
+	int str_width = pDC->GetStringWidth16(utf16.c_str());
 	if ((str_width < width) || (len < 2))
 	{
 		JPainter::HAlignment alignment;
@@ -240,18 +243,15 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 		}
 
 		// String will fit - draw unmodified
-		pDC->String(JPoint(start.x, start.y), theTxt, width, alignment);
+		pDC->String16(JPoint(start.x, start.y), utf16.c_str(), width, alignment);
 	}
 	else
 	{
-		// Copy string since it will be modified
-		char str[256];
-		if (len < 256)
-			::strcpy(str, theTxt);
-		else
+		// Limit length of string to be modified
+		unichar_t* str = utf16.c_str_mod();
+		if (len > 255)
 		{
 			len = 255;
-			::strncpy(str, theTxt, len);
 			str[len] = 0;
 		}
 
@@ -260,11 +260,11 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 		case eClipString_Left:
 			// Put 3 '.' at start of string
 			if (len)
-				str[1] = '.';
+				str[0] = '.';
 			if (len > 1)
-				str[2] = '.';
+				str[1] = '.';
 			if (len > 2)
-				str[3] = '.';
+				str[2] = '.';
 			break;
 
 		case eClipString_Center:
@@ -280,25 +280,25 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 		case eClipString_Right:
 			// Put 3 '.' at end of string
 			if (len)
-				str[len] = '.';
-			if (len > 1)
 				str[len-1] = '.';
-			if (len > 2)
+			if (len > 1)
 				str[len-2] = '.';
+			if (len > 2)
+				str[len-3] = '.';
 			break;
 		}
 
 		// Reduce length of string and recalculate width
 		for(; len > 0; len--)
 		{
-			if ((long) pDC->GetStringWidth(str) < width)
+			if ((long) pDC->GetStringWidth16(str) < width)
 				break;
 
 			switch(clip_string)
 			{
 			case eClipString_Left:
 				// Move string one char to left
-				::memmove(&str[0], &str[1], len - 1);
+				::memmove(&str[0], &str[1], len * sizeof(unichar_t));
 
 				// Shorten string
 				if (len > 2)
@@ -309,7 +309,7 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 			{
 				// Move string one char to left at its center
 				unsigned long center = len/2;
-				::memmove(&str[center], &str[center + 1], len - center);
+				::memmove(&str[center], &str[center + 1], (len - center) * sizeof(unichar_t));
 				if (center)
 					str[center - 1] = '.';
 				if (center < len - 1)
@@ -329,7 +329,7 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 		}
 
 		// Draw clipped string
-		pDC->String(JPoint(start.x, start.y), str, width, JPainter::kHAlignLeft);
+		pDC->String16(JPoint(start.x, start.y), str, width, JPainter::kHAlignLeft);
 	}
 
 }
