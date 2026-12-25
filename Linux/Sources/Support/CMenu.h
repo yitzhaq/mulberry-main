@@ -48,7 +48,7 @@ public:
 	virtual ~CMenu() {}
 
 protected:
-	virtual JXMenuDirector*	CreateWindow(JXWindowDirector* supervisor);
+	virtual JXMenuDirector*	CreateMenuWindow(JXWindowDirector* supervisor);
 
 private:
 	void CMenuX();

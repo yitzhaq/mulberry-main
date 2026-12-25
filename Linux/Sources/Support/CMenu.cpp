@@ -32,7 +32,7 @@ void CMenu::CMenuX()
 	GetTextMenuData()->SetDefaultFont(JGetDefaultFontName(), 10, JFontStyle(), kTrue);
 }
 
-JXMenuDirector* CMenu::CreateWindow(JXWindowDirector* supervisor)
+JXMenuDirector* CMenu::CreateMenuWindow(JXWindowDirector* supervisor)
 {
 	CMenuDirector* dir =
 		new CMenuDirector(supervisor, this, GetTextMenuData());

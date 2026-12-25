@@ -22,8 +22,6 @@
 
 #include <JXTextMenuTable.h>
 
-class JXImage;
-
 class CMenuTable : public JXTextMenuTable
 {
 public:
@@ -38,21 +36,9 @@ public:
 	virtual ~CMenuTable() {}
 
 protected:
-	virtual void	Draw(JXWindowPainter& p, const JRect& rect);
 	virtual void	TableDrawCell(JPainter& p, const JPoint& cell, const JRect& rect);
 
-	void	MyDrawIconCheck(JPainter& p, const JIndex itemIndex, const JRect& rect);
-	void	MyDrawSubmenuIndicator(JPainter& p, const JRect& rect, bool enabled, bool hilighted);
-	void	MyDrawScrollRegions(JPainter& p);
-
 private:
-	static JXImage*	sCheckMark;
-	static JXImage*	sSubMenu;
-	static JXImage*	sSubMenuPushed;
-	static JXImage*	sSubMenuDisabled;
-	static JXImage*	sScrollUp;
-	static JXImage*	sScrollDown;
-
 	// not allowed
 
 	CMenuTable(const CMenuTable& source);
