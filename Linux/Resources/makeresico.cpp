@@ -14,6 +14,9 @@
     limitations under the License.
 */
 
+#include <endian.h>
+#include <stdint.h>
+
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -82,16 +85,16 @@ unsigned char SwapBytes(unsigned char x)
 	return x;
 }
 
-unsigned short SwapBytes(unsigned short x);
-unsigned short SwapBytes(unsigned short x)
+uint16_t SwapBytes(uint16_t x);
+uint16_t SwapBytes(uint16_t x)
 {
-	return (((x & 0xFF00) >> 8) | ((x & 0x00FF) << 8));
+	return le16toh(x);
 }
 
-unsigned long SwapBytes(unsigned long x);
-unsigned long SwapBytes(unsigned long x)
+uint32_t SwapBytes(uint32_t x);
+uint32_t SwapBytes(uint32_t x)
 {
-	return (((x & 0xFF000000) >> 24) | ((x & 0x00FF0000) >> 8) | ((x & 0x0000FF00) << 8) | ((x & 0x000000FF) << 24));
+	return le32toh(x);
 }
 
 #pragma pack( push, 2 )
@@ -102,34 +105,34 @@ struct SIconEntry
 	unsigned char	bHeight;              // Height of the image (times 2)
 	unsigned char	bColorCount;          // Number of colors in image (0 if >=8bpp)
 	unsigned char	bReserved;            // Reserved
-	unsigned short	wPlanes;              // Color Planes
-	unsigned short	wBitCount;            // Bits per pixel
-	unsigned long	dwBytesInRes;         // how many bytes in this resource?
-	unsigned long	dwOffset;             // the byte offset to the bitmap
+	uint16_t	wPlanes;              // Color Planes
+	uint16_t	wBitCount;            // Bits per pixel
+	uint32_t	dwBytesInRes;         // how many bytes in this resource?
+	uint32_t	dwOffset;             // the byte offset to the bitmap
 };
 
 struct SIconFamily
 {
-	unsigned short			idReserved;   // Reserved
-	unsigned short			idType;       // resource type (1 for icons)
-	unsigned short			idCount;      // how many images?
+	uint16_t			idReserved;   // Reserved
+	uint16_t			idType;       // resource type (1 for icons)
+	uint16_t			idCount;      // how many images?
 	SIconEntry				idEntries[1]; // the entries for each image
 };
 #pragma pack( pop )
 
 struct SBitmapInfoHeader
 {
-  unsigned long   biSize; 
-  unsigned long   biWidth; 
-  unsigned long   biHeight; 
-  unsigned short  biPlanes; 
-  unsigned short  biBitCount; 
-  unsigned long   biCompression; 
-  unsigned long   biSizeImage; 
-  unsigned long   biXPelsPerMeter; 
-  unsigned long   biYPelsPerMeter; 
-  unsigned long   biClrUsed; 
-  unsigned long   biClrImportant; 
+  uint32_t   biSize; 
+  uint32_t   biWidth; 
+  uint32_t   biHeight; 
+  uint16_t  biPlanes; 
+  uint16_t  biBitCount; 
+  uint32_t   biCompression; 
+  uint32_t   biSizeImage; 
+  uint32_t   biXPelsPerMeter; 
+  uint32_t   biYPelsPerMeter; 
+  uint32_t   biClrUsed; 
+  uint32_t   biClrImportant; 
 }; 
 
 struct RGBQUAD
@@ -140,11 +143,11 @@ struct RGBQUAD
 	unsigned char reserved;
 };
 
-unsigned long DIBNumColors( SBitmapInfoHeader* lpbi );
-unsigned long DIBNumColors( SBitmapInfoHeader* lpbi )
+uint32_t DIBNumColors( SBitmapInfoHeader* lpbi );
+uint32_t DIBNumColors( SBitmapInfoHeader* lpbi )
 {
-    unsigned long wBitCount;
-    unsigned long dwClrUsed;
+    uint32_t wBitCount;
+    uint32_t dwClrUsed;
 
     dwClrUsed = SwapBytes(lpbi->biClrUsed);
 
@@ -163,8 +166,8 @@ unsigned long DIBNumColors( SBitmapInfoHeader* lpbi )
     return 0;
 }
 
-unsigned long PaletteSize( SBitmapInfoHeader* lpbi );
-unsigned long PaletteSize( SBitmapInfoHeader* lpbi )
+uint32_t PaletteSize( SBitmapInfoHeader* lpbi );
+uint32_t PaletteSize( SBitmapInfoHeader* lpbi )
 {
     return ( DIBNumColors( lpbi ) * sizeof( RGBQUAD ) );
 }
@@ -177,8 +180,8 @@ unsigned char* FindDIBBits( SBitmapInfoHeader* lpbi )
 
 #define WIDTHBYTES(bits)      ((((bits) + 31)>>5)<<2)
 
-unsigned long BytesPerLine( SBitmapInfoHeader* lpbi );
-unsigned long BytesPerLine( SBitmapInfoHeader* lpbi )
+uint32_t BytesPerLine( SBitmapInfoHeader* lpbi );
+uint32_t BytesPerLine( SBitmapInfoHeader* lpbi )
 {
     return WIDTHBYTES(SwapBytes(lpbi->biWidth) * SwapBytes(lpbi->biPlanes) * SwapBytes(lpbi->biBitCount));
 }
@@ -189,8 +192,8 @@ void WriteHex(unsigned char c)
 	cout << cHexChar[(c >> 4) & 0x0F] << cHexChar[c & 0x0F];
 }
 
-void WriteHex(unsigned long l);
-void WriteHex(unsigned long l)
+void WriteHex(uint32_t l);
+void WriteHex(uint32_t l)
 {
 	cout << "0x";
 	WriteHex((unsigned char)((l >> 24) & 0xFF));
@@ -224,7 +227,7 @@ void doIcon(const string& resid, const string& filename )
 	}
 
 	// Count entries with 32-bit depth
-	vector<unsigned long> entry_count;
+	vector<uint32_t> entry_count;
 	for(int i = 0; i < SwapBytes(family->idCount); i++)
 	{
 		// Find one that matches the size and is not a 16-colour variant
@@ -249,8 +252,8 @@ void doIcon(const string& resid, const string& filename )
 	cout << "static unsigned long " << iconname << "Data[] = {" << endl;
 	
 	// Write length *size
-	WriteHex((unsigned long) entry_count.size());
-	for(vector<unsigned long>::const_iterator iter = entry_count.begin(); iter != entry_count.end(); iter++)
+	WriteHex((uint32_t) entry_count.size());
+	for(vector<uint32_t>::const_iterator iter = entry_count.begin(); iter != entry_count.end(); iter++)
 	{
 		WriteHex(*iter);
 	}
@@ -267,8 +270,8 @@ void doIcon(const string& resid, const string& filename )
 		{
 			cout << endl;
 
-	    	unsigned long size = SwapBytes(entry->bWidth);
-	    	unsigned long bpl = BytesPerLine(hdr);
+	    	uint32_t size = SwapBytes(entry->bWidth);
+	    	uint32_t bpl = BytesPerLine(hdr);
 			unsigned char* lpXOR = FindDIBBits(hdr);
 			unsigned long ctr = 0;
 			for(unsigned long y = 0; y < size; y++)
@@ -278,7 +281,7 @@ void doIcon(const string& resid, const string& filename )
 					if (ctr++ % 4 == 0)
 						cout << endl;
 
-					unsigned long pixel = *(unsigned long*)(lpXOR + bpl * (size - 1 - y) + x * 4);
+					uint32_t pixel = *(uint32_t*)(lpXOR + bpl * (size - 1 - y) + x * 4);
 					pixel = SwapBytes(pixel);
 					WriteHex(pixel);
 				}

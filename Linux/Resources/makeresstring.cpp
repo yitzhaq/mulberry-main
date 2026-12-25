@@ -14,7 +14,7 @@
     limitations under the License.
 */
 
-#include <iostream.h>
+#include <iostream>
 #include <string>
 
 using namespace std;
@@ -62,6 +62,8 @@ void process()
     bool do_it = true;
     if (resid == "END")
       break;
+    else if (resid.substr(0, 2) == "//")
+      do_it = false;
     else if (resid.substr(0, 4) == "AFX_")
       do_it = false;
     else if (resid.substr(0, 4) == "IDR_")

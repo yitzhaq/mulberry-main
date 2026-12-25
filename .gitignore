@@ -147,6 +147,10 @@ Sources_Common/Timezones/zoneinfo-backup-*.tar.gz
 # Generated emoji table (built from CLDR annotations)
 Sources_Common/i18n/Charsets/CEmojiTable.h
 
+# Resource tools (compiled by Linux/Resources/makeall)
+Linux/Resources/makeres*
+!Linux/Resources/makeres*.cpp
+
 # Build artifacts
 Linux/Includes/
 debian/.debhelper/
