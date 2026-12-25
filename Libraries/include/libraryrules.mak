@@ -21,7 +21,7 @@ debug:
 	$(MAKE) "CXXDEBUG=-g -DDEBUG" all
 
 clean:
-	-rm -rf $(OBJS) $(LIBRARY)$A $(LIBRARY)$D *~
+	-rm -rf $(OBJS) $(DEPENDS) $(LIBRARY)$A $(LIBRARY)$D *~
 
 distclean:
 	-$(MAKE) clean
@@ -33,11 +33,14 @@ distclean:
 %$O: %.cpp
 	$(CXX) -c $(CXXFLAGS) $< -o $@
 
+# Cleaning must not create the dependency files first
+ifeq (,$(filter clean distclean,$(MAKECMDGOALS)))
 %.dd: %.cpp
-	@$(SHELL) -ec '$(CXX) -MM -MT "$*.o" -MF $@ $(CXXFLAGS) $<; \
+	@$(SHELL) -ec '$(CXX) -MM -MP -MT "$*.o" -MF $@ $(CXXFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
 
 %.dd: %.c
-	@$(SHELL) -ec '$(CC) -MM -MT "$*.o" -MF $@ $(CFLAGS) $<; \
+	@$(SHELL) -ec '$(CC) -MM -MP -MT "$*.o" -MF $@ $(CFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
+endif
 

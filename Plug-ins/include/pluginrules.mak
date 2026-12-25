@@ -30,7 +30,7 @@ uninstall:
 	-rmdir $(LIBDIR)/Plug-ins 2>/dev/null
 
 clean:
-	-rm -rf $(OBJS) $(LIBRARY)$A $(LIBRARY)$D *~
+	-rm -rf $(OBJS) $(DEPENDS) $(LIBRARY)$A $(LIBRARY)$D *~
 
 distclean:
 	-$(MAKE) clean
@@ -54,18 +54,21 @@ PluginDLLmain$O: ../Common/PluginDLLmain.cpp sources/PluginDLLmain.h
 %_plugin$O: %.c
 	$(CC) -c $(CFLAGS) $< -o $@
 
+# Cleaning must not create the dependency files first
+ifeq (,$(filter clean distclean,$(MAKECMDGOALS)))
 %.dd: %.cpp
-	@$(SHELL) -ec '$(CXX) -MM -MT "$*.o" -MF $@ $(CXXFLAGS) $<; \
+	@$(SHELL) -ec '$(CXX) -MM -MP -MT "$*.o" -MF $@ $(CXXFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
 
 %.dd: %.c
-	@$(SHELL) -ec '$(CC) -MM -MT "$*.o" -MF $@ $(CFLAGS) $<; \
+	@$(SHELL) -ec '$(CC) -MM -MP -MT "$*.o" -MF $@ $(CFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
 
 %_plugin.dd: %.cpp
-	@$(SHELL) -ec '$(CXX) -MM -MT "$*_plugin.o" -MF $@ $(CXXFLAGS) $<; \
+	@$(SHELL) -ec '$(CXX) -MM -MP -MT "$*_plugin.o" -MF $@ $(CXXFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
 
 %_plugin.dd: %.c
-	@$(SHELL) -ec '$(CC) -MM -MT "$*_plugin.o" -MF $@ $(CFLAGS) $<; \
+	@$(SHELL) -ec '$(CC) -MM -MP -MT "$*_plugin.o" -MF $@ $(CFLAGS) $<; \
 	[ -s $@ ] || rm -f $@'
+endif

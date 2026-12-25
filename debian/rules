@@ -51,3 +51,5 @@ override_dh_auto_clean:
 	rm -rf $(JXDIST)/lib Linux/Includes
 	# Run standard clean (includes timezone and emoji table cleanup)
 	-dh_auto_clean
+	# The Makefile that cleans can be from before an update and miss these
+	find . -name '*.dd' -delete
