@@ -477,8 +477,6 @@ OBJS = \
 	Sources/Support/CFontNameMenu$O \
 	Sources/Support/CFontSizeMenu$O \
 	Sources/Support/CIconLoader$O \
-	Sources/Support/CInvertImage$O \
-	Sources/Support/CLighterImage$O \
 	Sources/Support/CMailcapMap$O \
 	Sources/Support/CMainMenu$O \
 	Sources/Support/CMenuBar$O \
