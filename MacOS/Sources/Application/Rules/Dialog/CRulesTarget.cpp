@@ -256,7 +256,7 @@ void CRulesTarget::SetFilterTarget(const CFilterTarget* spec)
 		{
 			CMboxProtocol* proto = CMailAccountManager::sMailAccountManager->GetProtocol(spec->GetStringData()->GetData());
 			if (proto)
-				popup3 =  CMailAccountManager::sMailAccountManager->GetProtocolIndex(proto);
+				popup3 =  CMailAccountManager::sMailAccountManager->GetProtocolIndex(proto) + 1;
 		}
 		default:;
 		}

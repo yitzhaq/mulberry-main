@@ -25,6 +25,7 @@
 #include "CPreferences.h"
 #include "CTargetsDialog.h"
 #include "CTextField.h"
+#include "CXStringResources.h"
 
 #include "TPopupMenu.h"
 
@@ -268,7 +269,7 @@ void CRulesTarget::SetFilterTarget(const CFilterTarget* spec)
 		{
 			CMboxProtocol* proto = CMailAccountManager::sMailAccountManager->GetProtocol(spec->GetStringData()->GetData());
 			if (proto)
-				popup3 =  CMailAccountManager::sMailAccountManager->GetProtocolIndex(proto);
+				popup3 =  CMailAccountManager::sMailAccountManager->GetProtocolIndex(proto) + 1;
 		}
 		default:;
 		}
@@ -301,14 +302,15 @@ void CRulesTarget::SwitchWith(CCriteriaBase* other)
 // Set up cabinet menu
 void CRulesTarget::InitCabinetMenu()
 {
-	// Add each cabinet item
-	short num_menu = mPopup2->GetItemCount();
-	for(short i = CMailAccountManager::eFavouriteOthers; i < num_menu; i++)
-		mPopup2->RemoveItem(CMailAccountManager::eFavouriteOthers);
+	// Delete previous items
+	mPopup2->RemoveAllItems();
 
-	for(CFavouriteItemList::const_iterator iter = CPreferences::sPrefs->mFavourites.GetValue().begin() + CMailAccountManager::eFavouriteOthers;
-		iter != CPreferences::sPrefs->mFavourites.GetValue().end(); iter++)
-		mPopup2->AppendItem((*iter).GetName(), kFalse, kTrue);
+	// Add each cabinet item with appropriate name
+	CMailAccountManager::EFavourite type = CMailAccountManager::eFavouriteStart;
+	for(CFavouriteItemList::const_iterator iter = CPreferences::sPrefs->mFavourites.GetValue().begin();
+		iter != CPreferences::sPrefs->mFavourites.GetValue().end(); iter++, type = static_cast<CMailAccountManager::EFavourite>(type + 1))
+		mPopup2->AppendItem((type < CMailAccountManager::eFavouriteOthers) ?
+								rsrc::GetIndexedString("UI::Server::CabinetItems", type) : (*iter).GetName(), kFalse, kTrue);
 
 	// Force to popup
 	mPopup2->SetUpdateAction(JXMenu::kDisableNone);

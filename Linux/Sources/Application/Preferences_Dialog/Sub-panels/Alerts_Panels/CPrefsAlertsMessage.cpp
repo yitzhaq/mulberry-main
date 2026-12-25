@@ -26,6 +26,7 @@
 #include "CPreferences.h"
 #include "CPreferencesDialog.h"
 #include "CTextField.h"
+#include "CXStringResources.h"
 
 #include "JXSecondaryRadioGroup.h"
 #include "TPopupMenu.h"
@@ -319,10 +320,12 @@ void CPrefsAlertsMessage::InitCabinetMenu(void)
 	// Delete previous items
 	mApplyToCabinet->RemoveAllItems();
 
-	// Add each cabinet item
+	// Add each cabinet item with appropriate name
+	CMailAccountManager::EFavourite type = CMailAccountManager::eFavouriteStart;
 	for(CFavouriteItemList::const_iterator iter = mCopyPrefs->mFavourites.GetValue().begin();
-		iter != mCopyPrefs->mFavourites.GetValue().end(); iter++)
-	    mApplyToCabinet->AppendItem((*iter).GetName(), kTrue, kFalse);
+		iter != mCopyPrefs->mFavourites.GetValue().end(); iter++, type = static_cast<CMailAccountManager::EFavourite>(type + 1))
+	    mApplyToCabinet->AppendItem((type < CMailAccountManager::eFavouriteOthers) ?
+								rsrc::GetIndexedString("UI::Server::CabinetItems", type) : (*iter).GetName(), kTrue, kFalse);
 
 	// Force to popup
 	mApplyToCabinet->SetUpdateAction(JXMenu::kDisableNone);
