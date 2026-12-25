@@ -84,185 +84,221 @@ void CPrefsSimple::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 85,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,85),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXStaticText* obj2 =
         new JXStaticText("Real Name:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,20, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj2 != NULL );
 
     mRealName =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 120,20, 230,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(20,20));
     assert( mRealName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Email Address:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,45, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(20,100),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
     mEmailAddress =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 120,45, 230,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(45,20));
     assert( mEmailAddress != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("User ID:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,70, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(20,100),JXWidget::ScaleLayoutSpan(70,20));
     assert( obj4 != NULL );
 
     mIMAPuid =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 120,70, 230,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(70,20));
     assert( mIMAPuid != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Email Server:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,95, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(20,100),JXWidget::ScaleLayoutSpan(95,20));
     assert( obj5 != NULL );
 
     mIMAPip =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 120,95, 230,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(95,20));
     assert( mIMAPip != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Server Type:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,120, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(120,20));
     assert( obj6 != NULL );
 
     mServerTypeGroup =
         new JXRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,118, 230,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(118), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(118,24));
     assert( mServerTypeGroup != NULL );
     mServerTypeGroup->SetBorderWidth(0);
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(1, "IMAP", mServerTypeGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,2, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(120,0),JXWidget::ScaleLayoutSpan(118,2), JXWidget::ScaleLayoutSpan(120,60),JXWidget::ScaleLayoutSpan(120,20));
     assert( obj7 != NULL );
 
     JXTextRadioButton* obj8 =
         new JXTextRadioButton(2, "POP3", mServerTypeGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,2, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(120,80),JXWidget::ScaleLayoutSpan(118,2), JXWidget::ScaleLayoutSpan(200,60),JXWidget::ScaleLayoutSpan(120,20));
     assert( obj8 != NULL );
 
     JXTextRadioButton* obj9 =
         new JXTextRadioButton(3, "Local", mServerTypeGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,2, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(120,160),JXWidget::ScaleLayoutSpan(118,2), JXWidget::ScaleLayoutSpan(280,60),JXWidget::ScaleLayoutSpan(120,20));
     assert( obj9 != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("SMTP Server:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,145, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(20,90),JXWidget::ScaleLayoutSpan(145,20));
     assert( obj10 != NULL );
 
     mSMTPip =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 120,145, 230,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(120,230),JXWidget::ScaleLayoutSpan(145,20));
     assert( mSMTPip != NULL );
 
     mCheckMailGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,185, 175,84);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(25,175),JXWidget::ScaleLayoutSpan(185,84));
     assert( mCheckMailGroup != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("Check for New Email:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 30,175, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(30,130),JXWidget::ScaleLayoutSpan(175,20));
     assert( obj11 != NULL );
 
     JXTextRadioButton* obj12 =
         new JXTextRadioButton(1, "Never", mCheckMailGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,10, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(25,10),JXWidget::ScaleLayoutSpan(185,10), JXWidget::ScaleLayoutSpan(35,70),JXWidget::ScaleLayoutSpan(195,20));
     assert( obj12 != NULL );
 
     JXTextRadioButton* obj13 =
         new JXTextRadioButton(2, "Every:", mCheckMailGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,30, 65,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(25,10),JXWidget::ScaleLayoutSpan(185,30), JXWidget::ScaleLayoutSpan(35,65),JXWidget::ScaleLayoutSpan(215,20));
     assert( obj13 != NULL );
 
     mCheckInterval =
         new CInputField<JXIntegerInput>(mCheckMailGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 80,31, 45,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(31), JXWidget::ScaleLayoutSpan(80,45),JXWidget::ScaleLayoutSpan(31,20));
     assert( mCheckInterval != NULL );
 
     JXStaticText* obj14 =
         new JXStaticText("mins.", mCheckMailGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 130,33, 35,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(25,130),JXWidget::ScaleLayoutSpan(185,33), JXWidget::ScaleLayoutSpan(155,35),JXWidget::ScaleLayoutSpan(218,20));
     assert( obj14 != NULL );
 
     mNewMailAlert =
         new JXTextCheckbox("Use Alert", mCheckMailGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,55, 95,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(25,10),JXWidget::ScaleLayoutSpan(185,55), JXWidget::ScaleLayoutSpan(35,95),JXWidget::ScaleLayoutSpan(240,20));
     assert( mNewMailAlert != NULL );
 
     mSaveUser =
         new JXTextCheckbox("Save User ID", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 210,175, 115,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(210,115),JXWidget::ScaleLayoutSpan(175,20));
     assert( mSaveUser != NULL );
 
     mSavePswd =
         new JXTextCheckbox("Save Password", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 210,195, 115,21);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(210,115),JXWidget::ScaleLayoutSpan(195,21));
     assert( mSavePswd != NULL );
 
     mLogonStartup =
         new JXTextCheckbox("Login at Startup", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 210,215, 155,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(215), JXWidget::ScaleLayoutSpan(210,155),JXWidget::ScaleLayoutSpan(215,20));
     assert( mLogonStartup != NULL );
 
     mLeaveOnServer =
         new JXTextCheckbox("Leave Email on Server", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 210,215, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(215), JXWidget::ScaleLayoutSpan(210,160),JXWidget::ScaleLayoutSpan(215,20));
     assert( mLeaveOnServer != NULL );
 
     mDirectorySeparatorTitle =
         new JXStaticText("Hierarchy\nSeparator:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 215,235, 65,35);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(215),JXWidget::ScaleLayout(235), JXWidget::ScaleLayoutSpan(215,65),JXWidget::ScaleLayoutSpan(235,35));
     assert( mDirectorySeparatorTitle != NULL );
 
     mDirectorySeparator =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 290,247, 30,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(247), JXWidget::ScaleLayoutSpan(290,30),JXWidget::ScaleLayoutSpan(247,20));
     assert( mDirectorySeparator != NULL );
 
     JXStaticText* obj15 =
         new JXStaticText("Signature", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 21,307, 60,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(21),JXWidget::ScaleLayout(307), JXWidget::ScaleLayoutSpan(21,60),JXWidget::ScaleLayoutSpan(307,20));
     assert( obj15 != NULL );
 
     mSignatureBtn =
         new JXImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 35,274, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(35),JXWidget::ScaleLayout(274), JXWidget::ScaleLayoutSpan(35,32),JXWidget::ScaleLayoutSpan(274,32));
     assert( mSignatureBtn != NULL );
 
     JXDownRect* obj16 =
         new JXDownRect(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,335, 340,55);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(335), JXWidget::ScaleLayoutSpan(20,340),JXWidget::ScaleLayoutSpan(335,55));
     assert( obj16 != NULL );
 
     mDoCopyTo =
         new JXTextCheckbox("Copy Outgoing Messages", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 35,325, 180,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(35),JXWidget::ScaleLayout(325), JXWidget::ScaleLayoutSpan(35,180),JXWidget::ScaleLayoutSpan(325,20));
     assert( mDoCopyTo != NULL );
 
     JXStaticText* obj17 =
         new JXStaticText("Default:", obj16,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,20, 50,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(335,20), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(355,20));
     assert( obj17 != NULL );
 
     mCopyToMailbox =
         new CTextInputField(obj16,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,20, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,60),JXWidget::ScaleLayoutSpan(335,20), JXWidget::ScaleLayoutSpan(80,230),JXWidget::ScaleLayoutSpan(355,20));
     assert( mCopyToMailbox != NULL );
 
     mCopyToMailboxPopup =
         new CMailboxPopupButton(false, obj16,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,22, 30,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,300),JXWidget::ScaleLayoutSpan(335,22), JXWidget::ScaleLayoutSpan(320,30),JXWidget::ScaleLayoutSpan(357,16));
     assert( mCopyToMailboxPopup != NULL );
 
 // end JXLayout1

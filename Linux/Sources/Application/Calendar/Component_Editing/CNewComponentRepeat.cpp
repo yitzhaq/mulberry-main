@@ -52,26 +52,29 @@ void CNewComponentRepeat::OnCreate()
 
     mRepeats =
         new JXTextCheckbox("Repeats", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(10,20));
     assert( mRepeats != NULL );
 
     CDivider* obj1 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 88,20, 402,2);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(88),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(88,402),JXWidget::ScaleLayoutSpan(20,2));
     assert( obj1 != NULL );
 
     mRepeatsTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 480,140);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(30,140));
     assert( mRepeatsTabs != NULL );
 
 // end JXLayout1
 
-	mRepeatSimpleItems = new CNewComponentRepeatSimple(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 120);
+	mRepeatSimpleItems = new CNewComponentRepeatSimple(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(120));
 	mRepeatsTabs->AppendCard(mRepeatSimpleItems, "Simple");
-	mRepeatAdvancedItems = new CNewComponentRepeatAdvanced(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 120);
+	mRepeatAdvancedItems = new CNewComponentRepeatAdvanced(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(120));
 	mRepeatsTabs->AppendCard(mRepeatAdvancedItems, "Advanced");
-	mRepeatComplexItems = new CNewComponentRepeatComplex(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 120);
+	mRepeatComplexItems = new CNewComponentRepeatComplex(mRepeatsTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(120));
 	mRepeatsTabs->AppendCard(mRepeatComplexItems, "Complex");
 
 	// Listen to some controls
@@ -381,53 +384,63 @@ void CNewComponentRepeatSimple::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Every:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 47,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,47),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     mOccursInterval =
         new CNumberEdit(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 55,5, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(55,70),JXWidget::ScaleLayoutSpan(5,20));
     assert( mOccursInterval != NULL );
 
     mOccursFreq =
         new HPopupMenu("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,5, 110,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(135,110),JXWidget::ScaleLayoutSpan(5,20));
     assert( mOccursFreq != NULL );
 
     mOccursGroup =
         new JXRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 5,30, 80,85);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(30,85));
     assert( mOccursGroup != NULL );
     mOccursGroup->SetBorderWidth(0);
 
     mOccursForEver =
         new JXTextRadioButton(1, "For Ever", mOccursGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,0),JXWidget::ScaleLayoutSpan(30,0), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(30,20));
     assert( mOccursForEver != NULL );
 
     mOccursCount =
         new JXTextRadioButton(2, "For:", mOccursGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,30, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,0),JXWidget::ScaleLayoutSpan(30,30), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(60,20));
     assert( mOccursCount != NULL );
 
     mOccursUntil =
         new JXTextRadioButton(3, "Until:", mOccursGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,60, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,0),JXWidget::ScaleLayoutSpan(30,60), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(90,20));
     assert( mOccursUntil != NULL );
 
     mOccursCounter =
         new CNumberEdit(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,60, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(75,70),JXWidget::ScaleLayoutSpan(60,20));
     assert( mOccursCounter != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("time(s)", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,65, 47,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(150,47),JXWidget::ScaleLayoutSpan(65,20));
     assert( obj2 != NULL );
 
     mOccursDateTimeZone =
         new CDateTimeZoneSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,85, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(75,400),JXWidget::ScaleLayoutSpan(85,30));
     assert( mOccursDateTimeZone != NULL );
 
 // end JXLayout2
@@ -447,17 +460,20 @@ void CNewComponentRepeatAdvanced::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Description:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     mOccursDescription =
         new JXStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,5, 380,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(90,380),JXWidget::ScaleLayoutSpan(5,40));
     assert( mOccursDescription != NULL );
 
     mOccursEdit =
         new JXTextButton("Edit...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 368,56, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(368),JXWidget::ScaleLayout(56), JXWidget::ScaleLayoutSpan(368,80),JXWidget::ScaleLayoutSpan(56,25));
     assert( mOccursEdit != NULL );
     mOccursEdit->SetFontSize(10);
 
@@ -472,12 +488,14 @@ void CNewComponentRepeatComplex::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Description:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     mOccursDescription =
         new JXStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,5, 380,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(90,380),JXWidget::ScaleLayoutSpan(5,40));
     assert( mOccursDescription != NULL );
 
 // end JXLayout4

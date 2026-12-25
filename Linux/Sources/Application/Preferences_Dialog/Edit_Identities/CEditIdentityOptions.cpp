@@ -49,82 +49,98 @@ void CEditIdentityOptions::OnCreate()
 
     mCopyToGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 430,85);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(15,85));
     assert( mCopyToGroup != NULL );
 
     mCopyToActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(5,20));
     assert( mCopyToActive != NULL );
 
     JXTextRadioButton* obj1 =
         new JXTextRadioButton(1, "Copy To:", mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,15), JXWidget::ScaleLayoutSpan(25,80),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(2, "No Copy To", mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,35, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,35), JXWidget::ScaleLayoutSpan(25,95),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(3, "Choose Copy To", mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,55, 125,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,55), JXWidget::ScaleLayoutSpan(25,125),JXWidget::ScaleLayoutSpan(70,20));
     assert( obj3 != NULL );
 
     mCopyTo =
         new CTextInputField(mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,16, 285,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,100),JXWidget::ScaleLayoutSpan(15,16), JXWidget::ScaleLayoutSpan(110,285),JXWidget::ScaleLayoutSpan(31,20));
     assert( mCopyTo != NULL );
 
     mAlsoCopyTo =
         new JXTextCheckbox("Also Copy Original Message", mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,55, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,200),JXWidget::ScaleLayoutSpan(15,55), JXWidget::ScaleLayoutSpan(210,190),JXWidget::ScaleLayoutSpan(70,20));
     assert( mAlsoCopyTo != NULL );
 
     JXDownRect* obj4 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 205,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(120,70));
     assert( obj4 != NULL );
 
     mHeaderActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,110, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(110,20));
     assert( mHeaderActive != NULL );
 
     mHeaderBtn =
         new JXImageButton(obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,15, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,85),JXWidget::ScaleLayoutSpan(120,15), JXWidget::ScaleLayoutSpan(95,32),JXWidget::ScaleLayoutSpan(135,32));
     assert( mHeaderBtn != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("X-Header Lines", obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 54,47, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,54),JXWidget::ScaleLayoutSpan(120,47), JXWidget::ScaleLayoutSpan(64,100),JXWidget::ScaleLayoutSpan(167,20));
     assert( obj5 != NULL );
 
     JXDownRect* obj6 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,120, 205,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(235,205),JXWidget::ScaleLayoutSpan(120,70));
     assert( obj6 != NULL );
 
     mFooterActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,110, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(240,65),JXWidget::ScaleLayoutSpan(110,20));
     assert( mFooterActive != NULL );
 
     mSignatureBtn =
         new JXImageButton(obj6,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,15, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(235,85),JXWidget::ScaleLayoutSpan(120,15), JXWidget::ScaleLayoutSpan(320,32),JXWidget::ScaleLayoutSpan(135,32));
     assert( mSignatureBtn != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Signature", obj6,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 74,47, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(235,74),JXWidget::ScaleLayoutSpan(120,47), JXWidget::ScaleLayoutSpan(309,60),JXWidget::ScaleLayoutSpan(167,20));
     assert( obj7 != NULL );
 
     mCopyToPopup =
         new CMailboxPopupButton(false, mCopyToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 390,18, 30,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,390),JXWidget::ScaleLayoutSpan(15,18), JXWidget::ScaleLayoutSpan(400,30),JXWidget::ScaleLayoutSpan(33,16));
     assert( mCopyToPopup != NULL );
 
 // end JXLayout1

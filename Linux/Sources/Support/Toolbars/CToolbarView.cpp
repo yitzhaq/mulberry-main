@@ -68,10 +68,10 @@ void CToolbarView::OnCreate()
 {
 #if 0
 	// Bottom divider
-    CDivider* sep = new CDivider(this, JXWidget::kHElastic, JXWidget::kFixedBottom, 0, 52, 100, 2);
+    CDivider* sep = new CDivider(this, JXWidget::kHElastic, JXWidget::kFixedBottom, 0, ScaleLayout(52), ScaleLayout(100), ScaleLayoutSpan(52, 2));
 	sep->FitToEnclosure(kTrue, kFalse);
 	JRect rect = GetAperture();
-    sep = new CDivider(this, JXWidget::kFixedRight, JXWidget::kVElastic, GetApertureWidth() - 2, 52, 2, 52);
+    sep = new CDivider(this, JXWidget::kFixedRight, JXWidget::kVElastic, GetApertureWidth() - ScaleLayout(2), ScaleLayout(52), ScaleLayout(2), ScaleLayout(52));
 #endif
 }
 

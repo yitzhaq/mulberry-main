@@ -190,130 +190,150 @@ void CMessageView::OnCreate()
 
     mHeader =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 550,64);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,550),JXWidget::ScaleLayoutSpan(0,64));
     assert( mHeader != NULL );
 
     mCaption1 =
         new CAddressText((JXScrollbarSet*) NULL,mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,3, 255,30);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(3,255),JXWidget::ScaleLayoutSpan(3,30));
     assert( mCaption1 != NULL );
 
     mCaption2 =
         new CAddressText((JXScrollbarSet*) NULL,mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 263,3, 255,30);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(263),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(263,255),JXWidget::ScaleLayoutSpan(3,30));
     assert( mCaption2 != NULL );
 
     mZoomBtn =
         new CToolbarButton("",mHeader,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 525,8, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(525),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(525,20),JXWidget::ScaleLayoutSpan(8,20));
     assert( mZoomBtn != NULL );
 
     mPartsMove =
         new JXFlatRect(mHeader,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 3,33, 544,28);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(33), JXWidget::ScaleLayoutSpan(3,544),JXWidget::ScaleLayoutSpan(33,28));
     assert( mPartsMove != NULL );
 
     mSeparator =
         new CDivider(mPartsMove,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 544,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(3,0),JXWidget::ScaleLayoutSpan(33,0), JXWidget::ScaleLayoutSpan(3,544),JXWidget::ScaleLayoutSpan(33,2));
     assert( mSeparator != NULL );
 
     mPartsTitle =
         new JXStaticText("Parts:", mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,8, 49,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,16),JXWidget::ScaleLayoutSpan(33,8), JXWidget::ScaleLayoutSpan(19,49),JXWidget::ScaleLayoutSpan(41,20));
     assert( mPartsTitle != NULL );
 
     mPartsTwister =
         new CTwister(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 2,8, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,2),JXWidget::ScaleLayoutSpan(33,8), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(41,16));
     assert( mPartsTwister != NULL );
 
     CDivider* obj1 =
         new CDivider(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kVElastic, 145,4, 2,24);
+                    JXWidget::kFixedLeft, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(3,145),JXWidget::ScaleLayoutSpan(33,4), JXWidget::ScaleLayoutSpan(148,2),JXWidget::ScaleLayoutSpan(37,24));
     assert( obj1 != NULL );
 
     CDivider* obj2 =
         new CDivider(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kVElastic, 318,4, 2,24);
+                    JXWidget::kFixedLeft, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(3,318),JXWidget::ScaleLayoutSpan(33,4), JXWidget::ScaleLayoutSpan(321,2),JXWidget::ScaleLayoutSpan(37,24));
     assert( obj2 != NULL );
 
     mPartsField =
         new JXStaticText("", mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 70,8, 48,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,70),JXWidget::ScaleLayoutSpan(33,8), JXWidget::ScaleLayoutSpan(73,48),JXWidget::ScaleLayoutSpan(41,20));
     assert( mPartsField != NULL );
 
     mFlatHierarchyBtn =
         new JXMultiImageCheckbox(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 69,9, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,69),JXWidget::ScaleLayoutSpan(33,9), JXWidget::ScaleLayoutSpan(72,16),JXWidget::ScaleLayoutSpan(42,16));
     assert( mFlatHierarchyBtn != NULL );
 
     mAttachments =
         new JXImageWidget(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 122,9, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,122),JXWidget::ScaleLayoutSpan(33,9), JXWidget::ScaleLayoutSpan(125,16),JXWidget::ScaleLayoutSpan(42,16));
     assert( mAttachments != NULL );
 
     mAlternative =
         new JXImageWidget(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 122,9, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,122),JXWidget::ScaleLayoutSpan(33,9), JXWidget::ScaleLayoutSpan(125,16),JXWidget::ScaleLayoutSpan(42,16));
     assert( mAlternative != NULL );
 
     mHeaderBtn =
         new JXMultiImageCheckbox(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 154,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,154),JXWidget::ScaleLayoutSpan(33,5), JXWidget::ScaleLayoutSpan(157,24),JXWidget::ScaleLayoutSpan(38,22));
     assert( mHeaderBtn != NULL );
 
     mTextFormat =
         new HPopupMenu("",mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 185,6, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,185),JXWidget::ScaleLayoutSpan(33,6), JXWidget::ScaleLayoutSpan(188,130),JXWidget::ScaleLayoutSpan(39,20));
     assert( mTextFormat != NULL );
 
     mFontIncreaseBtn =
         new JXMultiImageButton(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 330,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,330),JXWidget::ScaleLayoutSpan(33,5), JXWidget::ScaleLayoutSpan(333,24),JXWidget::ScaleLayoutSpan(38,22));
     assert( mFontIncreaseBtn != NULL );
 
     mFontDecreaseBtn =
         new JXMultiImageButton(mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 354,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,354),JXWidget::ScaleLayoutSpan(33,5), JXWidget::ScaleLayoutSpan(357,24),JXWidget::ScaleLayoutSpan(38,22));
     assert( mFontDecreaseBtn != NULL );
 
     mFontScaleField =
         new JXStaticText("", mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 380,8, 25,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,380),JXWidget::ScaleLayoutSpan(33,8), JXWidget::ScaleLayoutSpan(383,25),JXWidget::ScaleLayoutSpan(41,20));
     assert( mFontScaleField != NULL );
 
     mQuoteDepthPopup =
         new HPopupMenu("",mPartsMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 412,6, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(3,412),JXWidget::ScaleLayoutSpan(33,6), JXWidget::ScaleLayoutSpan(415,130),JXWidget::ScaleLayoutSpan(39,20));
     assert( mQuoteDepthPopup != NULL );
 
 // end JXLayout1
 
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cPartsCollapsedHeight);
-	heights.InsertElementAtIndex(2, cTextHeight);
-	minHeights.InsertElementAtIndex(1, cPartsCollapsedHeight);
-	minHeights.InsertElementAtIndex(2, 16);
+	heights.InsertElementAtIndex(1, ScaleLayout(cPartsCollapsedHeight));
+	heights.InsertElementAtIndex(2, ScaleLayout(cTextHeight));
+	minHeights.InsertElementAtIndex(1, ScaleLayout(cPartsCollapsedHeight));
+	minHeights.InsertElementAtIndex(2, ScaleLayout(16));
 	
 	mSplitterView = new CSplitterView(heights, 0, minHeights, this,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, GetApertureHeight() - cSplitterTop);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, ScaleLayout(cSplitterTop), ScaleLayout(cWindowWidth), GetApertureHeight() - ScaleLayout(cSplitterTop));
 
 	// Now create sub-views
     mPartsFocus =
-        new CFocusBorder(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, cWindowWidth, cWindowHeight);
+        new CFocusBorder(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, ScaleLayout(cWindowWidth), ScaleLayout(cWindowHeight));
 	
     mPartsScroller =
-        new CTableScrollbarSet(mPartsFocus, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, cWindowWidth - 2 * cFocusBorderInset, cWindowHeight - 2 * cFocusBorderInset);
+        new CTableScrollbarSet(mPartsFocus, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(cWindowWidth) - 2 * ScaleLayout(cFocusBorderInset), ScaleLayout(cWindowHeight) - 2 * ScaleLayout(cFocusBorderInset));
 	mPartsScroller->SetBorderWidth(0);
 
 	mPartsTable = new 
 	  CBodyTable(mPartsScroller, mPartsScroller->GetScrollEnclosure(),
-					JXWidget::kHElastic, JXWidget::kVElastic, 0, cTitleHeight, cWindowWidth, GetApertureHeight() - cSplitterTop);
+					JXWidget::kHElastic, JXWidget::kVElastic, 0, ScaleLayout(cTitleHeight), ScaleLayout(cWindowWidth), GetApertureHeight() - ScaleLayout(cSplitterTop));
 
 	mPartsTitles = new CSimpleTitleTable(mPartsScroller, mPartsScroller->GetScrollEnclosure(),
-														JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cWindowWidth, cTitleHeight);
+														JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(cWindowWidth), ScaleLayout(cTitleHeight));
 	mPartsTable->OnCreate();
 	mPartsTitles->OnCreate();
 
@@ -322,22 +342,22 @@ void CMessageView::OnCreate()
 	mPartsTitles->LoadTitles("UI::Titles::MessageParts", 5);
 			 
     mBottomPane =
-        new JXFlatRect(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, cWindowWidth, cWindowHeight);
+        new JXFlatRect(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, ScaleLayout(cWindowWidth), ScaleLayout(cWindowHeight));
 
     mSecurePane =
-        new JXUpRect(mBottomPane, JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, cWindowWidth, cSecurePaneHeight);
+        new JXUpRect(mBottomPane, JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, ScaleLayout(cWindowWidth), ScaleLayout(cSecurePaneHeight));
 	mSecureInfo = 
-	  new CTextDisplay(static_cast<JXScrollbarSet*>(NULL), mSecurePane, JXWidget::kHElastic, JXWidget::kVElastic, 2, 2, cWindowWidth - 4, cSecurePaneHeight - 4);
+	  new CTextDisplay(static_cast<JXScrollbarSet*>(NULL), mSecurePane, JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(2), ScaleLayout(2), ScaleLayoutSpan(2, cWindowWidth - 4), ScaleLayoutSpan(2, cSecurePaneHeight - 4));
 	mSecureInfo->SetBackgroundColor(GetColormap()->GetDefaultBackColor());
 	mSecureInfo->SetBreakCROnly(kTrue);
 	mSecureInfo->SetBorderWidth(0);
 
     mTextFocus =
-        new CFocusBorder(mBottomPane, JXWidget::kHElastic, JXWidget::kVElastic, 0, cSecurePaneHeight, cWindowWidth, cWindowHeight - cSecurePaneHeight);
+        new CFocusBorder(mBottomPane, JXWidget::kHElastic, JXWidget::kVElastic, 0, ScaleLayout(cSecurePaneHeight), ScaleLayout(cWindowWidth), ScaleLayoutSpan(cSecurePaneHeight, cWindowHeight - cSecurePaneHeight));
 
 	mText = 
 	  new CFormattedTextDisplay(mTextFocus, JXWidget::kHElastic, JXWidget::kVElastic,
-										0, 0, cWindowWidth - 2 * cFocusBorderInset, cWindowHeight - cSecurePaneHeight - 2 * cFocusBorderInset);
+										0, 0, ScaleLayout(cWindowWidth) - 2 * ScaleLayout(cFocusBorderInset), ScaleLayoutSpan(cSecurePaneHeight, cWindowHeight - cSecurePaneHeight) - 2 * ScaleLayout(cFocusBorderInset));
 	mText->SetBorderWidth(0);
 	mText->OnCreate();
 	mText->SetMessageView(this);
@@ -368,8 +388,8 @@ void CMessageView::OnCreate()
 	// Install the splitter items
 	mSplitterView->InstallViews(mPartsFocus, mBottomPane, true);
 	mSplitterView->ShowView(false, true);
-	mSplitterView->SetMinima(54, 64);
-	mSplitterView->SetPixelSplitPos(54);
+	mSplitterView->SetMinima(ScaleLayout(54), ScaleLayout(64));
+	mSplitterView->SetPixelSplitPos(ScaleLayout(54));
 	mSplitterView->SetLockResize(true);
 
 	// Toggle header button
@@ -453,15 +473,15 @@ void CMessageView::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 
 	// Captions occupy half the width each, adjusted for zoom button
 	JCoordinate pwidth = mHeader->GetApertureWidth();
-	JCoordinate cwidth = (pwidth - ((mOwnerWindow == C3PaneWindow::s3PaneWindow) ? 18 : 0) - 10) / 2;
+	JCoordinate cwidth = (pwidth - ((mOwnerWindow == C3PaneWindow::s3PaneWindow) ? ScaleLayout(18) : 0) - ScaleLayout(10)) / 2;
 	
 	JCoordinate cwidth1 = mCaption1->GetFrameWidth();
 	
 	if (cwidth1 != cwidth)
 	{
-		mCaption1->Place(0, 3);
+		mCaption1->Place(0, ScaleLayout(3));
 		mCaption1->AdjustSize(cwidth - cwidth1, 0);
-		mCaption2->Place(cwidth + 5, 3);
+		mCaption2->Place(cwidth + ScaleLayout(5), ScaleLayout(3));
 		mCaption2->AdjustSize(cwidth - cwidth1, 0);
 	}
 }
@@ -1231,7 +1251,7 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 	// Check multi-line state
 	if (mSecureMulti ^ multi_line)
 	{
-		const JCoordinate moveby = 12;
+		const JCoordinate moveby = ScaleLayout(12);
 
 		if (multi_line)
 		{
@@ -1917,7 +1937,7 @@ void CMessageView::ResetState(bool force)
 	// Force twist down if required
 	if (state.GetPartsTwisted())
 		mPartsTwister->SetState(kTrue);
-	mSplitterView->SetPixelSplitPos(state.GetSplitChange());
+	mSplitterView->SetPixelSplitPos(ScaleLayout(state.GetSplitChange()));
 	mFlatHierarchyBtn->SetState(state.GetFlat() ? kFalse : kTrue);
 }
 
@@ -1935,7 +1955,7 @@ void CMessageView::SaveDefaultState()
 
 	// Add info to prefs
 	CMessageWindowState state(NULL, &bounds, eWindowStateNormal,
-								mSplitterView->GetPixelSplitPos(), mPartsTwister->IsChecked(), false, mPartsTable->GetFlat(), false);
+								UnscaleLayout(mSplitterView->GetPixelSplitPos()), mPartsTwister->IsChecked(), false, mPartsTable->GetFlat(), false);
 
 	if (mOwnerWindow == C3PaneWindow::s3PaneWindow)
 	{

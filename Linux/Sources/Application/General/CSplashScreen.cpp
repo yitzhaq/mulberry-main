@@ -55,30 +55,34 @@ void CSplashScreen::OnCreate()
     //JXWindow* window = new JXWindow(this, 435,205, "", kFalse, NULL, kTrue);
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 435,205, "", kFalse, NULL, kTrue);
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(435),JXWindow::ScaleLayout(205), "", kFalse, NULL, kTrue);
     assert( window != NULL );
     SetWindow(window);
 
     mSplash =
         new HBackgroundImage(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 435,205);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,435),JXWidget::ScaleLayoutSpan(0,205));
     assert( mSplash != NULL );
 
     CStaticText* obj1 =
         new CStaticText("Version", mSplash,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 330,184, 46,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayout(184), JXWidget::ScaleLayoutSpan(330,46),JXWidget::ScaleLayoutSpan(184,17));
     assert( obj1 != NULL );
     obj1->SetFontSize(10);
 
     mVersion =
         new CStaticText("v2.0", mSplash,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 376,184, 54,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(376),JXWidget::ScaleLayout(184), JXWidget::ScaleLayoutSpan(376,54),JXWidget::ScaleLayoutSpan(184,17));
     assert( mVersion != NULL );
     mVersion->SetFontSize(10);
 
     CStaticText* obj2 =
         new CStaticText("\xC2\xA9 Cyrus Daboo 2006-2014, Contributors 2011-2026", mSplash,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,184, 315,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(184), JXWidget::ScaleLayoutSpan(5,315),JXWidget::ScaleLayoutSpan(184,17));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
 

@@ -36,87 +36,104 @@ void CPrefsLetterOptions::OnCreate()
 
     mAutoInsertSignature =
         new JXTextCheckbox("Insert Signature Automatically", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,195),JXWidget::ScaleLayoutSpan(0,20));
     assert( mAutoInsertSignature != NULL );
 
     mSigEmptyLine =
         new JXTextCheckbox("Add Blank Line before Signature", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,210),JXWidget::ScaleLayoutSpan(20,20));
     assert( mSigEmptyLine != NULL );
 
     mSigDashes =
         new JXTextCheckbox("Add '--' before Signature", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,210),JXWidget::ScaleLayoutSpan(40,20));
     assert( mSigDashes != NULL );
 
     mReplyNoSignature =
         new JXTextCheckbox("Remove Signatures from Reply Quotation", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(60,20));
     assert( mReplyNoSignature != NULL );
 
     mNoSubjectWarn =
         new JXTextCheckbox("Warn if no Subject when Sending", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,80, 215,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(10,215),JXWidget::ScaleLayoutSpan(80,20));
     assert( mNoSubjectWarn != NULL );
 
     mWarnReplySubject =
         new JXTextCheckbox("Warn when Reply Subject is Changed", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,100, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(100,20));
     assert( mWarnReplySubject != NULL );
 
     mDisplayIdentityFrom =
         new JXTextCheckbox("Display From Address in Identity Popup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(120,20));
     assert( mDisplayIdentityFrom != NULL );
 
     mShowCc =
         new JXTextCheckbox("Always Show Cc Field", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,140, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(10,185),JXWidget::ScaleLayoutSpan(140,20));
     assert( mShowCc != NULL );
 
     mShowBcc =
         new JXTextCheckbox("Always Show Bcc Field", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,160, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(10,185),JXWidget::ScaleLayoutSpan(160,20));
     assert( mShowBcc != NULL );
 
     mDisplayAttachments =
         new JXTextCheckbox("Only Show Attachments in Parts List", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,180, 245,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(10,245),JXWidget::ScaleLayoutSpan(180,20));
     assert( mDisplayAttachments != NULL );
 
     mAppendDraft =
         new JXTextCheckbox("Append as Draft", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,200, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(200), JXWidget::ScaleLayoutSpan(10,120),JXWidget::ScaleLayoutSpan(200,20));
     assert( mAppendDraft != NULL );
 
     mINBOXAppend =
         new JXTextCheckbox("Copy INBOX Messages being Replied to", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,220, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(220,20));
     assert( mINBOXAppend != NULL );
 
     mSmartURLPaste =
         new JXTextCheckbox("Add URL Delimiters when Pasting Text", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,240, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(240), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(240,20));
     assert( mSmartURLPaste != NULL );
 
     mComposeWrap =
         new JXTextCheckbox("Wrap Text while Composing", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,260, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(260,20));
     assert( mComposeWrap != NULL );
 
     mDeleteOriginalDraft =
         new JXTextCheckbox("Delete Original Draft", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,280, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(10,145),JXWidget::ScaleLayoutSpan(280,20));
     assert( mDeleteOriginalDraft != NULL );
 
     mTemplateDrafts =
         new JXTextCheckbox("Don't Delete Important Drafts", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,300, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(300), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(300,20));
     assert( mTemplateDrafts != NULL );
 
     mAlwaysUnicode =
         new JXTextCheckbox("Always use Unicode Character Set for non-ASCII Text", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,320, 340,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(320), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(320,20));
     assert( mAlwaysUnicode != NULL );
 
 // end JXLayout1

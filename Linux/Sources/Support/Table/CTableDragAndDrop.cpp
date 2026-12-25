@@ -120,8 +120,8 @@ void CTableDragAndDrop::HandleMouseDrag(const JPoint& pt,
 {
 	if (buttonStates.left() && 
 			mAllowDrag && 
-			(JLAbs(pt.x - startPoint.x) > kDebounceWidth ||
-			 JLAbs(pt.y - startPoint.y) > kDebounceWidth) &&
+			(JLAbs(pt.x - startPoint.x) > ScaleLayout(kDebounceWidth) ||
+			 JLAbs(pt.y - startPoint.y) > ScaleLayout(kDebounceWidth)) &&
 			IsSelectionValid()) {
 		DoDrag(pt, buttonStates, modifiers);
 	}
@@ -307,7 +307,7 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 							JRect rowRect;
 							GetLocalCellRect(dropCell, rowRect);
 							
-							if ((pt.y < rowRect.top + 2) || (pt.y > rowRect.bottom - 2))
+							if ((pt.y < rowRect.top + ScaleLayout(2)) || (pt.y > rowRect.bottom - ScaleLayout(2)))
 								dropCell.row = 0;
 						}
 
@@ -405,7 +405,7 @@ void CTableDragAndDrop::HandleDNDHere(const JPoint& pt, const JXWidget* source)
 			JRect rowRect;
 			GetLocalCellRect(hitCell, rowRect);
 			
-			if ((pt.y < rowRect.top + 2) || (pt.y > rowRect.bottom - 2))
+			if ((pt.y < rowRect.top + ScaleLayout(2)) || (pt.y > rowRect.bottom - ScaleLayout(2)))
 				hitCell.SetCell(0, 0);
 			else
 				hilite = true;
@@ -453,14 +453,14 @@ void CTableDragAndDrop::HandleDNDHere(const JPoint& pt, const JXWidget* source)
 		int	vScroll = 0;
 		JRect frame = GetFrameLocal();
 
-		if (pt.y < frame.top + cTableDragAutoScroll)
+		if (pt.y < frame.top + ScaleLayout(cTableDragAutoScroll))
 			vScroll = -GetRowHeight(1);
-		else if (pt.y > frame.bottom - cTableDragAutoScroll)
+		else if (pt.y > frame.bottom - ScaleLayout(cTableDragAutoScroll))
 			vScroll = GetRowHeight(1);
-		else if (pt.x < frame.left + cTableDragAutoScroll)
-			hScroll = -16;
-		else if (pt.x > frame.right - cTableDragAutoScroll)
-			hScroll = 16;
+		else if (pt.x < frame.left + ScaleLayout(cTableDragAutoScroll))
+			hScroll = -ScaleLayout(16);
+		else if (pt.x > frame.right - ScaleLayout(cTableDragAutoScroll))
+			hScroll = ScaleLayout(16);
 
 		Scroll(-hScroll, -vScroll);
 	}

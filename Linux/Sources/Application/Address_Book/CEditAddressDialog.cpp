@@ -64,134 +64,159 @@ void CEditAddressDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 545,315, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(545),JXWindow::ScaleLayout(315), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 545,315);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,545),JXWidget::ScaleLayoutSpan(0,315));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Full Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,12, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj2 != NULL );
 
     mFullName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(10,20));
     assert( mFullName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Nick-Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,37, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj3 != NULL );
 
     mNickName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,35, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(35,20));
     assert( mNickName != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Email:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,62, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj4 != NULL );
 
     mEmail =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,60, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(60,20));
     assert( mEmail != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Calendar:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,87, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj5 != NULL );
 
     mCalendar =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,85, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(85,20));
     assert( mCalendar != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Company:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,112, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj6 != NULL );
 
     mCompany =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,110, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(110,20));
     assert( mCompany != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Phone Work:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 295,12, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(295,85),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj7 != NULL );
 
     mPhoneWork =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 380,10, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(380,150),JXWidget::ScaleLayoutSpan(10,20));
     assert( mPhoneWork != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Phone Home:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 295,35, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(295,85),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj8 != NULL );
 
     mPhoneHome =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 380,35, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(380,150),JXWidget::ScaleLayoutSpan(35,20));
     assert( mPhoneHome != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Fax:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 295,62, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(295,85),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj9 != NULL );
 
     mFax =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 380,60, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(380,150),JXWidget::ScaleLayoutSpan(60,20));
     assert( mFax != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Address:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,137, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(137), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(137,20));
     assert( obj10 != NULL );
 
     mAddress =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,135, 260,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(85,260),JXWidget::ScaleLayoutSpan(135,50));
     assert( mAddress != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("URLs:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,192, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(192), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(192,20));
     assert( obj11 != NULL );
 
     mURL =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,190, 260,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(85,260),JXWidget::ScaleLayoutSpan(190,50));
     assert( mURL != NULL );
 
     JXStaticText* obj12 =
         new JXStaticText("Notes:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,247, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(247), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(247,20));
     assert( obj12 != NULL );
 
     mNotes =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,245, 260,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(245), JXWidget::ScaleLayoutSpan(85,260),JXWidget::ScaleLayoutSpan(245,50));
     assert( mNotes != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 365,280, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(365),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(365,70),JXWidget::ScaleLayoutSpan(280,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 455,280, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(455),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(455,70),JXWidget::ScaleLayoutSpan(280,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

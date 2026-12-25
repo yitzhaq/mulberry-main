@@ -56,85 +56,100 @@ void CSynchroniseDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 280,255, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(280),JXWindow::ScaleLayout(255), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 280,255);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,280),JXWidget::ScaleLayoutSpan(0,255));
     assert( obj1 != NULL );
 
     JXTextButton* okBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,220, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(190,70),JXWidget::ScaleLayoutSpan(220,25));
     assert( okBtn != NULL );
     okBtn->SetShortcuts("^M");
 
     JXTextButton* cancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,220, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(100,70),JXWidget::ScaleLayoutSpan(220,25));
     assert( cancelBtn != NULL );
     cancelBtn->SetShortcuts("^[");
 
     mMailboxGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 260,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,260),JXWidget::ScaleLayoutSpan(20,80));
     assert( mMailboxGroup != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Mailbox:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 60,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(eAll, "All Messages", mMailboxGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 110,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,10), JXWidget::ScaleLayoutSpan(15,110),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(eNew, "New Messages", mMailboxGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,30), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj4 != NULL );
 
     mSelected =
         new JXTextRadioButton(eSelected, "Selected Messages", mMailboxGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,50), JXWidget::ScaleLayoutSpan(15,145),JXWidget::ScaleLayoutSpan(70,20));
     assert( mSelected != NULL );
 
     mMessageGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,125, 260,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(10,260),JXWidget::ScaleLayoutSpan(125,80));
     assert( mMessageGroup != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Messages:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,115, 70,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(15,70),JXWidget::ScaleLayoutSpan(115,15));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(eFull, "Entire Message", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(125,10), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(135,20));
     assert( obj6 != NULL );
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(eBelow, "Entire Message Below:", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(125,30), JXWidget::ScaleLayoutSpan(15,160),JXWidget::ScaleLayoutSpan(155,20));
     assert( obj7 != NULL );
 
     mSize =
         new CInputField<JXIntegerInput>(mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,28, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(28), JXWidget::ScaleLayoutSpan(170,60),JXWidget::ScaleLayoutSpan(28,20));
     assert( mSize != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("KB", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 230,30, 25,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,230),JXWidget::ScaleLayoutSpan(125,30), JXWidget::ScaleLayoutSpan(240,25),JXWidget::ScaleLayoutSpan(155,20));
     assert( obj8 != NULL );
 
     JXTextRadioButton* obj9 =
         new JXTextRadioButton(ePartial, "First Displayable Part Only", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(125,50), JXWidget::ScaleLayoutSpan(15,180),JXWidget::ScaleLayoutSpan(175,20));
     assert( obj9 != NULL );
 
 // end JXLayout

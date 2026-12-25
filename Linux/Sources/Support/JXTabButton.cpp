@@ -73,7 +73,7 @@ void JXTabButton::SetIcon(JIndex icon)
 	if (icon)
 	{
 		if (!mUseIcon)
-			AdjustSize(cIconOffset, 0);
+			AdjustSize(ScaleLayout(cIconOffset), 0);
 		mUseIcon = true;
 		if (mIconID != icon)
 		{
@@ -89,7 +89,7 @@ void JXTabButton::SetIcon(JIndex icon)
 	else
 	{
 		if (mUseIcon)
-			AdjustSize(-cIconOffset, 0);
+			AdjustSize(-ScaleLayout(cIconOffset), 0);
 		mUseIcon = false;
 	}
 }
@@ -133,9 +133,9 @@ JXTabButton::Draw
 	if (mUseIcon && mIcon)
 	{
 		p.JPainter::Image(*mIcon, mIcon->GetBounds(),
-					actual_rect.left + 6,
+					actual_rect.left + ScaleLayout(6),
 					actual_rect.top + (actual_rect.height() - mIcon->GetBounds().height())/2 - 1);
-		actual_rect.left += mIcon->GetBounds().width() + 6;
+		actual_rect.left += mIcon->GetBounds().width() + ScaleLayout(6);
 	}
 
 	// Draw text

@@ -70,7 +70,7 @@ CDayWeekTable::CDayWeekTable(JXScrollbarSet* scrollbarSet,
 	mStartHour = 0;
 	mEndHour = 24;
 
-	mTableGeometry = new LTableMultiGeometry(this, 128, 24);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(128), ScaleLayout(24));
 	
 	// Single selector
 	mTableSelector = new CTableSingleColumnSelector(this);
@@ -98,13 +98,13 @@ CDayWeekTable::OnCreate()
 	InsertCols(2, 1, NULL);
 	InsertRows(cNumberRows, 1, NULL);
 
-	SetRowHeight(cRowHeight, cAllDayRow, cAllDayRow);
-	SetRowHeight(cRowHeight / (mScaleRows == 0 ? 1 : mScaleRows), cFirstTimedRow, mRows);
+	SetRowHeight(ScaleLayout(cRowHeight), cAllDayRow, cAllDayRow);
+	SetRowHeight(ScaleLayout(cRowHeight) / (mScaleRows == 0 ? 1 : mScaleRows), cFirstTimedRow, mRows);
 
-	SetColWidth(cTimeColumnWidth, 1, 1);
-	SetColWidth(cDayColumnWidth, 2, 2);
+	SetColWidth(ScaleLayout(cTimeColumnWidth), 1, 1);
+	SetColWidth(ScaleLayout(cDayColumnWidth), 2, 2);
 
-	itsScrollbarSet->GetHScrollbar()->SetStepSize(cDayColumnWidth);
+	itsScrollbarSet->GetHScrollbar()->SetStepSize(ScaleLayout(cDayColumnWidth));
 	itsScrollbarSet->GetVScrollbar()->SetStepSize(GetRowHeight(cFirstTimedRow));
 	
 	CreateContextMenu(CMainMenu::eContextCalendarEventTable);
@@ -264,7 +264,7 @@ void CDayWeekTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 
 	// Top-side always (lighter line above half-hour row)
 	// No lighter line if row height <= 18
-	if ((GetRowHeight(cFirstTimedRow) > 18) || (inCell.row % 2 != 1))
+	if ((GetRowHeight(cFirstTimedRow) > ScaleLayout(18)) || (inCell.row % 2 != 1))
 	{
 		JColorIndex old_cindex = pDC->GetPenColor();
 		GetColormap()->JColormap::AllocateStaticColor((inCell.row % 2 == 1) && (inCell.row != 1) ? CCalendarUtils::GetRGBColor(0.75, 0.75, 0.75) : CCalendarUtils::GetRGBColor(0.5, 0.5, 0.5), &cindex);
@@ -274,7 +274,7 @@ void CDayWeekTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 	}
 
 	// Bottom-side always
-	if ((GetRowHeight(cFirstTimedRow) > 18) || (inCell.row % 2 != 0))
+	if ((GetRowHeight(cFirstTimedRow) > ScaleLayout(18)) || (inCell.row % 2 != 0))
 	{
 		JColorIndex old_cindex = pDC->GetPenColor();
 		GetColormap()->JColormap::AllocateStaticColor(CCalendarUtils::GetRGBColor(0.5, 0.5, 0.5), &cindex);
@@ -318,11 +318,11 @@ void CDayWeekTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 				txt += rsrc::GetString("CDayWeekTable::00");
 			}
 
-			adjustedRect.bottom = adjustedRect.top + 14;
+			adjustedRect.bottom = adjustedRect.top + ScaleLayout(14);
 			draw_txt = true;
 
 			// Determine appropriate font size
-			pDC->SetFontSize(adjustedRect.height() / 2);
+			pDC->SetFontSize(UnscaleLayout(adjustedRect.height()) / 2);
 
 		}
 		
@@ -354,14 +354,15 @@ void CDayWeekTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 		if ((inCell.col == 1) || IsTodayColumn(inCell))
 		{
 			// Draw arrows at left/right side
+			const JCoordinate arrow_size = ScaleLayout(2);
+			for(JCoordinate i = 0; i < arrow_size; i++)
+			{
+				// Left arrow
+				pDC->Line(inLocalRect.left + i, local_pt.y - (arrow_size - i), inLocalRect.left + i, local_pt.y + (arrow_size - i));
 
-			// Left arrow
-			pDC->Line(inLocalRect.left, local_pt.y - 2, inLocalRect.left, local_pt.y + 2);
-			pDC->Line(inLocalRect.left + 1, local_pt.y - 1, inLocalRect.left + 1, local_pt.y + 1);
-
-			// Right arrow
-			pDC->Line(inLocalRect.right - 1, local_pt.y - 2, inLocalRect.right - 1, local_pt.y + 2);
-			pDC->Line(inLocalRect.right - 2, local_pt.y - 1, inLocalRect.right - 2, local_pt.y + 1);
+				// Right arrow
+				pDC->Line(inLocalRect.right - 1 - i, local_pt.y - (arrow_size - i), inLocalRect.right - 1 - i, local_pt.y + (arrow_size - i));
+			}
 		}
 		
 		// Draw solid line for today column or time column
@@ -404,7 +405,7 @@ void CDayWeekTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	JRect my_frame = GetFrameGlobal();
 
 	// Determine new column sizes
-	SInt32 col_size = std::max((SInt32) ((my_frame.width() - cTimeColumnWidth) / (mCols - 1)), 64L);
+	SInt32 col_size = std::max((SInt32) ((my_frame.width() - ScaleLayout(cTimeColumnWidth)) / (mCols - 1)), ScaleLayout(64));
 	
 	SetColWidth(col_size, 2, mCols);
 
@@ -434,7 +435,7 @@ void CDayWeekTable::RescaleHeight()
 	{
 		JRect my_frame = GetFrameGlobal();
 	
-		SInt32 row_size = std::max((SInt32) ((my_frame.height() - GetRowHeight(cAllDayRow)) / (mRows - 1)), 8L);
+		SInt32 row_size = std::max((SInt32) ((my_frame.height() - GetRowHeight(cAllDayRow)) / (mRows - 1)), ScaleLayout(8));
 		SetRowHeight(row_size, cFirstTimedRow, mRows);
 	}
 }
@@ -461,7 +462,7 @@ void CDayWeekTable::ScaleRows(uint32_t scale)
 	{
 		mScaleRows = scale;
 		if (mScaleRows > 0)
-			SetRowHeight(cRowHeight / mScaleRows, cFirstTimedRow, mRows);
+			SetRowHeight(ScaleLayout(cRowHeight) / mScaleRows, cFirstTimedRow, mRows);
 		else
 		{
 			RescaleHeight();
@@ -565,8 +566,8 @@ void CDayWeekTable::AddAllDayEvent(iCal::CICalendarComponentExpandedShared& veve
 
 		start_cellFrame.right = end_cellFrame.right;
 
-		start_cellFrame.top += cEventOffset * slot + cEventMargin;
-		start_cellFrame.bottom = start_cellFrame.top +cEventOffset;
+		start_cellFrame.top += ScaleLayout(cEventOffset) * slot + ScaleLayout(cEventMargin);
+		start_cellFrame.bottom = start_cellFrame.top +ScaleLayout(cEventOffset);
 
 		// Create new month event
 		CDayEvent* event = CDayEvent::Create(this, start_cellFrame);
@@ -672,8 +673,8 @@ void CDayWeekTable::PositionAllDayEvent(CDayEvent* event, const STableCell& cell
 
 	JRect cellFrame;
 	GetLocalCellRectAlways(cell, cellFrame);
-	cellFrame.top += cEventOffset * offset + cEventMargin;
-	cellFrame.bottom = cellFrame.top + cEventOffset;
+	cellFrame.top += ScaleLayout(cEventOffset) * offset + ScaleLayout(cEventMargin);
+	cellFrame.bottom = cellFrame.top + ScaleLayout(cEventOffset);
 	cellFrame.right = cellFrame.left + cellFrame.width() * event->GetColumnSpan();
 	
 	event->Place(cellFrame.left, cellFrame.top);

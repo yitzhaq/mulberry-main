@@ -52,53 +52,63 @@ void CEditIdentityAddress::OnCreate()
 
     mActiveGroup =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 430,175);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(15,175));
     assert( mActiveGroup != NULL );
 
     mActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(5,20));
     assert( mActive != NULL );
 
     mSingleGroup =
         new JXRadioGroup(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,30, 160,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,30), JXWidget::ScaleLayoutSpan(30,160),JXWidget::ScaleLayoutSpan(45,40));
     assert( mSingleGroup != NULL );
     mSingleGroup->SetBorderWidth(0);
 
     mSingleBtn =
         new JXTextRadioButton(1, "Single Address", mSingleGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(30,0),JXWidget::ScaleLayoutSpan(45,0), JXWidget::ScaleLayoutSpan(30,115),JXWidget::ScaleLayoutSpan(45,20));
     assert( mSingleBtn != NULL );
 
     mMultipleBtn =
         new JXTextRadioButton(2, "Multiple Addresses", mSingleGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,20, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(30,0),JXWidget::ScaleLayoutSpan(45,20), JXWidget::ScaleLayoutSpan(30,140),JXWidget::ScaleLayoutSpan(65,20));
     assert( mMultipleBtn != NULL );
 
     mNameTitle =
         new JXStaticText("Name:", mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,82, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,82), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(97,20));
     assert( mNameTitle != NULL );
 
     mName =
         new CTextInputField(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,80, 300,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,80), JXWidget::ScaleLayoutSpan(90,300),JXWidget::ScaleLayoutSpan(95,20));
     assert( mName != NULL );
 
     mEmailTitle =
         new JXStaticText("Email:", mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,107, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,107), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(122,20));
     assert( mEmailTitle != NULL );
 
     mEmail =
         new CTextInputField(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,105, 300,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,105), JXWidget::ScaleLayoutSpan(90,300),JXWidget::ScaleLayoutSpan(120,20));
     assert( mEmail != NULL );
 
     mText =
         new CTextInputDisplay(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,80, 295,65);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,80), JXWidget::ScaleLayoutSpan(90,295),JXWidget::ScaleLayoutSpan(95,65));
     assert( mText != NULL );
 
 // end JXLayout1
@@ -109,53 +119,63 @@ void CEditIdentityAddress::OnCreate()
 
     mActiveGroup =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 410,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,410),JXWidget::ScaleLayoutSpan(15,130));
     assert( mActiveGroup != NULL );
 
     mActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(5,20));
     assert( mActive != NULL );
 
     mSingleGroup =
         new JXRadioGroup(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,10, 160,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,10), JXWidget::ScaleLayoutSpan(30,160),JXWidget::ScaleLayoutSpan(25,40));
     assert( mSingleGroup != NULL );
     mSingleGroup->SetBorderWidth(0);
 
     mSingleBtn =
         new JXTextRadioButton(1, "Single Address", mSingleGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(30,0),JXWidget::ScaleLayoutSpan(25,0), JXWidget::ScaleLayoutSpan(30,115),JXWidget::ScaleLayoutSpan(25,20));
     assert( mSingleBtn != NULL );
 
     mMultipleBtn =
         new JXTextRadioButton(2, "Multiple Addresses", mSingleGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,20, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(30,0),JXWidget::ScaleLayoutSpan(25,20), JXWidget::ScaleLayoutSpan(30,140),JXWidget::ScaleLayoutSpan(45,20));
     assert( mMultipleBtn != NULL );
 
     mNameTitle =
         new JXStaticText("Name:", mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,57, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,57), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(72,20));
     assert( mNameTitle != NULL );
 
     mName =
         new CTextInputField(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,55, 300,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,55), JXWidget::ScaleLayoutSpan(90,300),JXWidget::ScaleLayoutSpan(70,20));
     assert( mName != NULL );
 
     mEmailTitle =
         new JXStaticText("Email:", mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,82, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,82), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(97,20));
     assert( mEmailTitle != NULL );
 
     mEmail =
         new CTextInputField(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,80, 300,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,80), JXWidget::ScaleLayoutSpan(90,300),JXWidget::ScaleLayoutSpan(95,20));
     assert( mEmail != NULL );
 
     mText =
         new CTextInputDisplay(mActiveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,55, 295,65);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,55), JXWidget::ScaleLayoutSpan(90,295),JXWidget::ScaleLayoutSpan(70,65));
     assert( mText != NULL );
 
 // end JXLayout2

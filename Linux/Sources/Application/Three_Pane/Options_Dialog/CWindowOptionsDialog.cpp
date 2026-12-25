@@ -57,30 +57,34 @@ void CWindowOptionsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 620,440, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(620),JXWindow::ScaleLayout(440), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 620,440);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,620),JXWidget::ScaleLayoutSpan(0,440));
     assert( obj1 != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 530,405, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(530),JXWidget::ScaleLayout(405), JXWidget::ScaleLayoutSpan(530,70),JXWidget::ScaleLayoutSpan(405,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 440,405, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(440),JXWidget::ScaleLayout(405), JXWidget::ScaleLayoutSpan(440,70),JXWidget::ScaleLayoutSpan(405,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mTabs =
         new CTabController(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 600,385);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,600),JXWidget::ScaleLayoutSpan(10,385));
     assert( mTabs != NULL );
 
 // end JXLayout
@@ -88,13 +92,13 @@ void CWindowOptionsDialog::OnCreate()
 	window->SetTitle("Window Options");
 	SetButtons(mOKBtn, mCancelBtn);
 
-	mMessage = new CMessagePaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 600, 370);
+	mMessage = new CMessagePaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(600), JXWidget::ScaleLayout(370));
 	mTabs->AppendCard(mMessage, "Email");
 
-	mAddress = new CAddressPaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 600, 370);
+	mAddress = new CAddressPaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(600), JXWidget::ScaleLayout(370));
 	mTabs->AppendCard(mAddress, "Contacts");
 
-	mCalendar = new CCalendarPaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 600, 370);
+	mCalendar = new CCalendarPaneOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(600), JXWidget::ScaleLayout(370));
 	// Don't do if admin locks it out
 	if (!CAdminLock::sAdminLock.mPreventCalendars)
 		mTabs->AppendCard(mCalendar, "Calendars");

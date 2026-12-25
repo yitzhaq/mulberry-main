@@ -38,17 +38,20 @@ void CCalendarPaneOptions::OnCreate()
 
     mListPreview1 =
         new CUserActionOptions(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,40, 200,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(0,200),JXWidget::ScaleLayoutSpan(40,120));
     assert( mListPreview1 != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 200,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,200),JXWidget::ScaleLayoutSpan(0,25));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Calendar Store Pane", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 158,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,158),JXWidget::ScaleLayoutSpan(5,15));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -56,7 +59,8 @@ void CCalendarPaneOptions::OnCreate()
 
     JXStaticText* obj3 =
         new JXStaticText("To Preview Calendars", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 155,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(5,155),JXWidget::ScaleLayoutSpan(25,15));
     assert( obj3 != NULL );
     obj3->SetFontSize(10);
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -64,17 +68,20 @@ void CCalendarPaneOptions::OnCreate()
 
     CDivider* obj4 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,30, 35,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(160,35),JXWidget::ScaleLayoutSpan(30,2));
     assert( obj4 != NULL );
 
     mListFullView1 =
         new CUserActionOptions(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,180, 200,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(0,200),JXWidget::ScaleLayoutSpan(180,120));
     assert( mListFullView1 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("To Open a Calendar", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,165, 145,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(5,145),JXWidget::ScaleLayoutSpan(165,15));
     assert( obj5 != NULL );
     obj5->SetFontSize(10);
     const JFontStyle obj5_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -82,22 +89,26 @@ void CCalendarPaneOptions::OnCreate()
 
     CDivider* obj6 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,170, 45,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(150,45),JXWidget::ScaleLayoutSpan(170,2));
     assert( obj6 != NULL );
 
     mItemsPreview1 =
         new CUserActionOptions(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,40, 200,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(200,200),JXWidget::ScaleLayoutSpan(40,120));
     assert( mItemsPreview1 != NULL );
 
     JXUpRect* obj7 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,0, 200,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(200,200),JXWidget::ScaleLayoutSpan(0,25));
     assert( obj7 != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Calendar Pane", obj7,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 148,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(200,5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(205,148),JXWidget::ScaleLayoutSpan(5,15));
     assert( obj8 != NULL );
     obj8->SetFontSize(10);
     const JFontStyle obj8_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -105,7 +116,8 @@ void CCalendarPaneOptions::OnCreate()
 
     JXStaticText* obj9 =
         new JXStaticText("To Preview an Item", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 205,25, 125,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(205),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(205,125),JXWidget::ScaleLayoutSpan(25,15));
     assert( obj9 != NULL );
     obj9->SetFontSize(10);
     const JFontStyle obj9_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -113,17 +125,20 @@ void CCalendarPaneOptions::OnCreate()
 
     CDivider* obj10 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 330,30, 65,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(330,65),JXWidget::ScaleLayoutSpan(30,2));
     assert( obj10 != NULL );
 
     mItemsFullView1 =
         new CUserActionOptions(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,180, 200,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(200,200),JXWidget::ScaleLayoutSpan(180,120));
     assert( mItemsFullView1 != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("To Open an Item", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 205,165, 125,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(205),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(205,125),JXWidget::ScaleLayoutSpan(165,15));
     assert( obj11 != NULL );
     obj11->SetFontSize(10);
     const JFontStyle obj11_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -131,17 +146,20 @@ void CCalendarPaneOptions::OnCreate()
 
     CDivider* obj12 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 330,170, 65,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(330,65),JXWidget::ScaleLayoutSpan(170,2));
     assert( obj12 != NULL );
 
     JXUpRect* obj13 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,0, 200,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(400,200),JXWidget::ScaleLayoutSpan(0,25));
     assert( obj13 != NULL );
 
     JXStaticText* obj14 =
         new JXStaticText("Event Preview", obj13,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 148,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(400,5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(405,148),JXWidget::ScaleLayoutSpan(5,15));
     assert( obj14 != NULL );
     obj14->SetFontSize(10);
     const JFontStyle obj14_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -149,7 +167,8 @@ void CCalendarPaneOptions::OnCreate()
 
     JXStaticText* obj15 =
         new JXStaticText("Preview Options", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 405,25, 110,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(405),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(405,110),JXWidget::ScaleLayoutSpan(25,15));
     assert( obj15 != NULL );
     obj15->SetFontSize(10);
     const JFontStyle obj15_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -157,17 +176,20 @@ void CCalendarPaneOptions::OnCreate()
 
     CDivider* obj16 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 515,30, 80,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(515),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(515,80),JXWidget::ScaleLayoutSpan(30,2));
     assert( obj16 != NULL );
 
     CDivider* obj17 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,30, 2,335);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(200,2),JXWidget::ScaleLayoutSpan(30,335));
     assert( obj17 != NULL );
 
     CDivider* obj18 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,30, 2,335);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(400,2),JXWidget::ScaleLayoutSpan(30,335));
     assert( obj18 != NULL );
 
 // end JXLayout1

@@ -97,17 +97,20 @@ void CServerView::OnCreate()
 
     CFocusBorder* focus_border =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,200));
     assert( focus_border != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(focus_border,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 494,194);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,494),JXWidget::ScaleLayoutSpan(0,194));
     assert( sbs != NULL );
 
     mFlatHierarchyBtn =
         new JXMultiImageCheckbox(sbs,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 478,0, 16,16);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(478),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(478,16),JXWidget::ScaleLayoutSpan(0,16));
     assert( mFlatHierarchyBtn != NULL );
 
 // end JXLayout1
@@ -128,9 +131,9 @@ void CServerView::OnCreate()
 
 	// Create table and it's titles inside scrollbar set
 	mTitles = new CServerTitleTable(sbs, sbs->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 105, cTitleHeight);
+										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 	mTable = new CServerTable(sbs,sbs->GetScrollEnclosure(),
-								JXWidget::kHElastic, JXWidget::kVElastic, 0, cTitleHeight, 105, 100);
+								JXWidget::kHElastic, JXWidget::kVElastic, 0, ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	mTable->OnCreate();
 	mTitles->OnCreate();
 
@@ -166,7 +169,7 @@ void CServerView::MakeToolbars(CToolbarView* parent)
 	else
 	{
 		// Create a suitable toolbar
-		CServerToolbar* tb = new CServerToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+		CServerToolbar* tb = new CServerToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 		tb->OnCreate();
 		
 		// Toolbar must listen to view to get activate/deactive broadcast
@@ -211,7 +214,7 @@ void CServerView::ResetState(bool force)
 		state = &CPreferences::sPrefs->mServerWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mServerWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mServerWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Only resize if 1-pane
@@ -251,7 +254,7 @@ void CServerView::SaveState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds
@@ -275,7 +278,7 @@ void CServerView::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

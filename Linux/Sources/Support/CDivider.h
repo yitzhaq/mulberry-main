@@ -20,9 +20,9 @@
 #ifndef __CDIVIDER__MULBERRY__
 #define __CDIVIDER__MULBERRY__
 
-#include <JXDecorRect.h>
+#include <JXFlatRect.h>
 
-class CDivider : public JXDecorRect
+class CDivider : public JXFlatRect
 {
 public:
 
@@ -34,7 +34,7 @@ public:
 	virtual ~CDivider() {}
 
 protected:
-	virtual void	DrawBorder(JXWindowPainter& p, const JRect& frame);
+	virtual void	Draw(JXWindowPainter& p, const JRect& rect);
 
 private:
 	// not allowed

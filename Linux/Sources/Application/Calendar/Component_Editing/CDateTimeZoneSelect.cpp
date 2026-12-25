@@ -59,7 +59,7 @@ CDateTimeZoneSelect::~CDateTimeZoneSelect()
 
 CDateTimeZoneSelect* CDateTimeZoneSelect::CreateInside(JXContainer* parent)
 {
-	CDateTimeZoneSelect* result = new CDateTimeZoneSelect(parent, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 100, 25);
+	CDateTimeZoneSelect* result = new CDateTimeZoneSelect(parent, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(100), ScaleLayout(25));
 	result->OnCreate();
 	result->FitToEnclosure();
 	
@@ -73,22 +73,26 @@ void CDateTimeZoneSelect::OnCreate()
 
     mDate =
         new CDateTimeControl(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,100),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDate != NULL );
 
     mDateBtn =
         new JXMultiImageButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,5, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(110,20),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDateBtn != NULL );
 
     mTime =
         new CDateTimeControl(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 140,5, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(140),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(140,105),JXWidget::ScaleLayoutSpan(5,20));
     assert( mTime != NULL );
 
     mZone =
         new CTimezonePopup("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,5, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(255,140),JXWidget::ScaleLayoutSpan(5,20));
     assert( mZone != NULL );
 
 // end JXLayout1

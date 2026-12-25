@@ -39,22 +39,26 @@ void CPrefsAccountRemoteCalendar::OnCreate()
 
     mDisconnected =
         new JXTextCheckbox("Allow Disconnected Operations", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(40,20));
     assert( mDisconnected != NULL );
 
     mLogonAtStartup =
         new JXTextCheckbox("Login at Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(10,20));
     assert( mLogonAtStartup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Path:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,87, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(10,35),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj1 != NULL );
 
     mBaseURL =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 55,85, 280,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(55,280),JXWidget::ScaleLayoutSpan(85,20));
     assert( mBaseURL != NULL );
 
 // end JXLayout1

@@ -41,67 +41,80 @@ void CPrefsLetterStyled::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Compose Text as:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 110,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj1 != NULL );
 
     mComposeAsPopup =
         new HPopupMenu("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,10, 155,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(125,155),JXWidget::ScaleLayoutSpan(10,25));
     assert( mComposeAsPopup != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 360,75);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(50,75));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Generate Alternatives:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,40, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(15,135),JXWidget::ScaleLayoutSpan(40,20));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Generate:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,8, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,120),JXWidget::ScaleLayoutSpan(50,8), JXWidget::ScaleLayoutSpan(130,65),JXWidget::ScaleLayoutSpan(58,20));
     assert( obj4 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Generate:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,8, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(50,8), JXWidget::ScaleLayoutSpan(200,65),JXWidget::ScaleLayoutSpan(58,20));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Compose Enriched:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,28, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(50,28), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(78,20));
     assert( obj6 != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Compose HTML:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,48, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(50,48), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(98,20));
     assert( obj7 != NULL );
 
     mEnrichedPlain =
         new JXTextCheckbox("Plain", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,25, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,120),JXWidget::ScaleLayoutSpan(50,25), JXWidget::ScaleLayoutSpan(130,60),JXWidget::ScaleLayoutSpan(75,20));
     assert( mEnrichedPlain != NULL );
 
     mEnrichedHTML =
         new JXTextCheckbox("HTML", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,25, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(50,25), JXWidget::ScaleLayoutSpan(200,65),JXWidget::ScaleLayoutSpan(75,20));
     assert( mEnrichedHTML != NULL );
 
     mHTMLPlain =
         new JXTextCheckbox("Plain", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,45, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,120),JXWidget::ScaleLayoutSpan(50,45), JXWidget::ScaleLayoutSpan(130,60),JXWidget::ScaleLayoutSpan(95,20));
     assert( mHTMLPlain != NULL );
 
     mHTMLEnriched =
         new JXTextCheckbox("Enriched", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,45, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(50,45), JXWidget::ScaleLayoutSpan(200,80),JXWidget::ScaleLayoutSpan(95,20));
     assert( mHTMLEnriched != NULL );
 
     mFormatFlowed =
         new JXTextCheckbox("Send Plain Text Flowed", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,140, 165,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(10,165),JXWidget::ScaleLayoutSpan(140,20));
     assert( mFormatFlowed != NULL );
 
 // end JXLayout1

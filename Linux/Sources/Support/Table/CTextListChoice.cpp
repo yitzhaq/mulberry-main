@@ -51,45 +51,52 @@ void CTextListChoice::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,220, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(220), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,220);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,220));
     assert( obj1 != NULL );
 
     mListTitle =
         new JXStaticText("Choose Item:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(10,20));
     assert( mListTitle != NULL );
 
     mEnterTitle =
         new JXStaticText("Input Title", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(130,20));
     assert( mEnterTitle != NULL );
 
     mEnterCtrl =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,150, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(150,20));
     assert( mEnterCtrl != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 250,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 160,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     CScrollbarSet* sbs =
         new CScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 320,90);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(30,90));
     assert( sbs != NULL );
 
 // end JXLayout
@@ -97,7 +104,7 @@ void CTextListChoice::OnCreate()
 	mList = new CTextTable(sbs,sbs->GetScrollEnclosure(),
 															JXWidget::kHElastic,
 															JXWidget::kVElastic,
-															0,0, 10, 10);
+															0,0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	mList->OnCreate();
 	mList->SetSelectionMsg(true);
 	mList->SetDoubleClickMsg(true);
@@ -112,9 +119,9 @@ void CTextListChoice::OnCreate()
 	mOKBtn->SetLabel(mButtonTitle);
 	if (mButtonTitle.length() > 8)
 	{
-		mOKBtn->AdjustSize(64, 0);
-		mOKBtn->Move(-64, 0);
-		mCancelBtn->Move(-64, 0);
+		mOKBtn->AdjustSize(JXWidget::ScaleLayout(64), 0);
+		mOKBtn->Move(-JXWidget::ScaleLayout(64), 0);
+		mCancelBtn->Move(-JXWidget::ScaleLayout(64), 0);
 	}
 	mListTitle->SetText(mTextListDescription);
 	if (mUseEntry)
@@ -130,7 +137,7 @@ void CTextListChoice::OnCreate()
 		mEnterTitle->Hide();
 
 		// Increase list item height
-		sbs->AdjustSize(0, 50);
+		sbs->AdjustSize(0, JXWidget::ScaleLayout(50));
 	}
 
 	// Determine list selection type

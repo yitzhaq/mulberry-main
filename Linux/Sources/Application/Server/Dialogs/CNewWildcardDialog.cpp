@@ -83,44 +83,51 @@ void CNewWildcardDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,150, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(150), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,150));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Match mailboxes in account", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     mAccount =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,10, 145,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(180,145),JXWidget::ScaleLayoutSpan(10,25));
     assert( mAccount != NULL );
 
     mCriteria =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,40, 215,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(15,215),JXWidget::ScaleLayoutSpan(40,25));
     assert( mCriteria != NULL );
 
     mText =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,75, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(75), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(75,20));
     assert( mText != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,115, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(115,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,115, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(115,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

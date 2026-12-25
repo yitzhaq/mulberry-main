@@ -68,88 +68,102 @@ void CRegistrationDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 430,330, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(430),JXWindow::ScaleLayout(330), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 430,330);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,430),JXWidget::ScaleLayoutSpan(0,330));
     assert( obj1 != NULL );
 
     JXEngravedRect* frame =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,120, 400,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(15,400),JXWidget::ScaleLayoutSpan(120,150));
     assert( frame != NULL );
 
     mOKBtn =
         new JXTextButton("Register", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 340,295, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(340),JXWidget::ScaleLayout(295), JXWidget::ScaleLayoutSpan(340,70),JXWidget::ScaleLayoutSpan(295,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mDemoBtn =
         new JXTextButton("Run as Demo", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,295, 100,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(295), JXWidget::ScaleLayoutSpan(110,100),JXWidget::ScaleLayoutSpan(295,25));
     assert( mDemoBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,295, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(295), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(295,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mLogo =
         new JXImageWidget(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 260,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,260),JXWidget::ScaleLayoutSpan(5,100));
     assert( mLogo != NULL );
 
     mLicensee =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,20, 269,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(120,20), JXWidget::ScaleLayoutSpan(135,269),JXWidget::ScaleLayoutSpan(140,20));
     assert( mLicensee != NULL );
 
     mOrganisation =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,50, 269,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(120,50), JXWidget::ScaleLayoutSpan(135,269),JXWidget::ScaleLayoutSpan(170,20));
     assert( mOrganisation != NULL );
 
     mSerialNumber =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,80, 269,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(120,80), JXWidget::ScaleLayoutSpan(135,269),JXWidget::ScaleLayoutSpan(200,20));
     assert( mSerialNumber != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Registration", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,110, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(25,80),JXWidget::ScaleLayoutSpan(110,20));
     assert( obj2 != NULL );
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj2->SetFontStyle(obj2_style);
 
     JXStaticText* obj3 =
         new JXStaticText("Licensee Name:", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,22, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(120,22), JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(142,20));
     assert( obj3 != NULL );
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj3->SetFontStyle(obj3_style);
 
     JXStaticText* obj4 =
         new JXStaticText("Organisation:", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,52, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(120,52), JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(172,20));
     assert( obj4 != NULL );
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj4->SetFontStyle(obj4_style);
 
     JXStaticText* obj5 =
         new JXStaticText("Serial Number:", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,82, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(120,82), JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(202,20));
     assert( obj5 != NULL );
     const JFontStyle obj5_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj5->SetFontStyle(obj5_style);
 
     JXStaticText* obj6 =
         new JXStaticText("Registration Key:", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,112, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(120,112), JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(232,20));
     assert( obj6 != NULL );
     const JFontStyle obj6_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj6->SetFontStyle(obj6_style);
@@ -159,43 +173,50 @@ void CRegistrationDialog::OnCreate()
 // begin JXLayout2
     JXStaticText* obj1 =
         new JXStaticText("-", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 176,112, 15,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(176),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(176,15),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXStaticText* obj2 =
         new JXStaticText("-", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 247,112, 15,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(247),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(247,15),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj2 != NULL );
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj2->SetFontStyle(obj2_style);
 
     JXStaticText* obj3 =
         new JXStaticText("-", frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 318,112, 15,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(318),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(318,15),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj3 != NULL );
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj3->SetFontStyle(obj3_style);
 
     mRegKey1 =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,110, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(120,56),JXWidget::ScaleLayoutSpan(110,20));
     assert( mRegKey1 != NULL );
 
     mRegKey2 =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 191,110, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(191),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(191,56),JXWidget::ScaleLayoutSpan(110,20));
     assert( mRegKey2 != NULL );
 
     mRegKey3 =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 262,110, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(262),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(262,56),JXWidget::ScaleLayoutSpan(110,20));
     assert( mRegKey3 != NULL );
 
     mRegKey4 =
         new CTextInputField(frame,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 333,110, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(333),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(333,56),JXWidget::ScaleLayoutSpan(110,20));
     assert( mRegKey4 != NULL );
 
 // end JXLayout2

@@ -125,39 +125,44 @@ void CAddressBookView::OnCreate()
 
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cTableHeight);
-	heights.InsertElementAtIndex(2, cTableHeight);
-	minHeights.InsertElementAtIndex(1, cMinTableHeight);
-	minHeights.InsertElementAtIndex(2, cMinTableHeight);
+	heights.InsertElementAtIndex(1, ScaleLayout(cTableHeight));
+	heights.InsertElementAtIndex(2, ScaleLayout(cTableHeight));
+	minHeights.InsertElementAtIndex(1, ScaleLayout(cMinTableHeight));
+	minHeights.InsertElementAtIndex(2, ScaleLayout(cMinTableHeight));
 	
 // begin JXLayout1
 
     mPartition =
         new CSplitterView(heights, 1, minHeights, this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,180);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,180));
     assert( mPartition != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Addresses:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 0,185, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(0,60),JXWidget::ScaleLayoutSpan(185,15));
     assert( obj1 != NULL );
     obj1->SetFontSize(10);
 
     mAddrNumber =
         new JXStaticText("text", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 60,185, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(60,60),JXWidget::ScaleLayoutSpan(185,15));
     assert( mAddrNumber != NULL );
     mAddrNumber->SetFontSize(10);
 
     JXStaticText* obj2 =
         new JXStaticText("Groups:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 130,185, 50,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(130),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(130,50),JXWidget::ScaleLayoutSpan(185,15));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
 
     mGroupNumber =
         new JXStaticText("text", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 180,185, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(180,60),JXWidget::ScaleLayoutSpan(185,15));
     assert( mGroupNumber != NULL );
     mGroupNumber->SetFontSize(10);
 
@@ -167,41 +172,48 @@ void CAddressBookView::OnCreate()
 
     mAddressPane =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 350,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,350),JXWidget::ScaleLayoutSpan(0,150));
     assert( mAddressPane != NULL );
 
     mAddrTwister =
         new CTwister(mAddressPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,0, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(0,16));
     assert( mAddrTwister != NULL );
 
     mShowAddrTitle =
         new JXStaticText("Show Addresses", mAddressPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 26,1, 105,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(26),JXWidget::ScaleLayout(1), JXWidget::ScaleLayoutSpan(26,105),JXWidget::ScaleLayoutSpan(1,16));
     assert( mShowAddrTitle != NULL );
     const JFontStyle mShowAddrTitle_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mShowAddrTitle->SetFontStyle(mShowAddrTitle_style);
 
     mHideAddrTitle =
         new JXStaticText("Hide Addresses", mAddressPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,1, 105,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(1), JXWidget::ScaleLayoutSpan(25,105),JXWidget::ScaleLayoutSpan(1,16));
     assert( mHideAddrTitle != NULL );
     const JFontStyle mHideAddrTitle_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mHideAddrTitle->SetFontStyle(mHideAddrTitle_style);
 
     mAddressNew =
         new JXIconTextPushButton("Add", mAddressPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 134,0, 80,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(134),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(134,80),JXWidget::ScaleLayoutSpan(0,25));
     assert( mAddressNew != NULL );
 
     mAddressDraft =
         new JXIconTextPushButton("New Draft to", mAddressPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 214,0, 110,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(214),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(214,110),JXWidget::ScaleLayoutSpan(0,25));
     assert( mAddressDraft != NULL );
 
     mAddresses =
         new CTableScrollbarSet( mAddressPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,25, 344,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(0,344),JXWidget::ScaleLayoutSpan(25,120));
     assert( mAddresses != NULL );
 
 // end JXLayout2
@@ -209,41 +221,48 @@ void CAddressBookView::OnCreate()
 
     mGroupPane =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 350,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,350),JXWidget::ScaleLayoutSpan(0,150));
     assert( mGroupPane != NULL );
 
     mGroupTwister =
         new CTwister(mGroupPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,0, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(0,16));
     assert( mGroupTwister != NULL );
 
     mShowGroupTitle =
         new JXStaticText("Show Groups", mGroupPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 26,1, 105,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(26),JXWidget::ScaleLayout(1), JXWidget::ScaleLayoutSpan(26,105),JXWidget::ScaleLayoutSpan(1,16));
     assert( mShowGroupTitle != NULL );
     const JFontStyle mShowGroupTitle_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mShowGroupTitle->SetFontStyle(mShowGroupTitle_style);
 
     mHideGroupTitle =
         new JXStaticText("Hide Groups", mGroupPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,1, 105,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(1), JXWidget::ScaleLayoutSpan(25,105),JXWidget::ScaleLayoutSpan(1,16));
     assert( mHideGroupTitle != NULL );
     const JFontStyle mHideGroupTitle_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mHideGroupTitle->SetFontStyle(mHideGroupTitle_style);
 
     mGroupNew =
         new JXIconTextPushButton("Add", mGroupPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 134,0, 80,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(134),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(134,80),JXWidget::ScaleLayoutSpan(0,25));
     assert( mGroupNew != NULL );
 
     mGroupDraft =
         new JXIconTextPushButton("New Draft to", mGroupPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 214,0, 110,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(214),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(214,110),JXWidget::ScaleLayoutSpan(0,25));
     assert( mGroupDraft != NULL );
 
     mGroups =
         new CTableScrollbarSet( mGroupPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,26, 344,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(26), JXWidget::ScaleLayoutSpan(0,344),JXWidget::ScaleLayoutSpan(26,120));
     assert( mGroups != NULL );
 
 // end JXLayout3
@@ -263,11 +282,11 @@ void CAddressBookView::OnCreate()
 										mAddresses->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,cTitleHeight, 105, 100);
+														0,ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	CAddressBookTitleTable* titles = new CAddressBookTitleTable(mAddresses, mAddresses->GetScrollEnclosure(),
 																	JXWidget::kHElastic,
 																	JXWidget::kFixedTop,
-																	0, 0, 105, cTitleHeight);
+																	0, 0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 
 	mAddressTable->OnCreate();
 	titles->OnCreate();
@@ -276,7 +295,7 @@ void CAddressBookView::OnCreate()
 	// Create group table
 	mGroupTable = new CGroupTable(mGroups, mGroups->GetScrollEnclosure(),
 									JXWidget::kHElastic, JXWidget::kVElastic,
-									0,0, 105, 100);
+									0,0, ScaleLayout(105), ScaleLayout(100));
 
 	mGroupTable->OnCreate();
 	mGroupTable->Add_Listener(this);
@@ -284,7 +303,7 @@ void CAddressBookView::OnCreate()
 
 	// Install the splitter items
 	mPartition->InstallViews(mAddressPane, mGroupPane, true);
-	mPartition->SetMinima(64, 64);
+	mPartition->SetMinima(ScaleLayout(64), ScaleLayout(64));
 	mPartition->SetVisibleLock(true);
 
 	// Set status
@@ -491,7 +510,7 @@ void CAddressBookView::DoAddressTwist()
 		mSplitPos = mPartition->GetRelativeSplitPos();
 
 		// Expand view and unlock
-		mPartition->SetMinima(cTwistCaptionHeight, 64);
+		mPartition->SetMinima(ScaleLayout(cTwistCaptionHeight), ScaleLayout(64));
 		mPartition->SetPixelSplitPos(mPartition->GetPixelSplitPos() - moveby);
 		mPartition->SetLocks(true, false);
 		
@@ -515,12 +534,12 @@ void CAddressBookView::DoAddressTwist()
 		int parent_height = mAddressPane->GetApertureHeight();
 
 		// Resize address panel to current parent size less top offset
-		mAddresses->AdjustSize(0, parent_height - cTwistCaptionHeight - moveby);
+		mAddresses->AdjustSize(0, parent_height - ScaleLayout(cTwistCaptionHeight) - moveby);
 
 		// Turn on resize of parts after expanding
 		mAddresses->SetSizing(JXWidget::kHElastic, JXWidget::kVElastic);
 
-		mPartition->SetMinima(64, 64);
+		mPartition->SetMinima(ScaleLayout(64), ScaleLayout(64));
 
 		// Always focus
 		mAddressTable->Focus();
@@ -552,7 +571,7 @@ void CAddressBookView::DoGroupTwist()
 		mSplitPos = mPartition->GetRelativeSplitPos();
 
 		// Expand view and unlock
-		mPartition->SetMinima(64, cTwistCaptionHeight);
+		mPartition->SetMinima(ScaleLayout(64), ScaleLayout(cTwistCaptionHeight));
 		mPartition->SetPixelSplitPos(mPartition->GetPixelSplitPos() + moveby);
 		mPartition->SetLocks(false, true);
 
@@ -576,12 +595,12 @@ void CAddressBookView::DoGroupTwist()
 		int parent_height = mGroupPane->GetApertureHeight();
 
 		// Resize address panel to current parent size less top offset
-		mGroups->AdjustSize(0, parent_height - cTwistCaptionHeight - moveby);
+		mGroups->AdjustSize(0, parent_height - ScaleLayout(cTwistCaptionHeight) - moveby);
 
 		// Turn on resize of parts after expanding
 		mGroups->SetSizing(JXWidget::kHElastic, JXWidget::kVElastic);
 
-		mPartition->SetMinima(64, 64);
+		mPartition->SetMinima(ScaleLayout(64), ScaleLayout(64));
 
 		// Always focus
 		mGroupTable->Focus();
@@ -701,7 +720,7 @@ void CAddressBookView::MakeToolbars(CToolbarView* parent)
 	else
 	{
 		// Create a suitable toolbar
-		CAddressBookToolbar* tb = new CAddressBookToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+		CAddressBookToolbar* tb = new CAddressBookToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 		tb->OnCreate();
 		mToolbar = tb;
 
@@ -733,8 +752,8 @@ void CAddressBookView::InitColumns(void)
 	newInfo.column_type = eAddrColumnName;
 	newInfo.column_width = 240;
 	mColumnInfo.push_back(newInfo);
-	mTitles->SetColWidth(newInfo.column_width, 1, 1);
-	mTable->SetColWidth(newInfo.column_width, 1, 1);
+	mTitles->SetColWidth(ScaleLayout(newInfo.column_width), 1, 1);
+	mTable->SetColWidth(ScaleLayout(newInfo.column_width), 1, 1);
 }
 
 // Update captions
@@ -777,7 +796,7 @@ void CAddressBookView::ResetState(bool force)
 		state = &CPreferences::sPrefs->mNewAddressBookWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mNewAddressBookWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mNewAddressBookWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Only resize if 1-pane
@@ -862,7 +881,7 @@ void CAddressBookView::SaveState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds
@@ -902,7 +921,7 @@ void CAddressBookView::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

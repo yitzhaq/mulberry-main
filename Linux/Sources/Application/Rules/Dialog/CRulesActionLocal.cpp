@@ -117,43 +117,51 @@ void CRulesActionLocal::OnCreate(CRulesDialog* dlog)
 
     mUp =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,0, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(0,10));
     assert( mUp != NULL );
 
     mDown =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,10, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(10,10));
     assert( mDown != NULL );
 
     mPopup1 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,0, 160,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(25,160),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup1 != NULL );
 
     mPopup2 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 190,0, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(190,100),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup2 != NULL );
 
     mOptionsBtn =
         new JXTextButton("Options", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 190,0, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(190,100),JXWidget::ScaleLayoutSpan(0,20));
     assert( mOptionsBtn != NULL );
     mOptionsBtn->SetFontSize(10);
 
     mText =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 190,0, 262,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(190,262),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText != NULL );
 
     mMailboxPopup =
         new CMailboxPopupButton(true, this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 456,3, 30,16);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(456),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(456,30),JXWidget::ScaleLayoutSpan(3,16));
     assert( mMailboxPopup != NULL );
 
     mSaveSingle =
         new JXTextCheckbox("Save All to Single File", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 189,2, 159,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(189),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(189,159),JXWidget::ScaleLayoutSpan(2,16));
     assert( mSaveSingle != NULL );
     mSaveSingle->SetFontSize(10);
 

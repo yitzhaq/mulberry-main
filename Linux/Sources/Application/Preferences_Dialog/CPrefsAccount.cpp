@@ -119,69 +119,79 @@ void CPrefsAccount::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Accounts Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 380,345);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(30,345));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Account:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,23, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(23), JXWidget::ScaleLayoutSpan(20,60),JXWidget::ScaleLayoutSpan(23,20));
     assert( obj3 != NULL );
 
     mAccountPopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,20, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(80,190),JXWidget::ScaleLayoutSpan(20,20));
     assert( mAccountPopup != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Type:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(30,20), JXWidget::ScaleLayoutSpan(20,45),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj4 != NULL );
 
     mServerType =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,20, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(30,20), JXWidget::ScaleLayoutSpan(80,255),JXWidget::ScaleLayoutSpan(50,20));
     assert( mServerType != NULL );
     mServerType->SetBorderWidth(kJXDefaultBorderWidth);
 
     mServerIPTitle =
         new JXStaticText("Server:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,45, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(30,45), JXWidget::ScaleLayoutSpan(20,50),JXWidget::ScaleLayoutSpan(75,20));
     assert( mServerIPTitle != NULL );
 
     mServerIP =
         new CTextInputField(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,45, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(30,45), JXWidget::ScaleLayoutSpan(80,255),JXWidget::ScaleLayoutSpan(75,20));
     assert( mServerIP != NULL );
 
     mMatchUIDPswd =
         new JXTextCheckbox("Match User ID and Password", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,375, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(375), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(375,20));
     assert( mMatchUIDPswd != NULL );
 
     mPanels =
         new JXCardFile( obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,75, 360,260);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(30,75), JXWidget::ScaleLayoutSpan(20,360),JXWidget::ScaleLayoutSpan(105,260));
     assert( mPanels != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	AddPanel(new CPrefsMailAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsPOP3Account(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsLocalAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsSMTPAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsRemoteAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsAdbkAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsLDAPAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsSIEVEAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
-	AddPanel(new CPrefsRemoteCalendarAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 260));
+	AddPanel(new CPrefsMailAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsPOP3Account(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsLocalAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsSMTPAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsRemoteAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsAdbkAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsLDAPAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsSIEVEAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
+	AddPanel(new CPrefsRemoteCalendarAccount(mPanels, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(260)));
 
 	// Set to intial panel
 	mPanels->ShowCard(1);

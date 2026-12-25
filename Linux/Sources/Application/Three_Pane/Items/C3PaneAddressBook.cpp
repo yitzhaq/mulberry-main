@@ -54,7 +54,7 @@ void C3PaneAddressBook::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mAddressBookView = new CAddressBookView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mAddressBookView = new CAddressBookView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 	mAddressBookView->OnCreate();
 	mAddressBookView->FitToEnclosure(kTrue, kTrue);
 	

@@ -48,7 +48,7 @@ CLetterView::~CLetterView()
 void CLetterView::MakeToolbars(CToolbarView* parent)
 {
 	// Create a suitable toolbar
-	mToolbar = new CLetterToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+	mToolbar = new CLetterToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 	mToolbar->OnCreate();
 
 	// Toolbar must listen to view to get activate/deactive broadcast

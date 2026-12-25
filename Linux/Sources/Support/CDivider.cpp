@@ -28,17 +28,23 @@ CDivider::CDivider(JXContainer* enclosure,
 			   const HSizingOption hSizing, const VSizingOption vSizing,
 			   const JCoordinate x, const JCoordinate y,
 			   const JCoordinate w, const JCoordinate h)
-	: JXDecorRect(enclosure, hSizing, vSizing, x,y, w,h)
+	: JXFlatRect(enclosure, hSizing, vSizing, x,y, w,h)
 {
-	SetBorderWidth(1);
 }
 
-void CDivider::DrawBorder(JXWindowPainter& p, const JRect&	frame)
+// Drawn as contents, not as a border, so that a divider scaled wider than its two lines has the background behind them
+void CDivider::Draw(JXWindowPainter& p, const JRect& rect)
 {
 	StPenState save(&p);
 
-	JRect actual_rect(frame);
+	JRect actual_rect(GetAperture());
 	bool vertical = actual_rect.height() > actual_rect.width();
+
+	// Centre the two lines across the divider
+	if (vertical)
+		actual_rect.left += (actual_rect.width() - 2) / 2;
+	else
+		actual_rect.top += (actual_rect.height() - 2) / 2;
 
 	// Line #1
 	p.SetPenColor(p.GetColormap()->GetInactiveLabelColor());

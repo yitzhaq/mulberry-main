@@ -55,40 +55,46 @@ void CEditAddressAdvancedDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 425,500, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(425),JXWindow::ScaleLayout(500), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 425,500);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,425),JXWidget::ScaleLayoutSpan(0,500));
     assert( obj1 != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,460, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(460), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(460,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 340,460, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(340),JXWidget::ScaleLayout(460), JXWidget::ScaleLayoutSpan(340,70),JXWidget::ScaleLayoutSpan(460,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mScroller =
         new CBetterScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 415,441);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,415),JXWidget::ScaleLayoutSpan(5,441));
     assert( mScroller != NULL );
 
     mScrollPane =
         new CBlankScrollable(mScroller, mScroller->GetScrollEnclosure(), //, mScroller,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 4,5, 398,431);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,4),JXWidget::ScaleLayoutSpan(5,5), JXWidget::ScaleLayoutSpan(9,398),JXWidget::ScaleLayoutSpan(10,431));
     assert( mScrollPane != NULL );
 
     mFields =
         new CAddressFieldContainer(mScrollPane,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 4,5, 394,421);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(9,4),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(13,394),JXWidget::ScaleLayoutSpan(15,421));
     assert( mFields != NULL );
 
 // end JXLayout

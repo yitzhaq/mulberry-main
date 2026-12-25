@@ -52,16 +52,17 @@ void CPrefsMailboxDisconnected::OnCreate()
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 360,225);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(50,225));
     assert( mTabs != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CTabPanel* card = new CPrefsMailboxOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	CTabPanel* card = new CPrefsMailboxOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Options");
 
-	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	static_cast<CPrefsAccountLocal*>(card)->SetDisconnected();
 	mTabs->AppendCard(card, "Local");
 }

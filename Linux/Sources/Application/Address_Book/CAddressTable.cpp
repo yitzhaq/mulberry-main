@@ -68,7 +68,7 @@ CAddressTable::CAddressTable(JXScrollbarSet* scrollbarSet,
 {
 	SetBorderWidth(0);
 
-	mTableGeometry = new CTableRowGeometry(this, 16, 16);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(16), ScaleLayout(16));
 	mTableSelector = new CTableRowSelector(this);
 
 	mTableView = NULL;
@@ -829,7 +829,7 @@ void CAddressTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 	{
 		JXImage* icon = CIconLoader::GetIcon(IDI_ADDRESS_FLAG, this, 16, bkgnd);
 		pDC->Image(*icon, icon->GetBounds(), inLocalRect.left, inLocalRect.top + mIconOrigin);
-		left += 18;
+		left += ScaleLayout(18);
 	}
 
 	::DrawClippedStringUTF8(pDC, theTxt, JPoint(left, inLocalRect.top), inLocalRect, eDrawString_Left);

@@ -40,52 +40,62 @@ void CPrefsAccountPOP3::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 340,77);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(20,77));
     assert( obj1 != NULL );
 
     mLeaveOnServer =
         new JXTextCheckbox("Leave Email on Server", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,155),JXWidget::ScaleLayoutSpan(10,20));
     assert( mLeaveOnServer != NULL );
 
     mDeleteAfter =
         new JXTextCheckbox("Delete After:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,20, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(20,20), JXWidget::ScaleLayoutSpan(30,95),JXWidget::ScaleLayoutSpan(40,20));
     assert( mDeleteAfter != NULL );
 
     mDeleteDays =
         new CInputField<JXIntegerInput>(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,20, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(125,40),JXWidget::ScaleLayoutSpan(20,20));
     assert( mDeleteDays != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("days", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,22, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(20,22), JXWidget::ScaleLayoutSpan(180,40),JXWidget::ScaleLayoutSpan(42,20));
     assert( obj2 != NULL );
 
     mDeleteExpunged =
         new JXTextCheckbox("Delete after Local Expunge", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,45, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(20,45), JXWidget::ScaleLayoutSpan(30,180),JXWidget::ScaleLayoutSpan(65,20));
     assert( mDeleteExpunged != NULL );
 
     mUseMaxSize =
         new JXTextCheckbox("Skip Messages Bigger than:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,110, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(15,185),JXWidget::ScaleLayoutSpan(110,20));
     assert( mUseMaxSize != NULL );
 
     mMaxSize =
         new CInputField<JXIntegerInput>(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,111, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(111), JXWidget::ScaleLayoutSpan(200,40),JXWidget::ScaleLayoutSpan(111,20));
     assert( mMaxSize != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Kb", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 245,113, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(245),JXWidget::ScaleLayout(113), JXWidget::ScaleLayoutSpan(245,40),JXWidget::ScaleLayoutSpan(113,20));
     assert( obj3 != NULL );
 
     mUseAPOP =
         new JXTextCheckbox("Use APOP when Available", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,145, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(15,180),JXWidget::ScaleLayoutSpan(145,20));
     assert( mUseAPOP != NULL );
 
 // end JXLayout1

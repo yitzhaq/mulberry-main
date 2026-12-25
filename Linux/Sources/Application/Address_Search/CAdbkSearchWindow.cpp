@@ -115,78 +115,92 @@ void CAdbkSearchWindow::OnCreate()
 
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 420,270, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(420),JXWindow::ScaleLayout(270), "");
     assert( window != NULL );
     SetWindow(window);
 
     mHeader =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,30, 420,105);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,420),JXWidget::ScaleLayoutSpan(30,105));
     assert( mHeader != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Find Items", mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(30,5), JXWidget::ScaleLayoutSpan(10,65),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj1 != NULL );
 
     mSourcePopup =
         new HPopupMenu("",mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 75,2, 155,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayoutSpan(30,2), JXWidget::ScaleLayoutSpan(75,155),JXWidget::ScaleLayoutSpan(32,20));
     assert( mSourcePopup != NULL );
 
     mFieldTitle1 =
         new JXStaticText("whose", mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,5, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayoutSpan(30,5), JXWidget::ScaleLayoutSpan(235,56),JXWidget::ScaleLayoutSpan(35,20));
     assert( mFieldTitle1 != NULL );
 
     mServersTitle =
         new JXStaticText("Server", mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,5, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayoutSpan(30,5), JXWidget::ScaleLayoutSpan(240,56),JXWidget::ScaleLayoutSpan(35,20));
     assert( mServersTitle != NULL );
 
     mServerPopup =
         new CAdbkServerPopup("",mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 295,7, 30,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayoutSpan(30,7), JXWidget::ScaleLayoutSpan(295,30),JXWidget::ScaleLayoutSpan(37,16));
     assert( mServerPopup != NULL );
 
     mFieldTitle2 =
         new JXStaticText("whose", mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 330,4, 56,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayoutSpan(30,4), JXWidget::ScaleLayoutSpan(330,56),JXWidget::ScaleLayoutSpan(34,20));
     assert( mFieldTitle2 != NULL );
 
     mFieldPopup =
         new HPopupMenu("",mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,30, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(30,30), JXWidget::ScaleLayoutSpan(10,130),JXWidget::ScaleLayoutSpan(60,20));
     assert( mFieldPopup != NULL );
 
     mMethodPopup =
         new HPopupMenu("",mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 145,30, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayoutSpan(30,30), JXWidget::ScaleLayoutSpan(145,130),JXWidget::ScaleLayoutSpan(60,20));
     assert( mMethodPopup != NULL );
 
     mSearchText =
         new CTextInputField(mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 282,31, 130,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(282),JXWidget::ScaleLayoutSpan(30,31), JXWidget::ScaleLayoutSpan(282,130),JXWidget::ScaleLayoutSpan(61,20));
     assert( mSearchText != NULL );
 
     mSearchBtn =
         new HButtonText<JXMultiImageButton>(mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,54, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(54), JXWidget::ScaleLayoutSpan(10,32),JXWidget::ScaleLayoutSpan(54,32));
     assert( mSearchBtn != NULL );
 
     mClearBtn =
         new HButtonText<JXMultiImageButton>(mHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 52,54, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(52),JXWidget::ScaleLayout(54), JXWidget::ScaleLayoutSpan(52,32),JXWidget::ScaleLayoutSpan(54,32));
     assert( mClearBtn != NULL );
 
     mNewMessageBtn =
         new HButtonText<JXMultiImageButton>(mHeader,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 380,54, 32,32);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(54), JXWidget::ScaleLayoutSpan(380,32),JXWidget::ScaleLayoutSpan(54,32));
     assert( mNewMessageBtn != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,135, 420,135);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(0,420),JXWidget::ScaleLayoutSpan(135,135));
     assert( sbs != NULL );
 
 // end JXLayout
@@ -222,11 +236,11 @@ void CAdbkSearchWindow::OnCreate()
 	mTable = new CAdbkSearchTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,cTitleHeight, 105, 100);
+														0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 	mTitles = new CAdbkSearchTitleTable(sbs, sbs->GetScrollEnclosure(),
 																	JXWidget::kHElastic,
 																	JXWidget::kFixedTop,
-																	0, 0, 105, cTitleHeight);
+																	0, 0, JXWidget::ScaleLayout(105), JXWidget::ScaleLayout(cTitleHeight));
 	GetTable()->OnCreate();
 	GetTitles()->OnCreate();
 
@@ -356,7 +370,7 @@ void CAdbkSearchWindow::InitColumns(void)
 	// Flags, width = 240
 	InsertColumn(1);
 	SetColumnType(1, eAddrColumnName);
-	SetColumnWidth(1, 240);
+	SetColumnWidth(1, JXWidget::ScaleLayout(240));
 }
 
 // Reset state from prefs
@@ -369,7 +383,7 @@ void CAdbkSearchWindow::ResetState(bool force)
 	bool visible = GetWindow()->IsVisible();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mAdbkSearchWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mAdbkSearchWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -412,12 +426,12 @@ void CAdbkSearchWindow::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Sync column widths
 	for(unsigned long i = 0; i < mColumnInfo.size(); i++)
-		mColumnInfo[i].column_width = GetTable()->GetColWidth(i + 1);
+		mColumnInfo[i].column_width = JXWidget::UnscaleLayout(GetTable()->GetColWidth(i + 1));
 
 	// Add info to prefs
 	CAdbkSearchWindowState state(NULL, &bounds,

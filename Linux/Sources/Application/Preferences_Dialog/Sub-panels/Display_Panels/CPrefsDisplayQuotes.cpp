@@ -53,107 +53,128 @@ void CPrefsDisplayQuotes::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Colour:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,50),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Bold", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,10, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(150,35),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Italic", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,10, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(190,35),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Under", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 226,10, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(226),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(226,45),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj4 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText(">Level:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,33, 67,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(33), JXWidget::ScaleLayoutSpan(10,67),JXWidget::ScaleLayoutSpan(33,20));
     assert( obj5 != NULL );
 
     mQuotation1Colour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,30, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(30,20));
     assert( mQuotation1Colour != NULL );
 
     mQuotationBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mQuotationBold != NULL );
 
     mQuotationItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mQuotationItalic != NULL );
 
     mQuotationUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mQuotationUnderline != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText(">>Level:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,58, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(58), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(58,20));
     assert( obj6 != NULL );
 
     mQuotation2Colour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,55, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(55,20));
     assert( mQuotation2Colour != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText(">>>Level:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,83, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(83), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(83,20));
     assert( obj7 != NULL );
 
     mQuotation3Colour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,80, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(80,20));
     assert( mQuotation3Colour != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText(">>>>Level:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,108, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(108), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(108,20));
     assert( obj8 != NULL );
 
     mQuotation4Colour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,105, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(105,20));
     assert( mQuotation4Colour != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText(">>>>>Level:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,133, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(133), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(133,20));
     assert( obj9 != NULL );
 
     mQuotation5Colour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,130, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(130,20));
     assert( mQuotation5Colour != NULL );
 
     mUseQuotationBtn =
         new JXTextCheckbox("Use Multiple Colours", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,90, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(155,150),JXWidget::ScaleLayoutSpan(90,20));
     assert( mUseQuotationBtn != NULL );
 
     JXUpRect* obj10 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,165, 175,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(15,175),JXWidget::ScaleLayoutSpan(165,25));
     assert( obj10 != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("Recognised Quotes", obj10,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,25),JXWidget::ScaleLayoutSpan(165,2), JXWidget::ScaleLayoutSpan(40,120),JXWidget::ScaleLayoutSpan(167,20));
     assert( obj11 != NULL );
 
     mQuotes =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,190, 175,105);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(15,175),JXWidget::ScaleLayoutSpan(190,105));
     assert( mQuotes != NULL );
 
 // end JXLayout1

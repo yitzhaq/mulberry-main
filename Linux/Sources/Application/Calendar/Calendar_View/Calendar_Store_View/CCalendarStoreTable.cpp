@@ -88,7 +88,7 @@ CCalendarStoreTable::~CCalendarStoreTable()
 
 void CCalendarStoreTable::InitCalendarStoreTable()
 {
-	mTableGeometry = new CTableRowGeometry(this, 32, 32);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(32), ScaleLayout(32));
 	mTableSelector = new CTableRowSelector(this);
 	
 	// Storage

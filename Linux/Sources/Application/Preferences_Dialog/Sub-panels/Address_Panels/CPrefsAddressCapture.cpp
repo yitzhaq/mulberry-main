@@ -40,67 +40,80 @@ void CPrefsAddressCapture::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Capture to:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,7, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(7,20));
     assert( obj1 != NULL );
 
     mCaptureAddressBook =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,5, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(80,220),JXWidget::ScaleLayoutSpan(5,20));
     assert( mCaptureAddressBook != NULL );
 
     mCapturePopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,7, 30,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(310,30),JXWidget::ScaleLayoutSpan(7,16));
     assert( mCapturePopup != NULL );
 
     mCaptureAllowEdit =
         new JXTextCheckbox("Display Edit Dialog on Capture", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(30,20));
     assert( mCaptureAllowEdit != NULL );
 
     mCaptureAllowChoice =
         new JXTextCheckbox("Allow Choice when Capturing Multiple", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(50,20));
     assert( mCaptureAllowChoice != NULL );
 
     mCaptureRead =
         new JXTextCheckbox("Capture when Reading a Message", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(70,20));
     assert( mCaptureRead != NULL );
 
     mCaptureRespond =
         new JXTextCheckbox("Capture when Responding to a Message", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(90,20));
     assert( mCaptureRespond != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,119, 340,95);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(119), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(119,95));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("In a Message:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,109, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(109), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(109,20));
     assert( obj3 != NULL );
 
     mCaptureFrom =
         new JXTextCheckbox("Capture From Addresses", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,11, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(119,11), JXWidget::ScaleLayoutSpan(30,170),JXWidget::ScaleLayoutSpan(130,20));
     assert( mCaptureFrom != NULL );
 
     mCaptureCc =
         new JXTextCheckbox("Capture Cc Addresses", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,31, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(119,31), JXWidget::ScaleLayoutSpan(30,170),JXWidget::ScaleLayoutSpan(150,20));
     assert( mCaptureCc != NULL );
 
     mCaptureReplyTo =
         new JXTextCheckbox("Capture Reply-To Addresses", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,51, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(119,51), JXWidget::ScaleLayoutSpan(30,190),JXWidget::ScaleLayoutSpan(170,20));
     assert( mCaptureReplyTo != NULL );
 
     mCaptureTo =
         new JXTextCheckbox("Capture To Addresses", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,71, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(119,71), JXWidget::ScaleLayoutSpan(30,190),JXWidget::ScaleLayoutSpan(190,20));
     assert( mCaptureTo != NULL );
 
 // end JXLayout1

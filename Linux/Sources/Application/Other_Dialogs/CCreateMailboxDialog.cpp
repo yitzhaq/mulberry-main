@@ -71,90 +71,106 @@ void CCreateMailboxDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 435,305, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(435),JXWindow::ScaleLayout(305), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 435,305);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,435),JXWidget::ScaleLayoutSpan(0,305));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Mailbox Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,65, 350,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(65,20));
     assert( obj2 != NULL );
 
     mMailboxName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,85, 390,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(20,390),JXWidget::ScaleLayoutSpan(85,20));
     assert( mMailboxName != NULL );
 
     mWhichPath =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,115, 415,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(10,415),JXWidget::ScaleLayoutSpan(115,80));
     assert( mWhichPath != NULL );
 
     mFullPathnameBtn =
         new JXTextRadioButton(eFullPathname, "Full Pathname", mWhichPath,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(115,5), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(120,20));
     assert( mFullPathnameBtn != NULL );
 
     mInHierBtn =
         new JXTextRadioButton(eInHierarchy, "Create In Hierarchy:", mWhichPath,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(115,25), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(140,20));
     assert( mInHierBtn != NULL );
 
     mInHierarchy =
         new CTextInputField(mWhichPath,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,50, 370,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,30),JXWidget::ScaleLayoutSpan(115,50), JXWidget::ScaleLayoutSpan(40,370),JXWidget::ScaleLayoutSpan(165,20));
     assert( mInHierarchy != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("In Account:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,212, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(212), JXWidget::ScaleLayoutSpan(15,80),JXWidget::ScaleLayoutSpan(212,20));
     assert( obj3 != NULL );
 
     mAccount =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,210, 310,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(100,310),JXWidget::ScaleLayoutSpan(210,20));
     assert( mAccount != NULL );
 
     mAccountMenu =
         new HPopupMenu( "", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,210, 250,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(100,250),JXWidget::ScaleLayoutSpan(210,25));
     assert( mAccountMenu != NULL );
 
     mSubscribe =
         new JXTextCheckbox("Subscribe when Created", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,245, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(245), JXWidget::ScaleLayoutSpan(15,190),JXWidget::ScaleLayoutSpan(245,20));
     assert( mSubscribe != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 345,270, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(345,70),JXWidget::ScaleLayoutSpan(270,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,270, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(255,70),JXWidget::ScaleLayoutSpan(270,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mDirectory =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 415,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,415),JXWidget::ScaleLayoutSpan(10,50));
     assert( mDirectory != NULL );
 
     mCreateMailbox =
         new JXTextRadioButton(1, "Create a Mailbox to Contain Messages", mDirectory,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(15,250),JXWidget::ScaleLayoutSpan(15,20));
     assert( mCreateMailbox != NULL );
 
     mCreateDirectory =
         new JXTextRadioButton(2, "Create a Mailbox to Contain Mailboxes", mDirectory,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,25), JXWidget::ScaleLayoutSpan(15,250),JXWidget::ScaleLayoutSpan(35,20));
     assert( mCreateDirectory != NULL );
 
 // end JXLayout

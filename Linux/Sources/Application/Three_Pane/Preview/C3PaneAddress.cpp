@@ -49,7 +49,7 @@ void C3PaneAddress::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mAddressView = new CAddressView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 300);
+	mAddressView = new CAddressView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(300));
 	mAddressView->OnCreate();
 	mAddressView->FitToEnclosure(kTrue, kTrue);
 	

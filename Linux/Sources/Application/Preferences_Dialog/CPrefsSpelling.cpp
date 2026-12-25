@@ -58,28 +58,32 @@ void CPrefsSpelling::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Spelling Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,130),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 380,330);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(25,330));
     assert( mTabs != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Main Dictionary:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 8,368, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(8),JXWidget::ScaleLayout(368), JXWidget::ScaleLayoutSpan(8,100),JXWidget::ScaleLayoutSpan(368,20));
     assert( obj2 != NULL );
 
     mDictionaries =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 108,365, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(108),JXWidget::ScaleLayout(365), JXWidget::ScaleLayoutSpan(108,220),JXWidget::ScaleLayoutSpan(365,20));
     assert( mDictionaries != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CTabPanel* card = new CPrefsSpellingOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	CTabPanel* card = new CPrefsSpellingOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Options");
 	mHasDictionaries = false;
 }

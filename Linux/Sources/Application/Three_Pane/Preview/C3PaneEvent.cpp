@@ -64,27 +64,32 @@ void C3PaneEvent::OnCreate()
 
     mZoomBtn =
         new CToolbarButton("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 280,2, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(280,20),JXWidget::ScaleLayoutSpan(2,20));
     assert( mZoomBtn != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 275,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,275),JXWidget::ScaleLayoutSpan(0,24));
     assert( obj1 != NULL );
 
     mIcon =
         new JXImageWidget(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(2,16));
     assert( mIcon != NULL );
 
     mDescriptor =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 245,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(25,245),JXWidget::ScaleLayoutSpan(2,16));
     assert( mDescriptor != NULL );
 
     mViewPane =
         new JXWidgetSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,24, 300,176);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(24), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(24,176));
     assert( mViewPane != NULL );
 
 // end JXLayout1
@@ -99,7 +104,7 @@ void C3PaneEvent::OnCreate()
 	ListenTo(mZoomBtn);
 
 	// Get sub-panes
-	mEventView = new CEventPreview(mViewPane, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 300);
+	mEventView = new CEventPreview(mViewPane, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(300));
 	mEventView->OnCreate();
 	mEventView->FitToEnclosure(kTrue, kTrue);
 	

@@ -94,7 +94,7 @@ const int cTitleHeight = 16;
 
 void CReplyChooseDialog::OnCreate()
 {
-    JXWindow* window = new JXWindow(this, 400, mIsReply ? 310 : 285, "");
+    JXWindow* window = new JXWindow(this, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(mIsReply ? 310 : 285), "");
     assert( window != NULL );
     SetWindow(window);
 
@@ -106,89 +106,105 @@ void CReplyChooseDialog::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 400,310);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,400),JXWidget::ScaleLayoutSpan(0,310));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Select Addresses to be used in the Reply:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 380,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(30,150));
     assert( sbs != NULL );
 
     mOKBtn =
         new JXTextButton("Create Reply", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 290,275, 90,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(290,90),JXWidget::ScaleLayoutSpan(275,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 70,275, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(70,70),JXWidget::ScaleLayoutSpan(275,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mCreateNewBtn =
         new JXTextButton("Create New", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,275, 90,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(180,90),JXWidget::ScaleLayoutSpan(275,25));
     assert( mCreateNewBtn != NULL );
 
     mReplyToBtn =
         new JXTextButton("Reply-To", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(25,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mReplyToBtn != NULL );
     mReplyToBtn->SetFontSize(10);
 
     mReplyAllBtn =
         new JXTextButton("Reply All", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(95,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mReplyAllBtn != NULL );
     mReplyAllBtn->SetFontSize(10);
 
     mReplyFromBtn =
         new JXTextButton("From", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 165,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(165),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(165,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mReplyFromBtn != NULL );
     mReplyFromBtn->SetFontSize(10);
 
     mReplySenderBtn =
         new JXTextButton("Sender", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(235,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mReplySenderBtn != NULL );
     mReplySenderBtn->SetFontSize(10);
 
     mReplyNoneBtn =
         new JXTextButton("None", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(305,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mReplyNoneBtn != NULL );
     mReplyNoneBtn->SetFontSize(10);
 
     mQuote =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,225, 375,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(10,375),JXWidget::ScaleLayoutSpan(225,40));
     assert( mQuote != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Quote:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,210, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(15,45),JXWidget::ScaleLayoutSpan(210,20));
     assert( obj3 != NULL );
 
     mQuoteSelection =
         new JXTextRadioButton(eQuoteSelection, "Selection", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(225,10), JXWidget::ScaleLayoutSpan(20,95),JXWidget::ScaleLayoutSpan(235,20));
     assert( mQuoteSelection != NULL );
 
     mQuoteAll =
         new JXTextRadioButton(eQuoteAll, "Entire Message", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,10, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(225,10), JXWidget::ScaleLayoutSpan(125,120),JXWidget::ScaleLayoutSpan(235,20));
     assert( mQuoteAll != NULL );
 
     mQuoteNone =
         new JXTextRadioButton(eQuoteNone, "None", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,10, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(225,10), JXWidget::ScaleLayoutSpan(265,105),JXWidget::ScaleLayoutSpan(235,20));
     assert( mQuoteNone != NULL );
 
 // end JXLayout1
@@ -202,63 +218,74 @@ void CReplyChooseDialog::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 400,285);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,400),JXWidget::ScaleLayoutSpan(0,285));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Select Addresses to be used in the Draft:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 380,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(30,150));
     assert( sbs != NULL );
 
     mOKBtn2 =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 300,245, 80,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(245), JXWidget::ScaleLayoutSpan(300,80),JXWidget::ScaleLayoutSpan(245,25));
     assert( mOKBtn2 != NULL );
     mOKBtn2->SetShortcuts("^M");
 
     mCancelBtn2 =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 215,245, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(215),JXWidget::ScaleLayout(245), JXWidget::ScaleLayoutSpan(215,70),JXWidget::ScaleLayoutSpan(245,25));
     assert( mCancelBtn2 != NULL );
     mCancelBtn2->SetShortcuts("^[");
 
     mAddressToBtn =
         new JXTextButton("All To", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(65,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mAddressToBtn != NULL );
     mAddressToBtn->SetFontSize(10);
 
     mAddressCcBtn =
         new JXTextButton("All Cc", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(135,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mAddressCcBtn != NULL );
     mAddressCcBtn->SetFontSize(10);
 
     mAddressBccBtn =
         new JXTextButton("All Bcc", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 205,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(205),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(205,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mAddressBccBtn != NULL );
     mAddressBccBtn->SetFontSize(10);
 
     mAddressNoneBtn =
         new JXTextButton("None", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,185, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(275,70),JXWidget::ScaleLayoutSpan(185,20));
     assert( mAddressNoneBtn != NULL );
     mAddressNoneBtn->SetFontSize(10);
 
     JXStaticText* obj3 =
         new JXStaticText("Add to Draft:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 55,218, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(218), JXWidget::ScaleLayoutSpan(55,80),JXWidget::ScaleLayoutSpan(218,20));
     assert( obj3 != NULL );
 
     mAddToDraft =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,215, 245,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(215), JXWidget::ScaleLayoutSpan(135,245),JXWidget::ScaleLayoutSpan(215,20));
     assert( mAddToDraft != NULL );
 
 // end JXLayout2
@@ -273,12 +300,12 @@ void CReplyChooseDialog::OnCreate()
 	mTitles = new CSimpleTitleTable(my_sbs, my_sbs->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 550, cTitleHeight);
+																	 0, 0, JXWidget::ScaleLayout(550), JXWidget::ScaleLayout(cTitleHeight));
 
 	mItsTable = new CReplyChooseTable(my_sbs,my_sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 550, 100);
+										0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(550), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 
 	mItsTable->OnCreate();
 	mTitles->OnCreate();
@@ -816,7 +843,7 @@ CReplyChooseTable::CReplyChooseTable(
 	
 	mUseFromInsteadOfReplyto = false;
 	
-	mTableGeometry = new LTableMultiGeometry(this, 128, 16);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(128), ScaleLayout(16));
 }
 
 // Default destructor
@@ -832,16 +859,16 @@ void CReplyChooseTable::InitTable(bool originals)
 	// Create columns and adjust flag rect
 	InsertCols(originals ? 5 : 4, 1);
 
-	SetColWidth(36, 1, 1);
-	SetColWidth(36, 2, 2);
-	SetColWidth(36, 3, 3);
+	SetColWidth(ScaleLayout(36), 1, 1);
+	SetColWidth(ScaleLayout(36), 2, 2);
+	SetColWidth(ScaleLayout(36), 3, 3);
 	if (originals)
 	{
-		SetColWidth(100, 5, 5);
-		SetColWidth(GetApertureWidth() - 16 - 208, 4, 4);
+		SetColWidth(ScaleLayout(100), 5, 5);
+		SetColWidth(GetApertureWidth() - ScaleLayout(16) - 3 * ScaleLayout(36) - ScaleLayout(100), 4, 4);
 	}
 	else
-		SetColWidth(GetApertureWidth() - 16 - 108, 4, 4);
+		SetColWidth(GetApertureWidth() - ScaleLayout(16) - 3 * ScaleLayout(36), 4, 4);
 
 	// Load strings
 	if (originals)
@@ -884,13 +911,13 @@ void CReplyChooseTable::DrawCell(JPainter* pDC, const STableCell& inCell, const 
 		else
 			icon = CIconLoader::GetIcon(IDI_DIAMOND, this, 16, 0x00FFFFFF);
 
-		pDC->Image(*icon, icon->GetBounds(), inLocalRect.left + 6, inLocalRect.top);
+		pDC->Image(*icon, icon->GetBounds(), inLocalRect.left + ScaleLayout(6), inLocalRect.top);
 		break;
 	}
 
 	case 4:
 		// Write address
-		::DrawClippedStringUTF8(pDC, elem.reply_addr.GetFullAddress(), JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, elem.reply_addr.GetFullAddress(), JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		break;
 
 	case 5:	// Will not get this if no original column
@@ -924,7 +951,7 @@ void CReplyChooseTable::DrawCell(JPainter* pDC, const STableCell& inCell, const 
 			JFontStyle style = pDC->GetFontStyle();
 			style.bold = kTrue;
 			pDC->SetFontStyle(style);
-			::DrawClippedStringUTF8(pDC, mOriginalItems[index], JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+			::DrawClippedStringUTF8(pDC, mOriginalItems[index], JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		}
 		break;
 

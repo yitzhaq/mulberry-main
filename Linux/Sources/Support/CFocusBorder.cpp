@@ -23,6 +23,7 @@
 
 #include <JXWindowPainter.h>
 #include <JXColormap.h>
+#include <jXConstants.h>
 #include <jXPainterUtil.h>
 
 CFocusBorder::CFocusBorder(JXContainer* enclosure,
@@ -34,7 +35,7 @@ CFocusBorder::CFocusBorder(JXContainer* enclosure,
 	mFocussed = false;
 	mHasFocus = true;
 	mTransparent = false;
-	SetBorderWidth(3);
+	SetBorderWidth(ScaleLayout(cFocusBorderInset));
 }
 
 void CFocusBorder::SetFocus(bool focus)
@@ -57,24 +58,28 @@ void CFocusBorder::DrawBorder(JXWindowPainter& p, const JRect&	frame)
 {
 	StPenState save(&p);
 
+	const JCoordinate width = GetBorderWidth();
 	if (mHasFocus && IsFocussed())
 	{
-		// Shrink frame by one as wide line is centered on the rect outline
+		// Shrink frame by half the width as wide line is centered on the rect outline
 		// but we want it inside
 		JRect actual_frame(frame);
-		actual_frame.Shrink(1, 1);
-		p.SetLineWidth(3);
+		actual_frame.Shrink(width / 2, width / 2);
+		p.SetLineWidth(width);
 		p.SetPenColor((p.GetColormap())->GetBlueColor());
 		p.JPainter::Rect(actual_frame);
 	}
-	else if (GetBorderWidth() > 0)
+	else if (width > 0)
 	{
+		// The bevel keeps its pixel width, as JX's own: background fills the rest of the border
 		p.SetLineWidth(1);
 		p.SetPenColor((p.GetColormap())->GetDefaultBackColor());
-		p.JPainter::Rect(frame);
-
 		JRect actual_frame(frame);
-		actual_frame.Shrink(1, 1);
-		JXDrawDownFrame(p, actual_frame, 2);
+		for(JCoordinate i = 0; i < width - kJXDefaultBorderWidth; i++)
+		{
+			p.JPainter::Rect(actual_frame);
+			actual_frame.Shrink(1, 1);
+		}
+		JXDrawDownFrame(p, actual_frame, kJXDefaultBorderWidth);
 	}
 }

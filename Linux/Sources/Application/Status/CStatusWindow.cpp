@@ -93,13 +93,14 @@ void CStatusWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 370,40, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(370),JXWindow::ScaleLayout(40), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXStaticText* obj1 =
         new JXStaticText("Network:", window,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     obj1->SetFontSize(10);
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -107,7 +108,8 @@ void CStatusWindow::OnCreate()
 
     JXStaticText* obj2 =
         new JXStaticText("SMTP:", window,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,20, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -115,22 +117,26 @@ void CStatusWindow::OnCreate()
 
     mIMAPStatus =
         new CStaticText("Idle", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,0, 240,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(60,240),JXWidget::ScaleLayoutSpan(0,20));
     assert( mIMAPStatus != NULL );
 
     mSMTPStatus =
         new CStaticText("Idle", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,20, 240,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(60,240),JXWidget::ScaleLayoutSpan(20,20));
     assert( mSMTPStatus != NULL );
 
     mIMAPProgress =
         new CStaticText("", window,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 300,0, 60,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(300,60),JXWidget::ScaleLayoutSpan(0,20));
     assert( mIMAPProgress != NULL );
 
     mSMTPProgress =
         new CStaticText("", window,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 300,20, 60,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(300,60),JXWidget::ScaleLayoutSpan(20,20));
     assert( mSMTPProgress != NULL );
 
 // end JXLayout
@@ -185,7 +191,7 @@ void CStatusWindow::ResetState()
 	CStatusWindowState& state = CPreferences::sPrefs->mStatusWindowDefault.Value();
 
 	// Get window state
-	JRect set_rect = state.GetBestRect(CPreferences::sPrefs->mStatusWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state.GetBestRect(CPreferences::sPrefs->mStatusWindowDefault.GetValue()));
 
 	// Use default if empty
 	if (set_rect.IsEmpty())
@@ -220,7 +226,7 @@ void CStatusWindow::SaveState()
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 
 	// Add info to prefs
 	CStatusWindowState state(&name, &bounds, eWindowStateNormal, !GetWindow()->IsVisible());

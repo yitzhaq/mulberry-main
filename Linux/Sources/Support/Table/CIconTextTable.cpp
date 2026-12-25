@@ -64,10 +64,10 @@ void CIconTextTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	// Icon column: fixed; Name column: variable
 	if (mCols)
 	{
-		SetColWidth(cIconColumnWidth, 1, 1);
-		JCoordinate cw = GetApertureWidth() - cIconColumnWidth;
-		if (cw < 32)
-			cw = 32;
+		SetColWidth(ScaleLayout(cIconColumnWidth), 1, 1);
+		JCoordinate cw = GetApertureWidth() - ScaleLayout(cIconColumnWidth);
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 2, 2);
 	}
 }
@@ -107,8 +107,8 @@ void CIconTextTable::AddItem(const cdstring& item)
 	{
 		InsertCols(2, 1);
 
-		SetColWidth(cIconColumnWidth, 1, 1);
-		SetColWidth(GetApertureWidth() - cIconColumnWidth, 2, 2);	
+		SetColWidth(ScaleLayout(cIconColumnWidth), 1, 1);
+		SetColWidth(GetApertureWidth() - ScaleLayout(cIconColumnWidth), 2, 2);	
 		
 		mStringColumn = 2;
 	}
@@ -135,8 +135,8 @@ void CIconTextTable::SetContents(const cdstrvect& items, const ulvector& states)
 	{
 		InsertCols(2, 1);
 
-		SetColWidth(cIconColumnWidth, 1, 1);
-		SetColWidth(GetApertureWidth() - cIconColumnWidth, 2, 2);	
+		SetColWidth(ScaleLayout(cIconColumnWidth), 1, 1);
+		SetColWidth(GetApertureWidth() - ScaleLayout(cIconColumnWidth), 2, 2);	
 		
 		mStringColumn = 2;
 	}
@@ -225,7 +225,7 @@ void CIconTextTable::DrawCell(JPainter* pDC, const STableCell&	inCell,
 		GetCellString(inCell, theTxt);
 
 		// Move to origin for text
-		int x = inLocalRect.left + 4;
+		int x = inLocalRect.left + ScaleLayout(4);
 		int y = inLocalRect.top + mTextOrigin;
 
 		// Draw the string

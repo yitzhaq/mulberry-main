@@ -39,48 +39,57 @@ void CNewToDoTiming::OnCreate()
 
     mAllDay =
         new JXTextCheckbox("Date Only - no Time", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( mAllDay != NULL );
 
     mDueGroup =
         new JXRadioGroup(this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 10,20, 100,80);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,100),JXWidget::ScaleLayoutSpan(20,80));
     assert( mDueGroup != NULL );
     mDueGroup->SetBorderWidth(0);
 
     mNoDue =
         new JXTextRadioButton(1, "No Due date", mDueGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 100,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(20,0), JXWidget::ScaleLayoutSpan(10,100),JXWidget::ScaleLayoutSpan(20,20));
     assert( mNoDue != NULL );
 
     mDueBy =
         new JXTextRadioButton(2, "Due by:", mDueGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,25, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(20,25), JXWidget::ScaleLayoutSpan(10,90),JXWidget::ScaleLayoutSpan(45,20));
     assert( mDueBy != NULL );
 
     mDueDateTimeZone =
         new CDateTimeZoneSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,40, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(40,30));
     assert( mDueDateTimeZone != NULL );
 
     mStarts =
         new JXTextRadioButton(3, "Starts on:", mDueGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,55, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(20,55), JXWidget::ScaleLayoutSpan(10,90),JXWidget::ScaleLayoutSpan(75,20));
     assert( mStarts != NULL );
 
     mStartDateTimeZone =
         new CDateTimeZoneSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,70, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(70,30));
     assert( mStartDateTimeZone != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Duration:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 31,107, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(31),JXWidget::ScaleLayout(107), JXWidget::ScaleLayoutSpan(31,60),JXWidget::ScaleLayoutSpan(107,20));
     assert( obj1 != NULL );
 
     mDuration =
         new CDurationSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,100, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(100,30));
     assert( mDuration != NULL );
 
 // end JXLayout1

@@ -76,7 +76,7 @@ JXMenuBar* CMainMenu::CreateMenuBar(unsigned short which,
 	CMenuBar* pMenu = new CMenuBar(enclosure,
 									 JXWidget::kHElastic,
 									 JXWidget::kFixedTop,
-									 0, 0, 10, CMenuBar::cMenuBarHeight);
+									 0, 0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(CMenuBar::cMenuBarHeight));
 	pMenu->FitToEnclosure(kTrue, kFalse);
 	JXTextMenu* temp, *sub;
 	if (which & fFile)
@@ -316,7 +316,7 @@ JXMenuBar* CMainMenu::CreateMenuBar(unsigned short which,
 
 void CMainMenu::CreateContext(EContextMenu context, JXContainer* enclosure, JPtrArray<JXMenu>& menus)
 {
-	JXTextMenu* main = new CMenu("", enclosure, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+	JXTextMenu* main = new CMenu("", enclosure, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	JXTextMenu* sub = NULL;
 	JIndex subitem;
 	main->Hide();

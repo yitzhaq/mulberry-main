@@ -60,7 +60,7 @@ CBodyTable::CBodyTable(JXScrollbarSet* scrollbarSet,
 {
 	SetBorderWidth(0);
 
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	mTableStorage = new LTableArrayStorage(this, sizeof(CAttachment*));
 
@@ -99,13 +99,14 @@ void CBodyTable::OnCreate()//LPCREATESTRUCT lpCreateStruct)
 
 	//We want the actual width
 	JCoordinate cx = GetApertureWidth();
+	JCoordinate fixed = 2 * ScaleLayout(16) + ScaleLayout(238) + ScaleLayout(48);
 	// Name column has variable width
-	SetColWidth(cx > 318 ? cx - 318 : 32, 5, 5);
+	SetColWidth(cx > fixed ? cx - fixed : ScaleLayout(32), 5, 5);
 	// Remaining columns have fixed width
-	SetColWidth(16, 1, 1);
-	SetColWidth(16, 2, 2);
-	SetColWidth(238, 3, 3);
-	SetColWidth(48, 4, 4);
+	SetColWidth(ScaleLayout(16), 1, 1);
+	SetColWidth(ScaleLayout(16), 2, 2);
+	SetColWidth(ScaleLayout(238), 3, 3);
+	SetColWidth(ScaleLayout(48), 4, 4);
 
 	// Context menu
 	CreateContextMenu(CMainMenu::eContextMessageParts);
@@ -132,9 +133,9 @@ void CBodyTable::ApertureResized(const JCoordinate dw,
 	// NB Can be called before columns exist
 	if (mCols)
 	{
-		JCoordinate cw = GetApertureWidth() - 318;
-		if (cw < 32)
-			cw = 32;
+		JCoordinate cw = GetApertureWidth() - (2 * ScaleLayout(16) + ScaleLayout(238) + ScaleLayout(48));
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 5, 5);
 		
 		if (mTitles != NULL)

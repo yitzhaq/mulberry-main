@@ -70,12 +70,14 @@ void CEventPreview::OnCreate(void)
 
     mDetails =
         new CTextDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 490,260);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,490),JXWidget::ScaleLayoutSpan(5,260));
     assert( mDetails != NULL );
 
     mEditBtn =
         new JXTextButton("Edit", this,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 435,270, 50,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(435),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(435,50),JXWidget::ScaleLayoutSpan(270,20));
     assert( mEditBtn != NULL );
 
 // end JXLayout1

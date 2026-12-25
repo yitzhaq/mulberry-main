@@ -55,12 +55,14 @@ void CAddressNotesPanel::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Notes:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,12, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj1 != NULL );
 
     mNotes =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 400,230);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(10,230));
     assert( mNotes != NULL );
 
 // end JXLayout1

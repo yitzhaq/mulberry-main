@@ -93,7 +93,7 @@ CToolbar::CToolbar(JXContainer* enclosure,
 	mSmallIcons = CPreferences::sPrefs->mToolbarSmallIcons.GetValue();
 	mShowIcons = CPreferences::sPrefs->mToolbarShowIcons.GetValue();
 	mShowCaptions = CPreferences::sPrefs->mToolbarShowCaptions.GetValue();
-	mLeftJustOffset = cBtnStart;
+	mLeftJustOffset = ScaleLayout(cBtnStart);
 	mLastCommander = NULL;
 
 	mContextPopup = NULL;
@@ -151,7 +151,7 @@ void CToolbar::OnCreate()
 	
 	// Always create the highlighter before anything else so that it gets drawn after all other siblings
 	// i.e. on top of buttons
-	mHighlighter = new CFocusBorder(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+	mHighlighter = new CFocusBorder(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 	static_cast<CFocusBorder*>(mHighlighter)->SetFocus(true);
 	static_cast<CFocusBorder*>(mHighlighter)->SetTransparent(true);
 	mHighlighter->Hide();
@@ -177,15 +177,15 @@ void CToolbar::BuildToolbar()
 		// Separator is special cased as its not derived from toolbar button class
 		if ((*iter).GetItem()->GetType() == CToolbarItem::eSeparator)
 		{
-        	JXWidget* sep_container = new JXFlatRect(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 2, cSeparatorWidth, 44);
-    		CDivider* sep = new CDivider(sep_container, JXWidget::kFixedLeft, JXWidget::kFixedTop, cSeparatorWidth/2 - 2, 2, 2, 40);
+        	JXWidget* sep_container = new JXFlatRect(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, ScaleLayout(2), ScaleLayout(cSeparatorWidth), ScaleLayoutSpan(2, 44));
+    		CDivider* sep = new CDivider(sep_container, JXWidget::kFixedLeft, JXWidget::kFixedTop, ScaleLayout(cSeparatorWidth/2 - 2), ScaleLayout(2), ScaleLayoutSpan(cSeparatorWidth/2 - 2, 2), ScaleLayoutSpan(2, 40));
 
 			AddItem(sep_container, *iter);
 		}
 		else if (((*iter).GetItem()->GetType() == CToolbarItem::eSpace) ||
 					((*iter).GetItem()->GetType() == CToolbarItem::eExpandSpace))
 		{
-        	JXWidget* sep = new JXFlatRect(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, cSpaceWidth, 44);
+        	JXWidget* sep = new JXFlatRect(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(cSpaceWidth), ScaleLayout(44));
 
 			AddItem(sep, *iter);
 		}
@@ -193,7 +193,7 @@ void CToolbar::BuildToolbar()
 		else if ((*iter).GetItem()->GetType() == CToolbarItem::ePopupMenu)
 		{
 			cdstring title = CToolbarManager::sToolbarManager.GetTitle((*iter).GetItem()->GetTitleID());
-			HPopupMenu* popup = new HPopupMenu(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 10, 200, 20);
+			HPopupMenu* popup = new HPopupMenu(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, ScaleLayout(10), ScaleLayout(200), ScaleLayoutSpan(10, 20));
 			
 			cdstring popup_items;
 			popup_items.FromResource((*iter).GetItem()->GetPopupMenu());
@@ -206,7 +206,7 @@ void CToolbar::BuildToolbar()
 		else if ((*iter).GetItem()->GetType() == CToolbarItem::eSMTPAccountPopup)
 		{
 			cdstring title = CToolbarManager::sToolbarManager.GetTitle((*iter).GetItem()->GetTitleID());
-			CSMTPAccountPopup* popup = new CSMTPAccountPopup(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 10, 232, 20);
+			CSMTPAccountPopup* popup = new CSMTPAccountPopup(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, ScaleLayout(10), ScaleLayout(232), ScaleLayoutSpan(10, 20));
 			popup->OnCreate();
 			AddItem(popup, *iter);
 			ListenTo(popup->GetPopup());
@@ -214,7 +214,7 @@ void CToolbar::BuildToolbar()
 		// Icon is special cased as its not derived from toolbar button class
 		else if ((*iter).GetItem()->GetType() == CToolbarItem::eStaticIcon)
 		{
-			JXImageWidget* icon = new JXImageWidget(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,6, 32,32);
+			JXImageWidget* icon = new JXImageWidget(this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,ScaleLayout(6), ScaleLayout(32),ScaleLayoutSpan(6, 32));
 			AddItem(icon, *iter);
 		}
 		else
@@ -246,23 +246,23 @@ void CToolbar::BuildToolbar()
 			{
 			case CToolbarItem::ePushButton:
 			case CToolbarItem::eToggleButton:
-				tbtn = new CToolbarButton(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 44, 44);
+				tbtn = new CToolbarButton(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(44), ScaleLayout(44));
 				break;
 			case CToolbarItem::ePopupButton:
 			case CToolbarItem::ePopupPushButton:
 			case CToolbarItem::ePopupToggleButton:
-				tbtn = ptbtn = new CToolbarPopupButton(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 44, 44);
+				tbtn = ptbtn = new CToolbarPopupButton(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(44), ScaleLayout(44));
 				break;
 			case CToolbarItem::eCabinetButton:
-				tbtn = new CServerViewPopup(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 44, 44);
+				tbtn = new CServerViewPopup(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(44), ScaleLayout(44));
 				static_cast<CServerViewPopup*>(tbtn)->OnCreate();
 				break;
 			case CToolbarItem::eCopyToButton:
-				tbtn = new CMailboxToolbarPopup(true, title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 44, 44);
+				tbtn = new CMailboxToolbarPopup(true, title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(44), ScaleLayout(44));
 				static_cast<CMailboxToolbarPopup*>(tbtn)->SetClickAndPopup(true);
 				break;
 			case CToolbarItem::eSelectButton:
-				tbtn = ptbtn = new CSelectPopup(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 44, 44);
+				tbtn = ptbtn = new CSelectPopup(title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(44), ScaleLayout(44));
 				break;
 			default:;
 			}
@@ -346,6 +346,8 @@ JPoint CToolbar::GetBtnSize(const CToolbarButton* tb) const
 			result.x += cPopupXtraBtnSize;
 	}
 
+	result.x = ScaleLayout(result.x);
+	result.y = ScaleLayout(result.y);
 	return result;
 }
 
@@ -396,7 +398,7 @@ void CToolbar::ResetLayout()
 				break;
 			case CToolbarItem::eExpandSpace:
 				// Resize height and width to standards - width will be adjusted to expanded size later
-				wndsize.right = wndsize.left + cExpandSpaceMinWidth;
+				wndsize.right = wndsize.left + ScaleLayout(cExpandSpaceMinWidth);
 				(*iter).mWnd->SetSize(wndsize.width(), GetBtnSize().y);
 				break;
 			case CToolbarItem::ePushButton:
@@ -432,8 +434,8 @@ void CToolbar::ResetLayout()
 	}
 
 	// Now reposition each button from the start accounting for expansion
-	mLeftJustOffset = cBtnStart;
-	JCoordinate expand_by = psize.width() - 2 * cBtnStart - total_width;
+	mLeftJustOffset = ScaleLayout(cBtnStart);
+	JCoordinate expand_by = psize.width() - 2 * ScaleLayout(cBtnStart) - total_width;
 
 	// Loop over each item
 	for(CItemArray::iterator iter = mItemList.begin(); iter != mItemList.end(); iter++)
@@ -900,7 +902,7 @@ void CToolbar::ContextEvent(const JPoint& pt,
 	// Create popup menu
 	if (!mContextPopup)
 	{
-		mContextPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+		mContextPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 		mContextPopup->SetToHiddenPopupMenu(kTrue);
 		mContextPopup->SetUpdateAction(JXMenu::kDisableNone);
 		mContextPopup->Hide();
@@ -918,7 +920,7 @@ void CToolbar::ContextEvent(const JPoint& pt,
 	mContextPopup->AppendItem("Reset to Default Buttons");
 
 	// Add items popup
-	mContextAddPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+	mContextAddPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 	mContextAddPopup->SetToHiddenPopupMenu(kTrue);
 	mContextAddPopup->SetUpdateAction(JXMenu::kDisableNone);
 	mContextAddPopup->Hide();
@@ -944,7 +946,7 @@ void CToolbar::ContextEvent(const JPoint& pt,
 			mApplyRulesIndex = pos;
 
 			// Place holder for apply rules popup if present
-			mContextRulesPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+			mContextRulesPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 			mContextRulesPopup->SetToHiddenPopupMenu(kTrue);
 			mContextRulesPopup->SetUpdateAction(JXMenu::kDisableNone);
 			mContextRulesPopup->Hide();
@@ -1028,15 +1030,16 @@ void CToolbar::ContextEvent(const JPoint& pt,
 		left = (pt.x < (bounds.left + bounds.right) / 2);
 		
 		mContextAddItem = GetItemIndex(mContextItem);
+		const JCoordinate cursor_width = ScaleLayout(cDropCursorWidth);
 		if (left)
 		{
-			bounds.left -= cDropCursorWidth/2;
-			bounds.right = bounds.left + cDropCursorWidth;
+			bounds.left -= cursor_width/2;
+			bounds.right = bounds.left + cursor_width;
 		}
 		else
 		{
-			bounds.right += cDropCursorWidth/2;
-			bounds.left = bounds.right - cDropCursorWidth;
+			bounds.right += cursor_width/2;
+			bounds.left = bounds.right - cursor_width;
 			mContextAddItem++;
 		}
 		
@@ -1280,7 +1283,7 @@ void CToolbar::ResetButtons(bool use_default)
 		CToolbarManager::sToolbarManager.ResetToolbar(GetType());
 	
 	// Clear positions
-	mLeftJustOffset = cBtnStart;
+	mLeftJustOffset = ScaleLayout(cBtnStart);
 	
 	// Rebuild the toolbar
 	BuildToolbar();

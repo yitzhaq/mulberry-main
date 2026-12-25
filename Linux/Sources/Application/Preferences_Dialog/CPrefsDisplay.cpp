@@ -83,40 +83,44 @@ void CPrefsDisplay::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Display Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,130),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 380,330);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(25,330));
     assert( mTabs != NULL );
 
     mDisplayResetBtn =
         new JXTextButton("Reset Window Defaults", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,365, 155,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(365), JXWidget::ScaleLayoutSpan(15,155),JXWidget::ScaleLayoutSpan(365,25));
     assert( mDisplayResetBtn != NULL );
 
     mAllowKeyboardShortcuts =
         new JXTextCheckbox("Allow Single Key Shortcuts", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 195,368, 195,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(368), JXWidget::ScaleLayoutSpan(195,195),JXWidget::ScaleLayoutSpan(368,20));
     assert( mAllowKeyboardShortcuts != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CTabPanel* card = new CPrefsDisplayServer(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	CTabPanel* card = new CPrefsDisplayServer(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Server");
-	card = new CPrefsDisplayMailbox(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	card = new CPrefsDisplayMailbox(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Mailbox");
-	card = new CPrefsDisplayMessage(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	card = new CPrefsDisplayMessage(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Message");
-	card = new CPrefsDisplayLabel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	card = new CPrefsDisplayLabel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Label");
-	card = new CPrefsDisplayQuotes(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	card = new CPrefsDisplayQuotes(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Quotes");
-	card = new CPrefsDisplayStyles(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 305);
+	card = new CPrefsDisplayStyles(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(305));
 	mTabs->AppendCard(card, "Styles");
 
 	// Listen to items

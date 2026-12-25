@@ -67,7 +67,7 @@ void CMonthTitleTable::ApertureResized(const JCoordinate dw, const JCoordinate d
 	if ((mRows != 0) && (mCols != 0))
 	{
 		// Determine new row and column sizes
-		SInt32 col_size = std::max((SInt32) (GetApertureWidth() / mCols), 64L);
+		SInt32 col_size = std::max((SInt32) (GetApertureWidth() / mCols), ScaleLayout(64));
 		
 		SetColWidth(col_size, 1, mCols);
 	}
@@ -82,6 +82,6 @@ void CMonthTitleTable::DrawCell(JPainter* p, const STableCell& inCell, const JRe
 	adjustedRect.Shrink(2, 0);
 	
 	uint32_t index = (inCell.col - 1 + CPreferences::sPrefs->mWeekStartDay.GetValue()) % 7;
-	cdstring txt(iCal::CICalendarLocale::GetDay(index, (adjustedRect.width() < 96) ? iCal::CICalendarLocale::eShort : iCal::CICalendarLocale::eLong));
-	::DrawClippedStringUTF8(p, txt, JPoint(adjustedRect.left + 6, adjustedRect.top + 1), adjustedRect, eDrawString_Center);
+	cdstring txt(iCal::CICalendarLocale::GetDay(index, (adjustedRect.width() < ScaleLayout(96)) ? iCal::CICalendarLocale::eShort : iCal::CICalendarLocale::eLong));
+	::DrawClippedStringUTF8(p, txt, JPoint(adjustedRect.left + ScaleLayout(6), adjustedRect.top + 1), adjustedRect, eDrawString_Center);
 }

@@ -58,7 +58,7 @@ void CProgressBar::SpendTime()
 	{
 		mLastTime = now;
 		mCtr++;
-		if (mCtr > cBandSize)
+		if (mCtr > (unsigned long) ScaleLayout(cBandSize))
 			mCtr = 0;
 		Redraw();
 	}
@@ -69,20 +69,22 @@ void CProgressBar::Draw(JXWindowPainter& p, const JRect& rect)
 {
 	StPenState save(&p);
 
-	unsigned long numBands = rect.width() / cBandSize + 3;
+	const JCoordinate bandWidth = ScaleLayout(cBandWidth);
+	const JCoordinate bandSize = ScaleLayout(cBandSize);
+	unsigned long numBands = rect.width() / bandSize + 3;
 	for(JCoordinate y = rect.top; y <= rect.bottom; y++)
 	{
-		JIndex left = rect.left - 2 * cBandSize + mCtr + y - rect.top;
+		JIndex left = rect.left - 2 * bandSize + mCtr + y - rect.top;
 		p.SetPenColor(p.GetColormap()->GetBlackColor());
 		for(JIndex i = 0; i < numBands; i++)
 		{
-			p.Line(left + i * cBandSize, y, left + i * cBandSize + cBandWidth, y);
+			p.Line(left + i * bandSize, y, left + i * bandSize + bandWidth, y);
 		}
 
 		p.SetPenColor(p.GetColormap()->GetDefaultBackColor());
 		for(JIndex i = 0; i < numBands; i++)
 		{
-			p.Line(left + i * cBandSize + cBandWidth, y, left + i * cBandSize + cBandSize, y);
+			p.Line(left + i * bandSize + bandWidth, y, left + i * bandSize + bandSize, y);
 		}
 	}
 }

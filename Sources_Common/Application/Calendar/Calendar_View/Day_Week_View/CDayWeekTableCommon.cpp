@@ -238,7 +238,11 @@ void CDayWeekTable::AddItems(iCal::CICalendarExpandedComponents& vevents, iCal::
 	if (slots_used == 0)
 		slots_used = 1;
 	UInt16 old_height = GetRowHeight(cAllDayRow);
+#if __dest_os == __linux_os
+	UInt16 new_height = slots_used * ScaleLayout(cEventOffset) + 2 * ScaleLayout(cEventMargin);
+#else
 	UInt16 new_height = slots_used * cEventOffset + 2 * cEventMargin;
+#endif
 	if (old_height != new_height)
 	{
 		SetRowHeight(new_height, cAllDayRow, cAllDayRow);

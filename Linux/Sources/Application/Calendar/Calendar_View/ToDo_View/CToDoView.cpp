@@ -65,17 +65,20 @@ void CToDoView::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Show:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 8,5, 53,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(8),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(8,53),JXWidget::ScaleLayoutSpan(5,16));
     assert( obj1 != NULL );
 
     mShowPopup =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 50,5, 190,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(50,190),JXWidget::ScaleLayoutSpan(5,20));
     assert( mShowPopup != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 500,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(30,170));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -88,7 +91,7 @@ void CToDoView::OnCreate()
 	mTable = new CToDoTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,0, 105, 100);
+														0,0, ScaleLayout(105), ScaleLayout(100));
 	mTable->OnCreate();
 	mTable->SetCalendarView(this);
 	mTable->Add_Listener(this);

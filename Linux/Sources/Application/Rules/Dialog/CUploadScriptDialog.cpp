@@ -69,70 +69,82 @@ void CUploadScriptDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 365,205, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(365),JXWindow::ScaleLayout(205), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 365,205);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,365),JXWidget::ScaleLayoutSpan(0,205));
     assert( obj1 != NULL );
 
     mSaveGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 345,140);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,345),JXWidget::ScaleLayoutSpan(10,140));
     assert( mSaveGroup != NULL );
     mSaveGroup->SetBorderWidth(0);
 
     mFileBtn =
         new JXTextRadioButton(eSaveFile, "Save to a File", mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,0, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,0), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(10,20));
     assert( mFileBtn != NULL );
 
     mUploadGroup =
         new JXRadioGroup(mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 345,110);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(10,30), JXWidget::ScaleLayoutSpan(10,345),JXWidget::ScaleLayoutSpan(40,110));
     assert( mUploadGroup != NULL );
 
     mServerBtn =
         new JXTextRadioButton(eSaveServer, "Save to Server", mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,20, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,20), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(30,20));
     assert( mServerBtn != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Account:", mUploadGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,17, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(40,17), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(57,20));
     assert( obj2 != NULL );
 
     mAccountPopup =
         new HPopupMenu( "", mUploadGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,12, 250,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(40,12), JXWidget::ScaleLayoutSpan(80,250),JXWidget::ScaleLayoutSpan(52,25));
     assert( mAccountPopup != NULL );
 
     mUploadOnlyBtn =
         new JXTextRadioButton(eUploadOnly, "Upload To Server Only", mUploadGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,40, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(40,40), JXWidget::ScaleLayoutSpan(15,200),JXWidget::ScaleLayoutSpan(80,20));
     assert( mUploadOnlyBtn != NULL );
 
     mUploadActivateBtn =
         new JXTextRadioButton(eUploadActivate, "Upload to Server and Activate", mUploadGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,60, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(40,60), JXWidget::ScaleLayoutSpan(15,200),JXWidget::ScaleLayoutSpan(100,20));
     assert( mUploadActivateBtn != NULL );
 
     mDeleteBtn =
         new JXTextRadioButton(eDelete, "Delete from Server", mUploadGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,80, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(40,80), JXWidget::ScaleLayoutSpan(15,200),JXWidget::ScaleLayoutSpan(120,20));
     assert( mDeleteBtn != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,165, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(275,70),JXWidget::ScaleLayoutSpan(165,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 185,165, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(185,70),JXWidget::ScaleLayoutSpan(165,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

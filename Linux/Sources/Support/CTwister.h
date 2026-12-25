@@ -29,7 +29,7 @@ public:
 	const VSizingOption	vSizing,
 	const JCoordinate	x,
 	const JCoordinate	y
-	)  : JXMultiImageCheckbox( pCont, hSizing, vSizing, x,y, 16,16)
+	)  : JXMultiImageCheckbox( pCont, hSizing, vSizing, x,y, ScaleLayout(16),ScaleLayout(16))
     {
       SetImages(IDI_TWISTUP, IDI_TWISTUPPUSHED, IDI_TWISTDOWN, IDI_TWISTDOWNPUSHED);
       SetBorderWidth(0);
@@ -43,7 +43,7 @@ public:
 	const JCoordinate	y,
 	const JCoordinate w, // Note! w and h will be ignored and are only here 
 	const JCoordinate h  // for use with jxlayout
-	)  : JXMultiImageCheckbox( pCont, hSizing, vSizing, x,y, 16,16)
+	)  : JXMultiImageCheckbox( pCont, hSizing, vSizing, x,y, ScaleLayout(16),ScaleLayout(16))
     {
       SetImages(IDI_TWISTUP, IDI_TWISTUPPUSHED, IDI_TWISTDOWN, IDI_TWISTDOWNPUSHED);
       SetBorderWidth(0);

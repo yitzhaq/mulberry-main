@@ -57,27 +57,32 @@ void CDateControl::OnCreate()
 
     mText1 =
         new CInputField<JXInputField>(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 25,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,25),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText1 != NULL );
 
     mSeparator1 =
         new JXStaticText("/", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 28,0, 14,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(28),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(28,14),JXWidget::ScaleLayoutSpan(0,20));
     assert( mSeparator1 != NULL );
 
     mText2 =
         new CInputField<JXInputField>(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 45,0, 25,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(45),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(45,25),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText2 != NULL );
 
     mSeparator2 =
         new JXStaticText("/", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 73,0, 14,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(73),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(73,14),JXWidget::ScaleLayoutSpan(0,20));
     assert( mSeparator2 != NULL );
 
     mText3 =
         new CInputField<JXInputField>(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 90,0, 40,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText3 != NULL );
 
 // end JXLayout1

@@ -40,42 +40,50 @@ void CEditIdentitySecurity::OnCreate()
 
     mGroup =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 430,175);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(15,175));
     assert( mGroup != NULL );
 
     mActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(5,20));
     assert( mActive != NULL );
 
     mSign =
         new JXTextCheckbox("Sign Messages", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,25, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,25), JXWidget::ScaleLayoutSpan(30,115),JXWidget::ScaleLayoutSpan(40,20));
     assert( mSign != NULL );
 
     mEncrypt =
         new JXTextCheckbox("Encrypt Message", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,45, 125,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,45), JXWidget::ScaleLayoutSpan(30,125),JXWidget::ScaleLayoutSpan(60,20));
     assert( mEncrypt != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Sign with Key:", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 40,72, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,40),JXWidget::ScaleLayoutSpan(15,72), JXWidget::ScaleLayoutSpan(50,90),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj1 != NULL );
 
     mSignWithPopup =
         new HPopupMenu("",mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,70, 200,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,135),JXWidget::ScaleLayoutSpan(15,70), JXWidget::ScaleLayoutSpan(145,200),JXWidget::ScaleLayoutSpan(85,25));
     assert( mSignWithPopup != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Key:", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 45,107, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,45),JXWidget::ScaleLayoutSpan(15,107), JXWidget::ScaleLayoutSpan(55,35),JXWidget::ScaleLayoutSpan(122,20));
     assert( obj2 != NULL );
 
     mSignOther =
         new CTextInputField(mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,105, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,105), JXWidget::ScaleLayoutSpan(90,255),JXWidget::ScaleLayoutSpan(120,20));
     assert( mSignOther != NULL );
 
 // end JXLayout1

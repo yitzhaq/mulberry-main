@@ -75,29 +75,33 @@ void CDisconnectDialog::OnCreate()
 	
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,455, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(455), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* container =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,455);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,455));
     assert( container != NULL );
 
     mMailboxListPanel =
         new CDisconnectListPanel(container,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 2,253, 496,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayout(253), JXWidget::ScaleLayoutSpan(2,496),JXWidget::ScaleLayoutSpan(253,200));
     assert( mMailboxListPanel != NULL );
 
     mOKBtn =
         new JXTextButton("OK", container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 410,250, 70,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(410),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(410,70),JXWidget::ScaleLayoutSpan(250,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 320,250, 70,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(320,70),JXWidget::ScaleLayoutSpan(250,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
@@ -107,87 +111,104 @@ void CDisconnectDialog::OnCreate()
 
     mConnectingPanel =
         new JXFlatRect(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,160);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,160));
     assert( mConnectingPanel != NULL );
 
     mConnectingGroup =
         new JXRadioGroup(mConnectingPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 480,135);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(20,135));
     assert( mConnectingGroup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("When Connecting:", mConnectingPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,10, 110,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(20,110),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(eStayConnected, "Stay Connected", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,5), JXWidget::ScaleLayoutSpan(20,170),JXWidget::ScaleLayoutSpan(25,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(eUpdateDisconnect, "Update then Disconnect", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,25), JXWidget::ScaleLayoutSpan(20,170),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
     mPlayback =
         new JXTextCheckbox("Synchronise Offline Changes", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,50), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(70,20));
     assert( mPlayback != NULL );
 
     mPOP3 =
         new JXTextCheckbox("Update POP3 Accounts", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,70), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(90,20));
     assert( mPOP3 != NULL );
 
     mSend =
         new JXTextCheckbox("Send Queued Messages", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,90), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(110,20));
     assert( mSend != NULL );
 
     mAdbk1 =
         new JXTextCheckbox("Synchronise Remote Address Books", mConnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,110), JXWidget::ScaleLayoutSpan(20,235),JXWidget::ScaleLayoutSpan(130,20));
     assert( mAdbk1 != NULL );
 
     mMessagePanel =
         new JXFlatRect(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,160, 500,90);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(160,90));
     assert( mMessagePanel != NULL );
 
     mMessageGroup =
         new JXRadioGroup(mMessagePanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 480,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(160,15), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(175,70));
     assert( mMessageGroup != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Message Synchronisation:", mMessagePanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 160,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayoutSpan(160,5), JXWidget::ScaleLayoutSpan(15,160),JXWidget::ScaleLayoutSpan(165,15));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(eFull, "Entire Message", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(175,5), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(180,20));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(eBelow, "Entire Message Below:", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(175,25), JXWidget::ScaleLayoutSpan(15,160),JXWidget::ScaleLayoutSpan(200,20));
     assert( obj6 != NULL );
 
     mSize =
         new CInputField<JXIntegerInput>(mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,25, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(170,60),JXWidget::ScaleLayoutSpan(25,20));
     assert( mSize != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("KB", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 230,27, 25,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,230),JXWidget::ScaleLayoutSpan(175,27), JXWidget::ScaleLayoutSpan(240,25),JXWidget::ScaleLayoutSpan(202,20));
     assert( obj7 != NULL );
 
     JXTextRadioButton* obj8 =
         new JXTextRadioButton(ePartial, "First Displayable Part Only", mMessageGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,45, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(175,45), JXWidget::ScaleLayoutSpan(15,180),JXWidget::ScaleLayoutSpan(220,20));
     assert( obj8 != NULL );
 
 // end JXLayout2
@@ -197,82 +218,98 @@ void CDisconnectDialog::OnCreate()
 
     mDisconnectingPanel =
         new JXFlatRect(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,160);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,160));
     assert( mDisconnectingPanel != NULL );
 
     mDisconnectingGroup =
         new JXRadioGroup(mDisconnectingPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 480,135);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(20,135));
     assert( mDisconnectingGroup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("When Disconnecting:", mDisconnectingPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,10, 130,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(20,130),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(eAll, "Synchronise All Messages", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,5), JXWidget::ScaleLayoutSpan(20,180),JXWidget::ScaleLayoutSpan(25,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(eNew, "Synchronise New Messages", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,25), JXWidget::ScaleLayoutSpan(20,190),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(eNone, "No Automatic Synchronisation", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,45, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,45), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(65,20));
     assert( obj4 != NULL );
 
     mList =
         new JXTextCheckbox("Synchronise Mailbox List", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,70), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(90,20));
     assert( mList != NULL );
 
     mWait =
         new JXTextCheckbox("Send Queued Messages First", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,90), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(110,20));
     assert( mWait != NULL );
 
     mAdbk2 =
         new JXTextCheckbox("Synchronise Remote Address Books", mDisconnectingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,110), JXWidget::ScaleLayoutSpan(20,235),JXWidget::ScaleLayoutSpan(130,20));
     assert( mAdbk2 != NULL );
 
     mProgressPanel =
         new JXFlatRect(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,160, 500,90);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(160,90));
     assert( mProgressPanel != NULL );
 
     mProgressGroup =
         new JXRadioGroup(mProgressPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 480,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(160,15), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(175,70));
     assert( mProgressGroup != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Playback Progress:", mProgressPanel,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 120,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayoutSpan(160,5), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(165,15));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Accounts:", mProgressGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(175,10), JXWidget::ScaleLayoutSpan(25,65),JXWidget::ScaleLayoutSpan(185,20));
     assert( obj6 != NULL );
 
     mProgress1 =
         new CBarPane(mProgressGroup,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 80,12, 210,16);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(175,12), JXWidget::ScaleLayoutSpan(90,210),JXWidget::ScaleLayoutSpan(187,16));
     assert( mProgress1 != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Items:", mProgressGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,35, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(175,35), JXWidget::ScaleLayoutSpan(25,65),JXWidget::ScaleLayoutSpan(210,20));
     assert( obj7 != NULL );
 
     mProgress2 =
         new CBarPane(mProgressGroup,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 80,37, 210,16);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(175,37), JXWidget::ScaleLayoutSpan(90,210),JXWidget::ScaleLayoutSpan(212,16));
     assert( mProgress2 != NULL );
 
 // end JXLayout3
@@ -409,7 +446,7 @@ void CDisconnectDialog::ShowProgressPanel(bool show)
 	const int cShrinkOffset = 24;
 	int moveby = mMailboxListPanel->mTwisted ?
 					mMailboxListPanel->mMailboxArea->GetFrameHeight() : 0;
-	moveby += cShrinkOffset;
+	moveby += JXWidget::ScaleLayout(cShrinkOffset);
 
 	// Allow resize of fixed-size dialog window
 	GetWindow()->SetMinSize(1, 1);

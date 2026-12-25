@@ -64,74 +64,88 @@ void CPrefsIdentities::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Identities Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXUpRect* obj2 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,30, 370,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(15,370),JXWidget::ScaleLayoutSpan(30,25));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Identities", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,3, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,150),JXWidget::ScaleLayoutSpan(30,3), JXWidget::ScaleLayoutSpan(165,60),JXWidget::ScaleLayoutSpan(33,20));
     assert( obj3 != NULL );
 
     CScrollbarSet* sbs =
         new CScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,55, 370,115);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(15,370),JXWidget::ScaleLayoutSpan(55,115));
     assert( sbs != NULL );
 
     mAddBtn =
         new JXTextButton("Add...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 40,180, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(40),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(40,70),JXWidget::ScaleLayoutSpan(180,20));
     assert( mAddBtn != NULL );
 
     mChangeBtn =
         new JXTextButton("Change...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,180, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(120,70),JXWidget::ScaleLayoutSpan(180,20));
     assert( mChangeBtn != NULL );
 
     mDuplicateBtn =
         new JXTextButton("Duplicate", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,180, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(200,70),JXWidget::ScaleLayoutSpan(180,20));
     assert( mDuplicateBtn != NULL );
 
     mDeleteBtn =
         new JXTextButton("Delete", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 280,180, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(280,70),JXWidget::ScaleLayoutSpan(180,20));
     assert( mDeleteBtn != NULL );
 
     mContextTied =
         new JXTextCheckbox("Use Tied Identities with New Drafts", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,210, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(10,225),JXWidget::ScaleLayoutSpan(210,20));
     assert( mContextTied != NULL );
 
     mMsgTied =
         new JXTextCheckbox("Choose Identity from Original Message", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,230, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(230), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(230,20));
     assert( mMsgTied != NULL );
 
     mTiedMboxInherit =
         new JXTextCheckbox("Mailboxes Inherit Tied Identities", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,250, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(250,20));
     assert( mTiedMboxInherit != NULL );
 
     mSmartAddressText =
         new CTextDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,300, 370,90);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(300), JXWidget::ScaleLayoutSpan(15,370),JXWidget::ScaleLayoutSpan(300,90));
     assert( mSmartAddressText != NULL );
 
     JXUpRect* obj4 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,275, 370,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(15,370),JXWidget::ScaleLayoutSpan(275,25));
     assert( obj4 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Outgoing Addresses to Count as Mine", obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,3, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,75),JXWidget::ScaleLayoutSpan(275,3), JXWidget::ScaleLayoutSpan(90,225),JXWidget::ScaleLayoutSpan(278,20));
     assert( obj5 != NULL );
 
 // end JXLayout1
@@ -142,7 +156,7 @@ void CPrefsIdentities::OnCreate()
 	mIdentitiesList = new CTextTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,0, 10, 10);
+										0,0, ScaleLayout(10), ScaleLayout(10));
 	mIdentitiesList->OnCreate();
 	mIdentitiesList->SetSelectionMsg(true);
 	mIdentitiesList->SetDoubleClickMsg(true);

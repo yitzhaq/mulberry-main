@@ -237,80 +237,94 @@ void CSearchWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 550,385, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(550),JXWindow::ScaleLayout(385), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* container =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 550,355);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,550),JXWidget::ScaleLayoutSpan(30,355));
     assert( container != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Search Set:", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 433,12, 75,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(433),JXWidget::ScaleLayoutSpan(30,12), JXWidget::ScaleLayoutSpan(433,75),JXWidget::ScaleLayoutSpan(42,20));
     assert( obj1 != NULL );
 
     mSearchStyles =
         new HPopupMenu("",container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 510,10, 30,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(510),JXWidget::ScaleLayoutSpan(30,10), JXWidget::ScaleLayoutSpan(510,30),JXWidget::ScaleLayoutSpan(40,20));
     assert( mSearchStyles != NULL );
 
     mBottomArea =
         new JXWidgetSet(container,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 2,120, 546,233);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayoutSpan(30,120), JXWidget::ScaleLayoutSpan(2,546),JXWidget::ScaleLayoutSpan(150,233));
     assert( mBottomArea != NULL );
 
     mMoreBtn =
         new JXTextButton("More Choices", mBottomArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 8,5, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,8),JXWidget::ScaleLayoutSpan(150,5), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(155,25));
     assert( mMoreBtn != NULL );
 
     mFewerBtn =
         new JXTextButton("Fewer Choices", mBottomArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 123,5, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,123),JXWidget::ScaleLayoutSpan(150,5), JXWidget::ScaleLayoutSpan(125,105),JXWidget::ScaleLayoutSpan(155,25));
     assert( mFewerBtn != NULL );
 
     mClearBtn =
         new JXTextButton("Reset", mBottomArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 388,5, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,388),JXWidget::ScaleLayoutSpan(150,5), JXWidget::ScaleLayoutSpan(390,70),JXWidget::ScaleLayoutSpan(155,25));
     assert( mClearBtn != NULL );
 
     mSearchBtn =
         new JXTextButton("Search", mBottomArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 468,5, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,468),JXWidget::ScaleLayoutSpan(150,5), JXWidget::ScaleLayoutSpan(470,70),JXWidget::ScaleLayoutSpan(155,25));
     assert( mSearchBtn != NULL );
     mSearchBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", mBottomArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 468,5, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,468),JXWidget::ScaleLayoutSpan(150,5), JXWidget::ScaleLayoutSpan(470,70),JXWidget::ScaleLayoutSpan(155,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mMailboxListPanel =
         new CSearchListPanel(mBottomArea,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,33, 496,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(2,0),JXWidget::ScaleLayoutSpan(150,33), JXWidget::ScaleLayoutSpan(2,496),JXWidget::ScaleLayoutSpan(183,200));
     assert( mMailboxListPanel != NULL );
 
     mScroller =
         new CBetterScrollbarSet(container,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 530,85);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(30,35), JXWidget::ScaleLayoutSpan(10,530),JXWidget::ScaleLayoutSpan(65,85));
     assert( mScroller != NULL );
 
     mScrollPane =
         new CBlankScrollable(mScroller, mScroller->GetScrollEnclosure(), // mScroller,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 520,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(65,5), JXWidget::ScaleLayoutSpan(15,520),JXWidget::ScaleLayoutSpan(70,25));
     assert( mScrollPane != NULL );
 
     mCriteria =
         new JXEngravedRect(mScrollPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 3,10, 515,10);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,3),JXWidget::ScaleLayoutSpan(70,10), JXWidget::ScaleLayoutSpan(18,515),JXWidget::ScaleLayoutSpan(80,10));
     assert( mCriteria != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Find Messages whose:", mScrollPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,1, 146,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(15,10),JXWidget::ScaleLayoutSpan(70,1), JXWidget::ScaleLayoutSpan(25,146),JXWidget::ScaleLayoutSpan(71,15));
     assert( obj2 != NULL );
 
 // end JXLayout
@@ -339,13 +353,13 @@ void CSearchWindow::OnCreate()
 										CSearchEngine::sSearchEngine.GetTargetHits());
 
 	// Adjust size to wider window (fdsign size if based on width of 500)
-	mMailboxListPanel->AdjustSize(GetWindow()->GetBoundsWidth() - 504, 0);
+	mMailboxListPanel->AdjustSize(GetWindow()->GetBoundsWidth() - JXWidget::ScaleLayout(504), 0);
 
 	// Force mailbox sets to dissappear
 	mMailboxListPanel->OnTwist();
 
 	// Set current width and height as minimum
-	window->SetMinSize(550, 230);
+	window->SetMinSize(JXWidget::ScaleLayout(550), JXWidget::ScaleLayout(230));
 
 	// Set button state here as criteria set may change this
 	mCancelBtn->Hide();
@@ -699,7 +713,7 @@ void CSearchWindow::ResetState(bool force)
 	mMailboxListPanel->mTwister->SetState(JBoolean(state->GetExpanded()));
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mSearchWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mSearchWindowDefault.GetValue()));
 	if (set_rect.left && set_rect.top)
 	{
 		// Clip to screen
@@ -722,7 +736,7 @@ void CSearchWindow::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 
 	// Add info to prefs
 	CSearchWindowState state(NULL, &bounds, eWindowStateNormal, mMailboxListPanel->mTwister->IsChecked());

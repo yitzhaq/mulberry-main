@@ -60,105 +60,124 @@ void CMessagePartProp::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 405,295, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(405),JXWindow::ScaleLayout(295), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 405,295);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,405),JXWidget::ScaleLayoutSpan(0,295));
     assert( obj1 != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 315,260, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(315),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(315,70),JXWidget::ScaleLayoutSpan(260,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel All", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 215,260, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(215),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(215,80),JXWidget::ScaleLayoutSpan(260,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj2 =
         new JXStaticText("Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,12, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(10,50),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj2 != NULL );
 
     mName =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(10,20));
     assert( mName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Type:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,37, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(10,50),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj3 != NULL );
 
     mType =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,35, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(35,20));
     assert( mType != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Encoding:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,62, 66,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(10,66),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj4 != NULL );
 
     mEncoding =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,60, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(60,20));
     assert( mEncoding != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("ID:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,87, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj5 != NULL );
 
     mID =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,85, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(85,20));
     assert( mID != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Disposition:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,112, 72,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(10,72),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj6 != NULL );
 
     mDisposition =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,110, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(110,20));
     assert( mDisposition != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Description:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,137, 73,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(137), JXWidget::ScaleLayoutSpan(10,73),JXWidget::ScaleLayoutSpan(137,20));
     assert( obj7 != NULL );
 
     mDescription =
         new CTextDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,135, 305,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(135,40));
     assert( mDescription != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Parameters:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,180, 73,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(10,73),JXWidget::ScaleLayoutSpan(180,20));
     assert( obj8 != NULL );
 
     mParams =
         new CTextDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,180, 305,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(180,40));
     assert( mParams != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Open with:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,227, 72,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(227), JXWidget::ScaleLayoutSpan(10,72),JXWidget::ScaleLayoutSpan(227,20));
     assert( obj9 != NULL );
 
     mOpenWith =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,225, 305,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(85,305),JXWidget::ScaleLayoutSpan(225,20));
     assert( mOpenWith != NULL );
 
 // end JXLayout

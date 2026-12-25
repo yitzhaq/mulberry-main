@@ -39,27 +39,32 @@ void CPrefsAccountIMAP::OnCreate()
 
     mLogonAtStartup =
         new JXTextCheckbox("Login at Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(10,20));
     assert( mLogonAtStartup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Hierarchy Separator:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,37, 125,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj1 != NULL );
 
     mDirectorySeparator =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 145,35, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(145,20),JXWidget::ScaleLayoutSpan(35,20));
     assert( mDirectorySeparator != NULL );
 
     mAutoNamespace =
         new JXTextCheckbox("Automatic Hierarchy List", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,175),JXWidget::ScaleLayoutSpan(60,20));
     assert( mAutoNamespace != NULL );
 
     mDisconnected =
         new JXTextCheckbox("Allow Disconnected Operations", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,100, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(100,20));
     assert( mDisconnected != NULL );
 
 // end JXLayout1

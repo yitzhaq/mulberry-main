@@ -54,80 +54,94 @@ void CEditMapDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 290,195, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(290),JXWindow::ScaleLayout(195), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 290,195);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,290),JXWidget::ScaleLayoutSpan(0,195));
     assert( obj1 != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 200,160, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(200,70),JXWidget::ScaleLayoutSpan(160,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 110,160, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(110,70),JXWidget::ScaleLayoutSpan(160,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj2 =
         new JXStaticText("MIME Type:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,12, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(10,90),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj2 != NULL );
 
     mType =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,10, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(105,160),JXWidget::ScaleLayoutSpan(10,20));
     assert( mType != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("MIME Subtype:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,37, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj3 != NULL );
 
     mSubtype =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,35, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(105,160),JXWidget::ScaleLayoutSpan(35,20));
     assert( mSubtype != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("File Extension:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,62, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj4 != NULL );
 
     mSuffix =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,60, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(105,60),JXWidget::ScaleLayoutSpan(60,20));
     assert( mSuffix != NULL );
 
     mAppLaunch =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,100, 250,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(15,250),JXWidget::ScaleLayoutSpan(100,40));
     assert( mAppLaunch != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Open File after Download:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,90, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(20,155),JXWidget::ScaleLayoutSpan(90,20));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(1, "Always", mAppLaunch,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,10),JXWidget::ScaleLayoutSpan(100,10), JXWidget::ScaleLayoutSpan(25,70),JXWidget::ScaleLayoutSpan(110,20));
     assert( obj6 != NULL );
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(2, "Ask", mAppLaunch,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,10, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(100,10), JXWidget::ScaleLayoutSpan(105,70),JXWidget::ScaleLayoutSpan(110,20));
     assert( obj7 != NULL );
 
     JXTextRadioButton* obj8 =
         new JXTextRadioButton(3, "Never", mAppLaunch,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,10, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,170),JXWidget::ScaleLayoutSpan(100,10), JXWidget::ScaleLayoutSpan(185,70),JXWidget::ScaleLayoutSpan(110,20));
     assert( obj8 != NULL );
 
 // end JXLayout

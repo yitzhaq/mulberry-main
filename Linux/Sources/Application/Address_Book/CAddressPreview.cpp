@@ -69,27 +69,32 @@ void CAddressPreview::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 475,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,475),JXWidget::ScaleLayoutSpan(0,24));
     assert( obj1 != NULL );
 
     JXImageWidget* icon =
         new JXImageWidget(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(2,16));
     assert( icon != NULL );
 
     mDescriptor =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 445,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(25,445),JXWidget::ScaleLayoutSpan(2,20));
     assert( mDescriptor != NULL );
 
     mZoomBtn =
         new CToolbarButton("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 477,2, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(477),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(477,20),JXWidget::ScaleLayoutSpan(2,20));
     assert( mZoomBtn != NULL );
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,24, 500,276);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(24), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(24,276));
     assert( mTabs != NULL );
 
 // end JXLayout1
@@ -139,13 +144,13 @@ void CAddressPreview::OnZoom()
 
 void CAddressPreview::InitTabs(void)
 {
-	CTabPanel* card = new CAddressPersonalPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 250);
+	CTabPanel* card = new CAddressPersonalPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(250));
 	mTabs->AppendCard(card, "Personal");
 
-	card = new CAddressContactPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 250);
+	card = new CAddressContactPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(250));
 	mTabs->AppendCard(card, "Contact");
 
-	card = new CAddressNotesPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 250);
+	card = new CAddressNotesPanel(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(250));
 	mTabs->AppendCard(card, "Notes");
 }
 

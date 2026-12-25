@@ -81,118 +81,140 @@ void CMessageHeaderView::OnCreate(CCommander* cmdr)
 
     mFromMove =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,8, 575,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(0,575),JXWidget::ScaleLayoutSpan(8,24));
     assert( mFromMove != NULL );
 
     mFromTwister =
         new CTwister(mFromMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 2,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayoutSpan(8,2), JXWidget::ScaleLayoutSpan(2,16),JXWidget::ScaleLayoutSpan(10,16));
     assert( mFromTwister != NULL );
 
     mFromTitle =
         new JXStaticText("From:", mFromMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,0, 52,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(8,0), JXWidget::ScaleLayoutSpan(16,52),JXWidget::ScaleLayoutSpan(8,20));
     assert( mFromTitle != NULL );
     mFromTitle->SetFontSize(10);
 
     mFromField =
         new CSpacebarEdit(mFromMove,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,0, 475,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayoutSpan(8,0), JXWidget::ScaleLayoutSpan(85,475),JXWidget::ScaleLayoutSpan(8,20));
     assert( mFromField != NULL );
 
     mToMove =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,32, 575,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(32), JXWidget::ScaleLayoutSpan(0,575),JXWidget::ScaleLayoutSpan(32,24));
     assert( mToMove != NULL );
 
     mToTwister =
         new CTwister(mToMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 2,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayoutSpan(32,2), JXWidget::ScaleLayoutSpan(2,16),JXWidget::ScaleLayoutSpan(34,16));
     assert( mToTwister != NULL );
 
     mToTitle =
         new JXStaticText("To:", mToMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,0, 52,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(32,0), JXWidget::ScaleLayoutSpan(16,52),JXWidget::ScaleLayoutSpan(32,20));
     assert( mToTitle != NULL );
     mToTitle->SetFontSize(10);
 
     mToField =
         new CSpacebarEdit(mToMove,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,0, 475,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayoutSpan(32,0), JXWidget::ScaleLayoutSpan(85,475),JXWidget::ScaleLayoutSpan(32,20));
     assert( mToField != NULL );
 
     mCCMove =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,56, 575,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(56), JXWidget::ScaleLayoutSpan(0,575),JXWidget::ScaleLayoutSpan(56,24));
     assert( mCCMove != NULL );
 
     mCCTwister =
         new CTwister(mCCMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 2,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayoutSpan(56,2), JXWidget::ScaleLayoutSpan(2,16),JXWidget::ScaleLayoutSpan(58,16));
     assert( mCCTwister != NULL );
 
     mCCTitle =
         new JXStaticText("Cc:", mCCMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,0, 52,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(56,0), JXWidget::ScaleLayoutSpan(16,52),JXWidget::ScaleLayoutSpan(56,20));
     assert( mCCTitle != NULL );
     mCCTitle->SetFontSize(10);
 
     mCCField =
         new CSpacebarEdit(mCCMove,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,0, 475,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayoutSpan(56,0), JXWidget::ScaleLayoutSpan(85,475),JXWidget::ScaleLayoutSpan(56,20));
     assert( mCCField != NULL );
 
     mSubjectDateMove =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,80, 575,66);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(0,575),JXWidget::ScaleLayoutSpan(80,66));
     assert( mSubjectDateMove != NULL );
 
     mSubjectTitle =
         new JXStaticText("Subject:", mSubjectDateMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,0, 66,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(80,0), JXWidget::ScaleLayoutSpan(16,66),JXWidget::ScaleLayoutSpan(80,20));
     assert( mSubjectTitle != NULL );
     mSubjectTitle->SetFontSize(10);
 
     mSubjectField =
         new CSpacebarEdit(mSubjectDateMove,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,0, 475,38);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayoutSpan(80,0), JXWidget::ScaleLayoutSpan(85,475),JXWidget::ScaleLayoutSpan(80,38));
     assert( mSubjectField != NULL );
 
     mDateTitle =
         new JXStaticText("Date Sent:", mSubjectDateMove,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,42, 68,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(80,42), JXWidget::ScaleLayoutSpan(16,68),JXWidget::ScaleLayoutSpan(122,20));
     assert( mDateTitle != NULL );
     mDateTitle->SetFontSize(10);
 
     mDateField =
         new CSpacebarEdit(mSubjectDateMove,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,42, 315,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayoutSpan(80,42), JXWidget::ScaleLayoutSpan(85,315),JXWidget::ScaleLayoutSpan(122,20));
     assert( mDateField != NULL );
 
     mNumberField =
         new JXStaticText("Message 100000 of 100000", mSubjectDateMove,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 405,42, 167,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(405),JXWidget::ScaleLayoutSpan(80,42), JXWidget::ScaleLayoutSpan(405,167),JXWidget::ScaleLayoutSpan(122,20));
     assert( mNumberField != NULL );
 
     mPartsHeader =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,146, 575,28);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(146), JXWidget::ScaleLayoutSpan(0,575),JXWidget::ScaleLayoutSpan(146,28));
     assert( mPartsHeader != NULL );
 
     mPartsTitle =
         new JXStaticText("Parts:", mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 16,5, 49,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(16),JXWidget::ScaleLayoutSpan(146,5), JXWidget::ScaleLayoutSpan(16,49),JXWidget::ScaleLayoutSpan(151,20));
     assert( mPartsTitle != NULL );
     mPartsTitle->SetFontSize(10);
 
     mPartsTwister =
         new CTwister(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 2,5, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayoutSpan(146,5), JXWidget::ScaleLayoutSpan(2,16),JXWidget::ScaleLayoutSpan(151,16));
     assert( mPartsTwister != NULL );
 
     mPartsField =
         new JXStaticText("", mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 70,5, 48,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayoutSpan(146,5), JXWidget::ScaleLayoutSpan(70,48),JXWidget::ScaleLayoutSpan(151,20));
     assert( mPartsField != NULL );
     mPartsField->SetFontSize(10);
     const JFontStyle mPartsField_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -200,58 +222,69 @@ void CMessageHeaderView::OnCreate(CCommander* cmdr)
 
     mAttachments =
         new JXImageWidget(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 122,6, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(122),JXWidget::ScaleLayoutSpan(146,6), JXWidget::ScaleLayoutSpan(122,16),JXWidget::ScaleLayoutSpan(152,16));
     assert( mAttachments != NULL );
 
     mAlternative =
         new JXImageWidget(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 122,6, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(122),JXWidget::ScaleLayoutSpan(146,6), JXWidget::ScaleLayoutSpan(122,16),JXWidget::ScaleLayoutSpan(152,16));
     assert( mAlternative != NULL );
 
     mFlatHierarchyBtn =
         new JXMultiImageCheckbox(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 69,6, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(69),JXWidget::ScaleLayoutSpan(146,6), JXWidget::ScaleLayoutSpan(69,16),JXWidget::ScaleLayoutSpan(152,16));
     assert( mFlatHierarchyBtn != NULL );
 
     CDivider* obj1 =
         new CDivider(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kVElastic, 145,1, 2,24);
+                    JXWidget::kFixedLeft, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayoutSpan(146,1), JXWidget::ScaleLayoutSpan(145,2),JXWidget::ScaleLayoutSpan(147,24));
     assert( obj1 != NULL );
 
     mHeaderBtn =
         new JXMultiImageCheckbox(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 154,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(154),JXWidget::ScaleLayoutSpan(146,2), JXWidget::ScaleLayoutSpan(154,24),JXWidget::ScaleLayoutSpan(148,22));
     assert( mHeaderBtn != NULL );
 
     mTextFormat =
         new HPopupMenu("",mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 185,3, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayoutSpan(146,3), JXWidget::ScaleLayoutSpan(185,130),JXWidget::ScaleLayoutSpan(149,20));
     assert( mTextFormat != NULL );
 
     CDivider* obj2 =
         new CDivider(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kVElastic, 318,1, 2,24);
+                    JXWidget::kFixedLeft, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(318),JXWidget::ScaleLayoutSpan(146,1), JXWidget::ScaleLayoutSpan(318,2),JXWidget::ScaleLayoutSpan(147,24));
     assert( obj2 != NULL );
 
     mFontIncreaseBtn =
         new JXMultiImageButton(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 330,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayoutSpan(146,2), JXWidget::ScaleLayoutSpan(330,24),JXWidget::ScaleLayoutSpan(148,22));
     assert( mFontIncreaseBtn != NULL );
 
     mFontDecreaseBtn =
         new JXMultiImageButton(mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 354,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(354),JXWidget::ScaleLayoutSpan(146,2), JXWidget::ScaleLayoutSpan(354,24),JXWidget::ScaleLayoutSpan(148,22));
     assert( mFontDecreaseBtn != NULL );
 
     mFontScaleField =
         new JXStaticText("", mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 380,5, 25,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayoutSpan(146,5), JXWidget::ScaleLayoutSpan(380,25),JXWidget::ScaleLayoutSpan(151,20));
     assert( mFontScaleField != NULL );
     mFontScaleField->SetFontSize(10);
 
     mQuoteDepthPopup =
         new HPopupMenu("",mPartsHeader,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 415,3, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(415),JXWidget::ScaleLayoutSpan(146,3), JXWidget::ScaleLayoutSpan(415,130),JXWidget::ScaleLayoutSpan(149,20));
     assert( mQuoteDepthPopup != NULL );
 
 // end JXLayout1

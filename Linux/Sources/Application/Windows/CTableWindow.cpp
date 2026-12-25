@@ -80,7 +80,7 @@ void CTableWindow::InsertColumn(short col_pos)
 	newInfo.column_width = mNewSize;
 	mColumnInfo.insert(mColumnInfo.begin() + (col_pos - 1), newInfo);
 
-	SetColumnWidth(col_pos, mNewSize);
+	SetColumnWidth(col_pos, JXWidget::ScaleLayout(mNewSize));
 
 	// Refresh panes
 	mTitles->Refresh();
@@ -131,7 +131,7 @@ void CTableWindow::SetColumnWidth(short col_pos,
 	SColumnInfo& newInfo = mColumnInfo[col_pos - 1];
 
 	// Replace with new info
-	newInfo.column_width = col_width;
+	newInfo.column_width = JXWidget::UnscaleLayout(col_width);
 
 	// Set width in each table
 	mTitles->SetColWidth(col_width, col_pos, col_pos);
@@ -201,8 +201,8 @@ void CTableWindow::ResetColumns(const CColumnInfoArray& newCols)
 
 		col++;
 		mColumnInfo.push_back(info);
-		mTitles->SetColWidth(info.column_width, col, col);
-		mTable->SetColWidth(info.column_width, col, col);
+		mTitles->SetColWidth(JXWidget::ScaleLayout(info.column_width), col, col);
+		mTable->SetColWidth(JXWidget::ScaleLayout(info.column_width), col, col);
 	}
 }
 

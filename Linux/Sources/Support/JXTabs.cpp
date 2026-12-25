@@ -21,6 +21,7 @@
 #include "JXTabButton.h"
 
 #include <JXFontManager.h>
+#include <jXConstants.h>
 #include <jXGlobals.h>
 
 #include <algorithm>
@@ -33,7 +34,6 @@
 const JSize cTabButtonHeight = 25;
 const JSize cTabButtonWidthXtra = 16;
 const JSize cTabButtonIconWidth = 18;
-const JSize cCardsTop = cTabButtonHeight - 2;
 
 JXTabs::JXTabs
 	(
@@ -50,8 +50,9 @@ JXTabs::JXTabs
 {
 	SetBorderWidth(0);
 
-	// Always create the card holder
-	mCards = new JXTabCardFile(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, cCardsTop, w, h - cCardsTop);
+	// Always create the card holder: its top border meets the bottom line of unselected tabs
+	const JCoordinate cards_top = ScaleLayout(cTabButtonHeight) - kJXDefaultBorderWidth;
+	mCards = new JXTabCardFile(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, cards_top, w, h - cards_top);
 
 	// Always listen to ourself
 	ListenTo(this);
@@ -76,7 +77,7 @@ void JXTabs::AppendCard(JXWidgetSet* card, const char* title, JIndex icon)
 	JIndex cardno = mBtns.GetElementCount() + 1;
 
 	// Determine width of button from title and icon
-	JSize start_width = cTabButtonWidthXtra +
+	JSize start_width = ScaleLayout(cTabButtonWidthXtra) +
 					GetFontManager()->GetStringWidth(JGetDefaultFontName(), kJXDefaultFontSize, JFontStyle(), title);
 
 	// Move other buttons and reset their IDs
@@ -85,7 +86,7 @@ void JXTabs::AppendCard(JXWidgetSet* card, const char* title, JIndex icon)
 		btn_start += GetTabButton(idx)->GetFrameWidth();
 
 	JXTabButton* btn = new JXTabButton(cardno, title, this, JXWidget::kFixedLeft, JXWidget::kFixedTop,
-										btn_start, 0, start_width, cTabButtonHeight);
+										btn_start, 0, start_width, ScaleLayout(cTabButtonHeight));
 	btn->SetIcon(icon);
 
 	mBtns.Append(btn);
@@ -162,13 +163,13 @@ void JXTabs::RemoveCard(JIndex index)
 void JXTabs::RenameCard(JIndex index, const char* title, JIndex icon)
 {
 	// Get current button width
-	JSize oldtext_width = GetTabButton(index)->GetFrameWidth() - ((GetTabButton(index)->GetIcon() > 0) ? cTabButtonIconWidth : 0);
+	JSize oldtext_width = GetTabButton(index)->GetFrameWidth() - ((GetTabButton(index)->GetIcon() > 0) ? ScaleLayout(cTabButtonIconWidth) : 0);
 	JSize oldwidth = GetTabButton(index)->GetFrameWidth();
 
 	// Determine width of button from new title
-	JSize newtext_width = cTabButtonWidthXtra +
+	JSize newtext_width = ScaleLayout(cTabButtonWidthXtra) +
 					GetFontManager()->GetStringWidth(JGetDefaultFontName(), kJXDefaultFontSize, JFontStyle(), title);
-	JSize newwidth = newtext_width + (icon ? cTabButtonIconWidth : 0);
+	JSize newwidth = newtext_width + (icon ? ScaleLayout(cTabButtonIconWidth) : 0);
 
 	// Rename the button
 	GetTabButton(index)->SetLabel(title);

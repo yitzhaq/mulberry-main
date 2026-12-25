@@ -65,8 +65,8 @@ CSplitterView::CSplitterView
 	mVertSplit = NULL;
 
 	mDividerPos = 0;
-	mMin1 = 32;
-	mMin2 = 32;
+	mMin1 = ScaleLayout(32);
+	mMin2 = ScaleLayout(32);
 	mHorizontal = true;
 	mVisible1 = true;
 	mVisible2 = true;
@@ -103,7 +103,7 @@ void CSplitterView::InitViews()
 	// If its locked the divider might not be visible
 	long gap = 0;
 	if ((!mLock1 && !mLock2) || mVisibleLock)
-		gap = cDividerWidth;
+		gap = ScaleLayout(cDividerWidth);
 
 	// Init subviews not already done
 	JCoordinate size = GetTotalSize();
@@ -296,7 +296,7 @@ void CSplitterView::SetPixelSplitPos(long split)
 
 		// Set new sizes
 		sizes.SetElement(1, mDividerPos);
-		sizes.SetElement(2, GetTotalSize() - mDividerPos - cDividerWidth);
+		sizes.SetElement(2, GetTotalSize() - mDividerPos - ScaleLayout(cDividerWidth));
 
 		// Now set the new sizes
 		JPartition::SetCompartmentSizes(sizes);
@@ -312,7 +312,7 @@ void CSplitterView::ChangedDividerPos(long change)
 	// If its locked the divider might not be visible
 	long gap = 0;
 	if ((!mLock1 && !mLock2) || mVisibleLock)
-		gap = cDividerWidth;
+		gap = ScaleLayout(cDividerWidth);
 
 	// Set new sizes
 	JArray<JCoordinate> sizes(GetCompartmentSizes());
@@ -411,10 +411,10 @@ CSplitterView::Draw
 		JRect icon_rect = mHorizSplit->GetBounds();
 		
 		JCoordinate y_top = GetCompartmentSize(1);
-		JCoordinate y_bottom = y_top + cDividerWidth;
+		JCoordinate y_bottom = y_top + ScaleLayout(cDividerWidth);
 
 		JCoordinate hpos = (ap.width() - icon_rect.width()) / 2;
-		JCoordinate vpos = y_top + (cDividerWidth - icon_rect.height()) / 2;
+		JCoordinate vpos = y_top + (ScaleLayout(cDividerWidth) - icon_rect.height()) / 2;
 		
 		p.JPainter::Image(*mHorizSplit, mHorizSplit->GetBounds(), hpos, vpos);
 	}
@@ -423,9 +423,9 @@ CSplitterView::Draw
 		JRect icon_rect = mVertSplit->GetBounds();
 		
 		JCoordinate y_left = GetCompartmentSize(1);
-		JCoordinate y_right = y_left + cDividerWidth;
+		JCoordinate y_right = y_left + ScaleLayout(cDividerWidth);
 
-		JCoordinate hpos = y_left + (cDividerWidth - icon_rect.width()) / 2;
+		JCoordinate hpos = y_left + (ScaleLayout(cDividerWidth) - icon_rect.width()) / 2;
 		JCoordinate vpos = (ap.height() - icon_rect.height()) / 2;
 		
 		p.JPainter::Image(*mVertSplit, mVertSplit->GetBounds(), hpos, vpos);
@@ -442,8 +442,8 @@ void CSplitterView::GetSplitbarRect(JRect& splitbar)
 		JCoordinate size1 = GetCompartmentSize(1);
 		splitbar.Set(ap.top + (mHorizontal ? size1 : 0),
 						ap.left + (mHorizontal ? 0 : size1),
-						mHorizontal ? ap.top + size1 + cDividerWidth : ap.bottom,
-						mHorizontal ? ap.right : ap.left + size1 + cDividerWidth);
+						mHorizontal ? ap.top + size1 + ScaleLayout(cDividerWidth) : ap.bottom,
+						mHorizontal ? ap.right : ap.left + size1 + ScaleLayout(cDividerWidth));
 	}
 	else
 		splitbar.Set(0, 0, 0, 0);
@@ -737,7 +737,7 @@ void CSplitterView::AdjustContents()
 		// If its locked the divider might not be visible
 		long gap = 0;
 		if ((!mLock1 && !mLock2) || mVisibleLock)
-			gap = cDividerWidth;
+			gap = ScaleLayout(cDividerWidth);
 
 		// Set new sizes
 		sizes.SetElement(1, mDividerPos);

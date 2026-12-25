@@ -144,65 +144,75 @@ void CRulesWindow::OnCreate()
 
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, 64);
-	heights.InsertElementAtIndex(2, 64);
-	minHeights.InsertElementAtIndex(1, 32);
-	minHeights.InsertElementAtIndex(2, 32);
+	heights.InsertElementAtIndex(1, JXWidget::ScaleLayout(64));
+	heights.InsertElementAtIndex(2, JXWidget::ScaleLayout(64));
+	minHeights.InsertElementAtIndex(1, JXWidget::ScaleLayout(32));
+	minHeights.InsertElementAtIndex(2, JXWidget::ScaleLayout(32));
 
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,270, "Servers");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(270), "Servers");
     assert( window != NULL );
     SetWindow(window);
 
     mTabs =
         new JXTabs(window,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,30, 340,40);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(30,40));
     assert( mTabs != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,70, 340,56);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(70,56));
     assert( obj1 != NULL );
 
     mRuleBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 8,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(8),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(8,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mRuleBtn != NULL );
 
     mTargetBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 50,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(50,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mTargetBtn != NULL );
 
     mEditBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 92,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(92),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(92,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mEditBtn != NULL );
 
     mDeleteBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 134,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(134),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(134,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mDeleteBtn != NULL );
 
     mWriteBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 176,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(176),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(176,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mWriteBtn != NULL );
 
     mScriptBtn =
         new HButtonText<JXMultiImageButton>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 50,4, 32,32);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(50,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mScriptBtn != NULL );
 
     mShowTriggers =
         new JXTextPushButton("Show Triggers", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 245,5, 88,21);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(245),JXWidget::ScaleLayoutSpan(70,5), JXWidget::ScaleLayoutSpan(245,88),JXWidget::ScaleLayoutSpan(75,21));
     assert( mShowTriggers != NULL );
 
     mSplitter =
         new CSplitterView(heights, 0, minHeights, window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,126, 340,144);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(126), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(126,144));
     assert( mSplitter != NULL );
 
 // end JXLayout
@@ -253,28 +263,28 @@ void CRulesWindow::OnCreate()
 
 	// Rules table
     CFocusBorder* focus1 =
-        new CFocusBorder(window, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 300,135);
+        new CFocusBorder(window, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(135));
     CTableScrollbarSet* sbs1 =
         new CTableScrollbarSet(focus1, JXWidget::kHElastic, JXWidget::kVElastic,
-        						0, 0, 300 - 2*cFocusBorderInset, 135 - 2*cFocusBorderInset);
+        						0, 0, JXWidget::ScaleLayout(300) - 2 * JXWidget::ScaleLayout(cFocusBorderInset), JXWidget::ScaleLayout(135) - 2 * JXWidget::ScaleLayout(cFocusBorderInset));
 	mRulesTable = new CRulesTable(sbs1, sbs1->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kVElastic, 0,cTitleHeight, 105, 100);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 	mRulesTitleTable = new CSimpleTitleTable(sbs1, sbs1->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 105, cTitleHeight);
+										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(105), JXWidget::ScaleLayout(cTitleHeight));
 	mRulesTable->OnCreate();
 	mRulesTitleTable->OnCreate();
 	mRulesTitleTable->SetTitleInfo(false, false, "UI::Titles::Rules", 1, 0);
 
 	// Scripts table
     CFocusBorder* focus2 =
-        new CFocusBorder(window, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 300,135);
+        new CFocusBorder(window, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(135));
     CTableScrollbarSet* sbs2 =
         new CTableScrollbarSet(focus2, JXWidget::kHElastic, JXWidget::kVElastic,
-        						0, 0, 300 - 2*cFocusBorderInset, 135 - 2*cFocusBorderInset);
+        						0, 0, JXWidget::ScaleLayout(300) - 2 * JXWidget::ScaleLayout(cFocusBorderInset), JXWidget::ScaleLayout(135) - 2 * JXWidget::ScaleLayout(cFocusBorderInset));
 	mScriptsTable = new CScriptsTable(sbs2, sbs2->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kVElastic, 0,cTitleHeight, 105, 100);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 	mScriptsTitleTable = new CSimpleTitleTable(sbs2, sbs2->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 105, cTitleHeight);
+										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(105), JXWidget::ScaleLayout(cTitleHeight));
 	mScriptsTable->OnCreate();
 	mScriptsTitleTable->OnCreate();
 	mScriptsTitleTable->SetTitleInfo(false, false, "UI::Titles::Targets", 1, 0);
@@ -413,10 +423,10 @@ void CRulesWindow::InitColumns(void)
 
 	// Name, width = 272
 	newInfo.column_type = eRulesColumnName;
-	newInfo.column_width = mRulesTable->GetApertureWidth();
+	newInfo.column_width = JXWidget::UnscaleLayout(mRulesTable->GetApertureWidth());
 	mColumnInfo.push_back(newInfo);
-	mRulesTable->SetColWidth(newInfo.column_width, 1, 1);
-	mRulesTitleTable->SetColWidth(newInfo.column_width, 1, 1);
+	mRulesTable->SetColWidth(mRulesTable->GetApertureWidth(), 1, 1);
+	mRulesTitleTable->SetColWidth(mRulesTable->GetApertureWidth(), 1, 1);
 
 	// Scripts Name, width = 272
 	newInfo.column_type = eRulesColumnName;
@@ -671,7 +681,7 @@ void CRulesWindow::ResetState(bool force)
 	CRulesWindowState* state = &CPreferences::sPrefs->mRulesWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mRulesWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mRulesWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -708,7 +718,7 @@ void CRulesWindow::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Add info to prefs

@@ -52,47 +52,56 @@ void CStyleToolbar::OnCreate(JXWindowDirector* director)
 
     mBold =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(5,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mBold != NULL );
 
     mItalic =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 30,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(30,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mItalic != NULL );
 
     mUnderline =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 55,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(55,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mUnderline != NULL );
 
     mAlignLeft =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 431,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(431),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(431,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mAlignLeft != NULL );
 
     mAlignCenter =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 456,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(456),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(456,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mAlignCenter != NULL );
 
     mAlignRight =
         new JXMultiImageCheckbox(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 481,2, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(481),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(481,24),JXWidget::ScaleLayoutSpan(2,22));
     assert( mAlignRight != NULL );
 
     mFont =
         new CFontNamePopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 100,2, 160,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(100,160),JXWidget::ScaleLayoutSpan(2,22));
     assert( mFont != NULL );
 
     mSize =
         new CFontSizePopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 270,2, 60,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(270),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(270,60),JXWidget::ScaleLayoutSpan(2,22));
     assert( mSize != NULL );
 
     mColor =
         new CColorPopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 345,2, 60,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(345,60),JXWidget::ScaleLayoutSpan(2,22));
     assert( mColor != NULL );
 
 // end JXLayout1

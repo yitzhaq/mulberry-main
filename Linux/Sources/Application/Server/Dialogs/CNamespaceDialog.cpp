@@ -70,101 +70,118 @@ void CNamespaceDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 450,410, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(450),JXWindow::ScaleLayout(410), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* obj1 =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 450,410);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,450),JXWidget::ScaleLayoutSpan(0,410));
     assert( obj1 != NULL );
 
     mHelpText =
         new JXStaticText("text", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,10, 430,70);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(10,70));
     assert( mHelpText != NULL );
     mHelpText->SetFontSize(10);
 
     mServer =
         new JXEngravedRect(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,95, 430,160);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(95,160));
     assert( mServer != NULL );
 
     mServerTitle =
         new JXStaticText("Server Suggestions:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,80, 120,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(80,20));
     assert( mServerTitle != NULL );
 
     CScrollbarSet* sbs_server =
         new CScrollbarSet(mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 420,100);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(95,5), JXWidget::ScaleLayoutSpan(15,420),JXWidget::ScaleLayoutSpan(100,100));
     assert( sbs_server != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Select:", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,115, 40,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(95,115), JXWidget::ScaleLayoutSpan(15,40),JXWidget::ScaleLayoutSpan(210,15));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
 
     mPersonalBtn =
         new JXTextButton("Personal", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 50,110, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,50),JXWidget::ScaleLayoutSpan(95,110), JXWidget::ScaleLayoutSpan(60,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( mPersonalBtn != NULL );
     mPersonalBtn->SetFontSize(10);
 
     mSharedBtn =
         new JXTextButton("Shared", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 125,110, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(95,110), JXWidget::ScaleLayoutSpan(135,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( mSharedBtn != NULL );
     mSharedBtn->SetFontSize(10);
 
     mPublicBtn =
         new JXTextButton("Public", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 200,110, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,200),JXWidget::ScaleLayoutSpan(95,110), JXWidget::ScaleLayoutSpan(210,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( mPublicBtn != NULL );
     mPublicBtn->SetFontSize(10);
 
     mAllBtn =
         new JXTextButton("All", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 275,110, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,275),JXWidget::ScaleLayoutSpan(95,110), JXWidget::ScaleLayoutSpan(285,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( mAllBtn != NULL );
     mAllBtn->SetFontSize(10);
 
     mNoneBtn =
         new JXTextButton("None", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 350,110, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,350),JXWidget::ScaleLayoutSpan(95,110), JXWidget::ScaleLayoutSpan(360,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( mNoneBtn != NULL );
     mNoneBtn->SetFontSize(10);
 
     mDoAuto =
         new JXTextCheckbox("Automatically Add Server Suggestions in Future", mServer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,135, 300,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(95,135), JXWidget::ScaleLayoutSpan(20,300),JXWidget::ScaleLayoutSpan(230,20));
     assert( mDoAuto != NULL );
 
     mUserItemsTitle =
         new JXUpRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,270, 430,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(270,25));
     assert( mUserItemsTitle != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Places to Search for Mailboxes on the Server", mUserItemsTitle,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 80,4, 265,17);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(270,4), JXWidget::ScaleLayoutSpan(90,265),JXWidget::ScaleLayoutSpan(274,17));
     assert( obj3 != NULL );
 
     mUserItems =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,290, 430,75);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(290), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(290,75));
     assert( mUserItems != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 270,375, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(270),JXWidget::ScaleLayout(375), JXWidget::ScaleLayoutSpan(270,70),JXWidget::ScaleLayoutSpan(375,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 360,375, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(360),JXWidget::ScaleLayout(375), JXWidget::ScaleLayoutSpan(360,70),JXWidget::ScaleLayoutSpan(375,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
@@ -173,11 +190,11 @@ void CNamespaceDialog::OnCreate()
 	mTable = new CNamespaceTable(sbs_server,sbs_server->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 550, 100);
+										0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(550), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 	mTitles = new CSimpleTitleTable(sbs_server, sbs_server->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 550, cTitleHeight);
+																	 0, 0, JXWidget::ScaleLayout(550), JXWidget::ScaleLayout(cTitleHeight));
 	mTitles->OnCreate();
 	mTable->OnCreate();
 	mTitles->SyncTable(mTable, true);
@@ -323,7 +340,7 @@ CNamespaceTable::CNamespaceTable(JXScrollbarSet* scrollbarSet,
 {
 	mData = NULL;
 	mDataOn = NULL;
-	mTableGeometry = new LTableMultiGeometry(this, 256, 16);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(256), ScaleLayout(16));
 }
 
 // Default destructor
@@ -339,9 +356,9 @@ void CNamespaceTable::InitTable()
 	// Create columns
 	InsertCols(3, 1);
 
-	SetColWidth(30, 1, 1);
-	SetColWidth(270, 2, 2);
-	SetColWidth(GetApertureWidth() - 300, 3, 3);
+	SetColWidth(ScaleLayout(30), 1, 1);
+	SetColWidth(ScaleLayout(270), 2, 2);
+	SetColWidth(GetApertureWidth() - ScaleLayout(30) - ScaleLayout(270), 3, 3);
 
 	// Load icons
 	mIcons.push_back(CIconLoader::GetIcon(IDI_DIAMOND, this, 16, 0x00FFFFFF));
@@ -390,12 +407,12 @@ void CNamespaceTable::DrawCell(JPainter* pDC, const STableCell&	inCell, const JR
 	{
 		// Check for tick
 		unsigned long icon_id = mDataOn->at(inCell.row - 1) ? 1 : 0;
-		pDC->Image(*mIcons[icon_id], mIcons[icon_id]->GetBounds(), inLocalRect.left + 6, inLocalRect.top);
+		pDC->Image(*mIcons[icon_id], mIcons[icon_id]->GetBounds(), inLocalRect.left + ScaleLayout(6), inLocalRect.top);
 		break;
 	}
 
 	case 2:
-		::DrawClippedStringUTF8(pDC, name, JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, name, JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		break;
 
 	case 3:
@@ -403,7 +420,7 @@ void CNamespaceTable::DrawCell(JPainter* pDC, const STableCell&	inCell, const JR
 			JFontStyle style = pDC->GetFontStyle();
 			style.bold = kTrue;
 			pDC->SetFontStyle(style);
-			::DrawClippedStringUTF8(pDC, mTypeItems[descriptor], JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+			::DrawClippedStringUTF8(pDC, mTypeItems[descriptor], JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		}
 		break;
 	}

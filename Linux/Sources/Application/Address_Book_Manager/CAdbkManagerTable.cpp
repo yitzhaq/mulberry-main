@@ -71,7 +71,7 @@ CAdbkManagerTable::CAdbkManagerTable(JXScrollbarSet* scrollbarSet,
 	mHierarchyCol = 1;
 
 	// Create storage
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	//mTableStorage = new LTableArrayStorage(this, sizeof(CAdbkList::node_type*));
 

@@ -54,35 +54,40 @@ void CLicenseDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 355,320, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(355),JXWindow::ScaleLayout(320), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 355,320);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,355),JXWidget::ScaleLayoutSpan(0,320));
     assert( obj1 != NULL );
 
     mOKBtn =
         new JXTextButton("I Agree", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 265,285, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(265),JXWidget::ScaleLayout(285), JXWidget::ScaleLayoutSpan(265,70),JXWidget::ScaleLayoutSpan(285,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 175,285, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(175),JXWidget::ScaleLayout(285), JXWidget::ScaleLayoutSpan(175,70),JXWidget::ScaleLayoutSpan(285,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mLicenseText =
         new CTextDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 335,140);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,335),JXWidget::ScaleLayoutSpan(130,140));
     assert( mLicenseText != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Demo License", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,115, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(5,85),JXWidget::ScaleLayoutSpan(115,15));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -90,7 +95,8 @@ void CLicenseDialog::OnCreate()
 
     mLogo =
         new JXImageWidget(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 260,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,260),JXWidget::ScaleLayoutSpan(5,100));
     assert( mLogo != NULL );
 
 // end JXLayout

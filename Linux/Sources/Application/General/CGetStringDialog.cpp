@@ -42,34 +42,39 @@ void CGetStringDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 390,125, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(390),JXWindow::ScaleLayout(125), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 390,125);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,390),JXWidget::ScaleLayoutSpan(0,125));
     assert( obj1 != NULL );
 
     mPromptText =
         new CStaticText("Text", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,20, 350,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(20,20));
     assert( mPromptText != NULL );
 
     mStringInput =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,45, 350,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(45,25));
     assert( mStringInput != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,90, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(300,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 210,90, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(210,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

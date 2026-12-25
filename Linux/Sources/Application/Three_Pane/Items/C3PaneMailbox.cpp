@@ -55,7 +55,7 @@ void C3PaneMailbox::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mMailboxView = new CMailboxInfoView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mMailboxView = new CMailboxInfoView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 	mMailboxView->OnCreate();
 	mMailboxView->FitToEnclosure(kTrue, kTrue);
 	

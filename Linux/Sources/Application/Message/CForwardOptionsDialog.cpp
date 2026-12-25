@@ -55,84 +55,99 @@ void CForwardOptionsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 380,290, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(380),JXWindow::ScaleLayout(290), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 380,290);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,380),JXWidget::ScaleLayoutSpan(0,290));
     assert( obj1 != NULL );
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 360,115);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(20,115));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Forward Options:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,7, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(7,20));
     assert( obj3 != NULL );
 
     mForwardQuote =
         new JXTextCheckbox("Quote Original", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,10), JXWidget::ScaleLayoutSpan(15,135),JXWidget::ScaleLayoutSpan(30,20));
     assert( mForwardQuote != NULL );
 
     mForwardHeaders =
         new JXTextCheckbox("Include Headers in Quote", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,30, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(20,30), JXWidget::ScaleLayoutSpan(25,180),JXWidget::ScaleLayoutSpan(50,20));
     assert( mForwardHeaders != NULL );
 
     mForwardAttachment =
         new JXTextCheckbox("Forward as Attachment", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,60, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,60), JXWidget::ScaleLayoutSpan(15,160),JXWidget::ScaleLayoutSpan(80,20));
     assert( mForwardAttachment != NULL );
 
     mForwardRFC822 =
         new JXTextCheckbox("Use Embedded Message", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,80, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(20,80), JXWidget::ScaleLayoutSpan(25,180),JXWidget::ScaleLayoutSpan(100,20));
     assert( mForwardRFC822 != NULL );
 
     mQuote =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,165, 360,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(165,40));
     assert( mQuote != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Quote:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,150, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(15,45),JXWidget::ScaleLayoutSpan(150,20));
     assert( obj4 != NULL );
 
     mQuoteSelection =
         new JXTextRadioButton(eQuoteSelection, "Selection", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(165,10), JXWidget::ScaleLayoutSpan(20,95),JXWidget::ScaleLayoutSpan(175,20));
     assert( mQuoteSelection != NULL );
 
     mQuoteAll =
         new JXTextRadioButton(eQuoteAll, "Entire Message", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,10, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(165,10), JXWidget::ScaleLayoutSpan(125,120),JXWidget::ScaleLayoutSpan(175,20));
     assert( mQuoteAll != NULL );
 
     mQuoteNone =
         new JXTextRadioButton(eQuoteNone, "None", mQuote,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,10, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(165,10), JXWidget::ScaleLayoutSpan(265,95),JXWidget::ScaleLayoutSpan(175,20));
     assert( mQuoteNone != NULL );
 
     mSave =
         new JXTextCheckbox("Save Options and Skip Dialog in Future", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,220, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(15,255),JXWidget::ScaleLayoutSpan(220,20));
     assert( mSave != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,255, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(255), JXWidget::ScaleLayoutSpan(200,70),JXWidget::ScaleLayoutSpan(255,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("Forward", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 290,255, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(255), JXWidget::ScaleLayoutSpan(290,70),JXWidget::ScaleLayoutSpan(255,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

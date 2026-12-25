@@ -49,84 +49,99 @@ void CPropMailboxServer::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Server", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mIconState =
         new JXImageWidget(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 414,4, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(414),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(414,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mIconState != NULL );
     mIconState->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj2 =
         new JXStaticText("Name:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,22, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(22), JXWidget::ScaleLayoutSpan(5,45),JXWidget::ScaleLayoutSpan(22,20));
     assert( obj2 != NULL );
 
     mName =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,20, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(20,20));
     assert( mName != NULL );
     mName->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj3 =
         new JXStaticText("Server:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,47, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(47), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(47,20));
     assert( obj3 != NULL );
 
     mServerID =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,45, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(45,20));
     assert( mServerID != NULL );
     mServerID->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj3b =
         new JXStaticText("Type:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,72, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(72), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(72,20));
     assert( obj3b != NULL );
 
     mType =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,70, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(70,20));
     assert( mType != NULL );
     mType->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj4 =
         new JXStaticText("Greeting:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,97, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(97), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(97,20));
     assert( obj4 != NULL );
 
     mGreeting =
         new CTextDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,95, 315,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(95,80));
     assert( mGreeting != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Capability:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,182, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(182,20));
     assert( obj5 != NULL );
 
     mCapability =
         new CTextDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,180, 315,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(180,80));
     assert( mCapability != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Connection:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,279, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(279), JXWidget::ScaleLayoutSpan(5,75),JXWidget::ScaleLayoutSpan(279,20));
     assert( obj6 != NULL );
 
     mConnection =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,277, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(277), JXWidget::ScaleLayoutSpan(90,205),JXWidget::ScaleLayoutSpan(277,20));
     assert( mConnection != NULL );
     mConnection->SetBorderWidth(kJXDefaultBorderWidth);
 
     mViewCert =
         new JXTextButton("View Certificate", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 300,275, 105,24);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(300,105),JXWidget::ScaleLayoutSpan(275,24));
     assert( mViewCert != NULL );
     mViewCert->SetFontSize(10);
 

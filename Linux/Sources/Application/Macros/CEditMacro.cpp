@@ -59,45 +59,52 @@ void CEditMacro::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 420,260, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(420),JXWindow::ScaleLayout(260), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* obj1 =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 420,260);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,420),JXWidget::ScaleLayoutSpan(0,260));
     assert( obj1 != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 330,225, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(330,70),JXWidget::ScaleLayoutSpan(225,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 240,225, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(240,70),JXWidget::ScaleLayoutSpan(225,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mRuler =
         new JXStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(10,400),JXWidget::ScaleLayoutSpan(35,30));
     assert( mRuler != NULL );
 
     mText =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,70, 400,140);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(10,400),JXWidget::ScaleLayoutSpan(70,140));
     assert( mText != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,50),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     mName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,10, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(60,250),JXWidget::ScaleLayoutSpan(10,20));
     assert( mName != NULL );
 
 // end JXLayout

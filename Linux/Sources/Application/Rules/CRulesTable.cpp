@@ -76,7 +76,7 @@ CRulesTable::~CRulesTable()
 
 void CRulesTable::InitRulesTable(void)
 {
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 
 	SetRowSelect(true);
@@ -214,7 +214,7 @@ void CRulesTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect&
 	JCoordinate left = inLocalRect.left;
 	JXImage* icon = CIconLoader::GetIcon(IDI_RULESICON, this, 16, bkgnd);
 	pDC->Image(*icon, icon->GetBounds(), inLocalRect.left, inLocalRect.top + mIconOrigin);
-	left += 18;
+	left += ScaleLayout(18);
 
 	// Get name of item
 	cdstring theTxt = item->GetName();
@@ -242,8 +242,8 @@ void CRulesTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 		
 		if ((mWindow != NULL) && (mWindow->mRulesTitleTable != NULL))

@@ -88,89 +88,105 @@ void CTargetsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,175, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(175), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* container =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,175);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,175));
     assert( container != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Name:", container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,12, 50,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(10,50),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj1 != NULL );
 
     mName =
         new CTextInputField(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 65,10, 240,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(65,240),JXWidget::ScaleLayoutSpan(10,20));
     assert( mName != NULL );
 
     mEnabled =
         new JXTextCheckbox("Enabled", container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 325,10, 105,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(325),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(325,105),JXWidget::ScaleLayoutSpan(10,20));
     assert( mEnabled != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Trigger when:", container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,44, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(44), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(44,20));
     assert( obj2 != NULL );
 
     mApplyPopup =
         new HPopupMenu("",container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 95,40, 170,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(95,170),JXWidget::ScaleLayoutSpan(40,20));
     assert( mApplyPopup != NULL );
 
     mScroller =
         new CBetterScrollbarSet(container,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,65, 480,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(65,70));
     assert( mScroller != NULL );
 
     mScrollPane =
         new CBlankScrollable(mScroller, mScroller->GetScrollEnclosure(), // mScroller,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 460,60);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(65,5), JXWidget::ScaleLayoutSpan(15,460),JXWidget::ScaleLayoutSpan(70,60));
     assert( mScrollPane != NULL );
 
     mCriteria =
         new JXEngravedRect(mScrollPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 3,10, 445,10);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,3),JXWidget::ScaleLayoutSpan(70,10), JXWidget::ScaleLayoutSpan(18,445),JXWidget::ScaleLayoutSpan(80,10));
     assert( mCriteria != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Apply:", mScrollPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,1, 56,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(15,10),JXWidget::ScaleLayoutSpan(70,1), JXWidget::ScaleLayoutSpan(25,56),JXWidget::ScaleLayoutSpan(71,15));
     assert( obj3 != NULL );
 
     mMoreTargetsBtn =
         new JXTextButton("More Targets", mScrollPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 0,30, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(15,0),JXWidget::ScaleLayoutSpan(70,30), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(100,25));
     assert( mMoreTargetsBtn != NULL );
 
     mFewerTargetsBtn =
         new JXTextButton("Fewer Targets", mScrollPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 115,30, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(70,30), JXWidget::ScaleLayoutSpan(130,105),JXWidget::ScaleLayoutSpan(100,25));
     assert( mFewerTargetsBtn != NULL );
 
     mClearTargetsBtn =
         new JXTextButton("Reset", mScrollPane,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 385,30, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(15,385),JXWidget::ScaleLayoutSpan(70,30), JXWidget::ScaleLayoutSpan(400,70),JXWidget::ScaleLayoutSpan(100,25));
     assert( mClearTargetsBtn != NULL );
 
     mBottomArea =
         new JXWidgetSet(container,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 2,140, 496,33);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(2),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(2,496),JXWidget::ScaleLayoutSpan(140,33));
     assert( mBottomArea != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", mBottomArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 318,0, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,318),JXWidget::ScaleLayoutSpan(140,0), JXWidget::ScaleLayoutSpan(320,70),JXWidget::ScaleLayoutSpan(140,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", mBottomArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 408,0, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(2,408),JXWidget::ScaleLayoutSpan(140,0), JXWidget::ScaleLayoutSpan(410,70),JXWidget::ScaleLayoutSpan(140,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
@@ -196,7 +212,7 @@ void CTargetsDialog::OnCreate()
 	UseModalPlacement(kFalse);
 
 	// Set current width and height as minimum
-	window->SetMinSize(500, 240);
+	window->SetMinSize(JXWidget::ScaleLayout(500), JXWidget::ScaleLayout(240));
 }
 
 // Handle buttons
@@ -347,17 +363,17 @@ void CTargetsDialog::AddTarget(const CFilterTarget* spec)
 	// Create a new search criteria panel
 	JRect r = mCriteria->GetFrame();
 	r.Shift(-r.left, -r.top);
-	r.left += cTargetHOffset;
-	r.right -= cTargetHOffset;
-	r.top = cTargetVInitOffset + mTargetItems.size() * (cTargetHeight + cTargetVOffset);
-	r.bottom = r.top + cTargetHeight;
+	r.left += JXWidget::ScaleLayout(cTargetHOffset);
+	r.right -= JXWidget::ScaleLayout(cTargetHOffset);
+	r.top = JXWidget::ScaleLayout(cTargetVInitOffset) + mTargetItems.size() * (JXWidget::ScaleLayout(cTargetHeight) + JXWidget::ScaleLayout(cTargetVOffset));
+	r.bottom = r.top + JXWidget::ScaleLayout(cTargetHeight);
 	
 	// Create actual items
-	CRulesTarget* target = new CRulesTarget(mCriteria, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, cTargetWidth, cTargetHeight);
+	CRulesTarget* target = new CRulesTarget(mCriteria, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, JXWidget::ScaleLayout(cTargetWidth), JXWidget::ScaleLayout(cTargetHeight));
 	target->OnCreate(this);
 
 	// Adjust size to actual width of parent
-	target->AdjustSize(r.width() - cTargetWidth, 0);
+	target->AdjustSize(r.width() - JXWidget::ScaleLayout(cTargetWidth), 0);
 	
 	if (spec)
 		target->SetFilterTarget(spec);
@@ -381,7 +397,7 @@ void CTargetsDialog::AddTarget(const CFilterTarget* spec)
 	mTargetItems.push_back(target);
 
 	// Now adjust sizes
-	ResizedTargets(cTargetHeight + cTargetVOffset);
+	ResizedTargets(JXWidget::ScaleLayout(cTargetHeight) + JXWidget::ScaleLayout(cTargetVOffset));
 	
 	// Do button state
 	mFewerTargetsBtn->Show();
@@ -401,7 +417,7 @@ void CTargetsDialog::RemoveTarget(unsigned long num)
 	}
 
 	// Now adjust sizes
-	ResizedTargets((-cTargetHeight - cTargetVOffset) * num);
+	ResizedTargets((-JXWidget::ScaleLayout(cTargetHeight) - JXWidget::ScaleLayout(cTargetVOffset)) * num);
 	
 	if (mTargetItems.size())
 	{

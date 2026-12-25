@@ -53,7 +53,7 @@ void C3PaneCalendar::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mCalendarView = new CCalendarView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mCalendarView = new CCalendarView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 	mCalendarView->OnCreate();
 	mCalendarView->FitToEnclosure(kTrue, kTrue);
 	

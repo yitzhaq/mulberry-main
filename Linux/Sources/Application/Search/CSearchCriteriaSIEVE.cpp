@@ -170,47 +170,56 @@ void CSearchCriteriaSIEVE::OnCreate()
 
     mUp =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,0, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(0,10));
     assert( mUp != NULL );
 
     mDown =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,10, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(10,10));
     assert( mDown != NULL );
 
     mPopup4 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 22,0, 62,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(22),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(22,62),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup4 != NULL );
 
     mPopup1 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 86,0, 122,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(86),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(86,122),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup1 != NULL );
 
     mPopup2 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 213,0, 132,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(213),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(213,132),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup2 != NULL );
 
     mText1 =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 350,0, 140,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(350),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(350,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText1 != NULL );
 
     mText2 =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 213,0, 132,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(213),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(213,132),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText2 != NULL );
 
     mText3 =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 349,0, 60,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(349),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(349,60),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText3 != NULL );
 
     mPopup3 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 415,0, 76,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(415),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(415,76),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup3 != NULL );
 
 // end JXLayout1

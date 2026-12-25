@@ -76,7 +76,7 @@ CScriptsTable::~CScriptsTable()
 void CScriptsTable::InitScriptsTable(void)
 {
 	// Create storage
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	mTableStorage = new LTableArrayStorage(this, sizeof(void*));
 
@@ -249,8 +249,8 @@ void CScriptsTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 		
 		if ((mWindow != NULL) && (mWindow->mScriptsTitleTable != NULL))

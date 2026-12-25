@@ -62,50 +62,58 @@ void CErrorDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 410,150, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(410),JXWindow::ScaleLayout(150), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* container =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 410,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,410),JXWidget::ScaleLayoutSpan(0,150));
     assert( container != NULL );
 
     mBtn1Ctrl =
         new JXTextButton("btn1", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 315,115, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(315),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(315,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mBtn1Ctrl != NULL );
     mBtn1Ctrl->SetShortcuts("^M");
 
     mBtn2Ctrl =
         new JXTextButton("btn2", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 215,115, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(215),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(215,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mBtn2Ctrl != NULL );
     mBtn2Ctrl->SetShortcuts("^[");
 
     mBtn3Ctrl =
         new JXTextButton("btn3", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 115,115, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(115,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mBtn3Ctrl != NULL );
 
     mBtn4Ctrl =
         new JXTextButton("btn4", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 15,115, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(15,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mBtn4Ctrl != NULL );
 
     mIconCtrl =
         new JXImageWidget(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,10, 35,35);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(20,35),JXWidget::ScaleLayoutSpan(10,35));
     assert( mIconCtrl != NULL );
 
     mTextCtrl =
         new CStaticText("text", container,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,10, 330,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(65,330),JXWidget::ScaleLayoutSpan(10,70));
     assert( mTextCtrl != NULL );
 
     mDontShowCtrl =
         new JXTextCheckbox("Don't show this alert from now on", container,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 65,85, 290,20);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(65,290),JXWidget::ScaleLayoutSpan(85,20));
     assert( mDontShowCtrl != NULL );
 
 // end JXLayout
@@ -183,7 +191,7 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 			// Resize this button
 			if (s.length() > cButtonTextLong)
 			{
-				JSize distance = cButtonCharWidth * (s.length() - cButtonTextLong);
+				JSize distance = JXWidget::ScaleLayout(cButtonCharWidth * (s.length() - cButtonTextLong));
 				width_resize += distance;
 				mBtn1Ctrl->AdjustSize(distance, 0);
 				mBtn1Ctrl->Move(-distance, 0);
@@ -208,7 +216,7 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 			// Resize this button
 			if (s.length() > cButtonTextLong)
 			{
-				JSize distance = cButtonCharWidth * (s.length() - cButtonTextLong);
+				JSize distance = JXWidget::ScaleLayout(cButtonCharWidth * (s.length() - cButtonTextLong));
 				width_resize += distance;
 				mBtn2Ctrl->AdjustSize(distance, 0);
 				mBtn2Ctrl->Move(-distance, 0);
@@ -232,7 +240,7 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 			// Resize this button
 			if (s.length() > cButtonTextLong)
 			{
-				JSize distance = cButtonCharWidth * (s.length() - cButtonTextLong);
+				JSize distance = JXWidget::ScaleLayout(cButtonCharWidth * (s.length() - cButtonTextLong));
 				width_resize += distance;
 				mBtn3Ctrl->AdjustSize(distance, 0);
 				mBtn3Ctrl->Move(-distance, 0);
@@ -255,7 +263,7 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 			// Resize this button
 			if (s.length() > cButtonTextLong)
 			{
-				JSize distance = cButtonCharWidth * (s.length() - cButtonTextLong);
+				JSize distance = JXWidget::ScaleLayout(cButtonCharWidth * (s.length() - cButtonTextLong));
 				width_resize += distance;
 				mBtn4Ctrl->AdjustSize(distance, 0);
 				mBtn4Ctrl->Move(-distance, 0);
@@ -343,10 +351,10 @@ void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,
 	{
 		JSize txt_lines = mTextCtrl->GetLineCount();
 		JSize txt_height = mTextCtrl->GetLineTop(txt_lines) + mTextCtrl->GetLineHeight(txt_lines);
-		if (txt_height + 8 > (JSize) mTextCtrl->GetFrameHeight())
+		if (txt_height + JXWidget::ScaleLayout(8) > (JSize) mTextCtrl->GetFrameHeight())
 		{
 			// Just resize main window - child windows will resize/move as appropriate
-			height_resize = txt_height + 8 - mTextCtrl->GetFrameHeight();
+			height_resize = txt_height + JXWidget::ScaleLayout(8) - mTextCtrl->GetFrameHeight();
 		}
 	}
 	

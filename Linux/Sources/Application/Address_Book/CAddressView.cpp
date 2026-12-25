@@ -80,13 +80,13 @@ void CAddressView::OnCreate()
 void CAddressView::InitPreviews(void)
 {
 	// Read the address view resource
-	mAddressPreview = new CAddressPreviewAdvanced(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 300);
+	mAddressPreview = new CAddressPreviewAdvanced(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(300));
 	mAddressPreview->OnCreate();
 	mAddressPreview->FitToEnclosure(kTrue, kTrue);
 	mAddressPreview->Hide();
 
 	// Read the group view resource
-	mGroupPreview = new CGroupPreview(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 300);
+	mGroupPreview = new CGroupPreview(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(300));
 	mGroupPreview->OnCreate();
 	mGroupPreview->FitToEnclosure(kTrue, kTrue);
 	mGroupPreview->Hide();

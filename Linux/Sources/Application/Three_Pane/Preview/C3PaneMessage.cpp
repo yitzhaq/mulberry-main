@@ -55,7 +55,7 @@ void C3PaneMessage::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mMessageView = new CMessageView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 550, 200);
+	mMessageView = new CMessageView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(550), ScaleLayout(200));
 	mMessageView->OnCreate();
 	mMessageView->FitToEnclosure(kTrue, kTrue);
 

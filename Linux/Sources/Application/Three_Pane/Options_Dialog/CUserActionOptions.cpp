@@ -58,43 +58,51 @@ void CUserActionOptions::OnCreate()
 
     mSelect =
         new JXTextCheckbox("Selection Change", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(0,20));
     assert( mSelect != NULL );
 
     mSingleClick =
         new JXTextCheckbox("Single Click", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(20,20));
     assert( mSingleClick != NULL );
 
     mDoubleClick =
         new JXTextCheckbox("Double Click", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(40,20));
     assert( mDoubleClick != NULL );
 
     JXEngravedRect* obj1 =
         new JXEngravedRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 190,45);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(5,190),JXWidget::ScaleLayoutSpan(70,45));
     assert( obj1 != NULL );
 
     mUseKey =
         new JXTextCheckbox("Type Key", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,85),JXWidget::ScaleLayoutSpan(60,20));
     assert( mUseKey != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,12, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,10),JXWidget::ScaleLayoutSpan(70,12), JXWidget::ScaleLayoutSpan(15,100),JXWidget::ScaleLayoutSpan(82,20));
     assert( obj2 != NULL );
 
     mKey =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 90,18);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,0),JXWidget::ScaleLayoutSpan(82,0), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(82,18));
     assert( mKey != NULL );
     mKey->SetFontSize(10);
 
     mChooseBtn =
         new JXTextButton("Choose...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,10, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,115),JXWidget::ScaleLayoutSpan(70,10), JXWidget::ScaleLayoutSpan(120,65),JXWidget::ScaleLayoutSpan(80,20));
     assert( mChooseBtn != NULL );
     mChooseBtn->SetFontSize(10);
 

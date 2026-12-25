@@ -547,7 +547,7 @@ void CFormattedTextDisplay::AdjustCursor(const JPoint& pt, const JXKeyModifiers&
 			CRFC822::TextFrom1522(url);
 
 		// Determine suitable rect
-		JRect rect(pt.y, pt.x, pt.y + 16, pt.x + 16);
+		JRect rect(pt.y, pt.x, pt.y + ScaleLayout(16), pt.x + ScaleLayout(16));
 
 		// Start a tooltip
 		SetHint(url.c_str(), &rect);

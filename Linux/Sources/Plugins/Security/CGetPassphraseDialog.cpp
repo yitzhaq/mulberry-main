@@ -57,54 +57,63 @@ void CGetPassphraseDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 360,170, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(360),JXWindow::ScaleLayout(170), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 360,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,360),JXWidget::ScaleLayoutSpan(0,170));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Enter the Passphrase:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     mPassphrase1 =
         new CInputField<JXPasswordInput>(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,30, 325,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(15,325),JXWidget::ScaleLayoutSpan(30,40));
     assert( mPassphrase1 != NULL );
 
     mPassphrase2 =
         new CInputField<JXInputField>(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,30, 325,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(15,325),JXWidget::ScaleLayoutSpan(30,40));
     assert( mPassphrase2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("For Key:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,85, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj3 != NULL );
 
     mKeyPopup =
         new HPopupMenu( "", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,83, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(83), JXWidget::ScaleLayoutSpan(75,255),JXWidget::ScaleLayoutSpan(83,20));
     assert( mKeyPopup != NULL );
 
     mHideTyping =
         new JXTextCheckbox("Hide Typing", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,110, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(110,20));
     assert( mHideTyping != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 270,135, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(270),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(270,70),JXWidget::ScaleLayoutSpan(135,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,135, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(180,70),JXWidget::ScaleLayoutSpan(135,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

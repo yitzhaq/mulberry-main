@@ -57,29 +57,34 @@ void CPropCalendarACL::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Access Control", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,100),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXStaticText* obj2 =
         new JXStaticText("Calendar:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,25, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(20,60),JXWidget::ScaleLayoutSpan(25,20));
     assert( obj2 != NULL );
 
     mCalendarPopup =
         new HPopupMenu("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,21, 250,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(21), JXWidget::ScaleLayoutSpan(85,250),JXWidget::ScaleLayoutSpan(21,24));
     assert( mCalendarPopup != NULL );
 
     JXDownRect* obj3 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 345,50, 100,160);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(345,100),JXWidget::ScaleLayoutSpan(50,160));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Key", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 350,43, 30,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(350),JXWidget::ScaleLayout(43), JXWidget::ScaleLayoutSpan(350,30),JXWidget::ScaleLayoutSpan(43,15));
     assert( obj4 != NULL );
     obj4->SetFontSize(10);
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -87,46 +92,54 @@ void CPropCalendarACL::OnCreate()
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 325,195);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,325),JXWidget::ScaleLayoutSpan(50,195));
     assert( sbs != NULL );
 
     mNewUserBtn =
         new JXTextButton("New User...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,250, 90,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(250,24));
     assert( mNewUserBtn != NULL );
     mNewUserBtn->SetFontSize(10);
 
     mDeleteUserBtn =
         new JXTextButton("Delete", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,250, 90,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(120,90),JXWidget::ScaleLayoutSpan(250,24));
     assert( mDeleteUserBtn != NULL );
     mDeleteUserBtn->SetFontSize(10);
 
     JXStaticText* obj5 =
         new JXStaticText("Style:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 220,254, 35,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(254), JXWidget::ScaleLayoutSpan(220,35),JXWidget::ScaleLayoutSpan(254,15));
     assert( obj5 != NULL );
     obj5->SetFontSize(10);
 
     mACLStylePopup =
         new CACLStylePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,252, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayout(252), JXWidget::ScaleLayoutSpan(255,35),JXWidget::ScaleLayoutSpan(252,20));
     assert( mACLStylePopup != NULL );
 
     mChangeAllBtn =
         new JXTextButton("Apply to All Selected Calendars", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,279, 195,26);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(279), JXWidget::ScaleLayoutSpan(15,195),JXWidget::ScaleLayoutSpan(279,26));
     assert( mChangeAllBtn != NULL );
     mChangeAllBtn->SetFontSize(10);
 
     JXImageWidget* key1 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,10), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(60,16));
     assert( key1 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Freebusy", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,10, 55,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,10), JXWidget::ScaleLayoutSpan(380,55),JXWidget::ScaleLayoutSpan(60,15));
     assert( obj6 != NULL );
     obj6->SetFontSize(10);
     const JFontStyle obj6_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -134,12 +147,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key2 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,30), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(80,16));
     assert( key2 != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Read", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,30, 49,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,30), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(80,15));
     assert( obj7 != NULL );
     obj7->SetFontSize(10);
     const JFontStyle obj7_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -147,12 +162,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key4 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,50), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(100,16));
     assert( key4 != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Write", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,50, 49,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,50), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(100,15));
     assert( obj8 != NULL );
     obj8->SetFontSize(10);
     const JFontStyle obj8_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -160,12 +177,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key5 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,70), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(120,16));
     assert( key5 != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Schedule", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,70, 49,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,70), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(120,15));
     assert( obj9 != NULL );
     obj9->SetFontSize(10);
     const JFontStyle obj9_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -173,12 +192,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key8 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,90), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(140,16));
     assert( key8 != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Create", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,90, 55,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,90), JXWidget::ScaleLayoutSpan(380,55),JXWidget::ScaleLayoutSpan(140,15));
     assert( obj10 != NULL );
     obj10->SetFontSize(10);
     const JFontStyle obj10_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -186,12 +207,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key9 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,110), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(160,16));
     assert( key9 != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("Delete", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,110, 49,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,110), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(160,15));
     assert( obj11 != NULL );
     obj11->SetFontSize(10);
     const JFontStyle obj11_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -199,12 +222,14 @@ void CPropCalendarACL::OnCreate()
 
     JXImageWidget* key10 =
         new JXImageWidget(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,10),JXWidget::ScaleLayoutSpan(50,130), JXWidget::ScaleLayoutSpan(355,16),JXWidget::ScaleLayoutSpan(180,16));
     assert( key10 != NULL );
 
     JXStaticText* obj12 =
         new JXStaticText("Admin", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 35,130, 49,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,130), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(180,15));
     assert( obj12 != NULL );
     obj12->SetFontSize(10);
     const JFontStyle obj12_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -226,12 +251,12 @@ void CPropCalendarACL::OnCreate()
 	mACLTitleTable = new CACLTitleTable(sbs, sbs->GetScrollEnclosure(),
 										 JXWidget::kHElastic,
 										 JXWidget::kFixedTop,
-										 0, 0, 100, cTitleHeight);
+										 0, 0, ScaleLayout(100), ScaleLayout(cTitleHeight));
 
 	mACLTable = new CACLTable(sbs, sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 100, 100);
+										0,ScaleLayout(cTitleHeight), ScaleLayout(100), ScaleLayoutSpan(cTitleHeight, 100));
 
 	mACLTable->OnCreate();
 	mACLTitleTable->OnCreate();

@@ -93,12 +93,14 @@ void CAdbkManagerView::OnCreate()
 
     CFocusBorder* focus_border =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,270);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,270));
     assert( focus_border != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(focus_border,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 334,264);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,334),JXWidget::ScaleLayoutSpan(0,264));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -112,9 +114,9 @@ void CAdbkManagerView::OnCreate()
 
 	// Create table and it's titles inside scrollbar set
 	mTable = new CAdbkManagerTable(sbs,sbs->GetScrollEnclosure(),
-								JXWidget::kHElastic, JXWidget::kVElastic, 0,cTitleHeight, 105, 100);
+								JXWidget::kHElastic, JXWidget::kVElastic, 0,ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	mTitles = new CAdbkManagerTitleTable(sbs, sbs->GetScrollEnclosure(),
-										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 105, cTitleHeight);
+										JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 	mTable->OnCreate();
 	mTitles->OnCreate();
 
@@ -136,7 +138,7 @@ void CAdbkManagerView::MakeToolbars(CToolbarView* parent)
 	else
 	{
 		// Create a suitable toolbar
-		CAdbkManagerToolbar* tb = new CAdbkManagerToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+		CAdbkManagerToolbar* tb = new CAdbkManagerToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 		tb->OnCreate();
 
 		// Toolbar must listen to view to get activate/deactive broadcast
@@ -175,7 +177,7 @@ void CAdbkManagerView::ResetState(bool force)
 	CAdbkManagerWindowState* state = &CPreferences::sPrefs->mAdbkManagerWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mAdbkManagerWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mAdbkManagerWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Only resize if 1-pane
@@ -214,7 +216,7 @@ void CAdbkManagerView::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

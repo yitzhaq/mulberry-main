@@ -60,52 +60,62 @@ void CAddressContactPanel::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Address:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,12, 60,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj1 != NULL );
 
     mAddress =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 90,10, 400,70);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(10,70));
     assert( mAddress != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Phone Work:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,92, 85,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(92), JXWidget::ScaleLayoutSpan(5,85),JXWidget::ScaleLayoutSpan(92,20));
     assert( obj2 != NULL );
 
     mPhoneWork =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 90,90, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(90,20));
     assert( mPhoneWork != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Phone Home:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,115, 85,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(5,85),JXWidget::ScaleLayoutSpan(115,20));
     assert( obj3 != NULL );
 
     mPhoneHome =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 90,115, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(115,20));
     assert( mPhoneHome != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Fax:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,142, 85,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(142), JXWidget::ScaleLayoutSpan(5,85),JXWidget::ScaleLayoutSpan(142,20));
     assert( obj4 != NULL );
 
     mFax =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 90,140, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(140,20));
     assert( mFax != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("URLs:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,172, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(172), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(172,20));
     assert( obj5 != NULL );
 
     mURL =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 90,170, 400,70);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(170,70));
     assert( mURL != NULL );
 
 // end JXLayout1

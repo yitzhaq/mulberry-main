@@ -64,64 +64,75 @@ void CNewSearchDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,205, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(205), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,205);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,205));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Search in account", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("for mailboxes", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,45, 110,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
     mAccount =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 130,10, 170,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(130),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(130,170),JXWidget::ScaleLayoutSpan(10,25));
     assert( mAccount != NULL );
 
     mCriteria =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 130,40, 170,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(130),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(130,170),JXWidget::ScaleLayoutSpan(40,25));
     assert( mCriteria != NULL );
 
     mText =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,75, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(75), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(75,20));
     assert( mText != NULL );
 
     mWhichHierarchy =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,105, 275,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(10,275),JXWidget::ScaleLayoutSpan(105,50));
     assert( mWhichHierarchy != NULL );
 
     mFullHierarchy =
         new JXTextRadioButton(eFullHierarchy, "Display Full Hierarchy", mWhichHierarchy,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,5, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(105,5), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(110,20));
     assert( mFullHierarchy != NULL );
 
     mTopHierarchy =
         new JXTextRadioButton(eTopHierarchy, "Display Top Level of Hierarchy Only", mWhichHierarchy,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,25, 245,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(105,25), JXWidget::ScaleLayoutSpan(10,245),JXWidget::ScaleLayoutSpan(130,20));
     assert( mTopHierarchy != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,170, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(170,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,170, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(170,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

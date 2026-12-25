@@ -118,12 +118,12 @@ void CTable::ResetFont(const SFontInfo& finfo)
 	JSize height = GetFontManager()->GetLineHeight(mFontInfo.fontname, mFontInfo.size, fstyle, &ascent, &descent);
 
 	// Set new row height
-	if (height < 17)
-		height = 17;
+	if (height < ScaleLayout(17))
+		height = ScaleLayout(17);
 	mTextOrigin = 0;
 
 	// Set icon height
-	mIconOrigin = height/2 - 8;
+	mIconOrigin = height/2 - ScaleLayout(8);
 	if (mIconOrigin < 0)
 		mIconOrigin = 0;
 

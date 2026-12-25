@@ -76,44 +76,52 @@ void CMonthView::OnCreate()
 
     mMonthMinus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mMonthMinus != NULL );
 
     mMonth =
         new CStaticText("January", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 31,7, 72,18);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(31),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(31,72),JXWidget::ScaleLayoutSpan(7,18));
     assert( mMonth != NULL );
     mMonth->SetFontSize(10);
 
     mMonthPlus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 105,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(105,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mMonthPlus != NULL );
 
     mYearMinus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 137,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(137),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(137,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mYearMinus != NULL );
 
     mYear =
         new CStaticText("2005", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 168,7, 47,18);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(168),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(168,47),JXWidget::ScaleLayoutSpan(7,18));
     assert( mYear != NULL );
     mYear->SetFontSize(10);
 
     mYearPlus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 222,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(222),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(222,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mYearPlus != NULL );
 
     mTimezonePopup =
         new CTimezonePopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 263,5, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(263),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(263,130),JXWidget::ScaleLayoutSpan(5,20));
     assert( mTimezonePopup != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 500,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(30,170));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -134,12 +142,12 @@ void CMonthView::OnCreate()
 	mTitles = new CMonthTitleTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kFixedTop,
-														0,0, 105, cTitleHeight);
+														0,0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 
 	mTable = new CMonthTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,cTitleHeight, 105, 100);
+														0,ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	mTable->OnCreate();
 	mTitles->OnCreate();
 	mTitles->SyncTable(mTable, true);

@@ -139,84 +139,99 @@ void CFindReplaceWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 470,165, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(470),JXWindow::ScaleLayout(165), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 470,165);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,470),JXWidget::ScaleLayoutSpan(0,165));
     assert( obj1 != NULL );
 
     mFindBtn =
         new JXTextButton("Find", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 345,15, 105,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(345,105),JXWidget::ScaleLayoutSpan(15,25));
     assert( mFindBtn != NULL );
     mFindBtn->SetShortcuts("^M");
 
     mReplaceBtn =
         new JXTextButton("Replace", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 345,50, 105,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(345,105),JXWidget::ScaleLayoutSpan(50,25));
     assert( mReplaceBtn != NULL );
 
     mReplaceFindBtn =
         new JXTextButton("Replace & Find", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 345,85, 105,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(345,105),JXWidget::ScaleLayoutSpan(85,25));
     assert( mReplaceFindBtn != NULL );
 
     mReplaceAllBtn =
         new JXTextButton("Replace All", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 345,120, 105,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(345,105),JXWidget::ScaleLayoutSpan(120,25));
     assert( mReplaceAllBtn != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Find:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,17, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(17), JXWidget::ScaleLayoutSpan(10,40),JXWidget::ScaleLayoutSpan(17,20));
     assert( obj2 != NULL );
 
     mFindText =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,15, 225,35);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(70,225),JXWidget::ScaleLayoutSpan(15,35));
     assert( mFindText != NULL );
 
     mFindPopup =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,20, 30,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(300,30),JXWidget::ScaleLayoutSpan(20,15));
     assert( mFindPopup != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Replace:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,62, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(10,60),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj3 != NULL );
 
     mReplaceText =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,60, 225,35);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(70,225),JXWidget::ScaleLayoutSpan(60,35));
     assert( mReplaceText != NULL );
 
     mReplacePopup =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,65, 30,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(300,30),JXWidget::ScaleLayoutSpan(65,15));
     assert( mReplacePopup != NULL );
 
     mCaseSensitive =
         new JXTextCheckbox("Case Sensitive", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,110, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(65,115),JXWidget::ScaleLayoutSpan(110,20));
     assert( mCaseSensitive != NULL );
 
     mBackwards =
         new JXTextCheckbox("Backwards", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,130, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(65,90),JXWidget::ScaleLayoutSpan(130,20));
     assert( mBackwards != NULL );
 
     mWrap =
         new JXTextCheckbox("Wrap", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 185,110, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(185,60),JXWidget::ScaleLayoutSpan(110,20));
     assert( mWrap != NULL );
 
     mEntireWord =
         new JXTextCheckbox("Entire Word", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 185,130, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(185,95),JXWidget::ScaleLayoutSpan(130,20));
     assert( mEntireWord != NULL );
 
 // end JXLayout
@@ -477,7 +492,7 @@ void CFindReplaceWindow::ResetState(bool force)
 	CFindReplaceWindowState* state = &CPreferences::sPrefs->mFindReplaceWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mFindReplaceWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mFindReplaceWindowDefault.GetValue()));
 	if (set_rect.left && set_rect.top)
 	{
 		// Clip to screen
@@ -515,7 +530,7 @@ void CFindReplaceWindow::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 
 	// Add info to prefs
 	CFindReplaceWindowState state(nil, &bounds, eWindowStateNormal,

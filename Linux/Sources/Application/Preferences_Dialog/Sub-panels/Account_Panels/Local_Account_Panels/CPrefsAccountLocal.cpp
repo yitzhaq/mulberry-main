@@ -65,59 +65,70 @@ void CPrefsAccountLocal::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 340,117);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(40,117));
     assert( obj1 != NULL );
 
     mLocationGroup =
         new JXRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,10, 150,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(10,40));
     assert( mLocationGroup != NULL );
     mLocationGroup->SetBorderWidth(0);
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "Use Default Location", mLocationGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,0),JXWidget::ScaleLayoutSpan(10,0), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Specify Location:", mLocationGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,20, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,0),JXWidget::ScaleLayoutSpan(10,20), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj3 != NULL );
 
     mPath =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 320,45);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(40,15), JXWidget::ScaleLayoutSpan(20,320),JXWidget::ScaleLayoutSpan(55,45));
     assert( mPath != NULL );
 
     mRelativeGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,65, 145,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(40,65), JXWidget::ScaleLayoutSpan(20,145),JXWidget::ScaleLayoutSpan(105,40));
     assert( mRelativeGroup != NULL );
     mRelativeGroup->SetBorderWidth(0);
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(1, "Relative Path", mRelativeGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,0),JXWidget::ScaleLayoutSpan(105,0), JXWidget::ScaleLayoutSpan(20,145),JXWidget::ScaleLayoutSpan(105,20));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(2, "Absolute Path", mRelativeGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,20, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,0),JXWidget::ScaleLayoutSpan(105,20), JXWidget::ScaleLayoutSpan(20,145),JXWidget::ScaleLayoutSpan(125,20));
     assert( obj5 != NULL );
 
     mChooseBtn =
         new JXTextButton("Choose...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,65, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,250),JXWidget::ScaleLayoutSpan(40,65), JXWidget::ScaleLayoutSpan(260,80),JXWidget::ScaleLayoutSpan(105,25));
     assert( mChooseBtn != NULL );
 
     mFileFormatTitle =
         new JXStaticText("File Format:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,173, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(173), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(173,20));
     assert( mFileFormatTitle != NULL );
 
     mFileFormatPopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,170, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(95,150),JXWidget::ScaleLayoutSpan(170,20));
     assert( mFileFormatPopup != NULL );
 
 // end JXLayout1

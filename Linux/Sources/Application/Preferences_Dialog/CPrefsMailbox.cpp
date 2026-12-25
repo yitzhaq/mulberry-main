@@ -69,23 +69,25 @@ void CPrefsMailbox::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Mailbox Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 380,365);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(25,365));
     assert( mTabs != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CTabPanel* card = new CPrefsMailboxBasic(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	CTabPanel* card = new CPrefsMailboxBasic(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Basic");
-	card = new CPrefsMailboxAdvanced(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	card = new CPrefsMailboxAdvanced(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Advanced");
-	card = new CPrefsMailboxDisconnected(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	card = new CPrefsMailboxDisconnected(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Disconnected");
 }

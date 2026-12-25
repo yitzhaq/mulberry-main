@@ -49,50 +49,59 @@ void CPropCalendarOptions::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Options", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mIconState =
         new JXImageWidget(this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 414,4, 32,32);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(414),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(414,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mIconState != NULL );
     mIconState->SetBorderWidth(kJXDefaultBorderWidth);
 
     mSubscribe =
         new JXTextCheckbox3("Show in Subscribed Views", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,30, 205,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(30,20));
     assert( mSubscribe != NULL );
 
     mFreeBusySet =
         new JXTextCheckbox3("Searched During Freebusy Lookups", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,55, 290,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(10,290),JXWidget::ScaleLayoutSpan(55,20));
     assert( mFreeBusySet != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,100, 420,70);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(15,420),JXWidget::ScaleLayoutSpan(100,70));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Identity", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,90, 50,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(25,50),JXWidget::ScaleLayoutSpan(90,20));
     assert( obj3 != NULL );
 
     mTieIdentity =
         new JXTextCheckbox3("Tie to Identity", obj2,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,10, 170,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(15,10),JXWidget::ScaleLayoutSpan(100,10), JXWidget::ScaleLayoutSpan(25,170),JXWidget::ScaleLayoutSpan(110,20));
     assert( mTieIdentity != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Identity:", obj2,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,35, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(15,15),JXWidget::ScaleLayoutSpan(100,35), JXWidget::ScaleLayoutSpan(30,55),JXWidget::ScaleLayoutSpan(135,20));
     assert( obj4 != NULL );
 
     mIdentityPopup =
         new CIdentityPopup("", obj2,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 70,35, 200,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(15,70),JXWidget::ScaleLayoutSpan(100,35), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(135,20));
     assert( mIdentityPopup != NULL );
 
 // end JXLayout1

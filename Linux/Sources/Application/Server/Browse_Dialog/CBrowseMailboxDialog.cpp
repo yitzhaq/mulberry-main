@@ -58,13 +58,14 @@ void CBrowseMailboxDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,375, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(375), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* objcont =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,375);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,375));
     assert( objcont != NULL );
 
 // end JXLayout
@@ -77,29 +78,34 @@ void CBrowseMailboxDialog::OnCreate()
 
     mOKBtn =
         new JXTextButton("OK", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 250,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 160,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mCreateBtn =
         new JXTextButton("Create...", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 50,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(50,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCreateBtn != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Select a Mailbox:", objcont,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     CTableScrollbarSet* obj2 =
         new CTableScrollbarSet(objcont,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 320,290);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(30,290));
     assert( obj2 != NULL );
 
 // end JXLayout1
@@ -113,39 +119,46 @@ void CBrowseMailboxDialog::OnCreate()
 
     mOKBtn =
         new JXTextButton("Copy", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 260,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(260),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(260,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 100,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(100,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mCreateBtn =
         new JXTextButton("Create...", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 10,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCreateBtn != NULL );
 
     mNoneBtn =
         new JXTextButton("No Copy", objcont,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 180,340, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(180,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mNoneBtn != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Select a Mailbox to Save a Copy of the Draft:", objcont,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,265),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     CTableScrollbarSet* obj2 =
         new CTableScrollbarSet(objcont,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 320,270);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(30,270));
     assert( obj2 != NULL );
 
     mSetAsDefault =
         new JXTextCheckbox("Use Chosen Mailbox as the Default in Future", objcont,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,305, 285,20);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(305), JXWidget::ScaleLayoutSpan(10,285),JXWidget::ScaleLayoutSpan(305,20));
     assert( mSetAsDefault != NULL );
 
 // end JXLayout2
@@ -156,7 +169,7 @@ void CBrowseMailboxDialog::OnCreate()
 	sbs->NoTitles();
 	mTable = new CServerBrowseTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic, JXWidget::kVElastic,
-										0,0, 10, 10);
+										0,0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	mTable->OnCreate();
 	mTable->SetManager();
 	mTable->SetButtons(this, mOKBtn, mCreateBtn);
@@ -232,7 +245,7 @@ void CBrowseMailboxDialog::ResetState(void)
 	CWindowState& state = CPreferences::sPrefs->mServerBrowseDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state.GetBestRect(state);
+	JRect set_rect = JXWidget::ScaleLayout(state.GetBestRect(state));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -254,7 +267,7 @@ void CBrowseMailboxDialog::SaveState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 
 	// Add info to prefs
 	CWindowState state(name, &bounds, eWindowStateNormal);

@@ -64,35 +64,40 @@ void CPluginRegisterDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 416,461, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(416),JXWindow::ScaleLayout(461), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 416,461);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,416),JXWidget::ScaleLayoutSpan(0,461));
     assert( obj1 != NULL );
 
     mLogo =
         new JXImageWidget(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 260,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,260),JXWidget::ScaleLayoutSpan(5,100));
     assert( mLogo != NULL );
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,115, 395,290);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(10,395),JXWidget::ScaleLayoutSpan(115,290));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Plug-in Registration", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,105, 130,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(20,130),JXWidget::ScaleLayoutSpan(105,20));
     assert( obj3 != NULL );
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj3->SetFontStyle(obj3_style);
 
     JXStaticText* obj4 =
         new JXStaticText("Name:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 40,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,15), JXWidget::ScaleLayoutSpan(20,40),JXWidget::ScaleLayoutSpan(130,15));
     assert( obj4 != NULL );
     obj4->SetFontSize(10);
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -100,14 +105,16 @@ void CPluginRegisterDialog::OnCreate()
 
     mName =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,10, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(115,10), JXWidget::ScaleLayoutSpan(120,270),JXWidget::ScaleLayoutSpan(125,20));
     assert( mName != NULL );
     mName->SetFontSize(10);
     mName->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj5 =
         new JXStaticText("Version:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 50,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,40), JXWidget::ScaleLayoutSpan(20,50),JXWidget::ScaleLayoutSpan(155,15));
     assert( obj5 != NULL );
     obj5->SetFontSize(10);
     const JFontStyle obj5_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -115,14 +122,16 @@ void CPluginRegisterDialog::OnCreate()
 
     mVersion =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,35, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(115,35), JXWidget::ScaleLayoutSpan(120,270),JXWidget::ScaleLayoutSpan(150,20));
     assert( mVersion != NULL );
     mVersion->SetFontSize(10);
     mVersion->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj6 =
         new JXStaticText("Type:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,65, 40,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,65), JXWidget::ScaleLayoutSpan(20,40),JXWidget::ScaleLayoutSpan(180,15));
     assert( obj6 != NULL );
     obj6->SetFontSize(10);
     const JFontStyle obj6_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -130,14 +139,16 @@ void CPluginRegisterDialog::OnCreate()
 
     mType =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,60, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(115,60), JXWidget::ScaleLayoutSpan(120,270),JXWidget::ScaleLayoutSpan(175,20));
     assert( mType != NULL );
     mType->SetFontSize(10);
     mType->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj7 =
         new JXStaticText("Manufacturer:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 80,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,90), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(205,15));
     assert( obj7 != NULL );
     obj7->SetFontSize(10);
     const JFontStyle obj7_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -145,14 +156,16 @@ void CPluginRegisterDialog::OnCreate()
 
     mManufacturer =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,85, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(115,85), JXWidget::ScaleLayoutSpan(120,270),JXWidget::ScaleLayoutSpan(200,20));
     assert( mManufacturer != NULL );
     mManufacturer->SetFontSize(10);
     mManufacturer->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj8 =
         new JXStaticText("Description:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,115, 70,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,115), JXWidget::ScaleLayoutSpan(20,70),JXWidget::ScaleLayoutSpan(230,15));
     assert( obj8 != NULL );
     obj8->SetFontSize(10);
     const JFontStyle obj8_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -160,43 +173,50 @@ void CPluginRegisterDialog::OnCreate()
 
     mDescription =
         new JXStaticText("", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,110, 270,145);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(115,110), JXWidget::ScaleLayoutSpan(120,270),JXWidget::ScaleLayoutSpan(225,145));
     assert( mDescription != NULL );
     mDescription->SetFontSize(10);
     mDescription->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj9 =
         new JXStaticText("Registration Key:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,264, 110,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(115,264), JXWidget::ScaleLayoutSpan(20,110),JXWidget::ScaleLayoutSpan(379,20));
     assert( obj9 != NULL );
     const JFontStyle obj9_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj9->SetFontStyle(obj9_style);
 
     mRegKey =
         new CTextInputField(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,262, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(115,262), JXWidget::ScaleLayoutSpan(135,150),JXWidget::ScaleLayoutSpan(377,20));
     assert( mRegKey != NULL );
 
     mRegisterBtn =
         new JXTextButton("Plugin Register", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 290,420, 110,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(420), JXWidget::ScaleLayoutSpan(290,110),JXWidget::ScaleLayoutSpan(420,25));
     assert( mRegisterBtn != NULL );
     mRegisterBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 210,420, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(420), JXWidget::ScaleLayoutSpan(210,70),JXWidget::ScaleLayoutSpan(420,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mRemoveBtn =
         new JXTextButton("Remove Plugin", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,420, 110,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(420), JXWidget::ScaleLayoutSpan(170,110),JXWidget::ScaleLayoutSpan(420,25));
     assert( mRemoveBtn != NULL );
 
     mDemoBtn =
         new JXTextButton("Run as Demo", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,420, 95,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(420), JXWidget::ScaleLayoutSpan(20,95),JXWidget::ScaleLayoutSpan(420,25));
     assert( mDemoBtn != NULL );
 
 // end JXLayout

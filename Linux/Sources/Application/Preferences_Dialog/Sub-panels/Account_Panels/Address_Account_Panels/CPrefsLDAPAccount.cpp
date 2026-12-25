@@ -29,15 +29,15 @@
 void CPrefsLDAPAccount::InitTabs()
 {
 	// Create tab sub-panels
-	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Authenticate");
 
-	card = new CPrefsAddressLDAPOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsAddressLDAPOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Options");
 
-	card = new CPrefsAddressLDAP1(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsAddressLDAP1(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Attributes 1");
 
-	card = new CPrefsAddressLDAP2(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsAddressLDAP2(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Attributes 2");
 }

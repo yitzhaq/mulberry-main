@@ -30,13 +30,13 @@
 void CPrefsSMTPAccount::InitTabs()
 {
 	// Create tab sub-panels
-	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Authenticate");
 
-	card = new CPrefsSMTPOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsSMTPOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Options");
 
-	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Local");
 }
 

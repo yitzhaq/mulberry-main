@@ -40,87 +40,104 @@ void CPrefsMessageOptions::OnCreate()
 
     mShowHeader =
         new JXTextCheckbox("Show Message Header in Window", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,5, 239,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(20,239),JXWidget::ScaleLayoutSpan(5,20));
     assert( mShowHeader != NULL );
 
     mShowStyled =
         new JXTextCheckbox("Show Styled Text Alternatives", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,25, 198,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(20,198),JXWidget::ScaleLayoutSpan(25,20));
     assert( mShowStyled != NULL );
 
     mSaveHeader =
         new JXTextCheckbox("Put Message Header in File when Saving", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,45, 265,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(20,265),JXWidget::ScaleLayoutSpan(45,20));
     assert( mSaveHeader != NULL );
 
     mDeleteAfterCopy =
         new JXTextCheckbox("Delete Message after Copy", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,65, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(20,185),JXWidget::ScaleLayoutSpan(65,20));
     assert( mDeleteAfterCopy != NULL );
 
     mOpenDeleted =
         new JXTextCheckbox("Allow Deleted Messages to be Opened", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,85, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(20,255),JXWidget::ScaleLayoutSpan(85,20));
     assert( mOpenDeleted != NULL );
 
     mCloseDeleted =
         new JXTextCheckbox("Close Message when Deleted", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,105, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(20,255),JXWidget::ScaleLayoutSpan(105,20));
     assert( mCloseDeleted != NULL );
 
     mOpenReuse =
         new JXTextCheckbox("Reuse open Message Window", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,125, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(125,20));
     assert( mOpenReuse != NULL );
 
     mQuoteSelection =
         new JXTextCheckbox("Quote Selection Only", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,145, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(20,160),JXWidget::ScaleLayoutSpan(145,20));
     assert( mQuoteSelection != NULL );
 
     mAlwaysQuote =
         new JXTextCheckbox("Quote whole Message if no Selection", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,165, 240,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(20,240),JXWidget::ScaleLayoutSpan(165,20));
     assert( mAlwaysQuote != NULL );
 
     mAutoDigest =
         new JXTextCheckbox("Open First Digest Message", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,185, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(20,185),JXWidget::ScaleLayoutSpan(185,20));
     assert( mAutoDigest != NULL );
 
     mExpandHeader =
         new JXTextCheckbox("Expand Header for Multiple Addressess", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,205, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(20,255),JXWidget::ScaleLayoutSpan(205,20));
     assert( mExpandHeader != NULL );
 
     mExpandParts =
         new JXTextCheckbox("Expand Parts for Attachments", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,225, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(20,195),JXWidget::ScaleLayoutSpan(225,20));
     assert( mExpandParts != NULL );
 
     mMDNGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,255, 360,75);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(255), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(255,75));
     assert( mMDNGroup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Read Receipt Requests:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,245, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(245), JXWidget::ScaleLayoutSpan(20,145),JXWidget::ScaleLayoutSpan(245,20));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "Always Send Read Receipt", mMDNGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(255,10), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(265,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Never Send Read Receipt", mMDNGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(255,30), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(285,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(3, "Prompt to Send Read Receipt", mMDNGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(255,50), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(305,20));
     assert( obj4 != NULL );
 
 // end JXLayout1

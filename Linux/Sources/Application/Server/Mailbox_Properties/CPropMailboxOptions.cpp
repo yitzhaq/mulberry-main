@@ -50,80 +50,95 @@ void CPropMailboxOptions::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Options", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mIconState =
         new JXImageWidget(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 414,4, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(414),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(414,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mIconState != NULL );
     mIconState->SetBorderWidth(kJXDefaultBorderWidth);
 
     mCheck =
         new JXTextCheckbox3("Check for New Email with Style:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,210),JXWidget::ScaleLayoutSpan(30,20));
     assert( mCheck != NULL );
 
     mAlertStylePopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 220,30, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(220,170),JXWidget::ScaleLayoutSpan(30,20));
     assert( mAlertStylePopup != NULL );
 
     mOpen =
         new JXTextCheckbox3("Open after Login", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(50,20));
     assert( mOpen != NULL );
 
     mCopyTo =
         new JXTextCheckbox3("Use for Copying Messages", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(70,20));
     assert( mCopyTo != NULL );
 
     mAppendTo =
         new JXTextCheckbox3("Use for Drafts or Sent Mail", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(90,20));
     assert( mAppendTo != NULL );
 
     mPuntOnClose =
         new JXTextCheckbox3("Mark Seen on Close", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(110,20));
     assert( mPuntOnClose != NULL );
 
     mAutoSync =
         new JXTextCheckbox3("Synchronise on Disconnect", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,195),JXWidget::ScaleLayoutSpan(130,20));
     assert( mAutoSync != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,165, 420,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(15,420),JXWidget::ScaleLayoutSpan(165,70));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Identity", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,155, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(25,50),JXWidget::ScaleLayoutSpan(155,20));
     assert( obj3 != NULL );
 
     mTieIdentity =
         new JXTextCheckbox3("Tie to Identity", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,10),JXWidget::ScaleLayoutSpan(165,10), JXWidget::ScaleLayoutSpan(25,170),JXWidget::ScaleLayoutSpan(175,20));
     assert( mTieIdentity != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Identity:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,37, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,15),JXWidget::ScaleLayoutSpan(165,37), JXWidget::ScaleLayoutSpan(30,55),JXWidget::ScaleLayoutSpan(202,20));
     assert( obj4 != NULL );
 
     mIdentityPopup =
         new CIdentityPopup("",obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,35, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,70),JXWidget::ScaleLayoutSpan(165,35), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(200,20));
     assert( mIdentityPopup != NULL );
 
     mRebuildLocal =
         new JXTextButton("Rebuild Local Mailbox", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,250, 140,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(250,25));
     assert( mRebuildLocal != NULL );
     mRebuildLocal->SetFontSize(10);
 

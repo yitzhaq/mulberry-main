@@ -39,57 +39,68 @@ void CPrefsAddressLDAP2::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Work Phone:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     mLDAPPhoneWork =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,10, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(95,255),JXWidget::ScaleLayoutSpan(10,20));
     assert( mLDAPPhoneWork != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Home Phone:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(10,85),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj2 != NULL );
 
     mLDAPPhoneHome =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,35, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(95,255),JXWidget::ScaleLayoutSpan(35,20));
     assert( mLDAPPhoneHome != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Fax:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,75),JXWidget::ScaleLayoutSpan(60,20));
     assert( obj3 != NULL );
 
     mLDAPFax =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,60, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(95,255),JXWidget::ScaleLayoutSpan(60,20));
     assert( mLDAPFax != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("URLs:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,85, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(10,60),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj4 != NULL );
 
     mLDAPURLs =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,85, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(95,255),JXWidget::ScaleLayoutSpan(85,20));
     assert( mLDAPURLs != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Notes:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(10,65),JXWidget::ScaleLayoutSpan(110,20));
     assert( obj5 != NULL );
 
     mLDAPNotes =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,110, 255,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(95,255),JXWidget::ScaleLayoutSpan(110,20));
     assert( mLDAPNotes != NULL );
 
     mLDAPPut =
         new JXTextCheckbox("Put All Attributes in Notes", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,145, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(10,180),JXWidget::ScaleLayoutSpan(145,20));
     assert( mLDAPPut != NULL );
 
 // end JXLayout1

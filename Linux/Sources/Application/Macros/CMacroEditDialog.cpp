@@ -72,72 +72,84 @@ void CMacroEditDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 400,310, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(400),JXWindow::ScaleLayout(310), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 400,310);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,400),JXWidget::ScaleLayoutSpan(0,310));
     assert( obj1 != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 380,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(10,150));
     assert( sbs != NULL );
 
     mNewBtn =
         new JXTextButton("New...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,165, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(25,70),JXWidget::ScaleLayoutSpan(165,20));
     assert( mNewBtn != NULL );
     mNewBtn->SetFontSize(10);
 
     mEditBtn =
         new JXTextButton("Edit...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,165, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(95,70),JXWidget::ScaleLayoutSpan(165,20));
     assert( mEditBtn != NULL );
     mEditBtn->SetFontSize(10);
 
     mDeleteBtn =
         new JXTextButton("Delete", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 165,165, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(165),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(165,70),JXWidget::ScaleLayoutSpan(165,20));
     assert( mDeleteBtn != NULL );
     mDeleteBtn->SetFontSize(10);
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,205, 380,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(205,55));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Trigger Macro Expansion with Key:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,195, 205,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(15,205),JXWidget::ScaleLayoutSpan(195,15));
     assert( obj3 != NULL );
 
     JXDownRect* obj4 =
         new JXDownRect(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,13, 185,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(205,13), JXWidget::ScaleLayoutSpan(20,185),JXWidget::ScaleLayoutSpan(218,25));
     assert( obj4 != NULL );
 
     mKey =
         new JXStaticText("", obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,2, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,5),JXWidget::ScaleLayoutSpan(218,2), JXWidget::ScaleLayoutSpan(25,175),JXWidget::ScaleLayoutSpan(220,20));
     assert( mKey != NULL );
 
     mChooseBtn =
         new JXTextButton("Choose...", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 205,15, 90,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(205,15), JXWidget::ScaleLayoutSpan(215,90),JXWidget::ScaleLayoutSpan(220,25));
     assert( mChooseBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 220,275, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(220,70),JXWidget::ScaleLayoutSpan(275,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 310,275, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(310,70),JXWidget::ScaleLayoutSpan(275,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
@@ -146,11 +158,11 @@ void CMacroEditDialog::OnCreate()
 	CSimpleTitleTable* titles = new CSimpleTitleTable(sbs, sbs->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 550, cTitleHeight);
+																	 0, 0, JXWidget::ScaleLayout(550), JXWidget::ScaleLayout(cTitleHeight));
 	mTable = new CMacroEditTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 550, 100);
+										0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(550), JXWidget::ScaleLayoutSpan(cTitleHeight, 100));
 
 	mTable->OnCreate();
 	titles->OnCreate();
@@ -383,8 +395,8 @@ void CMacroEditTable::OnCreate()
 
 	// Create columns and adjust flag rect
 	InsertCols(2, 1);
-	SetColWidth(100, 1, 1);
-	SetColWidth(GetApertureWidth() - 100, 2, 2);
+	SetColWidth(ScaleLayout(100), 1, 1);
+	SetColWidth(GetApertureWidth() - ScaleLayout(100), 2, 2);
 }
 
 void CMacroEditTable::SetData(CTextMacros* macros)
@@ -401,8 +413,8 @@ void CMacroEditTable::ApertureResized(const JCoordinate dw, const JCoordinate dh
 
 	if (mCols)
 	{
-		SetColWidth(100, 1, 1);
-		SetColWidth(GetApertureWidth() - 100, 2, 2);
+		SetColWidth(ScaleLayout(100), 1, 1);
+		SetColWidth(GetApertureWidth() - ScaleLayout(100), 2, 2);
 	}
 }
 
@@ -434,5 +446,5 @@ void CMacroEditTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JR
 		break;
 	}
 
-	::DrawClippedStringUTF8(pDC, str, JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+	::DrawClippedStringUTF8(pDC, str, JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 }

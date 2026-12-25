@@ -111,7 +111,7 @@ void CFreeBusyTitleTable::DrawCell(JPainter* pDC, const STableCell& inCell, cons
 	text_style.color = pDC->GetColormap()->GetBlackColor();
 	pDC->SetFontStyle(text_style);
 
-	::DrawClippedStringUTF8(pDC, txt, JPoint(cellRect.left + 2, cellRect.top + 1), cellRect, eDrawString_Left);
+	::DrawClippedStringUTF8(pDC, txt, JPoint(cellRect.left + ScaleLayout(2), cellRect.top + ScaleLayout(1)), cellRect, eDrawString_Left);
 }
 
 void CFreeBusyTitleTable::GenerateTitles(JPainter* pDC)

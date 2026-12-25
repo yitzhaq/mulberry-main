@@ -188,7 +188,7 @@ void CCalendarWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,200, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(200), "");
     assert( window != NULL );
     SetWindow(window);
 
@@ -197,25 +197,25 @@ void CCalendarWindow::OnCreate()
 	window->SetTitle("Subscribed Calendars");
 
 	// Get toolbar
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Deal with splitter
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cSplitterHeight/2);
-	heights.InsertElementAtIndex(2, cSplitterHeight/2);
-	minHeights.InsertElementAtIndex(1, 16);
-	minHeights.InsertElementAtIndex(2, 16);
+	heights.InsertElementAtIndex(1, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	heights.InsertElementAtIndex(2, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	minHeights.InsertElementAtIndex(1, JXWidget::ScaleLayout(16));
+	minHeights.InsertElementAtIndex(2, JXWidget::ScaleLayout(16));
 
 	mSplitter = new CSplitterView(heights, 1, minHeights, window,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 	
 	// Get calendar views
-	mCalendarView = new CCalendarView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mCalendarView = new CCalendarView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(500), JXWidget::ScaleLayout(200));
 	mCalendarView->OnCreate();
 
-	mPreview = new CEventPreview(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 550, 200);
+	mPreview = new CEventPreview(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(550), JXWidget::ScaleLayout(200));
 	mPreview->OnCreate();
 
 	GetCalendarView()->SetPreview(mPreview);

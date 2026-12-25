@@ -37,12 +37,14 @@ void CPrefsSMTPOptions::OnCreate()
 
     mUseQueue =
         new JXTextCheckbox("Use Local Queues for Sending", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(10,20));
     assert( mUseQueue != NULL );
 
     mHoldMessages =
         new JXTextCheckbox("Hold Messages when Added to Queue", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,250),JXWidget::ScaleLayoutSpan(30,20));
     assert( mHoldMessages != NULL );
 
 // end JXLayout1

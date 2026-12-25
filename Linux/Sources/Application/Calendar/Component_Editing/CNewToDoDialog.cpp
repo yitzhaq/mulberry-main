@@ -84,17 +84,20 @@ void CNewToDoDialog::OnCreate()
 
     mCompleted =
         new JXTextCheckbox("Completed", mContainer,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,40, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(5,90),JXWidget::ScaleLayoutSpan(40,20));
     assert( mCompleted != NULL );
 
     mCompletedDateTimeZone =
         new CDateTimeZoneSelect(mContainer,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 94,35, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(94),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(94,400),JXWidget::ScaleLayoutSpan(35,30));
     assert( mCompletedDateTimeZone != NULL );
 
     mCompletedNow =
         new JXTextButton("Now", mContainer,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 495,40, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(495),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(495,35),JXWidget::ScaleLayoutSpan(40,20));
     assert( mCompletedNow != NULL );
     mCompletedNow->SetFontSize(10);
 
@@ -107,16 +110,16 @@ void CNewToDoDialog::OnCreate()
 void CNewToDoDialog::InitPanels()
 {
 	// Load each panel for the tabs
-	mPanels.push_back(new CNewComponentDetails(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,300));
+	mPanels.push_back(new CNewComponentDetails(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Details");
 
-	mPanels.push_back(new CNewComponentRepeat(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,300));
+	mPanels.push_back(new CNewComponentRepeat(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Repeat");
 
-	mPanels.push_back(new CNewComponentAlarm(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,300));
+	mPanels.push_back(new CNewComponentAlarm(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Alarms");
 
-	mPanels.push_back(new CNewComponentAttendees(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 500,300));
+	mPanels.push_back(new CNewComponentAttendees(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Attendees");
 }
 

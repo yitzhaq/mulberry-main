@@ -48,226 +48,268 @@ void CPrefsEditCaption::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 560,345, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(560),JXWindow::ScaleLayout(345), "");
     assert( window != NULL );
     SetWindow(window);
 
     mBtn1 =
         new JXTextButton("My Name", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn1 != NULL );
 
     mBtn2 =
         new JXTextButton("My Email", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(0,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn2 != NULL );
 
     mBtn3 =
         new JXTextButton("My Full", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(0,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn3 != NULL );
 
     mBtn4 =
         new JXTextButton("My First", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(0,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn4 != NULL );
 
     mBtn5 =
         new JXTextButton("Smart Name", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn5 != NULL );
 
     mBtn6 =
         new JXTextButton("Smart Email", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn6 != NULL );
 
     mBtn7 =
         new JXTextButton("Smart Full", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn7 != NULL );
 
     mBtn8 =
         new JXTextButton("Smart First", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn8 != NULL );
 
     mBtn9 =
         new JXTextButton("From Name", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(160,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn9 != NULL );
 
     mBtn10 =
         new JXTextButton("From Email", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(160,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn10 != NULL );
 
     mBtn11 =
         new JXTextButton("From Full", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(160,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn11 != NULL );
 
     mBtn12 =
         new JXTextButton("From First", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(160,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn12 != NULL );
 
     mBtn13 =
         new JXTextButton("To Name", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(240,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn13 != NULL );
 
     mBtn14 =
         new JXTextButton("To Email", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(240,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn14 != NULL );
 
     mBtn15 =
         new JXTextButton("To Full", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(240,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn15 != NULL );
 
     mBtn16 =
         new JXTextButton("To First", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 240,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(240),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(240,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn16 != NULL );
 
     mBtn17 =
         new JXTextButton("CC Name", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn17 != NULL );
 
     mBtn18 =
         new JXTextButton("CC Email", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn18 != NULL );
 
     mBtn19 =
         new JXTextButton("CC Full", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn19 != NULL );
 
     mBtn20 =
         new JXTextButton("CC First", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn20 != NULL );
 
     mBtn21 =
         new JXTextButton("Subject", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn21 != NULL );
 
     mBtn22 =
         new JXTextButton("Date Short", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,20, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(20,20));
     assert( mBtn22 != NULL );
 
     mBtn23 =
         new JXTextButton("Date Long", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,40, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(40,20));
     assert( mBtn23 != NULL );
 
     mBtn24 =
         new JXTextButton("Date Now", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,60, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mBtn24 != NULL );
 
     mBtn25 =
         new JXTextButton("Page Number", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 480,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(480),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(480,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( mBtn25 != NULL );
 
     mSummary =
         new JXTextCheckbox("Print Summary Headers", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,80, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(400,150),JXWidget::ScaleLayoutSpan(80,20));
     assert( mSummary != NULL );
 
     mOkBtn =
         new JXTextButton("OK", window,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 470,310, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(470),JXWidget::ScaleLayout(310), JXWidget::ScaleLayoutSpan(470,70),JXWidget::ScaleLayoutSpan(310,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", window,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 380,310, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(310), JXWidget::ScaleLayoutSpan(380,70),JXWidget::ScaleLayoutSpan(310,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mRevertBtn =
         new JXTextButton("Revert", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,310, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(310), JXWidget::ScaleLayoutSpan(20,70),JXWidget::ScaleLayoutSpan(310,25));
     assert( mRevertBtn != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Header", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,85, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(0,65),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mMessageDraft1 =
         new JXRadioGroup(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,80, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(80,170),JXWidget::ScaleLayoutSpan(80,20));
     assert( mMessageDraft1 != NULL );
     mMessageDraft1->SetBorderWidth(0);
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "Message", mMessageDraft1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(80,0),JXWidget::ScaleLayoutSpan(80,0), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(80,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Draft", mMessageDraft1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,0, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(80,90),JXWidget::ScaleLayoutSpan(80,0), JXWidget::ScaleLayoutSpan(170,70),JXWidget::ScaleLayoutSpan(80,20));
     assert( obj3 != NULL );
 
     mCursorTop =
         new JXTextCheckbox("Cursor at Top", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,80, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(80,170),JXWidget::ScaleLayoutSpan(80,20));
     assert( mCursorTop != NULL );
 
     mUseBox1 =
         new JXTextCheckbox("Draw Box", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,80, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(80,20));
     assert( mUseBox1 != NULL );
 
     mEditHeader =
         new CTextInputDisplay(window,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 0,100, 560,90);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(0,560),JXWidget::ScaleLayoutSpan(100,90));
     assert( mEditHeader != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Footer", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,195, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(0,65),JXWidget::ScaleLayoutSpan(195,20));
     assert( obj4 != NULL );
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj4->SetFontStyle(obj4_style);
 
     mMessageDraft2 =
         new JXRadioGroup(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,190, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(80,170),JXWidget::ScaleLayoutSpan(190,20));
     assert( mMessageDraft2 != NULL );
     mMessageDraft2->SetBorderWidth(0);
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(1, "Message", mMessageDraft2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(80,0),JXWidget::ScaleLayoutSpan(190,0), JXWidget::ScaleLayoutSpan(80,80),JXWidget::ScaleLayoutSpan(190,20));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(2, "Draft", mMessageDraft2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,0, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(80,90),JXWidget::ScaleLayoutSpan(190,0), JXWidget::ScaleLayoutSpan(170,70),JXWidget::ScaleLayoutSpan(190,20));
     assert( obj6 != NULL );
 
     mUseBox2 =
         new JXTextCheckbox("Draw Box", window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 320,190, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(320,80),JXWidget::ScaleLayoutSpan(190,20));
     assert( mUseBox2 != NULL );
 
     mEditFooter =
         new CTextInputDisplay(window,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 0,210, 560,90);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(0,560),JXWidget::ScaleLayoutSpan(210,90));
     assert( mEditFooter != NULL );
 
 // end JXLayout

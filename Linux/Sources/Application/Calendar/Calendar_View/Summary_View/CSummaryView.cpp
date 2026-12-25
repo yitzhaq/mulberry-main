@@ -78,17 +78,20 @@ void CSummaryView::OnCreate()
 
     mTimezonePopup =
         new CTimezonePopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,5, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(10,130),JXWidget::ScaleLayoutSpan(5,20));
     assert( mTimezonePopup != NULL );
 
     mRangePopup =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 145,5, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(145,130),JXWidget::ScaleLayoutSpan(5,20));
     assert( mRangePopup != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 500,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(30,170));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -101,12 +104,12 @@ void CSummaryView::OnCreate()
 	mTitles = new CSummaryTitleTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kFixedTop,
-														0,0, 105, cTitleHeight);
+														0,0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 
 	mTable = new CSummaryTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,cTitleHeight, 105, 100);
+														0,ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	mTable->OnCreate();
 	mTitles->OnCreate();
 	mTitles->SyncTable(mTable, true);

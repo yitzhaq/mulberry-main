@@ -55,40 +55,46 @@ void CSpellChooseDictDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,130, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(130), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,130));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Choose the Main Spell Checking Dictionary:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 260,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,260),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     mDictionaries =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,40, 210,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(115,210),JXWidget::ScaleLayoutSpan(40,25));
     assert( mDictionaries != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,95, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(95,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,95, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(95,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj3 =
         new JXStaticText("Main Dictionary:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,45, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
 // end JXLayout

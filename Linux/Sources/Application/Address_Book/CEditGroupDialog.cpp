@@ -72,60 +72,70 @@ void CEditGroupDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 435,220, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(435),JXWindow::ScaleLayout(220), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 435,220);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,435),JXWidget::ScaleLayoutSpan(0,220));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Group Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,12, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj2 != NULL );
 
     mGroupName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 330,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,330),JXWidget::ScaleLayoutSpan(10,20));
     assert( mGroupName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Nick-Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,37, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj3 != NULL );
 
     mNickName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,35, 330,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(85,330),JXWidget::ScaleLayoutSpan(35,20));
     assert( mNickName != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Addresses:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,62, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj4 != NULL );
 
     mAddressList =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,60, 330,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(85,330),JXWidget::ScaleLayoutSpan(60,100));
     assert( mAddressList != NULL );
 
     mSortBtn =
         new JXTextButton("Sort", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,165, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(85,50),JXWidget::ScaleLayoutSpan(165,20));
     assert( mSortBtn != NULL );
     mSortBtn->SetFontSize(10);
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(255,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 345,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(345,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

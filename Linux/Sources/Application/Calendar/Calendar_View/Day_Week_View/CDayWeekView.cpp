@@ -89,42 +89,50 @@ void CDayWeekView::OnCreate()
 
     mPrevWeek =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mPrevWeek != NULL );
 
     mNextWeek =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 80,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(80,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mNextWeek != NULL );
 
     mPrevDay =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 30,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(30,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mPrevDay != NULL );
 
     mNextDay =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 55,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(55,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mNextDay != NULL );
 
     mTimezonePopup =
         new CTimezonePopup("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 110,5, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(110,130),JXWidget::ScaleLayoutSpan(5,20));
     assert( mTimezonePopup != NULL );
 
     mScalePopup =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 245,5, 120,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(245),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(245,120),JXWidget::ScaleLayoutSpan(5,20));
     assert( mScalePopup != NULL );
 
     mRangePopup =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 370,5, 120,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(370),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(370,120),JXWidget::ScaleLayoutSpan(5,20));
     assert( mRangePopup != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 500,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(30,170));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -144,12 +152,12 @@ void CDayWeekView::OnCreate()
 	mTitles = new CDayWeekTitleTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kFixedTop,
-														0,0, 105, cTitleHeight);
+														0,0, ScaleLayout(105), ScaleLayout(cTitleHeight));
 
 	mTable = new CDayWeekTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,cTitleHeight, 105, 100);
+														0,ScaleLayout(cTitleHeight), ScaleLayout(105), ScaleLayoutSpan(cTitleHeight, 100));
 	mTable->OnCreate();
 	mTitles->OnCreate();
 	mTitles->SyncTable(mTable, true);

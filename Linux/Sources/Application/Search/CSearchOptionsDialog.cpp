@@ -60,54 +60,63 @@ void CSearchOptionsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 270,160, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(270),JXWindow::ScaleLayout(160), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 270,160);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,270),JXWidget::ScaleLayoutSpan(0,160));
     assert( obj1 != NULL );
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 250,65);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,250),JXWidget::ScaleLayoutSpan(15,65));
     assert( obj2 != NULL );
 
     mMultiple =
         new JXTextCheckbox("Simultaneous Searching", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,200),JXWidget::ScaleLayoutSpan(5,20));
     assert( mMultiple != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Maximum Number:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,12, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,12), JXWidget::ScaleLayoutSpan(25,115),JXWidget::ScaleLayoutSpan(27,20));
     assert( obj3 != NULL );
 
     mMaximum =
         new CInputField<JXIntegerInput>(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 130,10, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(130),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(130,50),JXWidget::ScaleLayoutSpan(10,20));
     assert( mMaximum != NULL );
 
     mLoadBalance =
         new JXTextCheckbox("Load Balance Multiple Accounts", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,35, 215,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,35), JXWidget::ScaleLayoutSpan(25,215),JXWidget::ScaleLayoutSpan(50,20));
     assert( mLoadBalance != NULL );
 
     mOpenFirst =
         new JXTextCheckbox("Open First Matching Mailbox", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,90, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(15,195),JXWidget::ScaleLayoutSpan(90,20));
     assert( mOpenFirst != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,125, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(180,70),JXWidget::ScaleLayoutSpan(125,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,125, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(90,70),JXWidget::ScaleLayoutSpan(125,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

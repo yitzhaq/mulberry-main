@@ -39,7 +39,7 @@ CAttendeeTable::CAttendeeTable(JXScrollbarSet* scrollbarSet,
 {
 	mAttendees = NULL;
 	mOrganizer = NULL;
-	mTableGeometry = new CTableRowGeometry(this, w, 18);
+	mTableGeometry = new CTableRowGeometry(this, w, ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 }
 
@@ -109,7 +109,7 @@ void CAttendeeTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRe
 			style.italic = kTrue;
 		pDC->SetFontStyle(style);
 
-		::DrawClippedStringUTF8(pDC, theTxt.c_str(), JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, theTxt.c_str(), JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 	}
 }
 
@@ -125,9 +125,9 @@ void CAttendeeTable::InitTable()
 {
 	// Create columns
 	InsertCols(3, 1, NULL, 0, false);
-	SetColWidth(176, 1, 1);
-	SetColWidth(137, 2, 2);
-	SetColWidth(137, 3, 3);
+	SetColWidth(ScaleLayout(176), 1, 1);
+	SetColWidth(ScaleLayout(137), 2, 2);
+	SetColWidth(ScaleLayout(137), 3, 3);
 }
 
 // Adjust column widths
@@ -139,9 +139,9 @@ void CAttendeeTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
-		SetColWidth(cw - 176 - 98, 1, 1);
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
+		SetColWidth(cw - 2 * ScaleLayout(137), 1, 1);
 	}
 }
 

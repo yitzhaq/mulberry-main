@@ -49,7 +49,7 @@ CMonthIndicator::CMonthIndicator(JXScrollbarSet* scrollbarSet,
 	mTodayCell.SetCell(0, 0);
 	
 	// Single geometry (all rows/columns are the same size)
-	mTableGeometry = new LTableMonoGeometry(this, 20, 20);
+	mTableGeometry = new LTableMonoGeometry(this, ScaleLayout(20), ScaleLayout(20));
 	
 	// Single selector
 	mTableSelector = new LTableSingleSelector(this);
@@ -296,7 +296,7 @@ void CMonthIndicator::DrawCellScreen(JPainter* pDC, const STableCell& inCell, co
 	if (draw_text)
 	{
 		// Determine appropriate font size
-		pDC->SetFontSize(adjustedRect.height()  / 2);
+		pDC->SetFontSize(UnscaleLayout(adjustedRect.height()) / 2);
 		adjustedRect.Shrink(1, 1);
 
 		JFontStyle text_style = pDC->GetFontStyle();

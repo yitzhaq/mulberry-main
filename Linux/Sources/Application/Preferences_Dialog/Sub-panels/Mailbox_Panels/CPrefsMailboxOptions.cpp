@@ -36,27 +36,32 @@ void CPrefsMailboxOptions::OnCreate()
 
     mPromptStartup =
         new JXTextCheckbox("Prompt on Startup if Required", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 195,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,195),JXWidget::ScaleLayoutSpan(20,20));
     assert( mPromptStartup != NULL );
 
     mAutoDial =
         new JXTextCheckbox("Automatic Modem Dial/Hangup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(40,20));
     assert( mAutoDial != NULL );
 
     mUIDValidityMismatch =
         new JXTextCheckbox("Warn if Mailboxes do not Match", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,210),JXWidget::ScaleLayoutSpan(60,20));
     assert( mUIDValidityMismatch != NULL );
 
     mOSDefaultLocation =
         new JXTextCheckbox("Use OS Specific Default Locations", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,80, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(10,220),JXWidget::ScaleLayoutSpan(80,20));
     assert( mOSDefaultLocation != NULL );
 
     mSleepReconnect =
         new JXTextCheckbox("Connect after Wake if Network Connections Found", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(120,20));
     assert( mSleepReconnect != NULL );
 
 // end JXLayout1

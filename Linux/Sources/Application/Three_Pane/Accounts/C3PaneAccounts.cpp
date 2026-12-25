@@ -73,17 +73,20 @@ void C3PaneAccounts::OnCreate()
 
     mTabs =
         new JXTabs(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 275,35);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,275),JXWidget::ScaleLayoutSpan(0,35));
     assert( mTabs != NULL );
 
     mViewPane =
         new JXWidgetSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,35, 300,165);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(35,165));
     assert( mViewPane != NULL );
 
     mZoomBtn =
         new CToolbarButton("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 280,7, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(280,20),JXWidget::ScaleLayoutSpan(7,20));
     assert( mZoomBtn != NULL );
 
 // end JXLayout1
@@ -120,7 +123,7 @@ void C3PaneAccounts::OnCreate()
 void C3PaneAccounts::MakeMail()
 {
 	// Read the mail account view resource
-	mMailAccounts = new C3PaneMailAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mMailAccounts = new C3PaneMailAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mMailAccounts->OnCreate();
 	mMailAccounts->FitToEnclosure(kTrue, kTrue);
 	mMailAccounts->Hide();
@@ -135,7 +138,7 @@ void C3PaneAccounts::MakeMail()
 void C3PaneAccounts::MakeContacts()
 {
 	// Read the contacts account view resource
-	mContactsAccounts = new C3PaneContactsAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mContactsAccounts = new C3PaneContactsAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mContactsAccounts->OnCreate();
 	mContactsAccounts->FitToEnclosure(kTrue, kTrue);
 	mContactsAccounts->Hide();
@@ -154,7 +157,7 @@ void C3PaneAccounts::MakeCalendar()
 		return;
 
 	// Read the mail account view resource
-	mCalendarAccounts = new C3PaneCalendarAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mCalendarAccounts = new C3PaneCalendarAccount(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mCalendarAccounts->OnCreate();
 	mCalendarAccounts->FitToEnclosure(kTrue, kTrue);
 	mCalendarAccounts->Hide();

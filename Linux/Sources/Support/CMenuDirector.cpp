@@ -28,7 +28,7 @@
 JXMenuTable* CMenuDirector::CreateMenuTable()
 {
 	CMenuTable* table = new CMenuTable(GetMenu(), GetMenuData(), GetWindow(),
-										JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 10,10);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0,0, JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10));
 	assert( table != NULL );
 	return table;
 }

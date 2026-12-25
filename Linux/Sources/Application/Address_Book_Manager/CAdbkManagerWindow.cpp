@@ -104,18 +104,18 @@ void CAdbkManagerWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,270, "Address Book Manager");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(270), "Address Book Manager");
     assert( window != NULL );
     SetWindow(window);
 
 // end JXLayout
 
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Create server view
-	mAdbkView = new CAdbkManagerView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cViewTop, cWindowWidth, cViewHeight);
+	mAdbkView = new CAdbkManagerView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cViewTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cViewTop, cViewHeight));
 	mAdbkView->OnCreate();
 	SetTableView(mAdbkView);
 

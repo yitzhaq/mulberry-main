@@ -51,7 +51,7 @@ void C3PaneCalendarAccount::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mCalendarStoreView = new CCalendarStoreView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mCalendarStoreView = new CCalendarStoreView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 	mCalendarStoreView->OnCreate();
 	mCalendarStoreView->FitToEnclosure(kTrue, kTrue);
 

@@ -49,7 +49,7 @@ CTextTable::CTextTable(JXScrollbarSet* scrollbarSet,
 	: CTableDragAndDrop(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 
 {
-	mTableGeometry = new CTableRowGeometry(this, 16, 16);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(16), ScaleLayout(16));
 	mTableSelector = new CTableRowSelector(this);
 	mTableStorage = new LTableArrayStorage(this, (UInt32) 0);
 
@@ -78,8 +78,8 @@ void CTextTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 	}
 }
@@ -217,7 +217,7 @@ void CTextTable::DrawCell(JPainter* pDC, const STableCell& inCell,
 	DrawCellSelection(pDC, inCell);
 
 	// Move to origin for text
-	int x = inLocalRect.left + 4;
+	int x = inLocalRect.left + ScaleLayout(4);
 	int y = inLocalRect.top;
 
 	// Draw the string

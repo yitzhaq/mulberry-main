@@ -33,7 +33,7 @@ CToDoTable::CToDoTable(JXScrollbarSet* scrollbarSet,
 					 const JCoordinate w, const JCoordinate h) :
 	CCalendarTableBase(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 {
-	mTableGeometry = new LTableMonoGeometry(this, 32, 32);
+	mTableGeometry = new LTableMonoGeometry(this, ScaleLayout(32), ScaleLayout(32));
 }
 
 
@@ -65,7 +65,7 @@ CToDoTable::OnCreate()
 	ApertureResized(0, 0);
 	
 	// Reset row height after font resets it
-	SetRowHeight(32, 1, 1);
+	SetRowHeight(ScaleLayout(32), 1, 1);
 }
 
 void CToDoTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)

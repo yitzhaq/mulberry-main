@@ -114,8 +114,8 @@ const int cCriteriaWidth = 496;
 CAddressFieldBase* CAddressFieldContainer::AddField(bool multi)
 {
     CAddressFieldBase* field = multi ?
-    		(CAddressFieldBase*) new CAddressFieldMultiLine(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cCriteriaWidth, cCriteriaMultiHeight) :
-    		(CAddressFieldBase*) new CAddressFieldText(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cCriteriaWidth, cCriteriaHeight);
+    		(CAddressFieldBase*) new CAddressFieldMultiLine(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(cCriteriaWidth), ScaleLayout(cCriteriaMultiHeight)) :
+    		(CAddressFieldBase*) new CAddressFieldText(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(cCriteriaWidth), ScaleLayout(cCriteriaHeight));
     field->OnCreate();
     field->SetSingleInstance();
     
@@ -126,7 +126,7 @@ CAddressFieldBase* CAddressFieldContainer::AddField(bool multi)
 
 CAddressFieldSubContainer* CAddressFieldContainer::AddContainer(int ctype)
 {
-	CAddressFieldSubContainer* container = new CAddressFieldSubContainer(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cCriteriaWidth, cCriteriaHeight);
+	CAddressFieldSubContainer* container = new CAddressFieldSubContainer(this, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(cCriteriaWidth), ScaleLayout(cCriteriaHeight));
     container->SetContainerType(static_cast<CAddressFieldSubContainer::EContainerType>(ctype));
     container->OnCreate();
     
@@ -138,7 +138,7 @@ CAddressFieldSubContainer* CAddressFieldContainer::AddContainer(int ctype)
 void CAddressFieldContainer::AddView(JXWidget* view)
 {
     // Get last view in criteria bottom
-    JPoint new_pos(0, cCriteriaVInitOffset);
+    JPoint new_pos(0, ScaleLayout(cCriteriaVInitOffset));
     
     // Put inside panel
     mFields.push_back(view);
@@ -148,7 +148,7 @@ void CAddressFieldContainer::AddView(JXWidget* view)
     
     // Resize groups so that width first inside criteria
     JRect gsize = GetFrame();
-    view->AdjustSize(gsize.width() - cCriteriaHWidthAdjust - size.width(), 0);
+    view->AdjustSize(gsize.width() - ScaleLayout(cCriteriaHWidthAdjust) - size.width(), 0);
     
     // Position new sub-panel
     Layout();
@@ -157,8 +157,8 @@ void CAddressFieldContainer::AddView(JXWidget* view)
 
 void CAddressFieldContainer::Layout()
 {
-    JPoint new_pos(0, cCriteriaVInitOffset);
-    JCoordinate total_height = cCriteriaVInitOffset;
+    JPoint new_pos(0, ScaleLayout(cCriteriaVInitOffset));
+    JCoordinate total_height = ScaleLayout(cCriteriaVInitOffset);
 	for(std::vector<JXWidget*>::const_iterator iter = mFields.begin(); iter != mFields.end(); iter++)
 	{
         JXWidget* child = *iter;
@@ -169,8 +169,8 @@ void CAddressFieldContainer::Layout()
 	}
     
     JRect fsize = GetFrame();
-    SetSize(fsize.width(), total_height + cCriteriaVInitOffset);
+    SetSize(fsize.width(), total_height + ScaleLayout(cCriteriaVInitOffset));
     
     fsize = GetEnclosure()->GetBoundsGlobal();
-    static_cast<CBlankScrollable*>(GetEnclosure())->SetBounds(fsize.width(), total_height + cCriteriaVInitOffset);
+    static_cast<CBlankScrollable*>(GetEnclosure())->SetBounds(fsize.width(), total_height + ScaleLayout(cCriteriaVInitOffset));
 }

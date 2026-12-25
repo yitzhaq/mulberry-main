@@ -44,72 +44,86 @@ void CPrefsAttachmentsSend::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Override MIME with:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 125,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     mEncodingPopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,5, 155,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(135,155),JXWidget::ScaleLayoutSpan(5,25));
     assert( mEncodingPopup != NULL );
 
     mOverrideGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,45, 195,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(15,195),JXWidget::ScaleLayoutSpan(45,50));
     assert( mOverrideGroup != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "Always override MIME", mOverrideGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,3, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(45,3), JXWidget::ScaleLayoutSpan(20,160),JXWidget::ScaleLayoutSpan(48,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Only override when needed", mOverrideGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,23, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,5),JXWidget::ScaleLayoutSpan(45,23), JXWidget::ScaleLayoutSpan(20,185),JXWidget::ScaleLayoutSpan(68,20));
     assert( obj3 != NULL );
 
     mCheckDefaultMailClient =
         new JXTextCheckbox("Check for mailto URL Handling on Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,100, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(100,20));
     assert( mCheckDefaultMailClient != NULL );
 
     mWarnMailtoFiles =
         new JXTextCheckbox("Warn when mailto URL Attaches Files", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(120,20));
     assert( mWarnMailtoFiles != NULL );
 
     mCheckDefaultWebcalClient =
         new JXTextCheckbox("Check for webcal URL Handling on Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,140, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(140,20));
     assert( mCheckDefaultWebcalClient != NULL );
 
     JXDownRect* obj4 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,175, 350,162);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(175,162));
     assert( obj4 != NULL );
 
     mWarnMissingAttachments =
         new JXTextCheckbox("Warn if Attachments are not Present in a Draft", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,165, 295,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(20,295),JXWidget::ScaleLayoutSpan(165,20));
     assert( mWarnMissingAttachments != NULL );
 
     mMissingAttachmentSubject =
         new JXTextCheckbox("Check Subject as well as Text", obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,15),JXWidget::ScaleLayoutSpan(175,15), JXWidget::ScaleLayoutSpan(30,205),JXWidget::ScaleLayoutSpan(190,20));
     assert( mMissingAttachmentSubject != NULL );
 
     JXUpRect* obj5 =
         new JXUpRect(obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,40, 320,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,15),JXWidget::ScaleLayoutSpan(175,40), JXWidget::ScaleLayoutSpan(30,320),JXWidget::ScaleLayoutSpan(215,25));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Recognised Words", obj5,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,2, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(30,100),JXWidget::ScaleLayoutSpan(215,2), JXWidget::ScaleLayoutSpan(130,115),JXWidget::ScaleLayoutSpan(217,20));
     assert( obj6 != NULL );
 
     mMissingAttachmentWords =
         new CTextInputDisplay(obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,65, 320,85);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(15,15),JXWidget::ScaleLayoutSpan(175,65), JXWidget::ScaleLayoutSpan(30,320),JXWidget::ScaleLayoutSpan(240,85));
     assert( mMissingAttachmentWords != NULL );
 
 // end JXLayout1

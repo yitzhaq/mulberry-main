@@ -70,28 +70,33 @@ void CYearView::OnCreate()
 
     mYearMinus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mYearMinus != NULL );
 
     mYear =
         new CStaticText("2005", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 36,7, 47,18);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(36),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(36,47),JXWidget::ScaleLayoutSpan(7,18));
     assert( mYear != NULL );
     mYear->SetFontSize(10);
 
     mYearPlus =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 90,5, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(90,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mYearPlus != NULL );
 
     mLayout =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 138,5, 190,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(138),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(138,190),JXWidget::ScaleLayoutSpan(5,20));
     assert( mLayout != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 500,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(30,170));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -111,7 +116,7 @@ void CYearView::OnCreate()
 	mTable = new CYearTable(sbs,sbs->GetScrollEnclosure(),
 														JXWidget::kHElastic,
 														JXWidget::kVElastic,
-														0,0, 105, 100);
+														0,0, ScaleLayout(105), ScaleLayout(100));
 	mTable->OnCreate();
 
 	mTable->SetCalendarView(this);

@@ -43,14 +43,16 @@ void CPropMailboxQuota::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Quota", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 430,230);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(40,230));
     assert( sbs != NULL );
 
 // end JXLayout1
@@ -60,11 +62,11 @@ void CPropMailboxQuota::OnCreate()
 	CSimpleTitleTable* titles = new CSimpleTitleTable(sbs, sbs->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 100, cTitleHeight);
+																	 0, 0, ScaleLayout(100), ScaleLayout(cTitleHeight));
 
 	mTable = new CQuotaTable(sbs, sbs->GetScrollEnclosure(),
 								JXWidget::kHElastic, JXWidget::kVElastic,
-								0,cTitleHeight, 100, 100);
+								0,ScaleLayout(cTitleHeight), ScaleLayout(100), ScaleLayoutSpan(cTitleHeight, 100));
 
 	mTable->OnCreate();
 	titles->OnCreate();

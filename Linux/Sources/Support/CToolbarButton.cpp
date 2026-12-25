@@ -150,7 +150,7 @@ void CToolbarButton::DrawFrame(JXWindowPainter& p, const JRect& rect)
 		if (GetClickAndPopup())
 		{
 			JRect lrect = rect;
-			lrect.left = lrect.right - cClickAndPopupWidth;
+			lrect.left = lrect.right - ScaleLayout(cClickAndPopupWidth);
 			lrect.top += 2;
 			lrect.bottom -= 2;
 			CDrawUtils::DrawSimpleLine(p, lrect, true, pushed_frame, enabled);
@@ -180,12 +180,12 @@ void CToolbarButton::DrawIcon(JXWindowPainter& p, const JRect& rect)
 	StPenState save(&p);
 
 	// Icon size
-	JSize icon_size = mSmallIcon ? 16 : 32;
+	JSize icon_size = ScaleLayout(mSmallIcon ? 16 : 32);
 
 	// Adjust rect for click-and -popup
 	JRect lrect = rect;
 	if (GetClickAndPopup())
-		lrect.right -= cClickAndPopupWidth;
+		lrect.right -= ScaleLayout(cClickAndPopupWidth);
 	
 	// Check selected state/enabled state (adjust for toggle operation)
 	bool enabled = IsActive();
@@ -201,10 +201,10 @@ void CToolbarButton::DrawIcon(JXWindowPainter& p, const JRect& rect)
 	// Always center horizontally
 	int hpos = (lrect.right - lrect.left - icon_size) / 2;
 	if (HasPopup() && !GetClickAndPopup()&& !mShowCaption)
-		hpos -= 2;
+		hpos -= ScaleLayout(2);
 	
 	// Center vertically if no caption
-	int vpos = lrect.top + (mSmallIcon ? 2 : 0);
+	int vpos = lrect.top + (ScaleLayout(mSmallIcon ? 20 : 32) - (int) icon_size) / 2;
 
 	p.JPainter::Image(*draw_icon, draw_icon->GetBounds(), hpos, vpos);
 }
@@ -223,9 +223,9 @@ void CToolbarButton::DrawTitle(JXWindowPainter& p, const JRect& rect)
 	// Adjust rect for click-and -popup
 	JRect lrect = rect;
 	if (GetClickAndPopup())
-		lrect.right -= cClickAndPopupWidth;
-	lrect.top = lrect.bottom - cTitleHeight - cTitleOffset;
-	lrect.bottom -= cTitleOffset;
+		lrect.right -= ScaleLayout(cClickAndPopupWidth);
+	lrect.top = lrect.bottom - ScaleLayout(cTitleHeight) - ScaleLayout(cTitleOffset);
+	lrect.bottom -= ScaleLayout(cTitleOffset);
 
 	if (selected && enabled)
 		itsFontStyle.color = p.GetColormap()->GetWhiteColor();
@@ -250,14 +250,14 @@ void CToolbarButton::DrawPopupGlyph(JXWindowPainter& p, const JRect& rect)
 	bool enabled = IsActive();
 
 	// Always on right-hand side horizontally
-	int hpos = rect.right - 19;
+	int hpos = rect.right - ScaleLayout(19);
 	
 	// Center vertically if no caption
 	int vpos = rect.top;
 	if (mShowIcon)
-		vpos += mSmallIcon ? 2 : 13;
+		vpos += mSmallIcon ? (ScaleLayout(20) - ScaleLayout(16)) / 2 : ScaleLayout(32) - ScaleLayout(19);
 	else
-		vpos = rect.bottom - 18;
+		vpos = rect.bottom - ScaleLayout(18);
 
 	JXImage* draw_icon = enabled ? CIconLoader::GetIcon(IDI_POPUPBTN, this, 16, 0x00CCCCCC) :
 									CIconLoader::GetIcon(IDI_POPUPBTN, this, 16, 0x00CCCCCC, CIconLoader::eDisabled);

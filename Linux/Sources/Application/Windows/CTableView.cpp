@@ -102,7 +102,7 @@ void CTableView::PostCreate(CTable* table, CTitleTableView* titles)
 
 	// Force title height to default size in case current font is bigger.
 	// This will ensure proper relative shift when font is reset.
-	mTitles->SetRowHeight(16, 1, 1);
+	mTitles->SetRowHeight(ScaleLayout(16), 1, 1);
 
 	// Get text traits resource
 	ResetFont(CPreferences::sPrefs->mListTextFontInfo.GetValue());
@@ -127,7 +127,7 @@ void CTableView::InsertColumn(short col_pos, int col_type, short col_width)
 	mTable->UnselectAllCells();
 	mTable->InsertCols(1, col_pos - 1);
 
-	SetColumnWidth(col_pos, mNewSize);
+	SetColumnWidth(col_pos, ScaleLayout(mNewSize));
 
 	// Refresh panes
 	if (mTitles != NULL)
@@ -182,7 +182,7 @@ void CTableView::SetColumnWidth(short col_pos,
 	SColumnInfo& newInfo = mColumnInfo[col_pos - 1];
 
 	// Replace with new info
-	newInfo.column_width = col_width;
+	newInfo.column_width = UnscaleLayout(col_width);
 
 	// Set width in each table
 	if (mTitles != NULL)
@@ -255,8 +255,8 @@ void CTableView::ResetColumns(const CColumnInfoArray& newCols)
 		col++;
 		mColumnInfo.push_back(info);
 		if (mTitles != NULL)
-			mTitles->SetColWidth(info.column_width, col, col);
-		mTable->SetColWidth(info.column_width, col, col);
+			mTitles->SetColWidth(ScaleLayout(info.column_width), col, col);
+		mTable->SetColWidth(ScaleLayout(info.column_width), col, col);
 	}
 }
 
@@ -265,7 +265,7 @@ void CTableView::SyncColumns()
 {
 	// Sync column widths
 	for(size_t i = 0; i < mColumnInfo.size(); i++)
-		mColumnInfo[i].column_width = mTable->GetColWidth(i + 1);
+		mColumnInfo[i].column_width = UnscaleLayout(mTable->GetColWidth(i + 1));
 }
 
 // Reset text traits from prefs

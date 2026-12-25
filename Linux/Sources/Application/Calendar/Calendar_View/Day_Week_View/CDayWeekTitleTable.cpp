@@ -135,7 +135,7 @@ void CDayWeekTitleTable::DrawCell(JPainter* pDC, const STableCell& inCell, const
 		text_style.color = selected ? pDC->GetColormap()->GetWhiteColor() : pDC->GetColormap()->GetBlackColor();
 	pDC->SetFontStyle(text_style);
 
-	::DrawClippedStringUTF8(pDC, txt, JPoint(cellRect.left + 2, cellRect.top + 1), cellRect, eDrawString_Center);
+	::DrawClippedStringUTF8(pDC, txt, JPoint(cellRect.left + ScaleLayout(2), cellRect.top + ScaleLayout(1)), cellRect, eDrawString_Center);
 }
 
 void CDayWeekTitleTable::GenerateTitles(JPainter* pDC)
@@ -162,7 +162,7 @@ void CDayWeekTitleTable::GenerateTitles(JPainter* pDC)
 		
 		// See if too large for column width
 		int width = mTable->GetColWidth(cell.col);
-		width -= 6;
+		width -= ScaleLayout(6);
 		
 		// Attempt to truncate text 
 		cdstring trunc(mTitles.back());
@@ -187,7 +187,7 @@ void CDayWeekTitleTable::GenerateTitles(JPainter* pDC)
 			
 			// See if too large for column width
 			int width = mTable->GetColWidth(cell.col);
-			width -= 6;
+			width -= ScaleLayout(6);
 			
 			// Attempt to truncate text 
 			cdstring trunc(mTitles.back());

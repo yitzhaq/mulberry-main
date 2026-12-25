@@ -79,37 +79,44 @@ void CRulesTarget::OnCreate(CTargetsDialog* dlog)
 
     mUp =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,0, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(0,10));
     assert( mUp != NULL );
 
     mDown =
         new JXMultiImageButton(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,10, 15,10);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(3,15),JXWidget::ScaleLayoutSpan(10,10));
     assert( mDown != NULL );
 
     mPopup1 =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,0, 120,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(25,120),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup1 != NULL );
 
     mPopup2 =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 150,0, 200,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(150,200),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup2 != NULL );
 
     mPopup3 =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 150,0, 200,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(150,200),JXWidget::ScaleLayoutSpan(0,20));
     assert( mPopup3 != NULL );
 
     mText =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 150,0, 232,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(150,232),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText != NULL );
 
     mMailboxPopup =
         new CMailboxPopupButton(true, this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 386,3, 30,16);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(386),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(386,30),JXWidget::ScaleLayoutSpan(3,16));
     assert( mMailboxPopup != NULL );
 
 // end JXLayout1

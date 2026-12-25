@@ -72,84 +72,100 @@ void CPrefsSecurity::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Security Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     JXStaticText* obj2 =
         new JXStaticText("Preferred Plugin:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,30, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(20,105),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj2 != NULL );
 
     mPreferredPlugin =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,25, 195,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(125,195),JXWidget::ScaleLayoutSpan(25,25));
     assert( mPreferredPlugin != NULL );
 
     mUseMIMESecurity =
         new JXTextCheckbox("Use MIME Multipart Security with PGP", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,60, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(60,20));
     assert( mUseMIMESecurity != NULL );
 
     mEncryptToSelf =
         new JXTextCheckbox("Always Encrypt to Self", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,80, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(80,20));
     assert( mEncryptToSelf != NULL );
 
     mCachePassphrase =
         new JXTextCheckbox("Cache passphrase while Running", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,100, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(100,20));
     assert( mCachePassphrase != NULL );
 
     mAutoVerify =
         new JXTextCheckbox("Verify Signed Messages when Opened", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,130, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(130,20));
     assert( mAutoVerify != NULL );
 
     mAutoDecrypt =
         new JXTextCheckbox("Decrypt Messages when Opened", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,150, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(150,20));
     assert( mAutoDecrypt != NULL );
 
     mWarnUnencryptedSend =
         new JXTextCheckbox("Warn when Responding without Encryption", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,180, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(20,270),JXWidget::ScaleLayoutSpan(180,20));
     assert( mWarnUnencryptedSend != NULL );
 
     mUseErrorAlerts =
         new JXTextCheckbox("Notify Errors with an Alert Box", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,210, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(210,20));
     assert( mUseErrorAlerts != NULL );
 
     JXSecondaryRadioGroup* obj3 =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,250, 360,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(20,360),JXWidget::ScaleLayoutSpan(250,70));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Signature Verified OK Notification:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,240, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(240), JXWidget::ScaleLayoutSpan(25,210),JXWidget::ScaleLayoutSpan(240,20));
     assert( obj4 != NULL );
 
     mSigAlert =
         new JXTextCheckbox("Use Alert", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(250,15), JXWidget::ScaleLayoutSpan(30,85),JXWidget::ScaleLayoutSpan(265,20));
     assert( mSigAlert != NULL );
 
     mSigPlaySound =
         new JXTextCheckbox("Play Sound:", obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(250,35), JXWidget::ScaleLayoutSpan(30,105),JXWidget::ScaleLayoutSpan(285,20));
     assert( mSigPlaySound != NULL );
 
     mSigSound =
         new CTextInputField(obj3,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,36, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(250,36), JXWidget::ScaleLayoutSpan(135,230),JXWidget::ScaleLayoutSpan(286,20));
     assert( mSigSound != NULL );
 
     mCertificatesBtn =
         new JXTextButton("Manage Certificates...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,340, 150,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(15,150),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCertificatesBtn != NULL );
 
 // end JXLayout1

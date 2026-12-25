@@ -70,39 +70,46 @@ void CAddressPreviewAdvanced::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 475,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,475),JXWidget::ScaleLayoutSpan(0,24));
     assert( obj1 != NULL );
 
     JXImageWidget* icon =
         new JXImageWidget(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(2,16));
     assert( icon != NULL );
 
     mDescriptor =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 445,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(25,445),JXWidget::ScaleLayoutSpan(2,20));
     assert( mDescriptor != NULL );
     const JFontStyle mDescriptor_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mDescriptor->SetFontStyle(mDescriptor_style);
 
     mZoomBtn =
         new CToolbarButton("", this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 477,2, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(477),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(477,20),JXWidget::ScaleLayoutSpan(2,20));
     assert( mZoomBtn != NULL );
 
     mScroller =
         new CBetterScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,24, 500,276);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(24), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(24,276));
     assert( mScroller != NULL );
 
     mScrollPane =
         new CBlankScrollable(mScroller, mScroller->GetScrollEnclosure(), //, mScroller,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 480,266);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayoutSpan(24,5), JXWidget::ScaleLayoutSpan(5,480),JXWidget::ScaleLayoutSpan(29,266));
     assert( mScrollPane != NULL );
 
     mFields =
         new CAddressFieldContainer(mScrollPane,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 5,5, 475,256);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(29,5), JXWidget::ScaleLayoutSpan(10,475),JXWidget::ScaleLayoutSpan(34,256));
     assert( mFields != NULL );
 
 // end JXLayout1

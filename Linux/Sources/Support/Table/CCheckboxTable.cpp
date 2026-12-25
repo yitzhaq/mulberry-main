@@ -35,7 +35,7 @@ CCheckboxTable::CCheckboxTable(JXScrollbarSet* scrollbarSet,
 	: CTableDragAndDrop(scrollbarSet, enclosure, hSizing, vSizing, 
 							x, y, w, h)
 {
-	mTableGeometry = new CTableRowGeometry(this, 16, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(16), ScaleLayout(18));
 }
 
 // Default destructor
@@ -63,13 +63,13 @@ void CCheckboxTable::SetContents(const cdstrvect& items)
 	if (items.size())
 	{
 		InsertRows(items.size(), 0);
-		SetRowHeight(20, 1, items.size());
+		SetRowHeight(ScaleLayout(20), 1, items.size());
 
 		TableIndexT row = 0;
 		for(cdstrvect::const_iterator iter = items.begin(); iter != items.end(); iter++, row++)
 		{
 			// Create a checkbox
-	        JXTextCheckbox* cbox = new JXTextCheckbox(*iter, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, row * 20, GetApertureWidth(), 20);
+	        JXTextCheckbox* cbox = new JXTextCheckbox(*iter, this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, row * ScaleLayout(20), GetApertureWidth(), ScaleLayout(20));
 	        mItems.push_back(cbox);
 		}
 	}
@@ -108,8 +108,8 @@ void CCheckboxTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 	}
 }

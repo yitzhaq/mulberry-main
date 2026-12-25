@@ -161,13 +161,14 @@ void C3PaneWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,400, "Mulberry");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(400), "Mulberry");
     assert( window != NULL );
     SetWindow(window);
 
     JXStaticText* obj1 =
         new JXStaticText("Status:", window,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 0,385, 55,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(385), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(385,15));
     assert( obj1 != NULL );
     obj1->SetFontSize(10);
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -175,38 +176,40 @@ void C3PaneWindow::OnCreate()
 
     mStatus =
         new CStaticText("Idle", window,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 60,385, 240,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(385), JXWidget::ScaleLayoutSpan(60,240),JXWidget::ScaleLayoutSpan(385,15));
     assert( mStatus != NULL );
 
     mProgress =
         new CStaticText("", window,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 300,385, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(385), JXWidget::ScaleLayoutSpan(300,60),JXWidget::ScaleLayoutSpan(385,15));
     assert( mProgress != NULL );
 
 // end JXLayout
 
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Deal with splitter
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cSplitterHeight/2);
-	heights.InsertElementAtIndex(2, cSplitterHeight/2);
-	minHeights.InsertElementAtIndex(1, 64);
-	minHeights.InsertElementAtIndex(2, 64);
+	heights.InsertElementAtIndex(1, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	heights.InsertElementAtIndex(2, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	minHeights.InsertElementAtIndex(1, JXWidget::ScaleLayout(64));
+	minHeights.InsertElementAtIndex(2, JXWidget::ScaleLayout(64));
 
 	mSplitter1 = new CSplitterView(heights, 1, minHeights, window,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 	mSplitter2 = new CSplitterView(heights, 1, minHeights, window,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 
-	mListView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+	mListView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 	mListView->OnCreate();
-	mItemsView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+	mItemsView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 	mItemsView->OnCreate();
-	mPreviewView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+	mPreviewView = new C3PaneMainPanel(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 	mPreviewView->OnCreate();
 
 	// Setup toolbar
@@ -493,15 +496,15 @@ void C3PaneWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 void C3PaneWindow::InstallToolbars()
 {
 	// Create toolbars for each type of view
-	mMailboxToolbar = new C3PaneMailboxToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+	mMailboxToolbar = new C3PaneMailboxToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(128), JXWidget::ScaleLayout(45));
 	mMailboxToolbar->OnCreate();
 	mToolbarView->AddToolbar(mMailboxToolbar, this, CToolbarView::eStdButtonsGroup);
 
-	mAdbkToolbar = new 	C3PaneAdbkToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+	mAdbkToolbar = new 	C3PaneAdbkToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(128), JXWidget::ScaleLayout(45));
 	mAdbkToolbar->OnCreate();
 	mToolbarView->AddToolbar(mAdbkToolbar, this, CToolbarView::eStdButtonsGroup);
 
-	mCalendarToolbar = new 	C3PaneCalendarToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+	mCalendarToolbar = new 	C3PaneCalendarToolbar(mToolbarView, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(128), JXWidget::ScaleLayout(45));
 	mCalendarToolbar->OnCreate();
 	mToolbarView->AddToolbar(mCalendarToolbar, this, CToolbarView::eStdButtonsGroup);
 }
@@ -509,19 +512,19 @@ void C3PaneWindow::InstallToolbars()
 void C3PaneWindow::InstallViews()
 {
 	// Read the account view resource
-	mAccounts = new C3PaneAccounts(GetListView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 300, 200);
+	mAccounts = new C3PaneAccounts(GetListView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(300), JXWidget::ScaleLayout(200));
 	mAccounts->OnCreate();
 	GetListView()->SetSubView(mAccounts);
 	mAccounts->FitToEnclosure(kTrue, kTrue);
 
 	// Read the item view resource
-	mItems = new C3PaneItems(GetItemsView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 300, 200);
+	mItems = new C3PaneItems(GetItemsView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(300), JXWidget::ScaleLayout(200));
 	mItems->OnCreate();
 	GetItemsView()->SetSubView(mItems);
 	mItems->FitToEnclosure(kTrue, kTrue);
 
 	// Read the preview resource
-	mPreview = new C3PanePreview(GetPreviewView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 300, 200);
+	mPreview = new C3PanePreview(GetPreviewView(), JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(300), JXWidget::ScaleLayout(200));
 	mPreview->OnCreate();
 	GetPreviewView()->SetSubView(mPreview);
 	mPreview->FitToEnclosure(kTrue, kTrue);
@@ -1224,7 +1227,7 @@ void C3PaneWindow::ResetState(bool force)
 	C3PaneWindowState* state = &CPreferences::sPrefs->m3PaneWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->m3PaneWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state->GetBestRect(CPreferences::sPrefs->m3PaneWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -1264,7 +1267,7 @@ void C3PaneWindow::SaveDefaultState()
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Add info to prefs

@@ -50,112 +50,134 @@ void CPrefsAlertsMessage::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,15, 370,320);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(5,370),JXWidget::ScaleLayoutSpan(15,320));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Style:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(10,40),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj2 != NULL );
 
     mAlertStylePopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,3, 155,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(50,155),JXWidget::ScaleLayoutSpan(3,25));
     assert( mAlertStylePopup != NULL );
 
     mCheckGroup =
         new JXSecondaryRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,30, 175,75);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,20),JXWidget::ScaleLayoutSpan(15,30), JXWidget::ScaleLayoutSpan(25,175),JXWidget::ScaleLayoutSpan(45,75));
     assert( mCheckGroup != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Check:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,20, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,25),JXWidget::ScaleLayoutSpan(15,20), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(1, "Never", mCheckGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,7, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,15),JXWidget::ScaleLayoutSpan(45,7), JXWidget::ScaleLayoutSpan(40,75),JXWidget::ScaleLayoutSpan(52,20));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(2, "Once on Startup", mCheckGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,27, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,15),JXWidget::ScaleLayoutSpan(45,27), JXWidget::ScaleLayoutSpan(40,120),JXWidget::ScaleLayoutSpan(72,20));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(3, "Every:", mCheckGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,47, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,15),JXWidget::ScaleLayoutSpan(45,47), JXWidget::ScaleLayoutSpan(40,65),JXWidget::ScaleLayoutSpan(92,20));
     assert( obj6 != NULL );
 
     mCheckInterval =
         new CInputField<JXIntegerInput>(mCheckGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,48, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(48), JXWidget::ScaleLayoutSpan(95,40),JXWidget::ScaleLayoutSpan(48,20));
     assert( mCheckInterval != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("mins.", mCheckGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,50, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,135),JXWidget::ScaleLayoutSpan(45,50), JXWidget::ScaleLayoutSpan(160,40),JXWidget::ScaleLayoutSpan(95,20));
     assert( obj7 != NULL );
 
     mNewMailAlert =
         new JXTextCheckbox("Use Foreground Alert", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,110, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,110), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(125,20));
     assert( mNewMailAlert != NULL );
 
     mNewMailBackAlert =
         new JXTextCheckbox("Use Background Alert", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,130, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,130), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(145,20));
     assert( mNewMailBackAlert != NULL );
 
     mNewMailFlashIcon =
         new JXTextCheckbox("Flash Icon in Background", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,150, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,150), JXWidget::ScaleLayoutSpan(20,175),JXWidget::ScaleLayoutSpan(165,20));
     assert( mNewMailFlashIcon != NULL );
 
     mNewMailPlaySound =
         new JXTextCheckbox("Play Sound:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,170, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,170), JXWidget::ScaleLayoutSpan(20,105),JXWidget::ScaleLayoutSpan(185,20));
     assert( mNewMailPlaySound != NULL );
 
     mNewMailSound =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,171, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,120),JXWidget::ScaleLayoutSpan(15,171), JXWidget::ScaleLayoutSpan(125,175),JXWidget::ScaleLayoutSpan(186,20));
     assert( mNewMailSound != NULL );
 
     mNewMailOpen =
         new JXTextCheckbox("Open Mailbox Window", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,190, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,190), JXWidget::ScaleLayoutSpan(20,155),JXWidget::ScaleLayoutSpan(205,20));
     assert( mNewMailOpen != NULL );
 
     mContainsGroup =
         new JXSecondaryRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,225, 255,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,20),JXWidget::ScaleLayoutSpan(15,225), JXWidget::ScaleLayoutSpan(25,255),JXWidget::ScaleLayoutSpan(240,55));
     assert( mContainsGroup != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Alert when Mailbox Contains:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,215, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,25),JXWidget::ScaleLayoutSpan(15,215), JXWidget::ScaleLayoutSpan(30,175),JXWidget::ScaleLayoutSpan(230,20));
     assert( obj8 != NULL );
 
     JXTextRadioButton* obj9 =
         new JXTextRadioButton(1, "New Messages", mContainsGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,7, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,15),JXWidget::ScaleLayoutSpan(240,7), JXWidget::ScaleLayoutSpan(40,115),JXWidget::ScaleLayoutSpan(247,20));
     assert( obj9 != NULL );
 
     JXTextRadioButton* obj10 =
         new JXTextRadioButton(2, "Any Messages", mContainsGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,27, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(25,15),JXWidget::ScaleLayoutSpan(240,27), JXWidget::ScaleLayoutSpan(40,115),JXWidget::ScaleLayoutSpan(267,20));
     assert( obj10 != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("Apply to Cabinet:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,292, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,15),JXWidget::ScaleLayoutSpan(15,292), JXWidget::ScaleLayoutSpan(20,105),JXWidget::ScaleLayoutSpan(307,20));
     assert( obj11 != NULL );
 
     mApplyToCabinet =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,287, 175,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(5,120),JXWidget::ScaleLayoutSpan(15,287), JXWidget::ScaleLayoutSpan(125,175),JXWidget::ScaleLayoutSpan(302,25));
     assert( mApplyToCabinet != NULL );
 
 // end JXLayout1

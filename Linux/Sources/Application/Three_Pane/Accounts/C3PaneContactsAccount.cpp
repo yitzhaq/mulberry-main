@@ -53,7 +53,7 @@ void C3PaneContactsAccount::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mContactsView = new CAdbkManagerView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 340, 270);
+	mContactsView = new CAdbkManagerView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(340), ScaleLayout(270));
 	mContactsView->OnCreate();
 	mContactsView->FitToEnclosure(kTrue, kTrue);
 

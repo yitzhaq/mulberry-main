@@ -65,30 +65,34 @@ void CAboutPluginsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 480,370, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(480),JXWindow::ScaleLayout(370), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 480,370);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,480),JXWidget::ScaleLayoutSpan(0,370));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Plug-ins:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj2 != NULL );
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj2->SetFontStyle(obj2_style);
 
     CScrollbarSet* sbs =
         new CScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 210,295);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(10,210),JXWidget::ScaleLayoutSpan(25,295));
     assert( sbs != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,30, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(30,15));
     assert( obj3 != NULL );
     obj3->SetFontSize(10);
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -96,7 +100,8 @@ void CAboutPluginsDialog::OnCreate()
 
     JXStaticText* obj4 =
         new JXStaticText("Version:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,55, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(55,15));
     assert( obj4 != NULL );
     obj4->SetFontSize(10);
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -104,7 +109,8 @@ void CAboutPluginsDialog::OnCreate()
 
     JXStaticText* obj5 =
         new JXStaticText("Type:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,80, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(80,15));
     assert( obj5 != NULL );
     obj5->SetFontSize(10);
     const JFontStyle obj5_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -112,7 +118,8 @@ void CAboutPluginsDialog::OnCreate()
 
     JXStaticText* obj6 =
         new JXStaticText("Manufacturer:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,105, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(105,15));
     assert( obj6 != NULL );
     obj6->SetFontSize(10);
     const JFontStyle obj6_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -120,7 +127,8 @@ void CAboutPluginsDialog::OnCreate()
 
     JXStaticText* obj7 =
         new JXStaticText("Description:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,130, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(130,15));
     assert( obj7 != NULL );
     obj7->SetFontSize(10);
     const JFontStyle obj7_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -128,7 +136,8 @@ void CAboutPluginsDialog::OnCreate()
 
     JXStaticText* obj8 =
         new JXStaticText("Mode:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,295, 85,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(295), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(295,15));
     assert( obj8 != NULL );
     obj8->SetFontSize(10);
     const JFontStyle obj8_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -136,55 +145,63 @@ void CAboutPluginsDialog::OnCreate()
 
     mName =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,25, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(25,20));
     assert( mName != NULL );
     mName->SetFontSize(10);
     mName->SetBorderWidth(kJXDefaultBorderWidth);
 
     mVersion =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,50, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(50,20));
     assert( mVersion != NULL );
     mVersion->SetFontSize(10);
     mVersion->SetBorderWidth(kJXDefaultBorderWidth);
 
     mType =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,75, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(75), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(75,20));
     assert( mType != NULL );
     mType->SetFontSize(10);
     mType->SetBorderWidth(kJXDefaultBorderWidth);
 
     mManufacturer =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,100, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(100,20));
     assert( mManufacturer != NULL );
     mManufacturer->SetFontSize(10);
     mManufacturer->SetBorderWidth(kJXDefaultBorderWidth);
 
     mDescription =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,125, 160,165);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(125,165));
     assert( mDescription != NULL );
     mDescription->SetFontSize(10);
     mDescription->SetBorderWidth(kJXDefaultBorderWidth);
 
     mMode =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,295, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(295), JXWidget::ScaleLayoutSpan(310,160),JXWidget::ScaleLayoutSpan(295,20));
     assert( mMode != NULL );
     mMode->SetFontSize(10);
     mMode->SetBorderWidth(kJXDefaultBorderWidth);
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 390,330, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(390),JXWidget::ScaleLayout(330), JXWidget::ScaleLayoutSpan(390,70),JXWidget::ScaleLayoutSpan(330,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mRegisterBtn =
         new JXTextButton("Register", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 290,330, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(330), JXWidget::ScaleLayoutSpan(290,80),JXWidget::ScaleLayoutSpan(330,25));
     assert( mRegisterBtn != NULL );
 
 // end JXLayout
@@ -196,7 +213,7 @@ void CAboutPluginsDialog::OnCreate()
 
 	mList = new CAboutPluginsTable(sbs, sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic, JXWidget::kVElastic,
-										0,0, 10, 10);
+										0,0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	mList->OnCreate();
 
 	// Hide registration button if already registered
@@ -337,7 +354,7 @@ CAboutPluginsTable::CAboutPluginsTable(JXScrollbarSet* scrollbarSet,
 	: LTextHierTable(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 {
 	mDlog = NULL;
-	SetTableGeometry(new LTableMonoGeometry(this, 175, 16));
+	SetTableGeometry(new LTableMonoGeometry(this, ScaleLayout(175), ScaleLayout(16)));
 	SetTableSelector(new LTableSingleSelector(this));
 	
 	mHierarchyCol = 1;

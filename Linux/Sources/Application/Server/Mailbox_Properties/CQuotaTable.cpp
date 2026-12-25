@@ -38,7 +38,7 @@ CQuotaTable::CQuotaTable(JXScrollbarSet* scrollbarSet,
 							const JCoordinate w, const JCoordinate h)
 	: CHierarchyTableDrag(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 {
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	mTableStorage = new LTableArrayStorage(this, sizeof(CQuotaRoot*));
 
@@ -65,13 +65,13 @@ void CQuotaTable::OnCreate()
 	InsertCols(4, 1);
 
 	// Name column has variable width
-	JCoordinate cw = GetApertureWidth() - 240;
-	if (cw < 32)
-		cw = 32;
+	JCoordinate cw = GetApertureWidth() - 3 * ScaleLayout(80);
+	if (cw < ScaleLayout(32))
+		cw = ScaleLayout(32);
 	SetColWidth(cw, 1, 1);
 
 	// Remaining columns have fixed width
-	SetColWidth(80, 2, 4);
+	SetColWidth(ScaleLayout(80), 2, 4);
 
 	// Set read only status of Drag and Drop
 	SetAllowDrag(false);
@@ -186,12 +186,12 @@ void CQuotaTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols > 0)
 	{
 		// Name column has variable width
-		JCoordinate cw = GetApertureWidth() - 240;
-		if (cw < 32)
-			cw = 32;
+		JCoordinate cw = GetApertureWidth() - 3 * ScaleLayout(80);
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 	
 		// Remaining columns have fixed width
-		SetColWidth(80, 2, 4);
+		SetColWidth(ScaleLayout(80), 2, 4);
 	}
 }

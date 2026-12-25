@@ -51,47 +51,56 @@ void CPrefsAccountAuth::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,173, 340,52);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(173), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(173,52));
     assert( obj1 != NULL );
 
     JXDownRect* obj2 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 340,142);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(15,142));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Method:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,8, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(20,55),JXWidget::ScaleLayoutSpan(8,20));
     assert( obj3 != NULL );
 
     mAuthPopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,5, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(75,180),JXWidget::ScaleLayoutSpan(5,20));
     assert( mAuthPopup != NULL );
 
     mAuthSubPanel =
         new JXCardFile(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,15, 330,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(15,15), JXWidget::ScaleLayoutSpan(15,330),JXWidget::ScaleLayoutSpan(30,120));
     assert( mAuthSubPanel != NULL );
 
     mTLSPopupTitle =
         new JXStaticText("Secure:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,165, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(20,55),JXWidget::ScaleLayoutSpan(165,20));
     assert( mTLSPopupTitle != NULL );
 
     mTLSPopup =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,162, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(162), JXWidget::ScaleLayoutSpan(75,180),JXWidget::ScaleLayoutSpan(162,20));
     assert( mTLSPopup != NULL );
 
     mUseTLSClientCert =
         new JXTextCheckbox("Use Client Certificate", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,17, 145,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(173,17), JXWidget::ScaleLayoutSpan(15,145),JXWidget::ScaleLayoutSpan(190,20));
     assert( mUseTLSClientCert != NULL );
 
     mTLSClientCert =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,17, 180,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,150),JXWidget::ScaleLayoutSpan(173,17), JXWidget::ScaleLayoutSpan(160,180),JXWidget::ScaleLayoutSpan(190,20));
     assert( mTLSClientCert != NULL );
 
 // end JXLayout1
@@ -99,9 +108,9 @@ void CPrefsAccountAuth::OnCreate()
 	BuildCertPopup();
 
 	// Initialise the panels
-	AddPanel(new CPrefsAuthPlainText(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 330, 120));
-	AddPanel(new CPrefsAuthKerberos(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 330, 120));
-	AddPanel(new CPrefsAuthAnonymous(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 330, 120));
+	AddPanel(new CPrefsAuthPlainText(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(330), ScaleLayout(120)));
+	AddPanel(new CPrefsAuthKerberos(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(330), ScaleLayout(120)));
+	AddPanel(new CPrefsAuthAnonymous(mAuthSubPanel, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(330), ScaleLayout(120)));
 
 	// Start listening
 	ListenTo(mAuthPopup);

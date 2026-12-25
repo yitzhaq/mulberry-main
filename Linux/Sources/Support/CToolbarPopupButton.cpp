@@ -37,7 +37,7 @@ CToolbarPopupButton::CToolbarPopupButton(const JCharacter* label, JXContainer* e
 	: CToolbarButton(label, enclosure, hSizing, vSizing, x,y, w,h)
 {
 	mMenu = NULL;
-	mMenu = new CMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+	mMenu = new CMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 	mMenu->Hide();
 	mMenu->SetUpdateAction(JXMenu::kDisableNone);
 	mMenu->SetToHiddenPopupMenu(kTrue);
@@ -69,7 +69,7 @@ void CToolbarPopupButton::HandleMouseDown(const JPoint& pt, const JXMouseButton 
 		{
 			// Determine which part it is in
 			JRect rect = GetBounds();
-			if (pt.x > rect.right - cClickAndPopupWidth)
+			if (pt.x > rect.right - ScaleLayout(cClickAndPopupWidth))
 				return LButtonDownPopup(pt, button, clickCount, buttonStates, modifiers);
 			else	
 				return LButtonDownBtn(pt, button, clickCount, buttonStates, modifiers);

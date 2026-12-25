@@ -75,8 +75,8 @@ void CBetterScrollbarSet::SetTopIndent(bool indent)
 	// Adjust if changing
 	if (mTopIndent != indent)
 	{
-		GetVScrollbar()->AdjustSize(0, (indent ? -1 : 1) * kScrollBarWidth);
-		GetVScrollbar()->Move(0, (indent ? 1 : -1) * kScrollBarWidth);
+		GetVScrollbar()->AdjustSize(0, (indent ? -1 : 1) * ScaleLayout(kScrollBarWidth));
+		GetVScrollbar()->Move(0, (indent ? 1 : -1) * ScaleLayout(kScrollBarWidth));
 	}
 	mTopIndent = indent;
 }
@@ -105,7 +105,7 @@ CBetterScrollbarSet::ShowScrollbars
 	if (showH && mAllowHorizScroll)
 		{
 		GetHScrollbar()->Show();
-		sEnclH -= kScrollBarWidth;
+		sEnclH -= ScaleLayout(kScrollBarWidth);
 		}
 	else
 		{
@@ -115,19 +115,19 @@ CBetterScrollbarSet::ShowScrollbars
 	if (showV && mAllowVertScroll)
 		{
 		GetVScrollbar()->Show();
-		sEnclW -= kScrollBarWidth;
+		sEnclW -= ScaleLayout(kScrollBarWidth);
 		}
 	else
 		{
 		GetVScrollbar()->Hide();
 		}
 
-	GetHScrollbar()->SetSize(sEnclW, kScrollBarWidth);
-	GetVScrollbar()->SetSize(kScrollBarWidth, sEnclH - (mTopIndent ? kScrollBarWidth : 0));
+	GetHScrollbar()->SetSize(sEnclW, ScaleLayout(kScrollBarWidth));
+	GetVScrollbar()->SetSize(ScaleLayout(kScrollBarWidth), sEnclH - (mTopIndent ? ScaleLayout(kScrollBarWidth) : 0));
 
 	// We do this last because JXScrollableWidget
 	// will call us again.
 
 	// Width is always total width minus scroll bar, even if scroll bar hidden
-	GetScrollEnclosure()->SetSize(GetBoundsWidth() - kScrollBarWidth, sEnclH);
+	GetScrollEnclosure()->SetSize(GetBoundsWidth() - ScaleLayout(kScrollBarWidth), sEnclH);
 }

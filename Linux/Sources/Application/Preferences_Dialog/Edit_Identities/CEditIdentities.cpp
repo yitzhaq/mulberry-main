@@ -55,63 +55,74 @@ void CEditIdentities::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 470,375, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(470),JXWindow::ScaleLayout(375), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 470,375);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,470),JXWidget::ScaleLayoutSpan(0,375));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Identity:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,12, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj2 != NULL );
 
     mName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,10, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(110,220),JXWidget::ScaleLayoutSpan(10,20));
     assert( mName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Inherit From:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,42, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(42), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(42,20));
     assert( obj3 != NULL );
 
     mInheritPopup =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,40, 220,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(110,220),JXWidget::ScaleLayoutSpan(40,25));
     assert( mInheritPopup != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("SMTP Account:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,72, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(72), JXWidget::ScaleLayoutSpan(10,100),JXWidget::ScaleLayoutSpan(72,20));
     assert( obj4 != NULL );
 
     mAccountPopup =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,70, 220,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(110,220),JXWidget::ScaleLayoutSpan(70,25));
     assert( mAccountPopup != NULL );
 
     mUseSMTPAccount =
         new JXTextCheckbox("Inherit", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 340,72, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(340),JXWidget::ScaleLayout(72), JXWidget::ScaleLayoutSpan(340,75),JXWidget::ScaleLayoutSpan(72,20));
     assert( mUseSMTPAccount != NULL );
 
     mTabs =
         new CTabController(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,100, 450,225);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(10,450),JXWidget::ScaleLayoutSpan(100,225));
     assert( mTabs != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 380,340, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(380),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(380,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mOKBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 290,340, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(290,70),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCancelBtn != NULL );
 
 // end JXLayout
@@ -143,7 +154,7 @@ void CEditIdentities::OnCreate()
 	mFromEnabled = !CAdminLock::sAdminLock.mLockIdentityFrom;
 	if (mFromEnabled)
 	{
-		CEditIdentityAddress* panel_from = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+		CEditIdentityAddress* panel_from = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 		panel_from->SetAddressType(true, false, false, false, false, false, false);
 		cdstring title;
 		title.FromResource(IDS_IDENTITY_PANEL_FROM);
@@ -153,7 +164,7 @@ void CEditIdentities::OnCreate()
 	mReplyToEnabled = !CAdminLock::sAdminLock.mLockIdentityReplyTo;
 	if (mReplyToEnabled)
 	{
-		CEditIdentityAddress* panel_reply_to = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+		CEditIdentityAddress* panel_reply_to = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 		panel_reply_to->SetAddressType(false, true, false, false, false, false, false);
 		cdstring title;
 		title.FromResource(IDS_IDENTITY_PANEL_REPLYTO);
@@ -163,30 +174,30 @@ void CEditIdentities::OnCreate()
 	mSenderEnabled = !CAdminLock::sAdminLock.mLockIdentitySender;
 	if (mSenderEnabled)
 	{
-		CEditIdentityAddress* panel_sender = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+		CEditIdentityAddress* panel_sender = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 		panel_sender->SetAddressType(false, false, true, false, false, false, false);
 		cdstring title;
 		title.FromResource(IDS_IDENTITY_PANEL_SENDER);
 		mTabs->AppendCard(panel_sender, title);
 	}
 
-	CEditIdentityOptions* panel_options = new CEditIdentityOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityOptions* panel_options = new CEditIdentityOptions(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 	panel_options->SetPrefs(mCopyPrefs);
 	mTabs->AppendCard(panel_options, "Options");
 
-	CEditIdentityOutgoing* panel_outgoing = new CEditIdentityOutgoing(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityOutgoing* panel_outgoing = new CEditIdentityOutgoing(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 	mTabs->AppendCard(panel_outgoing, "Outgoing");
 
 	if (CPluginManager::sPluginManager.HasSecurity())
 	{
-		CEditIdentitySecurity* panel_security = new CEditIdentitySecurity(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+		CEditIdentitySecurity* panel_security = new CEditIdentitySecurity(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 		mTabs->AppendCard(panel_security, "Security");
 	}
 
 	mCalendarEnabled = !CAdminLock::sAdminLock.mLockIdentityFrom;
 	if (mFromEnabled)
 	{
-		CEditIdentityAddress* panel_calendar = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+		CEditIdentityAddress* panel_calendar = new CEditIdentityAddress(false, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450), JXWidget::ScaleLayout(150));
 		panel_calendar->SetAddressType(false, false, false, false, false, false, true);
 		mTabs->AppendCard(panel_calendar, "Calendar");
 	}

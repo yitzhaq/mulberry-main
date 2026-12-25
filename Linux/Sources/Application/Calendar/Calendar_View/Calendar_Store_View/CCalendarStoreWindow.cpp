@@ -110,18 +110,18 @@ void CCalendarStoreWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,270, "Calendar Store");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(270), "Calendar Store");
     assert( window != NULL );
     SetWindow(window);
 
 // end JXLayout
 
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Create server view
-	CCalendarStoreView* view = new CCalendarStoreView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cViewTop, cWindowWidth, cViewHeight);
+	CCalendarStoreView* view = new CCalendarStoreView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cViewTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cViewTop, cViewHeight));
 	view->OnCreate();
 	SetTableView(view);
 

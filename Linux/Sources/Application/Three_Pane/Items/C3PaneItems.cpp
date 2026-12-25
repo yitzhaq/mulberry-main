@@ -91,42 +91,50 @@ void C3PaneItems::OnCreate()
 
     mTabs =
         new C3PaneItemsTabs(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 275,35);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,275),JXWidget::ScaleLayoutSpan(0,35));
     assert( mTabs != NULL );
 
     mZoomBtn =
         new CToolbarButton("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 280,7, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(280,20),JXWidget::ScaleLayoutSpan(7,20));
     assert( mZoomBtn != NULL );
 
     mHeader =
         new JXWidgetSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,35, 300,165);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(35,165));
     assert( mHeader != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(mHeader,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 275,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayoutSpan(35,0), JXWidget::ScaleLayoutSpan(0,275),JXWidget::ScaleLayoutSpan(35,24));
     assert( obj1 != NULL );
 
     mIcon =
         new JXImageWidget(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayoutSpan(35,2), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(37,16));
     assert( mIcon != NULL );
 
     mDescriptor =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 245,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayoutSpan(35,2), JXWidget::ScaleLayoutSpan(25,245),JXWidget::ScaleLayoutSpan(37,16));
     assert( mDescriptor != NULL );
 
     mCloseTabBtn =
         new CToolbarButton("",mHeader,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 280,2, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayoutSpan(35,2), JXWidget::ScaleLayoutSpan(280,20),JXWidget::ScaleLayoutSpan(37,20));
     assert( mCloseTabBtn != NULL );
 
     mViewPane =
         new JXWidgetSet(mHeader,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,24, 300,141);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayoutSpan(35,24), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(59,141));
     assert( mViewPane != NULL );
 
 // end JXLayout1
@@ -446,7 +454,7 @@ void C3PaneItems::SetOpenItems(const cdstrvect& items)
 void C3PaneItems::MakeMailbox()
 {
 	// Read the mailbox view resource
-	mMailbox = new C3PaneMailbox(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mMailbox = new C3PaneMailbox(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mMailbox->OnCreate();
 	mMailbox->FitToEnclosure(kTrue, kTrue);
 	mMailbox->Hide();
@@ -461,7 +469,7 @@ void C3PaneItems::MakeMailbox()
 void C3PaneItems::MakeAddressBook()
 {
 	// Read the mailbox view resource
-	mAddressBook = new C3PaneAddressBook(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mAddressBook = new C3PaneAddressBook(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mAddressBook->OnCreate();
 	mAddressBook->FitToEnclosure(kTrue, kTrue);
 	mAddressBook->Hide();
@@ -479,7 +487,7 @@ void C3PaneItems::MakeCalendar()
 		return;
 
 	// Read the mailbox view resource
-	mCalendar = new C3PaneCalendar(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mCalendar = new C3PaneCalendar(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mCalendar->OnCreate();
 	mCalendar->FitToEnclosure(kTrue, kTrue);
 	mCalendar->Hide();

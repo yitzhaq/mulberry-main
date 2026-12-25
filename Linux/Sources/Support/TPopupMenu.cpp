@@ -43,7 +43,7 @@ template <class T> void TPopupMenu<T>::TPopupMenuX(const JCoordinate	x,
 								const JCoordinate	h)
 {
 	// Resize back to its original after title change forced dynamic size
-	this->SetSize(std::max(w, _kTotalArrowWidth + 2*kJXDefaultBorderWidth), h);
+	this->SetSize(std::max(w, this->ScaleLayout(_kTotalArrowWidth) + 2*kJXDefaultBorderWidth), h);
 
 	// By default all items are enabled
 	// Whoever owns this popup will have to handle any enabling etc
@@ -132,22 +132,26 @@ template <class T> void TPopupMenu<T>::Draw(JXWindowPainter& p, const JRect& rec
 	JRect r = bounds;
 	if (borderWidth > 0)
 	{
+		const JCoordinate totalArrowWidth = this->ScaleLayout(_kTotalArrowWidth);
+		const JCoordinate arrowWidth      = this->ScaleLayout(_kArrowWidth);
+		const JCoordinate arrowHalfHeight = this->ScaleLayout(_kArrowHalfHeight);
+
 		JRect ra  = bounds;
-		ra.top    = bounds.ycenter() - _kArrowHalfHeight;
-		ra.bottom = ra.top + 2*_kArrowHalfHeight;
+		ra.top    = bounds.ycenter() - arrowHalfHeight;
+		ra.bottom = ra.top + 2*arrowHalfHeight;
 
 		if (this->GetPopupArrowPosition() == JXMenu::kArrowAtRight)
 		{
-			ra.left  = bounds.right - (_kTotalArrowWidth + _kArrowWidth)/2;
-			ra.right = ra.left + _kArrowWidth;
-			r.right -= _kTotalArrowWidth;
+			ra.left  = bounds.right - (totalArrowWidth + arrowWidth)/2;
+			ra.right = ra.left + arrowWidth;
+			r.right -= totalArrowWidth;
 		}
 		else
 		{
 			assert( this->GetPopupArrowPosition() == JXMenu::kArrowAtLeft );
-			ra.right = bounds.left + (_kTotalArrowWidth + _kArrowWidth)/2;
-			ra.left  = ra.right - _kArrowWidth;
-			r.left  += _kTotalArrowWidth;
+			ra.right = bounds.left + (totalArrowWidth + arrowWidth)/2;
+			ra.left  = ra.right - arrowWidth;
+			r.left  += totalArrowWidth;
 		}
 
 		if (this->IsActive())
@@ -164,15 +168,15 @@ template <class T> void TPopupMenu<T>::Draw(JXWindowPainter& p, const JRect& rec
 
 	// Look for title & icon of selected item
 	const JXImage* image = NULL;
-	r.left += 2;
-	r.right += 6;		// Gets tighter packing of string to arrow
+	r.left += this->ScaleLayout(2);
+	r.right += this->ScaleLayout(6);		// Gets tighter packing of string to arrow
 	if ((mValue && this->GetItemImage(mValue, &image)) || this->GetTitleImage(&image))
 	{
 		if (image)
 		{
-			p.JPainter::Image(*image, image->GetBounds(), r.left + 2,
+			p.JPainter::Image(*image, image->GetBounds(), r.left + this->ScaleLayout(2),
 						r.top + (r.height() - image->GetBounds().height())/2);
-			r.left += image->GetBounds().width() + 4;
+			r.left += image->GetBounds().width() + this->ScaleLayout(4);
 		}
 	}
 

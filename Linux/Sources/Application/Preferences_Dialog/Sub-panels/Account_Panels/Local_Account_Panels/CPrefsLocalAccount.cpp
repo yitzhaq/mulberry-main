@@ -27,9 +27,9 @@
 void CPrefsLocalAccount::InitTabs()
 {
 	// Create tab sub-panels
-	CTabPanel* card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	CTabPanel* card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Local");
 
-	card = new CPrefsAccountExtras(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	card = new CPrefsAccountExtras(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Extras");
 }

@@ -46,23 +46,26 @@ void CViewCertDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 450,300, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(450),JXWindow::ScaleLayout(300), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 450,300);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,450),JXWidget::ScaleLayoutSpan(0,300));
     assert( obj1 != NULL );
 
     mCertificate =
         new CTextDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 420,240);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(15,420),JXWidget::ScaleLayoutSpan(15,240));
     assert( mCertificate != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 345,265, 85,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(345),JXWidget::ScaleLayout(265), JXWidget::ScaleLayoutSpan(345,85),JXWidget::ScaleLayoutSpan(265,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

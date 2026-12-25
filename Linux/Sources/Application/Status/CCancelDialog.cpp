@@ -55,44 +55,51 @@ void CCancelDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 390,195, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(390),JXWindow::ScaleLayout(195), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 390,195);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,390),JXWidget::ScaleLayoutSpan(0,195));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Waiting for Server Response:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,20, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(15,175),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj2 != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,160, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(300,70),JXWidget::ScaleLayoutSpan(160,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mTime =
         new JXStaticText("0", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,20, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(195,40),JXWidget::ScaleLayoutSpan(20,20));
     assert( mTime != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("secs.", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,20, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(235,40),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj3 != NULL );
 
     mDesc =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,40, 360,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(15,360),JXWidget::ScaleLayoutSpan(40,80));
     assert( mDesc != NULL );
 
     mBar =
         new CProgressBar(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,125, 350,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(125,20));
     assert( mBar != NULL );
 
 // end JXLayout

@@ -55,7 +55,7 @@ void CACLTitleTable::DrawItem(JPainter* p, SColumnInfo& col_info, const JRect &c
 	// Only name is drawn as text
 	if (col_info.column_type == 1)
 	{
-		::DrawClippedStringUTF8(p, rsrc::GetString("UI::Titles::ACL"), JPoint(cellRect.left + 6, cellRect.top + 1), cellRect, eDrawString_Left);
+		::DrawClippedStringUTF8(p, rsrc::GetString("UI::Titles::ACL"), JPoint(cellRect.left + ScaleLayout(6), cellRect.top + 1), cellRect, eDrawString_Left);
 	}
 	else
 	{

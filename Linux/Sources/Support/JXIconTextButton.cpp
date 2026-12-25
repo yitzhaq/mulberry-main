@@ -106,9 +106,9 @@ JXIconTextButton::Draw
 	if (draw_me)
 	{
 		p.JPainter::Image(*draw_me, draw_me->GetBounds(),
-					actual_rect.left + 2,
+					actual_rect.left + ScaleLayout(2),
 					actual_rect.top + (actual_rect.height() - draw_me->GetBounds().height())/2);
-		actual_rect.left += draw_me->GetBounds().width() + 4;
+		actual_rect.left += draw_me->GetBounds().width() + ScaleLayout(4);
 	}
 
 	if (selected && IsActive())

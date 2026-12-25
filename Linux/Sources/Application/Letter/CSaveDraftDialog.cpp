@@ -56,44 +56,51 @@ void CSaveDraftDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 400,130, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(400),JXWindow::ScaleLayout(130), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 400,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,400),JXWidget::ScaleLayoutSpan(0,130));
     assert( obj1 != NULL );
 
     mGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 380,70);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(10,70));
     assert( mGroup != NULL );
 
     mFile =
         new JXTextRadioButton(eFileRadio, "Save to File", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(15,20));
     assert( mFile != NULL );
 
     mMailbox =
         new JXTextRadioButton(eMailboxRadio, "Save to Mailbox:", mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,30), JXWidget::ScaleLayoutSpan(15,120),JXWidget::ScaleLayoutSpan(40,20));
     assert( mMailbox != NULL );
 
     mMailboxPopup =
         new CMailboxPopup( false, mGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,25, 250,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(10,25), JXWidget::ScaleLayoutSpan(135,250),JXWidget::ScaleLayoutSpan(35,25));
     assert( mMailboxPopup != NULL );
 
     mOKBtn =
         new JXTextButton("Save", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 310,90, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(310,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 220,90, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(220,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 

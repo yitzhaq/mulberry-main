@@ -62,7 +62,6 @@ void JXTextCheckbox3::SetState(const JBoolean on)
  ******************************************************************************/
 
 const JCoordinate kMarginWidth   = 5;
-const JCoordinate kBoxHeight     = 10;
 const JCoordinate kBoxHalfHeight = 5;
 
 void
@@ -82,13 +81,15 @@ JXTextCheckbox3::Draw
 		const JCoordinate y = bounds.ycenter();
 
 		// Draw dash through checkbox
-		JRect boxRect(y - kBoxHalfHeight, kMarginWidth,
-							y + kBoxHalfHeight, kMarginWidth + kBoxHeight);
+		const JCoordinate boxHalfHeight = ScaleLayout(kBoxHalfHeight);
+		const JCoordinate boxLeft = ScaleLayout(kMarginWidth);
+		JRect boxRect(y - boxHalfHeight, boxLeft,
+							y + boxHalfHeight, boxLeft + 2*boxHalfHeight);
 		if (IsActive())
 			p.SetPenColor((GetColormap())->GetBlackColor());
 		else
 			p.SetPenColor((GetColormap())->GetInactiveLabelColor());
-		JCoordinate toppos = boxRect.top + kBoxHalfHeight - 1;
+		JCoordinate toppos = boxRect.top + boxHalfHeight - 1;
 		boxRect.Shrink(2, 2);
 		p.Line(boxRect.left, toppos, boxRect.right, toppos);
 		++toppos;

@@ -26,6 +26,6 @@
 void CPrefsSIEVEAccount::InitTabs()
 {
 	// Create tab sub-panels
-	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 360, 235);
+	CTabPanel* card = new CPrefsAccountAuth(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(360), ScaleLayout(235));
 	mTabs->AppendCard(card, "Authenticate");
 }

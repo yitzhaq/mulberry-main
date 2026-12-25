@@ -57,27 +57,32 @@ void CPrefsSpellingOptions::OnCreate()
 
     mAutoPositionDialog =
         new JXTextCheckbox("Automatically Position Dialog", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,30, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(30,250),JXWidget::ScaleLayoutSpan(30,20));
     assert( mAutoPositionDialog != NULL );
 
     mSpellOnSend =
         new JXTextCheckbox("Always Check Spelling before Sending", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,50, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(30,250),JXWidget::ScaleLayoutSpan(50,20));
     assert( mSpellOnSend != NULL );
 
     mSpellAsYouType =
         new JXTextCheckbox("Check Spelling whilst Typing", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,70, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(30,250),JXWidget::ScaleLayoutSpan(70,20));
     assert( mSpellAsYouType != NULL );
 
     mSpellColourBackground =
         new JXTextCheckbox("Use Background Colour for Errors:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,90, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(30,220),JXWidget::ScaleLayoutSpan(90,20));
     assert( mSpellColourBackground != NULL );
 
     mSpellBackgroundColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,90, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(255,40),JXWidget::ScaleLayoutSpan(90,20));
     assert( mSpellBackgroundColour != NULL );
 
 // end JXLayout1

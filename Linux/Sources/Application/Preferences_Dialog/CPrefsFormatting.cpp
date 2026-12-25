@@ -52,122 +52,146 @@ void CPrefsFormatting::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Font Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 125,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,125),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Size:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,35, 60,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(35,15));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Lists:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,60, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(60,17));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Plain Text:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,90, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(90,17));
     assert( obj4 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Printed Text:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,130, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(130,17));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Print Captions:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,160, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(160,17));
     assert( obj6 != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Styled Base:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,200, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(200), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(200,17));
     assert( obj7 != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Styled Fixed:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,230, 91,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(230), JXWidget::ScaleLayoutSpan(20,91),JXWidget::ScaleLayoutSpan(230,17));
     assert( obj8 != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Font:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,35, 60,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(125,60),JXWidget::ScaleLayoutSpan(35,15));
     assert( obj9 != NULL );
 
     mListFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,58, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(58), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(58,20));
     assert( mListFont != NULL );
 
     mListSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,58, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(58), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(58,20));
     assert( mListSize != NULL );
 
     mDisplayFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,88, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(88), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(88,20));
     assert( mDisplayFont != NULL );
 
     mDisplaySize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,88, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(88), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(88,20));
     assert( mDisplaySize != NULL );
 
     mPrinterFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,128, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(128), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(128,20));
     assert( mPrinterFont != NULL );
 
     mPrinterSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,128, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(128), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(128,20));
     assert( mPrinterSize != NULL );
 
     mCaptionFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,158, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(158), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(158,20));
     assert( mCaptionFont != NULL );
 
     mCaptionSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,158, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(158), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(158,20));
     assert( mCaptionSize != NULL );
 
     mHTMLFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,198, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(198), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(198,20));
     assert( mHTMLFont != NULL );
 
     mHTMLSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,198, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(198), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(198,20));
     assert( mHTMLSize != NULL );
 
     mFixedFont =
         new CFontNamePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,228, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(228), JXWidget::ScaleLayoutSpan(125,160),JXWidget::ScaleLayoutSpan(228,20));
     assert( mFixedFont != NULL );
 
     mFixedSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,228, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(228), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(228,20));
     assert( mFixedSize != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Smallest Size Allowed in Styled Text:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,272, 221,17);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(80),JXWidget::ScaleLayout(272), JXWidget::ScaleLayoutSpan(80,221),JXWidget::ScaleLayoutSpan(272,17));
     assert( obj10 != NULL );
 
     mMinimumSize =
         new CFontSizePopup("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,270, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(305,60),JXWidget::ScaleLayoutSpan(270,20));
     assert( mMinimumSize != NULL );
 
     mUseStyles =
         new JXTextCheckbox("Use Styled Fonts in Formatted Messages", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,310, 265,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(310), JXWidget::ScaleLayoutSpan(20,265),JXWidget::ScaleLayoutSpan(310,20));
     assert( mUseStyles != NULL );
 
 // end JXLayout1

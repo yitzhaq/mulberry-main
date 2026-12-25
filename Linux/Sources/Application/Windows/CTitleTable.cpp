@@ -61,7 +61,7 @@ CTitleTable::CTitleTable(
 	      const JCoordinate w, const JCoordinate h)
   : CTable(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 {
-	mTableGeometry = new CTableRowGeometry(this, 72, 16);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(72), ScaleLayout(16));
 
 	mCanSort = false;
 	mCanSize = true;
@@ -72,7 +72,7 @@ CTitleTable::CTitleTable(
 	mTableWindow = NULL;
 
 	mPopup = new HPopupMenu("", enclosure, JXWidget::kFixedLeft,
-													JXWidget::kFixedTop, 0, 0, 10, 10);
+													JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 	mPopup->SetToHiddenPopupMenu(kTrue);
 	mPopup->SetUpdateAction(JXMenu::kDisableNone);
 	mPopup->Hide();
@@ -245,9 +245,9 @@ CTitleTable::HandleMouseDrag
 
 		// keep col width larger than minimum
 
-		if (pt.x < mDragCellRect.left + 16)
+		if (pt.x < mDragCellRect.left + ScaleLayout(16))
 			{
-			pt.x = mDragCellRect.left + 16;
+			pt.x = mDragCellRect.left + ScaleLayout(16);
 			}
 
 		// check if we have moved
@@ -361,11 +361,11 @@ CTitleTable::InDragRegion
 		GetImageCellBounds(cell, cellRect);
 		
 		// See if mouse is close to the left or right edges
-		if (((pt.x < cellRect.left + cDragRegionHalfWidth) && (cell.col > 1)) ||
-			(pt.x > cellRect.right - cDragRegionHalfWidth))
+		if (((pt.x < cellRect.left + ScaleLayout(cDragRegionHalfWidth)) && (cell.col > 1)) ||
+			(pt.x > cellRect.right - ScaleLayout(cDragRegionHalfWidth)))
 		{
 			// If on left side, adjust to previous cell
-			if (pt.x < cellRect.left + cDragRegionHalfWidth)
+			if (pt.x < cellRect.left + ScaleLayout(cDragRegionHalfWidth))
 				cell.col--;
 			return kTrue;
 		}
@@ -492,7 +492,7 @@ void CTitleTable::DrawText(JPainter* p, SColumnInfo& col_info, const JRect &cell
 {
 	if ((col_info.column_type >= 1) && (static_cast<size_t>(col_info.column_type) <= mTitles.size()))
 	{
-		::DrawClippedStringUTF8(p, mTitles[col_info.column_type - 1], JPoint(cellRect.left + 6, cellRect.top + 1), cellRect,
+		::DrawClippedStringUTF8(p, mTitles[col_info.column_type - 1], JPoint(cellRect.left + ScaleLayout(6), cellRect.top + 1), cellRect,
 							RightJustify(col_info.column_type) ? eDrawString_Right : eDrawString_Left);
 	}
 }
@@ -502,11 +502,11 @@ void CTitleTable::DrawIcon(JPainter* p, SColumnInfo& col_info, unsigned int icon
 {
 	// Get icon from cache
 	JXImage* icon = CIconLoader::GetIcon(icon_id, this, 16, 0x00CCCCCC);
-	int hoffset = std::min(cellRect.width() - 16, 2L);
+	int hoffset = std::min(cellRect.width() - ScaleLayout(16), ScaleLayout(2));
 	int voffset = (cellRect.height() - icon->GetBounds().height())/2;
 	int left = 0;
 	if (RightJustify(col_info.column_type))
-		left = cellRect.right - 18 - hoffset;
+		left = cellRect.right - ScaleLayout(18) - hoffset;
 	else
 		left = cellRect.left + hoffset;
 	p->Image(*icon, icon->GetBounds(), left, cellRect.top + voffset);

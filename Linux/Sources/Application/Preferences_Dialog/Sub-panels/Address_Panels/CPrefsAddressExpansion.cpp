@@ -37,32 +37,38 @@ void CPrefsAddressExpansion::OnCreate()
 
     mExpandNoNicknames =
         new JXTextCheckbox("Use Expansion instead of Nick-names", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 245,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,245),JXWidget::ScaleLayoutSpan(20,20));
     assert( mExpandNoNicknames != NULL );
 
     mExpandFailedNicknames =
         new JXTextCheckbox("Expand when Nick-name Fails", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(40,20));
     assert( mExpandFailedNicknames != NULL );
 
     mExpandFullName =
         new JXTextCheckbox("Expand using Full Name", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,80, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(80,20));
     assert( mExpandFullName != NULL );
 
     mExpandNickName =
         new JXTextCheckbox("Expand using Nick Name", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,100, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(100), JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(100,20));
     assert( mExpandNickName != NULL );
 
     mExpandEmail =
         new JXTextCheckbox("Expand using Email Address", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(120,20));
     assert( mExpandEmail != NULL );
 
     mSkipLDAP =
         new JXTextCheckbox("Skip LDAP if Address Book Results are Found", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,160, 320,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(160), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(160,20));
     assert( mSkipLDAP != NULL );
 
 // end JXLayout1

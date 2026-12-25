@@ -77,84 +77,99 @@ void CSpellCheckDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 490,220, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(490),JXWindow::ScaleLayout(220), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 490,220);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,490),JXWidget::ScaleLayoutSpan(0,220));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Replace Word:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,45, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(190,90),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj2 != NULL );
 
     mSuggestion =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 280,45, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(280,200),JXWidget::ScaleLayoutSpan(45,20));
     assert( mSuggestion != NULL );
 
     mSendNow =
         new JXTextButton("Send Now", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 300,150, 80,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(300,80),JXWidget::ScaleLayoutSpan(150,25));
     assert( mSendNow != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 400,150, 80,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(150,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     CScrollbarSet* sbs =
         new CScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 180,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,180),JXWidget::ScaleLayoutSpan(10,200));
     assert( sbs != NULL );
 
     mSkip =
         new JXTextButton("Skip", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,115, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(300,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mSkip != NULL );
 
     mAdd =
         new JXTextButton("Add...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,80, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(200,80),JXWidget::ScaleLayoutSpan(80,25));
     assert( mAdd != NULL );
 
     mOptions =
         new JXTextButton("Options...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,115, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(200,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mOptions != NULL );
 
     mReplace =
         new JXTextButton("Replace", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,80, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(300,80),JXWidget::ScaleLayoutSpan(80,25));
     assert( mReplace != NULL );
 
     mReplaceAll =
         new JXTextButton("Replace All", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,80, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(80,25));
     assert( mReplaceAll != NULL );
 
     mSkipAll =
         new JXTextButton("Skip All", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 400,115, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(400,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mSkipAll != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Wrong Word:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,15, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(190,85),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj3 != NULL );
 
     JXDownRect* obj4 =
         new JXDownRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 280,13, 200,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(13), JXWidget::ScaleLayoutSpan(280,200),JXWidget::ScaleLayoutSpan(13,24));
     assert( obj4 != NULL );
 
     mWord =
         new CStaticText("", obj4,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,2, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(280,0),JXWidget::ScaleLayoutSpan(13,2), JXWidget::ScaleLayoutSpan(280,200),JXWidget::ScaleLayoutSpan(15,20));
     assert( mWord != NULL );
 
 // end JXLayout
@@ -162,7 +177,7 @@ void CSpellCheckDialog::OnCreate()
 	mList = new CTextTable(sbs,sbs->GetScrollEnclosure(),
 															JXWidget::kHElastic,
 															JXWidget::kVElastic,
-															0,0, 10, 10);
+															0,0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	mList->OnCreate();
 	mList->SetSelectionMsg(true);
 	mList->SetDoubleClickMsg(true);
@@ -186,7 +201,7 @@ void CSpellCheckDialog::OnCreate()
 void CSpellCheckDialog::ResetState(void)
 {
 	// Do not set if empty
-	JRect set_rect = sWindowState->Value().GetBestRect(sWindowState->GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(sWindowState->Value().GetBestRect(sWindowState->GetValue()));
 	if (set_rect.left && set_rect.top)
 	{
 		// Clip to screen
@@ -207,7 +222,7 @@ void CSpellCheckDialog::SaveState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = JXWidget::UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 
 	// Add info to prefs
 	if (sWindowState->Value().Merge(CWindowState(name, &bounds, eWindowStateNormal)))

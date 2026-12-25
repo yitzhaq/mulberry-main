@@ -76,46 +76,52 @@ void CPrefsAddress::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Address Preferences", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mAddressChoiceGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 380,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(40,55));
     assert( mAddressChoiceGroup != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Allow Choice of Addresses when:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,30, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(20,200),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(1, "Control key is Down", mAddressChoiceGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(40,10), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(2, "Control key is not Down", mAddressChoiceGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(40,30), JXWidget::ScaleLayoutSpan(20,170),JXWidget::ScaleLayoutSpan(70,20));
     assert( obj4 != NULL );
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,125, 380,245);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(10,380),JXWidget::ScaleLayoutSpan(125,245));
     assert( mTabs != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CTabPanel* card = new CPrefsAddressExpansion(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	CTabPanel* card = new CPrefsAddressExpansion(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Expansion");
 
-	card = new CPrefsAddressCapture(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	card = new CPrefsAddressCapture(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	mTabs->AppendCard(card, "Capture");
 
-	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 380, 340);
+	card = new CPrefsAccountLocal(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(380), ScaleLayout(340));
 	static_cast<CPrefsAccountLocal*>(card)->SetLocalAddress();
 	mTabs->AppendCard(card, "Local");
 }

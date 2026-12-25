@@ -88,8 +88,8 @@ void CServerBrowseTable::ApertureResized(const JCoordinate dw, const JCoordinate
 	if (mCols)
 	{
 		JCoordinate cw = GetApertureWidth();
-		if (cw < 32)
-			cw = 32;
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 		SetColWidth(cw, 1, 1);
 	}
 }

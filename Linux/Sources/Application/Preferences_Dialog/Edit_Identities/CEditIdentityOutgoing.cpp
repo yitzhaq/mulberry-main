@@ -39,29 +39,30 @@ void CEditIdentityOutgoing::OnCreate()
 
     mTabs =
         new CTabController(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 430,175);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,430),JXWidget::ScaleLayoutSpan(15,175));
     assert( mTabs != NULL );
 
 // end JXLayout1
 
 	// Create tab panels
-	CEditIdentityAddress* panel_to = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityAddress* panel_to = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(450), ScaleLayout(150));
 	panel_to->SetAddressType(false, false, false, true, false, false, false);
 	cdstring title;
 	title.FromResource(IDS_IDENTITY_PANEL_TO);
 	mTabs->AppendCard(panel_to, title);
 
-	CEditIdentityAddress* panel_cc = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityAddress* panel_cc = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(450), ScaleLayout(150));
 	panel_cc->SetAddressType(false, false, false, false, true, false, false);
 	title.FromResource(IDS_IDENTITY_PANEL_CC);
 	mTabs->AppendCard(panel_cc, title);
 
-	CEditIdentityAddress* panel_bcc = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityAddress* panel_bcc = new CEditIdentityAddress(true, mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(450), ScaleLayout(150));
 	panel_bcc->SetAddressType(false, false, false, false, false, true, false);
 	title.FromResource(IDS_IDENTITY_PANEL_BCC);
 	mTabs->AppendCard(panel_bcc, title);
 
-	CEditIdentityDSN* panel_dsn = new CEditIdentityDSN(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450, 150);
+	CEditIdentityDSN* panel_dsn = new CEditIdentityDSN(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(450), ScaleLayout(150));
 	mTabs->AppendCard(panel_dsn, "DSN");
 }
 

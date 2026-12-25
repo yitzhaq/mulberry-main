@@ -51,247 +51,296 @@ void CPrefsDisplayMessage::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Colour:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,10, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,50),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Bold", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,10, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(150,35),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Italic", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,10, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(190,35),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Strike", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 227,10, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(227),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(227,40),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj4 != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Under", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 266,10, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(266),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(266,45),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Unseen:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 67,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,67),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj6 != NULL );
 
     mUnseenColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,30, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUnseenColour != NULL );
 
     mUnseenBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUnseenBold != NULL );
 
     mUnseenItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUnseenItalic != NULL );
 
     mUnseenStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUnseenStrike != NULL );
 
     mUnseenUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,30, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUnseenUnderline != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Seen:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,55, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(55,20));
     assert( obj7 != NULL );
 
     mSeenColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,55, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(55,20));
     assert( mSeenColour != NULL );
 
     mSeenBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,55, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(55,20));
     assert( mSeenBold != NULL );
 
     mSeenItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,55, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(55,20));
     assert( mSeenItalic != NULL );
 
     mSeenStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,55, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(55,20));
     assert( mSeenStrike != NULL );
 
     mSeenUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,55, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(55,20));
     assert( mSeenUnderline != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Answered:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,80, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(80,20));
     assert( obj8 != NULL );
 
     mAnsweredColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,80, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(80,20));
     assert( mAnsweredColour != NULL );
 
     mAnsweredBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,80, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(80,20));
     assert( mAnsweredBold != NULL );
 
     mAnsweredItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,80, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(80,20));
     assert( mAnsweredItalic != NULL );
 
     mAnsweredStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,80, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(80,20));
     assert( mAnsweredStrike != NULL );
 
     mAnsweredUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,80, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(80,20));
     assert( mAnsweredUnderline != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Important:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,105, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(105,20));
     assert( obj9 != NULL );
 
     mImportantColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,105, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(105,20));
     assert( mImportantColour != NULL );
 
     mImportantBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,105, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(105,20));
     assert( mImportantBold != NULL );
 
     mImportantItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,105, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(105,20));
     assert( mImportantItalic != NULL );
 
     mImportantStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,105, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(105,20));
     assert( mImportantStrike != NULL );
 
     mImportantUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,105, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(105,20));
     assert( mImportantUnderline != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Deleted:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 77,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(130,20));
     assert( obj10 != NULL );
 
     mDeletedColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,130, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDeletedColour != NULL );
 
     mDeletedBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,130, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDeletedBold != NULL );
 
     mDeletedItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,130, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDeletedItalic != NULL );
 
     mDeletedStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,130, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDeletedStrike != NULL );
 
     mDeletedUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,130, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDeletedUnderline != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("Multiple Address:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,155, 107,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(10,107),JXWidget::ScaleLayoutSpan(155,20));
     assert( obj11 != NULL );
 
     mMultiAddressBold =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,155, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(155,20),JXWidget::ScaleLayoutSpan(155,20));
     assert( mMultiAddressBold != NULL );
 
     mMultiAddressItalic =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,155, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(195,20),JXWidget::ScaleLayoutSpan(155,20));
     assert( mMultiAddressItalic != NULL );
 
     mMultiAddressStrike =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,155, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(235,20),JXWidget::ScaleLayoutSpan(155,20));
     assert( mMultiAddressStrike != NULL );
 
     mMultiAddressUnderline =
         new JXTextCheckbox("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 275,155, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(275),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(275,20),JXWidget::ScaleLayoutSpan(155,20));
     assert( mMultiAddressUnderline != NULL );
 
     JXEngravedRect* obj12 =
         new JXEngravedRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,185, 360,3);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(185,3));
     assert( obj12 != NULL );
 
     JXStaticText* obj13 =
         new JXStaticText("Matched:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,195, 67,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(10,67),JXWidget::ScaleLayoutSpan(195,20));
     assert( obj13 != NULL );
 
     mMatchColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,195, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(195,20));
     assert( mMatchColour != NULL );
 
     mUseMatchBtn =
         new JXTextCheckbox("Colour Background", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,195, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(155,140),JXWidget::ScaleLayoutSpan(195,20));
     assert( mUseMatchBtn != NULL );
 
     JXStaticText* obj14 =
         new JXStaticText("Unmatched:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,220, 72,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(10,72),JXWidget::ScaleLayoutSpan(220,20));
     assert( obj14 != NULL );
 
     mNonMatchColour =
         new JXColorButton(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,220, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(220,20));
     assert( mNonMatchColour != NULL );
 
     mUseNonMatchBtn =
         new JXTextCheckbox("Colour Background", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,220, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(155,140),JXWidget::ScaleLayoutSpan(220,20));
     assert( mUseNonMatchBtn != NULL );
 
     JXEngravedRect* obj15 =
         new JXEngravedRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,250, 360,3);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(250,3));
     assert( obj15 != NULL );
 
     mUseLocalTimezone =
         new JXTextCheckbox("Display Dates Adjusted to Local Timezone", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,260, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(260,20));
     assert( mUseLocalTimezone != NULL );
 
 // end JXLayout1

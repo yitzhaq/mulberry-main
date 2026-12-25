@@ -162,20 +162,20 @@ void CServerWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,270, "Servers");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(270), "Servers");
     assert( window != NULL );
     SetWindow(window);
 
 // end JXLayout
 		
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Create server view
-	mServerView = new CServerView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cViewTop, 500, 200);
+	mServerView = new CServerView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cViewTop), JXWidget::ScaleLayout(500), JXWidget::ScaleLayoutSpan(cViewTop, 200));
 	mServerView->OnCreate();
-	mServerView->AdjustSize(cWindowWidth - 500, cViewHeight - 200);
+	mServerView->AdjustSize(JXWidget::ScaleLayout(cWindowWidth) - JXWidget::ScaleLayout(500), JXWidget::ScaleLayoutSpan(cViewTop, cViewHeight) - JXWidget::ScaleLayoutSpan(cViewTop, 200));
 	SetTableView(mServerView);
 
 	// Create toolbars for a view we own

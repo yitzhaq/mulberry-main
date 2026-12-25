@@ -35,27 +35,32 @@ void CNewComponentDetails::OnCreate()
 
     mTimingView =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,5, 500,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(5,130));
     assert( mTimingView != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Location:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,145, 72,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(10,72),JXWidget::ScaleLayoutSpan(145,20));
     assert( obj1 != NULL );
 
     mLocation =
         new CTextInputField(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 90,145, 400,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(145,20));
     assert( mLocation != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Description:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,175, 77,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(175,20));
     assert( obj2 != NULL );
 
     mDescription =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,175, 400,110);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(175,110));
     assert( mDescription != NULL );
 
 // end JXLayout1
@@ -66,7 +71,7 @@ void CNewComponentDetails::SetEvent(const iCal::CICalendarVEvent& vevent, const 
 	if (mTimingPanel == NULL)
 	{
 		// Create the event timing panel
-		mTimingPanel = new CNewEventTiming(mTimingView, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 130);
+		mTimingPanel = new CNewEventTiming(mTimingView, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(130));
 		mTimingPanel->OnCreate();
 		mTimingPanel->FitToEnclosure();
 	}
@@ -85,7 +90,7 @@ void CNewComponentDetails::SetToDo(const iCal::CICalendarVToDo& vtodo, const iCa
 	if (mTimingPanel == NULL)
 	{
 		// Create the event timing panel
-		mTimingPanel = new CNewToDoTiming(mTimingView, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 130);
+		mTimingPanel = new CNewToDoTiming(mTimingView, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(130));
 		mTimingPanel->OnCreate();
 		mTimingPanel->FitToEnclosure();
 	}

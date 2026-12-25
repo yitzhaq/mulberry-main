@@ -93,9 +93,9 @@ void CSearchCriteria::MakeGroup(CFilterItem::EType type)
 
 	JRect gsize;
 	gsize.left = 0;
-	gsize.right = cCriteriaPanelWidth;
+	gsize.right = ScaleLayout(cCriteriaPanelWidth);
 	gsize.top = 0;
-	gsize.bottom = cCriteriaPanelHeight;
+	gsize.bottom = ScaleLayout(cCriteriaPanelHeight);
 	mGroupItems = new CSearchCriteriaContainer(this, JXWidget::kHElastic, JXWidget::kFixedTop, gsize.left, gsize.top, gsize.width(), gsize.height());
 	mGroupItems->OnCreate();
 	mGroupItems->InitGroup(type, NULL);
@@ -106,17 +106,17 @@ void CSearchCriteria::MakeGroup(CFilterItem::EType type)
 	gsize = mGroupItems->GetFrame();
 
 	// Resize groups so that width first inside criteria
-	mGroupItems->AdjustSize(size.width() - cCriteriaHWidthAdjust - gsize.width(), 0);
+	mGroupItems->AdjustSize(size.width() - ScaleLayout(cCriteriaHWidthAdjust) - gsize.width(), 0);
 	
 	// Shrink the size of this one
-	AdjustSize(0, gsize.height() + cCriteriaVHeightAdjust);
+	AdjustSize(0, gsize.height() + ScaleLayout(cCriteriaVHeightAdjust));
 
 	// mGroupItems new sub-panel
-	mGroupItems->Move(cCriteriaHOffset, size.height() + cCriteriaVOffset);
+	mGroupItems->Move(ScaleLayout(cCriteriaHOffset), size.height() + ScaleLayout(cCriteriaVOffset));
 	mGroupItems->Show();
 
 	// Inform listeners of size change
-	unsigned long change = gsize.height() + cCriteriaVHeightAdjust;
+	unsigned long change = gsize.height() + ScaleLayout(cCriteriaVHeightAdjust);
 	Broadcast_Message(eBroadcast_SearchCriteriaResized, &change);
 }
 
@@ -133,10 +133,10 @@ void CSearchCriteria::RemoveGroup()
 	mGroupItems = NULL;
 	
 	// Shrink the size of this one
-	AdjustSize(0, -size.height() - cCriteriaVHeightAdjust);
+	AdjustSize(0, -size.height() - ScaleLayout(cCriteriaVHeightAdjust));
 
 	// Inform listeners of size change
-	unsigned long change = -size.height() - cCriteriaVHeightAdjust;
+	unsigned long change = -size.height() - ScaleLayout(cCriteriaVHeightAdjust);
 	Broadcast_Message(eBroadcast_SearchCriteriaResized, &change);
 }
 

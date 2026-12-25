@@ -60,7 +60,7 @@ CPrefsEditHeadFoot::CPrefsEditHeadFoot(bool allow_file, JXDirector* supervisor)
 
 void CPrefsEditHeadFoot::OnCreate()
 {
-    JXWindow* window = new JXWindow(this, 500, mAllowFile ? 275 : 230, "");
+    JXWindow* window = new JXWindow(this, JXWidget::ScaleLayout(500), JXWidget::ScaleLayout(mAllowFile ? 275 : 230), "");
     assert( window != NULL );
     SetWindow(window);
 
@@ -70,55 +70,65 @@ void CPrefsEditHeadFoot::OnCreate()
 
     CResizeNotifier* obj1 =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,275);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,275));
     assert( obj1 != NULL );
 
     mUseFileGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 95,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(10,40));
     assert( mUseFileGroup != NULL );
     mUseFileGroup->SetBorderWidth(0);
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 410,240, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(410),JXWidget::ScaleLayout(240), JXWidget::ScaleLayoutSpan(410,70),JXWidget::ScaleLayoutSpan(240,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 320,240, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(240), JXWidget::ScaleLayoutSpan(320,70),JXWidget::ScaleLayoutSpan(240,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mRuler =
         new JXStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 480,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(50,30));
     assert( mRuler != NULL );
 
     mText =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,85, 480,140);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(85,140));
     assert( mText != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(0, "From File:", mUseFileGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,0, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,0), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(1, "Enter Text:", mUseFileGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,20, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(10,20), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj3 != NULL );
 
     mFileName =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,10, 290,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(105,290),JXWidget::ScaleLayoutSpan(10,20));
     assert( mFileName != NULL );
 
     mChooseFile =
         new JXTextButton("Choose...", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 400,8, 75,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(400),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(400,75),JXWidget::ScaleLayoutSpan(8,25));
     assert( mChooseFile != NULL );
 
 // end JXLayout1
@@ -133,27 +143,32 @@ void CPrefsEditHeadFoot::OnCreate()
 
     CResizeNotifier* obj1 =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,230);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,230));
     assert( obj1 != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 410,195, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(410),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(410,70),JXWidget::ScaleLayoutSpan(195,25));
     assert( mOkBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 320,195, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(320,70),JXWidget::ScaleLayoutSpan(195,25));
     assert( mCancelBtn != NULL );
 
     mRuler =
         new JXStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 480,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(5,30));
     assert( mRuler != NULL );
 
     mText =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,40, 480,140);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(40,140));
     assert( mText != NULL );
 
 // end JXLayout2

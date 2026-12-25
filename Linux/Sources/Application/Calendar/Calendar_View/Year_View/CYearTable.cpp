@@ -43,12 +43,12 @@ CYearTable::CYearTable(JXScrollbarSet* scrollbarSet,
 	CCalendarTableBase(scrollbarSet, enclosure, hSizing, vSizing, x, y, w, h)
 {
 	// Multi geometry (some rows will be bigger than others due to 4/5 week months)
-	mTableGeometry = new LTableMultiGeometry(this, 140, 140);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(140), ScaleLayout(140));
 	
 	mYear = 0;
 	mLayout = NCalendarView::e4x3;
 	mLastSelected = NULL;
-	mSubCellSize = 16;
+	mSubCellSize = ScaleLayout(16);
 }
 
 
@@ -95,7 +95,7 @@ void CYearTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect& 
 	JRect adjustedRect = inLocalRect;
 	adjustedRect.left += mSubCellSize / 2;
 	adjustedRect.right -= mSubCellSize / 2;
-	adjustedRect.bottom = adjustedRect.top + cMonthTitleHeight;
+	adjustedRect.bottom = adjustedRect.top + ScaleLayout(cMonthTitleHeight);
 
 	StPenState		save(pDC);
 
@@ -154,8 +154,8 @@ void CYearTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	mSubCellSize = std::min(ind_row_size, ind_col_size);
 	
 	// Never go below 16 pixels square
-	if (mSubCellSize < 16)
-		mSubCellSize = 16;
+	if (mSubCellSize < ScaleLayout(16))
+		mSubCellSize = ScaleLayout(16);
 	
 	// Now set each indicator to new size
 	for(cell.row = 1; cell.row <= mRows; cell.row++)
@@ -242,7 +242,7 @@ void CYearTable::RespositionIndicators()
 			
 			JPoint ind_frame;
 			ind_frame.x = cellLeft + mSubCellSize / 2;
-			ind_frame.y = cellTop + cMonthTitleHeight;
+			ind_frame.y = cellTop + ScaleLayout(cMonthTitleHeight);
 			ind->Place(ind_frame.x, ind_frame.y);
 		}
 }

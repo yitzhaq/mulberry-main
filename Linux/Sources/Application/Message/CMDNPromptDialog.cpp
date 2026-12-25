@@ -56,39 +56,45 @@ void CMDNPromptDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,150, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(150), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,150));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Send Read Receipt to:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,7, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(15,135),JXWidget::ScaleLayoutSpan(7,20));
     assert( obj2 != NULL );
 
     mAddress =
         new JXStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,30, 315,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(15,315),JXWidget::ScaleLayoutSpan(30,40));
     assert( mAddress != NULL );
 
     mSave =
         new JXTextCheckbox("Remember Choice and Skip Dialog in Future", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,80, 285,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(15,285),JXWidget::ScaleLayoutSpan(80,20));
     assert( mSave != NULL );
 
     mCancelBtn =
         new JXTextButton("No Receipt", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,115, 100,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(100,100),JXWidget::ScaleLayoutSpan(115,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("Send Receipt", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 220,115, 100,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(220,100),JXWidget::ScaleLayoutSpan(115,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

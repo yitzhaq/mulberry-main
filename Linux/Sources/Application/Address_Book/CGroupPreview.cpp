@@ -69,57 +69,68 @@ void CGroupPreview::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 470,24);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,470),JXWidget::ScaleLayoutSpan(0,24));
     assert( obj1 != NULL );
 
     JXImageWidget* icon =
         new JXImageWidget(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,2, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(5,16),JXWidget::ScaleLayoutSpan(2,16));
     assert( icon != NULL );
 
     mDescriptor =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,2, 440,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(25,440),JXWidget::ScaleLayoutSpan(2,20));
     assert( mDescriptor != NULL );
 
     mZoomBtn =
         new CToolbarButton("",this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 475,2, 20,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(475),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(475,20),JXWidget::ScaleLayoutSpan(2,20));
     assert( mZoomBtn != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Group Name:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,37, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj2 != NULL );
 
     mGroupName =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,35, 395,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(85,395),JXWidget::ScaleLayoutSpan(35,20));
     assert( mGroupName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Nick-Name:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,62, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj3 != NULL );
 
     mNickName =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,60, 395,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(85,395),JXWidget::ScaleLayoutSpan(60,20));
     assert( mNickName != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Addresses:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,87, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj4 != NULL );
 
     mAddressList =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,85, 395,180);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(85,395),JXWidget::ScaleLayoutSpan(85,180));
     assert( mAddressList != NULL );
 
     mSortBtn =
         new JXTextButton("Sort", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 85,270, 50,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(85,50),JXWidget::ScaleLayoutSpan(270,20));
     assert( mSortBtn != NULL );
     mSortBtn->SetFontSize(10);
 

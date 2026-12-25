@@ -62,70 +62,82 @@ void CSpellOptionsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 340,220, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(340),JXWindow::ScaleLayout(220), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 340,220);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,340),JXWidget::ScaleLayoutSpan(0,220));
     assert( obj1 != NULL );
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 320,110);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,320),JXWidget::ScaleLayoutSpan(20,110));
     assert( obj2 != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(250,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(160,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj3 =
         new JXStaticText("Checking:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 65,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj3 != NULL );
 
     mAutoPositionDialog =
         new JXTextCheckbox("Automatically Position Dialog", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,10), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(30,20));
     assert( mAutoPositionDialog != NULL );
 
     mSpellOnSend =
         new JXTextCheckbox("Always Check Spelling before Sending", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,30), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(50,20));
     assert( mSpellOnSend != NULL );
 
     mSpellAsYouType =
         new JXTextCheckbox("Check Spelling whilst Typing", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,50, 250,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,50), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(70,20));
     assert( mSpellAsYouType != NULL );
 
     mSpellColourBackground =
         new JXTextCheckbox("Use Background Colour for Errors:", obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(20,70), JXWidget::ScaleLayoutSpan(20,220),JXWidget::ScaleLayoutSpan(90,20));
     assert( mSpellColourBackground != NULL );
 
     mSpellBackgroundColour =
         new JXColorButton(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 235,70, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,235),JXWidget::ScaleLayoutSpan(20,70), JXWidget::ScaleLayoutSpan(245,40),JXWidget::ScaleLayoutSpan(90,20));
     assert( mSpellBackgroundColour != NULL );
 
     mDictionaries =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,145, 210,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(115,210),JXWidget::ScaleLayoutSpan(145,25));
     assert( mDictionaries != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Main Dictionary:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,150, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(150,20));
     assert( obj4 != NULL );
 
 // end JXLayout

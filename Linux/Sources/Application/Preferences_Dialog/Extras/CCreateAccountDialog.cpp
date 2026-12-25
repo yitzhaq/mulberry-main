@@ -55,45 +55,52 @@ void CCreateAccountDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 350,125, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(350),JXWindow::ScaleLayout(125), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 350,125);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,350),JXWidget::ScaleLayoutSpan(0,125));
     assert( obj1 != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 260,90, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(260),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(260,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 170,90, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(170,70),JXWidget::ScaleLayoutSpan(90,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj2 =
         new JXStaticText("Account Name:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,22, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(22), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(22,20));
     assert( obj2 != NULL );
 
     mText =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,20, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(105,230),JXWidget::ScaleLayoutSpan(20,20));
     assert( mText != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Account Type:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,58, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(58), JXWidget::ScaleLayoutSpan(10,90),JXWidget::ScaleLayoutSpan(58,20));
     assert( obj3 != NULL );
 
     mType =
         new HPopupMenu("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 105,55, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(105),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(105,210),JXWidget::ScaleLayoutSpan(55,20));
     assert( mType != NULL );
 
 // end JXLayout

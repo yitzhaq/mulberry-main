@@ -73,7 +73,7 @@ CServerBrowse::~CServerBrowse()
 
 void CServerBrowse::InitServerBrowse(void)
 {
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 
 	SetRowSelect(true);
@@ -393,7 +393,7 @@ void CServerBrowse::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 							else if ((mbox->GetProtocol()->IsLoggedOn() && !mbox->IsLocalMbox()) || mbox->IsCachedMbox())
 							{
 								theTxt = cdstring::null_str;
-								JCoordinate left = (inLocalRect.left + inLocalRect.right)/2 - 8;
+								JCoordinate left = (inLocalRect.left + inLocalRect.right)/2 - ScaleLayout(8);
 								if (left < inLocalRect.left)
 									left = inLocalRect.left;
 								JXImage* icon = CIconLoader::GetIcon(IDI_SERVER_CALCULATE_SIZE, this, 16, bkgnd);

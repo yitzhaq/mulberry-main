@@ -56,30 +56,34 @@ void CNewACLDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 300,210, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(300),JXWindow::ScaleLayout(210), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 300,210);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(0,210));
     assert( obj1 != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 210,175, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(210,70),JXWidget::ScaleLayoutSpan(175,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 120,175, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(120),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(120,70),JXWidget::ScaleLayoutSpan(175,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     JXStaticText* obj2 =
         new JXStaticText("User IDs:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 55,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,55),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
     const JFontStyle obj2_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -87,67 +91,80 @@ void CNewACLDialog::OnCreate()
 
     mUIDList =
         new CTextInputDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 280,75);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(10,280),JXWidget::ScaleLayoutSpan(25,75));
     assert( mUIDList != NULL );
 
     mLookupBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(50,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mLookupBtn != NULL );
 
     mReadBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 74,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(74),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(74,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mReadBtn != NULL );
 
     mSeenBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 98,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(98),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(98,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mSeenBtn != NULL );
 
     mWriteBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 122,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(122),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(122,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mWriteBtn != NULL );
 
     mInsertBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 146,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(146),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(146,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mInsertBtn != NULL );
 
     mScheduleBtn =
         new JXMultiImageCheckbox(mInsertBtn,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(146,0),JXWidget::ScaleLayoutSpan(110,0), JXWidget::ScaleLayoutSpan(146,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mScheduleBtn != NULL );
 
     mPostBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 170,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(170,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mPostBtn != NULL );
 
     mCreateBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 194,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(194),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(194,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mCreateBtn != NULL );
 
     mDeleteBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 218,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(218),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(218,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mDeleteBtn != NULL );
 
     mAdminBtn =
         new JXMultiImageCheckbox(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 242,110, 24,24);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(242),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(242,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mAdminBtn != NULL );
 
     mStylePopup =
         new CACLStylePopup("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,145, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(145), JXWidget::ScaleLayoutSpan(50,35),JXWidget::ScaleLayoutSpan(145,20));
     assert( mStylePopup != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Set:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,115, 30,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(10,30),JXWidget::ScaleLayoutSpan(115,15));
     assert( obj3 != NULL );
     obj3->SetFontSize(10);
     const JFontStyle obj3_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -155,7 +172,8 @@ void CNewACLDialog::OnCreate()
 
     JXStaticText* obj4 =
         new JXStaticText("Style:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,150, 40,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(10,40),JXWidget::ScaleLayoutSpan(150,15));
     assert( obj4 != NULL );
     obj4->SetFontSize(10);
     const JFontStyle obj4_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -201,10 +219,10 @@ void CNewACLDialog::SetDetails(bool mbox, bool adbk, bool cal)
 		mPostBtn->Hide();
 
 		// Move others
-		mWriteBtn->Move(-cAdbkStyleBtnMove, 0);
-		mCreateBtn->Move(-3*cAdbkStyleBtnMove, 0);
-		mDeleteBtn->Move(-3*cAdbkStyleBtnMove, 0);
-		mAdminBtn->Move(-3*cAdbkStyleBtnMove, 0);
+		mWriteBtn->Move(-JXWidget::ScaleLayout(cAdbkStyleBtnMove), 0);
+		mCreateBtn->Move(-JXWidget::ScaleLayout(3*cAdbkStyleBtnMove), 0);
+		mDeleteBtn->Move(-JXWidget::ScaleLayout(3*cAdbkStyleBtnMove), 0);
+		mAdminBtn->Move(-JXWidget::ScaleLayout(3*cAdbkStyleBtnMove), 0);
 	}
 	if (mCalendar)
 	{
@@ -213,11 +231,11 @@ void CNewACLDialog::SetDetails(bool mbox, bool adbk, bool cal)
 		mPostBtn->Hide();
 
 		// Move others
-		mWriteBtn->Move(-cAdbkStyleBtnMove, 0);
-		mScheduleBtn->Move(-cAdbkStyleBtnMove, 0);
-		mCreateBtn->Move(-2*cAdbkStyleBtnMove, 0);
-		mDeleteBtn->Move(-2*cAdbkStyleBtnMove, 0);
-		mAdminBtn->Move(-2*cAdbkStyleBtnMove, 0);
+		mWriteBtn->Move(-JXWidget::ScaleLayout(cAdbkStyleBtnMove), 0);
+		mScheduleBtn->Move(-JXWidget::ScaleLayout(cAdbkStyleBtnMove), 0);
+		mCreateBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
+		mDeleteBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
+		mAdminBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
 	}
 
 	// Force style popup to proper type

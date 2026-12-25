@@ -41,8 +41,8 @@ CTableScrollbarSet::CTableScrollbarSet
 	:
 	CScrollbarSet(enclosure, hSizing, vSizing, x,y, w,h)
 {
-	GetVScrollbar()->AdjustSize(0, -kScrollBarWidth);
-	GetVScrollbar()->Move(0, kScrollBarWidth);
+	GetVScrollbar()->AdjustSize(0, -ScaleLayout(kScrollBarWidth));
+	GetVScrollbar()->Move(0, ScaleLayout(kScrollBarWidth));
 }
 
 /******************************************************************************
@@ -56,8 +56,8 @@ CTableScrollbarSet::~CTableScrollbarSet()
 
 void CTableScrollbarSet::NoTitles()
 {
-	GetVScrollbar()->AdjustSize(0, kScrollBarWidth);
-	GetVScrollbar()->Move(0, -kScrollBarWidth);
+	GetVScrollbar()->AdjustSize(0, ScaleLayout(kScrollBarWidth));
+	GetVScrollbar()->Move(0, -ScaleLayout(kScrollBarWidth));
 }
 
 /******************************************************************************
@@ -84,7 +84,7 @@ CTableScrollbarSet::ShowScrollbars
 	if (showH)
 		{
 		GetHScrollbar()->Show();
-		sEnclH -= kScrollBarWidth;
+		sEnclH -= ScaleLayout(kScrollBarWidth);
 		}
 	else
 		{
@@ -94,19 +94,19 @@ CTableScrollbarSet::ShowScrollbars
 	if (showV)
 		{
 		GetVScrollbar()->Show();
-		sEnclW -= kScrollBarWidth;
+		sEnclW -= ScaleLayout(kScrollBarWidth);
 		}
 	else
 		{
 		GetVScrollbar()->Hide();
 		}
 
-	GetHScrollbar()->SetSize(sEnclW, kScrollBarWidth);
-	GetVScrollbar()->SetSize(kScrollBarWidth, sEnclH - kScrollBarWidth);
+	GetHScrollbar()->SetSize(sEnclW, ScaleLayout(kScrollBarWidth));
+	GetVScrollbar()->SetSize(ScaleLayout(kScrollBarWidth), sEnclH - ScaleLayout(kScrollBarWidth));
 
 	// We do this last because JXScrollableWidget
 	// will call us again.
 
 	// Width is always total width minus scroll bar, even if scroll bar hidden
-	GetScrollEnclosure()->SetSize(GetBoundsWidth() - kScrollBarWidth, sEnclH);
+	GetScrollEnclosure()->SetSize(GetBoundsWidth() - ScaleLayout(kScrollBarWidth), sEnclH);
 }

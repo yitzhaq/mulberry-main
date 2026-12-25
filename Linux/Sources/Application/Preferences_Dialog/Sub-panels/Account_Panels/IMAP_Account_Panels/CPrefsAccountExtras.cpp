@@ -42,27 +42,32 @@ void CPrefsAccountExtras::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 340,77);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(15,77));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Account Identity:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,5, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(20,105),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj2 != NULL );
 
     mTieIdentity =
         new JXTextCheckbox("Tie to Identity", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(15,10), JXWidget::ScaleLayoutSpan(25,105),JXWidget::ScaleLayoutSpan(25,20));
     assert( mTieIdentity != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Identity:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,38, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,38), JXWidget::ScaleLayoutSpan(30,50),JXWidget::ScaleLayoutSpan(53,20));
     assert( obj3 != NULL );
 
     mIdentityPopup =
         new CIdentityPopup("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,35, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,75),JXWidget::ScaleLayoutSpan(15,35), JXWidget::ScaleLayoutSpan(85,200),JXWidget::ScaleLayoutSpan(50,20));
     assert( mIdentityPopup != NULL );
 
 // end JXLayout1
@@ -70,17 +75,17 @@ void CPrefsAccountExtras::OnCreate()
 	// Drafts mailbox
 	JXDownRect* obj4 =
 		new JXDownRect(this,
-					JXWidget::kHElastic, JXWidget::kVElastic, 10,102, 340,52);
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(10),ScaleLayout(102), ScaleLayoutSpan(10, 340),ScaleLayoutSpan(102, 52));
 	assert( obj4 != NULL );
 
 	JXStaticText* obj5 =
 		new JXStaticText("Drafts Mailbox:", this,
-					JXWidget::kHElastic, JXWidget::kVElastic, 20,92, 100,20);
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(20),ScaleLayout(92), ScaleLayoutSpan(20, 100),ScaleLayoutSpan(92, 20));
 	assert( obj5 != NULL );
 
 	mDraftsPopup =
 		new CMailboxPopup(false, obj4,
-					JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 310,25);
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(15),ScaleLayout(15), ScaleLayoutSpan(15, 310),ScaleLayoutSpan(15, 25));
 	assert( mDraftsPopup != NULL );
 
 	// Start listening

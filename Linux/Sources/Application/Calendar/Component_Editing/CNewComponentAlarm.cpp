@@ -50,63 +50,75 @@ void CNewComponentAlarm::OnCreate()
 
     mUseAlert =
         new JXTextCheckbox("Use Alarm", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,10, 85,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,85),JXWidget::ScaleLayoutSpan(10,20));
     assert( mUseAlert != NULL );
 
     CDivider* obj1 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 100,20, 390,2);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(100,390),JXWidget::ScaleLayoutSpan(20,2));
     assert( obj1 != NULL );
 
     mUseAlertView =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,55, 500,245);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(55,245));
     assert( mUseAlertView != NULL );
 
     mTabs =
         new CTabController(mUseAlertView,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,95, 480,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(55,95), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(150,150));
     assert( mTabs != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Status:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 20,36, 60,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(36), JXWidget::ScaleLayoutSpan(20,60),JXWidget::ScaleLayoutSpan(36,20));
     assert( obj2 != NULL );
 
     mStatus =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 90,36, 150,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(36), JXWidget::ScaleLayoutSpan(90,150),JXWidget::ScaleLayoutSpan(36,20));
     assert( mStatus != NULL );
 
     mTriggerGroup =
         new JXRadioGroup(mUseAlertView,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 10,5, 80,60);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(55,5), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(60,60));
     assert( mTriggerGroup != NULL );
     mTriggerGroup->SetBorderWidth(0);
 
     mTriggerOn =
         new JXTextRadioButton(1, "Alarm on:", mTriggerGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,5, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(60,5), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(65,20));
     assert( mTriggerOn != NULL );
 
     mTriggerDateTimeZone =
         new CDateTimeZoneSelect(mUseAlertView,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,5, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayoutSpan(55,5), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(60,30));
     assert( mTriggerDateTimeZone != NULL );
 
     mTriggerDuration =
         new JXTextRadioButton(2, "Interval:", mTriggerGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,35, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(60,35), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(95,20));
     assert( mTriggerDuration != NULL );
 
     mDuration =
         new CDurationSelect(mUseAlertView,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,35, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayoutSpan(55,35), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(90,30));
     assert( mDuration != NULL );
 
     mRelated =
         new HPopupMenu("",mUseAlertView,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 90,70, 150,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayoutSpan(55,70), JXWidget::ScaleLayoutSpan(90,150),JXWidget::ScaleLayoutSpan(125,20));
     assert( mRelated != NULL );
 
 // end JXLayout1
@@ -115,9 +127,9 @@ void CNewComponentAlarm::OnCreate()
 	mDuration->OnCreate();
 	mTriggerGroup->SelectItem(eTrigger_Duration);
 
-	mAlarmBehaviourItems = new CNewComponentAlarmBehaviour(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 120);
+	mAlarmBehaviourItems = new CNewComponentAlarmBehaviour(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(120));
 	mTabs->AppendCard(mAlarmBehaviourItems, "Action");
-	mAlarmRepeatsItems = new CNewComponentAlarmRepeats(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 500, 120);
+	mAlarmRepeatsItems = new CNewComponentAlarmRepeats(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(500), ScaleLayout(120));
 	mTabs->AppendCard(mAlarmRepeatsItems, "Repeats");
 	mTabs->ShowCard(1);
 
@@ -511,57 +523,68 @@ void CNewComponentAlarmBehaviour::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Action:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 60,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     mAction =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 75,5, 120,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(75,120),JXWidget::ScaleLayoutSpan(5,20));
     assert( mAction != NULL );
 
     CDivider* obj2 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 200,15, 270,2);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(200,270),JXWidget::ScaleLayoutSpan(15,2));
     assert( obj2 != NULL );
 
     mSpeakTxt =
         new JXStaticText("Speak:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,35, 62,21);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(5,62),JXWidget::ScaleLayoutSpan(35,21));
     assert( mSpeakTxt != NULL );
 
     mMessageTxt =
         new JXStaticText("Message:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,35, 62,21);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(5,62),JXWidget::ScaleLayoutSpan(35,21));
     assert( mMessageTxt != NULL );
 
     mSubjectTxt =
         new JXStaticText("Subject:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,35, 62,21);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(5,62),JXWidget::ScaleLayoutSpan(35,21));
     assert( mSubjectTxt != NULL );
 
     mDescription =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,35, 400,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(75,400),JXWidget::ScaleLayoutSpan(35,20));
     assert( mDescription != NULL );
 
     mBodyTxt =
         new JXStaticText("Message:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,60, 62,21);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(5,62),JXWidget::ScaleLayoutSpan(60,21));
     assert( mBodyTxt != NULL );
 
     mMessage =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,60, 400,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(75,400),JXWidget::ScaleLayoutSpan(60,20));
     assert( mMessage != NULL );
 
     mToTxt =
         new JXStaticText("Email to:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,85, 62,21);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(5,62),JXWidget::ScaleLayoutSpan(85,21));
     assert( mToTxt != NULL );
 
     mAttendees =
         new CTextInputDisplay(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,85, 400,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(75,400),JXWidget::ScaleLayoutSpan(85,20));
     assert( mAttendees != NULL );
 
 // end JXLayout2
@@ -578,27 +601,32 @@ void CNewComponentAlarmRepeats::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Repeat:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 57,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,57),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     mRepeatCount =
         new CNumberEdit(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,5, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(70,70),JXWidget::ScaleLayoutSpan(5,20));
     assert( mRepeatCount != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("time(s)", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 145,5, 47,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(145,47),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj2 != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Interval:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 57,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(5,57),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj3 != NULL );
 
     mInterval =
         new CDurationSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,45, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(70,400),JXWidget::ScaleLayoutSpan(45,30));
     assert( mInterval != NULL );
 
 // end JXLayout3

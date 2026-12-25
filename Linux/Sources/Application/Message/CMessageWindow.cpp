@@ -220,17 +220,17 @@ const int cTitleHeight = 16;
 
 void CMessageWindow::OnCreate()
 {
-	JXWindow* window = new JXWindow(this, cWindowWidth, cWindowHeight, "Message");
+	JXWindow* window = new JXWindow(this, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cWindowHeight), "Message");
 	SetWindow(window);
 	
 	CFileDocument::OnCreate();
  
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	// Create server view
-	mView = new CMessageSimpleView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, cViewTop, cWindowWidth, cViewHeight);
+	mView = new CMessageSimpleView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cViewTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cViewTop, cViewHeight));
 	mView->OnCreate();
 
 	// Create toolbars for a view we own
@@ -245,29 +245,29 @@ void CMessageWindow::OnCreate()
 	// Header view
 	mHeader = 
 		new CMessageHeaderView(mView, mainMenus[CMainMenu::eEdit],
-								 JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cWindowWidth, cHeaderHeight);
+								 JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cHeaderHeight));
 	mHeader->OnCreate(this);
 
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cPartsCollapsedHeight);
-	heights.InsertElementAtIndex(2, cTextHeight);
-	minHeights.InsertElementAtIndex(1, cPartsCollapsedHeight);
-	minHeights.InsertElementAtIndex(2, 16);
+	heights.InsertElementAtIndex(1, JXWidget::ScaleLayout(cPartsCollapsedHeight));
+	heights.InsertElementAtIndex(2, JXWidget::ScaleLayout(cTextHeight));
+	minHeights.InsertElementAtIndex(1, JXWidget::ScaleLayout(cPartsCollapsedHeight));
+	minHeights.InsertElementAtIndex(2, JXWidget::ScaleLayout(16));
 	
 	mSplitterView = new CSplitterView(heights, 0, minHeights, mView,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 
 	// Now create sub-views
     mPartsScroller =
-        new CTableScrollbarSet(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, cWindowWidth, cSplitterHeight);
+        new CTableScrollbarSet(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cSplitterHeight));
 
 	mPartsTable = new 
 	  CBodyTable(mPartsScroller, mPartsScroller->GetScrollEnclosure(),
-					JXWidget::kHElastic, JXWidget::kVElastic, 0, cTitleHeight, cWindowWidth, cSplitterHeight);
+					JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cTitleHeight, cSplitterHeight));
 
 	mPartsTitles = new CSimpleTitleTable(mPartsScroller, mPartsScroller->GetScrollEnclosure(),
-														JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, cWindowWidth, cTitleHeight);
+														JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cTitleHeight));
 	mPartsTable->OnCreate();
 	mPartsTitles->OnCreate();
 
@@ -277,12 +277,12 @@ void CMessageWindow::OnCreate()
 	mPartsTitles->LoadTitles("UI::Titles::MessageParts", 5);
 								 
     mBottomPane =
-        new JXFlatRect(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, cWindowWidth, cSplitterHeight);
+        new JXFlatRect(mSplitterView, JXWidget::kHElastic, JXWidget::kVElastic, 0,0, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cSplitterHeight));
 
     mSecurePane =
-        new JXUpRect(mBottomPane, JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, cWindowWidth, cSecurePaneHeight);
+        new JXUpRect(mBottomPane, JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cSecurePaneHeight));
 	mSecureInfo = 
-	  new CTextDisplay(static_cast<JXScrollbarSet*>(NULL), mSecurePane, JXWidget::kHElastic, JXWidget::kVElastic, 2, 2, cWindowWidth - 4, cSecurePaneHeight - 4);
+	  new CTextDisplay(static_cast<JXScrollbarSet*>(NULL), mSecurePane, JXWidget::kHElastic, JXWidget::kVElastic, JXWidget::ScaleLayout(2), JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(2, cWindowWidth - 4), JXWidget::ScaleLayoutSpan(2, cSecurePaneHeight - 4));
 	mSecureInfo->SetBackgroundColor(GetColormap()->GetDefaultBackColor());
 	mSecureInfo->SetBreakCROnly(kTrue);
 	mSecureInfo->SetBorderWidth(0);
@@ -290,7 +290,7 @@ void CMessageWindow::OnCreate()
 
 	mTextDisplay = mText = 
 	  new CFormattedTextDisplay(mBottomPane, JXWidget::kHElastic, JXWidget::kVElastic,
-										0, cSecurePaneHeight, cWindowWidth, cSplitterHeight - cSecurePaneHeight);
+										0, JXWidget::ScaleLayout(cSecurePaneHeight), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSecurePaneHeight, cSplitterHeight - cSecurePaneHeight));
 	mText->OnCreate();
 	mText->SetMessageWindow(this);
 	mText->FitToEnclosure(kTrue, kFalse);
@@ -309,8 +309,8 @@ void CMessageWindow::OnCreate()
 	// Install the splitter items
 	mSplitterView->InstallViews(mPartsScroller, mBottomPane, true);
 	mSplitterView->ShowView(false, true);
-	mSplitterView->SetMinima(84, 64);
-	mSplitterView->SetPixelSplitPos(84);
+	mSplitterView->SetMinima(JXWidget::ScaleLayout(84), JXWidget::ScaleLayout(64));
+	mSplitterView->SetPixelSplitPos(JXWidget::ScaleLayout(84));
 	mSplitterView->SetLockResize(true);
 
 	// spacebar handling
@@ -1052,7 +1052,7 @@ void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
 	// Check multi-line state
 	if (mSecureMulti ^ multi_line)
 	{
-		const JCoordinate moveby = 12;
+		const JCoordinate moveby = JXWidget::ScaleLayout(12);
 
 		if (multi_line)
 		{
@@ -1530,12 +1530,12 @@ void CMessageWindow::DoTwist(CTextBase* aField,
 
 	if (aTwister->IsChecked())
 	{
-		moveby = cTwistMove;
+		moveby = JXWidget::ScaleLayout(cTwistMove);
 		aField->Focus();
 	}
 	else
 	{
-		moveby = -cTwistMove;
+		moveby = -JXWidget::ScaleLayout(cTwistMove);
 		aField->Focus();
 	}
 
@@ -1562,7 +1562,7 @@ void CMessageWindow::OnWindowsExpandHeader()
 void CMessageWindow::LayoutHeader()
 {
 	// Start with some initial offset
-	int top = 8;
+	int top = JXWidget::ScaleLayout(8);
 	const int left = 0;
 
 	// Expanded => show address fields
@@ -1645,7 +1645,7 @@ void CMessageWindow::LayoutHeader()
 		mHeader->mSubjectDateMove->Hide();
 
 		// Make sure we have something to show the message count
-		top = 12;
+		top = JXWidget::ScaleLayout(12);
 	}
 	
 	// Get current size
@@ -1761,7 +1761,7 @@ void CMessageWindow::ResetState(bool force)
 	bool visible = GetWindow()->IsVisible();
 
 	// Do not set if empty
-	JRect set_rect = state.GetBestRect(CPreferences::sPrefs->mMessageWindowDefault.GetValue());
+	JRect set_rect = JXWidget::ScaleLayout(state.GetBestRect(CPreferences::sPrefs->mMessageWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -1778,7 +1778,7 @@ void CMessageWindow::ResetState(bool force)
 
 	// Force layout
 	LayoutHeader();
-	mSplitterView->SetPixelSplitPos(state.GetSplitChange());
+	mSplitterView->SetPixelSplitPos(JXWidget::ScaleLayout(state.GetSplitChange()));
 
 	// Do zoom
 	//if (state.GetState() == eWindowStateMax)
@@ -1792,11 +1792,11 @@ void CMessageWindow::SaveDefaultState(void)
 {
 	// Get bounds
 	JRect bounds;
-	bounds = GetWindow()->GlobalToRoot(GetWindow()->GetFrameGlobal());
+	bounds = JXWidget::UnscaleLayout(GetWindow()->GlobalToRoot(GetWindow()->GetFrameGlobal()));
 	bool zoomed = false;
 
 	// Add info to prefs
-	CMessageWindowState state(NULL, &bounds, zoomed ? eWindowStateMax : eWindowStateNormal, mSplitterView->GetPixelSplitPos(),
+	CMessageWindowState state(NULL, &bounds, zoomed ? eWindowStateMax : eWindowStateNormal, JXWidget::UnscaleLayout(mSplitterView->GetPixelSplitPos()),
 								mHeader->mPartsTwister->IsChecked(), !mHeaderState.mExpanded, mPartsTable->GetFlat(), false);
 	if (CPreferences::sPrefs->mMessageWindowDefault.Value().Merge(state))
 		CPreferences::sPrefs->mMessageWindowDefault.SetDirty();

@@ -97,117 +97,140 @@ void CMailboxInfoView::OnCreate()
 
     CFocusBorder* focus_border =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,200));
     assert( focus_border != NULL );
 
     mQuickSearchArea =
         new JXFlatRect(focus_border,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,0, 494,30);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,494),JXWidget::ScaleLayoutSpan(0,30));
     assert( mQuickSearchArea != NULL );
 
     mQuickSearchIndicator =
         new JXImageWidget(mQuickSearchArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 4,7, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(4),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(4,16),JXWidget::ScaleLayoutSpan(7,16));
     assert( mQuickSearchIndicator != NULL );
 
     mQuickSearchCriteria =
         new HPopupMenu("",mQuickSearchArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,5, 130,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(25,130),JXWidget::ScaleLayoutSpan(5,20));
     assert( mQuickSearchCriteria != NULL );
 
     mQuickSearchText =
         new CQuickSearchText(mQuickSearchArea,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 160,5, 305,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(160,305),JXWidget::ScaleLayoutSpan(5,20));
     assert( mQuickSearchText != NULL );
 
     mQuickSearchSaved =
         new CQuickSearchSavedPopup("",mQuickSearchArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 158,5, 190,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(158),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(158,190),JXWidget::ScaleLayoutSpan(5,20));
     assert( mQuickSearchSaved != NULL );
 
     mQuickSearchProgress =
         new CProgressBar(mQuickSearchArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 159,5, 290,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(159),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(159,290),JXWidget::ScaleLayoutSpan(5,20));
     assert( mQuickSearchProgress != NULL );
 
     mQuickSearchCancel =
         new JXMultiImageButton(mQuickSearchArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 470,5, 24,22);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(470),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(470,24),JXWidget::ScaleLayoutSpan(5,22));
     assert( mQuickSearchCancel != NULL );
 
     mScroller =
         new CTableScrollbarSet(focus_border,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,30, 494,144);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(0,494),JXWidget::ScaleLayoutSpan(30,144));
     assert( mScroller != NULL );
 
     mSortDirectionBtn =
         new JXMultiImageCheckbox(mScroller,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 478,0, 16,16);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(478),JXWidget::ScaleLayoutSpan(30,0), JXWidget::ScaleLayoutSpan(478,16),JXWidget::ScaleLayoutSpan(30,16));
     assert( mSortDirectionBtn != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(focus_border,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 0,174, 494,20);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(174), JXWidget::ScaleLayoutSpan(0,494),JXWidget::ScaleLayoutSpan(174,20));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Total:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 5,2, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(5,40),JXWidget::ScaleLayoutSpan(176,16));
     assert( obj2 != NULL );
 
     mTotal =
         new JXStaticText("000000", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 45,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(45),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(45,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( mTotal != NULL );
 
     CDivider* obj3 =
         new CDivider(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 95,0, 2,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayoutSpan(174,0), JXWidget::ScaleLayoutSpan(95,2),JXWidget::ScaleLayoutSpan(174,16));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Unseen:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 100,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(100),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(100,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( obj4 != NULL );
 
     mUnseen =
         new JXStaticText("000000", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 150,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(150,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( mUnseen != NULL );
 
     CDivider* obj5 =
         new CDivider(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 200,0, 2,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayoutSpan(174,0), JXWidget::ScaleLayoutSpan(200,2),JXWidget::ScaleLayoutSpan(174,16));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Deleted:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 205,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(205),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(205,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( obj6 != NULL );
 
     mDeleted =
         new JXStaticText("000000", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 255,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(255),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(255,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( mDeleted != NULL );
 
     CDivider* obj7 =
         new CDivider(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 305,0, 2,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(305),JXWidget::ScaleLayoutSpan(174,0), JXWidget::ScaleLayoutSpan(305,2),JXWidget::ScaleLayoutSpan(174,16));
     assert( obj7 != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Found:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 310,2, 45,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(310),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(310,45),JXWidget::ScaleLayoutSpan(176,16));
     assert( obj8 != NULL );
 
     mMatched =
         new JXStaticText("000000", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 355,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(355),JXWidget::ScaleLayoutSpan(174,2), JXWidget::ScaleLayoutSpan(355,50),JXWidget::ScaleLayoutSpan(176,16));
     assert( mMatched != NULL );
 
     CDivider* obj9 =
         new CDivider(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 405,0, 2,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(405),JXWidget::ScaleLayoutSpan(174,0), JXWidget::ScaleLayoutSpan(405,2),JXWidget::ScaleLayoutSpan(174,16));
     assert( obj9 != NULL );
 
 // end JXLayout1
@@ -240,11 +263,11 @@ void CMailboxInfoView::OnCreate()
 
 	mTitles = new CMailboxTitleTable(mScroller, mScroller->GetScrollEnclosure(),
 										JXWidget::kHElastic, JXWidget::kFixedTop,
-											 0, 0, 500, cTitleHeight);
+											 0, 0, ScaleLayout(500), ScaleLayout(cTitleHeight));
 
 	mTable = new CMailboxInfoTable(mScroller, mScroller->GetScrollEnclosure(),
 								 JXWidget::kHElastic, JXWidget::kVElastic,
-								 0, cTitleHeight, 500, mScroller->GetApertureHeight());
+								 0, ScaleLayout(cTitleHeight), ScaleLayout(500), mScroller->GetApertureHeight());
 	
 	mTable->OnCreate();
 	mTitles->OnCreate();
@@ -362,7 +385,7 @@ void CMailboxInfoView::MakeToolbars(CToolbarView* parent)
 	else
 	{
 		// Create a suitable toolbar
-		CMailboxInfoToolbar* tb = new CMailboxInfoToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+		CMailboxInfoToolbar* tb = new CMailboxInfoToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 		tb->OnCreate();
 		mToolbar = tb;
 
@@ -696,7 +719,7 @@ void CMailboxInfoView::ResetState(bool force)
 		state = &CPreferences::sPrefs->mMailboxWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mMailboxWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mMailboxWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Only resize if 1-pane
@@ -775,7 +798,7 @@ void CMailboxInfoView::SaveState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds
@@ -820,7 +843,7 @@ void CMailboxInfoView::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

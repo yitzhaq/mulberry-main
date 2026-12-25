@@ -125,102 +125,120 @@ void CMailboxListPanel::OnCreate(JXWindowDirector* parent, JXWidgetSet* containe
 
     mTwister =
         new CTwister(this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 4,7, 16,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(4),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(4,16),JXWidget::ScaleLayoutSpan(7,16));
     assert( mTwister != NULL );
 
     mShowCaption =
         new JXStaticText("Show Mailbox Information", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,8, 170,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(25,170),JXWidget::ScaleLayoutSpan(8,16));
     assert( mShowCaption != NULL );
     const JFontStyle mShowCaption_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mShowCaption->SetFontStyle(mShowCaption_style);
 
     mHideCaption =
         new JXStaticText("Hide Mailbox Information", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,8, 170,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(8), JXWidget::ScaleLayoutSpan(25,170),JXWidget::ScaleLayoutSpan(8,16));
     assert( mHideCaption != NULL );
     const JFontStyle mHideCaption_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     mHideCaption->SetFontStyle(mHideCaption_style);
 
     CDivider* obj1 =
         new CDivider(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 4,27, 492,2);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(4),JXWidget::ScaleLayout(27), JXWidget::ScaleLayoutSpan(4,492),JXWidget::ScaleLayoutSpan(27,2));
     assert( obj1 != NULL );
 
     mMailboxArea =
         new JXWidgetSet(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 0,35, 500,145);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(35,145));
     assert( mMailboxArea != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Add Cabinet:", mMailboxArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,4, 81,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(35,4), JXWidget::ScaleLayoutSpan(10,81),JXWidget::ScaleLayoutSpan(39,16));
     assert( obj2 != NULL );
 
     mCabinets =
         new HPopupMenu("",mMailboxArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 95,2, 30,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayoutSpan(35,2), JXWidget::ScaleLayoutSpan(95,30),JXWidget::ScaleLayoutSpan(37,20));
     assert( mCabinets != NULL );
 
     mAddListBtn =
         new JXTextButton("Add...", mMailboxArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 150,0, 65,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayoutSpan(35,0), JXWidget::ScaleLayoutSpan(150,65),JXWidget::ScaleLayoutSpan(35,25));
     assert( mAddListBtn != NULL );
 
     mClearListBtn =
         new JXTextButton("Clear", mMailboxArea,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 225,0, 65,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayoutSpan(35,0), JXWidget::ScaleLayoutSpan(225,65),JXWidget::ScaleLayoutSpan(35,25));
     assert( mClearListBtn != NULL );
 
     mOptionsBtn =
         new JXTextButton("Options...", mMailboxArea,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 423,0, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(423),JXWidget::ScaleLayoutSpan(35,0), JXWidget::ScaleLayoutSpan(423,70),JXWidget::ScaleLayoutSpan(35,25));
     assert( mOptionsBtn != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(mMailboxArea,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 8,30, 484,115);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(8),JXWidget::ScaleLayoutSpan(35,30), JXWidget::ScaleLayoutSpan(8,484),JXWidget::ScaleLayoutSpan(65,115));
     assert( sbs != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Total:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 8,182, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(8),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(8,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( obj3 != NULL );
     obj3->SetFontSize(10);
 
     mTotal =
         new JXStaticText("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 50,182, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(50,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( mTotal != NULL );
     mTotal->SetFontSize(10);
 
     JXStaticText* obj4 =
         new JXStaticText("Found:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 93,182, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(93),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(93,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( obj4 != NULL );
     obj4->SetFontSize(10);
 
     mFound =
         new JXStaticText("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 135,182, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(135,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( mFound != NULL );
     mFound->SetFontSize(10);
 
     JXStaticText* obj5 =
         new JXStaticText("Messages:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 178,182, 55,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(178),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(178,55),JXWidget::ScaleLayoutSpan(182,16));
     assert( obj5 != NULL );
     obj5->SetFontSize(10);
 
     mMessages =
         new JXStaticText("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 235,182, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(235),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(235,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( mMessages != NULL );
     mMessages->SetFontSize(10);
 
     mProgress =
         new JXProgressIndicator(this,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 280,180, 210,16);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(280),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(280,210),JXWidget::ScaleLayoutSpan(180,16));
     assert( mProgress != NULL );
 
 // end JXLayout1
@@ -229,7 +247,7 @@ void CMailboxListPanel::OnCreate(JXWindowDirector* parent, JXWidgetSet* containe
 	sbs->NoTitles();
 	mMailboxList = new CIconTextTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic, JXWidget::kVElastic,
-										0,0, 10, 10);
+										0,0, ScaleLayout(10), ScaleLayout(10));
 	mMailboxList->OnCreate();
 	mMailboxList->SetDoubleClickMsg(true);
 

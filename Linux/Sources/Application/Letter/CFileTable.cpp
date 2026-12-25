@@ -63,7 +63,6 @@
 
 const TableIndexT cHierarchyCol = 3;
 
-const long cColumnSpace = 398;
 
 CFileTable::CFileTable(JXScrollbarSet* scrollbarSet, 
 						JXContainer* enclosure,
@@ -75,7 +74,7 @@ CFileTable::CFileTable(JXScrollbarSet* scrollbarSet,
 {
 	SetBorderWidth(0);
 
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	mTableStorage = new LTableArrayStorage(this, sizeof(CAttachment*));
 
@@ -128,14 +127,15 @@ void CFileTable::OnCreate()
 	InsertCols(6, 1);
 
 	JCoordinate cx = GetApertureWidth();
+	JCoordinate fixed = 2 * ScaleLayout(16) + ScaleLayout(238) + ScaleLayout(48) + ScaleLayout(80);
 	// Name column has variable width
-	SetColWidth(cx > cColumnSpace ? cx - cColumnSpace : 32, 4, 4);
+	SetColWidth(cx > fixed ? cx - fixed : ScaleLayout(32), 4, 4);
 	// Remaining columns have fixed width
-	SetColWidth(16, 1, 1);
-	SetColWidth(16, 2, 2);
-	SetColWidth(238, 3, 3);
-	SetColWidth(48, 5, 5);
-	SetColWidth(80, 6, 6);
+	SetColWidth(ScaleLayout(16), 1, 1);
+	SetColWidth(ScaleLayout(16), 2, 2);
+	SetColWidth(ScaleLayout(238), 3, 3);
+	SetColWidth(ScaleLayout(48), 5, 5);
+	SetColWidth(ScaleLayout(80), 6, 6);
 
 	// Context menu
 	CreateContextMenu(CMainMenu::eContextLetterParts);
@@ -150,9 +150,10 @@ void CFileTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 
 	if (mCols)
 	{
-		JCoordinate cw = GetApertureWidth() - (mAttachmentsOnly ? 286 : 398);
-		if (cw < 32)
-			cw = 32;
+		JCoordinate cw = GetApertureWidth() - (mAttachmentsOnly ? ScaleLayout(48) + ScaleLayout(238) :
+												2 * ScaleLayout(16) + ScaleLayout(238) + ScaleLayout(48) + ScaleLayout(80));
+		if (cw < ScaleLayout(32))
+			cw = ScaleLayout(32);
 
 		if (mAttachmentsOnly)
 		{
@@ -160,8 +161,8 @@ void CFileTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 			SetColWidth(cw, 1, 1);
 			
 			// Remaining columns have fixed width
-			SetColWidth(48, 2, 2);
-			SetColWidth(238, 3, 3);
+			SetColWidth(ScaleLayout(48), 2, 2);
+			SetColWidth(ScaleLayout(238), 3, 3);
 		}
 		else
 		{
@@ -169,11 +170,11 @@ void CFileTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 			SetColWidth(cw, 4, 4);
 			
 			// Remaining columns have fixed width
-			SetColWidth(16, 1, 1);
-			SetColWidth(16, 2, 2);
-			SetColWidth(238, 3, 3);
-			SetColWidth(48, 5, 5);
-			SetColWidth(80, 6, 6);
+			SetColWidth(ScaleLayout(16), 1, 1);
+			SetColWidth(ScaleLayout(16), 2, 2);
+			SetColWidth(ScaleLayout(238), 3, 3);
+			SetColWidth(ScaleLayout(48), 5, 5);
+			SetColWidth(ScaleLayout(80), 6, 6);
 		}
 		
 		if (mTitles != NULL)

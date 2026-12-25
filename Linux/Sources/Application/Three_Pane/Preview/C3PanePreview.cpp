@@ -69,7 +69,8 @@ void C3PanePreview::OnCreate()
 
     mViewPane =
         new JXWidgetSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 300,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,300),JXWidget::ScaleLayoutSpan(0,200));
     assert( mViewPane != NULL );
 
 // end JXLayout1
@@ -131,7 +132,7 @@ void C3PanePreview::ListenTo_Message(long msg, void* param)
 void C3PanePreview::MakeMessage()
 {
 	// Read the message view resource
-	mMessage = new C3PaneMessage(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mMessage = new C3PaneMessage(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mMessage->OnCreate();
 	mMessage->FitToEnclosure(kTrue, kTrue);
 	mMessage->Hide();
@@ -146,7 +147,7 @@ void C3PanePreview::MakeMessage()
 void C3PanePreview::MakeAddress()
 {
 	// Read the message view resource
-	mAddress = new C3PaneAddress(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 100, 100);
+	mAddress = new C3PaneAddress(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(100), ScaleLayout(100));
 	mAddress->OnCreate();
 	mAddress->FitToEnclosure(kTrue, kTrue);
 	mAddress->Hide();
@@ -165,7 +166,7 @@ void C3PanePreview::MakeEvent()
 		return;
 
 	// Read the message view resource
-	mEvent = new C3PaneEvent(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 300, 200);
+	mEvent = new C3PaneEvent(mView, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(300), ScaleLayout(200));
 	mEvent->OnCreate();
 	mEvent->FitToEnclosure(kTrue, kTrue);
 	mEvent->Hide();

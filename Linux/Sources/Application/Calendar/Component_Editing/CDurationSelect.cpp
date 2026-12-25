@@ -61,7 +61,7 @@ CDurationSelect::~CDurationSelect()
 
 CDurationSelect* CDurationSelect::CreateInside(JXContainer* parent)
 {
-	CDurationSelect* result = new CDurationSelect(parent, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 100, 25);
+	CDurationSelect* result = new CDurationSelect(parent, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(100), ScaleLayout(25));
 	result->OnCreate();
 	result->FitToEnclosure();
 	
@@ -75,52 +75,62 @@ void CDurationSelect::OnCreate()
 
     mDurationNumber =
         new CNumberEdit(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,50),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDurationNumber != NULL );
 
     mDurationPeriod =
         new HPopupMenu("",this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 62,5, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(62),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(62,85),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDurationPeriod != NULL );
 
     mDurationTime =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 150,0, 250,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(150),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(150,250),JXWidget::ScaleLayoutSpan(0,30));
     assert( mDurationTime != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("and", mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,7, 30,14);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,0),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(150,30),JXWidget::ScaleLayoutSpan(7,14));
     assert( obj1 != NULL );
 
     mDurationHours =
         new CNumberEdit(mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 25,5, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,25),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(175,45),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDurationHours != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText(":", mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,7, 10,14);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,70),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(220,10),JXWidget::ScaleLayoutSpan(7,14));
     assert( obj2 != NULL );
 
     mDurationMinutes =
         new CNumberEdit(mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 80,5, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,80),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(230,45),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDurationMinutes != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText(":", mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,7, 10,14);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,125),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(275,10),JXWidget::ScaleLayoutSpan(7,14));
     assert( obj3 != NULL );
 
     mDurationSeconds =
         new CNumberEdit(mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,5, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,135),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(285,45),JXWidget::ScaleLayoutSpan(5,20));
     assert( mDurationSeconds != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("HH:MM:SS", mDurationTime,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,7, 70,14);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(150,180),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(330,70),JXWidget::ScaleLayoutSpan(7,14));
     assert( obj4 != NULL );
 
 // end JXLayout1

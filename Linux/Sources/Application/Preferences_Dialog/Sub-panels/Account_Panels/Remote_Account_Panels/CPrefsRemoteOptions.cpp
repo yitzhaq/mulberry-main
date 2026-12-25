@@ -38,17 +38,20 @@ void CPrefsRemoteOptions::OnCreate()
 
     mUseRemote =
         new JXTextCheckbox("Use Remote Preferences at Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,225),JXWidget::ScaleLayoutSpan(10,20));
     assert( mUseRemote != NULL );
 
     mBaseRURLText =
         new JXStaticText("Path:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,57, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(57), JXWidget::ScaleLayoutSpan(15,35),JXWidget::ScaleLayoutSpan(57,20));
     assert( mBaseRURLText != NULL );
 
     mBaseRURL =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,55, 280,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(60,280),JXWidget::ScaleLayoutSpan(55,20));
     assert( mBaseRURL != NULL );
 
 // end JXLayout1

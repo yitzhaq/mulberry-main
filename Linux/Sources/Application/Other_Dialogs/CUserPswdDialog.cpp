@@ -59,85 +59,100 @@ void CUserPswdDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 355,220, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(355),JXWindow::ScaleLayout(220), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 355,220);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,355),JXWidget::ScaleLayoutSpan(0,220));
     assert( obj1 != NULL );
 
     JXTextButton* okButton =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 265,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(265),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(265,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( okButton != NULL );
     okButton->SetShortcuts("^M");
 
     JXTextButton* cancelButton =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 175,185, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(175),JXWidget::ScaleLayout(185), JXWidget::ScaleLayoutSpan(175,70),JXWidget::ScaleLayoutSpan(185,25));
     assert( cancelButton != NULL );
     cancelButton->SetShortcuts("^[");
 
     mIcon =
         new JXImageWidget(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,32),JXWidget::ScaleLayoutSpan(10,32));
     assert( mIcon != NULL );
 
     mDescription =
         new CStaticText("Login to Server:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 50,10, 280,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(50,280),JXWidget::ScaleLayoutSpan(10,20));
     assert( mDescription != NULL );
 
     mServerName =
         new CStaticText("Server name", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 50,30, 280,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(50,280),JXWidget::ScaleLayoutSpan(30,20));
     assert( mServerName != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("User ID:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,65, 60,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(10,60),JXWidget::ScaleLayoutSpan(65,20));
     assert( obj2 != NULL );
 
     mUserID =
         new CTextInputField(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 90,65, 200,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(65), JXWidget::ScaleLayoutSpan(90,200),JXWidget::ScaleLayoutSpan(65,20));
     assert( mUserID != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Password:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,95, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(95,20));
     assert( obj3 != NULL );
 
     mPassword =
         new CInputField<JXPasswordInput>(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 90,95, 200,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(95), JXWidget::ScaleLayoutSpan(90,200),JXWidget::ScaleLayoutSpan(95,20));
     assert( mPassword != NULL );
 
     mCapsLock =
         new CStaticText("Caps Lock\nis Down", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 290,75, 60,30);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(75), JXWidget::ScaleLayoutSpan(290,60),JXWidget::ScaleLayoutSpan(75,30));
     assert( mCapsLock != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Method:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,130, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(130,20));
     assert( obj4 != NULL );
 
     mMethod =
         new CStaticText("method", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 90,130, 250,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(90,250),JXWidget::ScaleLayoutSpan(130,20));
     assert( mMethod != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Connection:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,150, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(150,20));
     assert( obj5 != NULL );
 
     mSecure =
         new CStaticText("connection", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 90,150, 250,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(90,250),JXWidget::ScaleLayoutSpan(150,20));
     assert( mSecure != NULL );
 
 // end JXLayout

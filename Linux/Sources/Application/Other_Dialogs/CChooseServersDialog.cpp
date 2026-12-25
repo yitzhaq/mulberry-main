@@ -47,45 +47,52 @@ void CChooseServersDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 350,120, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(350),JXWindow::ScaleLayout(120), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXEngravedRect* obj1 =
         new JXEngravedRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 350,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,350),JXWidget::ScaleLayoutSpan(0,120));
     assert( obj1 != NULL );
 
     JXTextButton* okButton =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 265,85, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(265),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(265,70),JXWidget::ScaleLayoutSpan(85,25));
     assert( okButton != NULL );
     okButton->SetShortcuts("^M");
 
     JXTextButton* cancelButton =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 175,85, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(175),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(175,70),JXWidget::ScaleLayoutSpan(85,25));
     assert( cancelButton != NULL );
     cancelButton->SetShortcuts("^[");
 
     JXStaticText* obj2 =
         new JXStaticText("Email Server:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,15, 86,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,86),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     mMailServer =
         new CTextInputField(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 115,15, 215,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(115,215),JXWidget::ScaleLayoutSpan(15,20));
     assert( mMailServer != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("SMTP Server:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,45, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(10,90),JXWidget::ScaleLayoutSpan(45,20));
     assert( obj3 != NULL );
 
     mSMTPServer =
         new CTextInputField(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 115,45, 215,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(115,215),JXWidget::ScaleLayoutSpan(45,20));
     assert( mSMTPServer != NULL );
 
 // end JXLayout

@@ -55,7 +55,7 @@ CACLTable::CACLTable(
 	
 	mMboxACLs = NULL;
 
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 	mMbox = false;
 	mAdbk = false;
@@ -87,10 +87,10 @@ void CACLTable::SetList(CCalendarACLList* aList, bool read_write)
 		InsertCols(8, 1, NULL, 0, false);
 		
 		// Name column has variable width
-		SetColWidth(GetApertureWidth() - 105, 1, 1);
+		SetColWidth(GetApertureWidth() - 5 * ScaleLayout(21), 1, 1);
 		
 		// Remaining columns have fixed width
-		SetColWidth(21, 2, 8);
+		SetColWidth(ScaleLayout(21), 2, 8);
 	}
 
 	mCalACLs = aList;
@@ -116,10 +116,10 @@ void CACLTable::SetList(CAdbkACLList* aList, bool read_write)
 		InsertCols(7, 1, NULL, 0, false);
 		
 		// Name column has variable width
-		SetColWidth(GetApertureWidth() - 126, 1, 1);
+		SetColWidth(GetApertureWidth() - 6 * ScaleLayout(21), 1, 1);
 		
 		// Remaining columns have fixed width
-		SetColWidth(21, 2, 7);
+		SetColWidth(ScaleLayout(21), 2, 7);
 	}
 
 	mAdbkACLs = aList;
@@ -145,10 +145,10 @@ void CACLTable::SetList(CMboxACLList* aList, bool read_write)
 		InsertCols(10, 1, NULL, 0, false);
 		
 		// Name column has variable width
-		SetColWidth(GetApertureWidth() - 189, 1, 1);
+		SetColWidth(GetApertureWidth() - 9 * ScaleLayout(21), 1, 1);
 		
 		// Remaining columns have fixed width
-		SetColWidth(21, 2, 10);
+		SetColWidth(ScaleLayout(21), 2, 10);
 	}
 
 	mMboxACLs = aList;
@@ -373,12 +373,12 @@ void CACLTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	if (mCols > 0)
 	{
 		// Name column has variable width
-		JCoordinate colwidth = GetApertureWidth() - (mMbox ? 9 : (mMbox ? 6 : 7)) * 21;
-		if (colwidth < 32)
-			colwidth = 32;
+		JCoordinate colwidth = GetApertureWidth() - (mMbox ? 9 : (mMbox ? 6 : 7)) * ScaleLayout(21);
+		if (colwidth < ScaleLayout(32))
+			colwidth = ScaleLayout(32);
 		SetColWidth(colwidth, 1, 1);
 		
 		// Remaining columns have fixed width
-		SetColWidth(21, 2, mMbox ? 10 : (mAdbk ? 7 : 8));
+		SetColWidth(ScaleLayout(21), 2, mMbox ? 10 : (mAdbk ? 7 : 8));
 	}
 }

@@ -51,7 +51,7 @@ void C3PaneMailAccount::OnCreate()
 	C3PaneViewPanel::OnCreate();
 
 	// Get sub-panes
-	mServerView = new CServerView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mServerView = new CServerView(this, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 	mServerView->OnCreate();
 	mServerView->FitToEnclosure(kTrue, kTrue);
 }

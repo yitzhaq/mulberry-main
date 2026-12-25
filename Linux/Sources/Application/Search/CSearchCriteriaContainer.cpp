@@ -66,22 +66,26 @@ void CSearchCriteriaContainer::OnCreate()
 
     mBorder =
         new JXEngravedRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 496,45);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,496),JXWidget::ScaleLayoutSpan(0,45));
     assert( mBorder != NULL );
 
     mMoreBtn =
         new JXTextButton("More Choices", mBorder,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 10,15, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(15,25));
     assert( mMoreBtn != NULL );
 
     mFewerBtn =
         new JXTextButton("Fewer Choices", mBorder,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 125,15, 105,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(125,105),JXWidget::ScaleLayoutSpan(15,25));
     assert( mFewerBtn != NULL );
 
     mClearBtn =
         new JXTextButton("Reset", mBorder,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 416,15, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(416),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(416,70),JXWidget::ScaleLayoutSpan(15,25));
     assert( mClearBtn != NULL );
 
 // end JXLayout1
@@ -96,7 +100,7 @@ void CSearchCriteriaContainer::OnCreate()
 		mBorder->Hide();
 		
 		JRect size = mMoreBtn->GetFrame();
-		AdjustSize(0, - size.height() - 4);
+		AdjustSize(0, - size.height() - ScaleLayout(4));
 	}
 }
 
@@ -222,18 +226,18 @@ void CSearchCriteriaContainer::AddCriteria(const CSearchItem* spec, bool use_or)
 	// Create a new search criteria panel
 	JRect r;
 	r.left = 0;
-	r.right = cCriteriaWidth;
+	r.right = ScaleLayout(cCriteriaWidth);
 	r.top = 0;
-	r.bottom = cCriteriaHeight;
+	r.bottom = ScaleLayout(cCriteriaHeight);
 	CSearchCriteria* criteria = NULL;
 	switch(mFilterType)
 	{
 	case CFilterItem::eLocal:
 	default:
-		criteria = new CSearchCriteriaLocal(this, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, cCriteriaWidth, cCriteriaHeight);
+		criteria = new CSearchCriteriaLocal(this, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, ScaleLayout(cCriteriaWidth), ScaleLayout(cCriteriaHeight));
 		break;
 	case CFilterItem::eSIEVE:
-		criteria = new CSearchCriteriaSIEVE(this, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, cCriteriaWidth, cCriteriaHeight);
+		criteria = new CSearchCriteriaSIEVE(this, JXWidget::kHElastic, JXWidget::kFixedTop, r.left, r.top, ScaleLayout(cCriteriaWidth), ScaleLayout(cCriteriaHeight));
 		break;
 	}
 	
@@ -246,7 +250,7 @@ void CSearchCriteriaContainer::AddCriteria(const CSearchItem* spec, bool use_or)
 		criteria->SetSearchItem(spec);
 
 	// Get last view in criteria bottom
-	JPoint new_pos(mTopLevel ? 0 : cCriteriaHOffset, cCriteriaVInitOffset);
+	JPoint new_pos(mTopLevel ? 0 : ScaleLayout(cCriteriaHOffset), ScaleLayout(cCriteriaVInitOffset));
 	if (mCriteriaItems.size())
 	{
 		CSearchCriteria* prev = static_cast<CSearchCriteria*>(mCriteriaItems.back());
@@ -276,7 +280,7 @@ void CSearchCriteriaContainer::AddCriteria(const CSearchItem* spec, bool use_or)
 
 	// Adjust size to actual width of parent
 	JRect gsize = GetAperture();
-	criteria->AdjustSize(gsize.width() - cCriteriaHWidthAdjust - (mTopLevel ? 0 : cCriteriaHOffset) - size.width(), 0);
+	criteria->AdjustSize(gsize.width() - ScaleLayout(cCriteriaHWidthAdjust) - (mTopLevel ? 0 : ScaleLayout(cCriteriaHOffset)) - size.width(), 0);
 	
 	// Do size change
 	AdjustSize(0, size.height());

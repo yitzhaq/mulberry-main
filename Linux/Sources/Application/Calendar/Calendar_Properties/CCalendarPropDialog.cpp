@@ -68,59 +68,69 @@ void CCalendarPropDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 560,370, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(560),JXWindow::ScaleLayout(370), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 560,370);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,560),JXWidget::ScaleLayoutSpan(0,370));
     assert( obj1 != NULL );
 
     JXRadioGroup* rgroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 80,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,130));
     assert( rgroup != NULL );
     rgroup->SetBorderWidth(0);
 
     mOptionsBtn =
         new JXIconTextButton(1, "Options", rgroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(15,0), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(15,25));
     assert( mOptionsBtn != NULL );
 
     mGeneralBtn =
         new JXIconTextButton(2, "General", rgroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,25, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(15,25), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(40,25));
     assert( mGeneralBtn != NULL );
 
     mServerBtn =
         new JXIconTextButton(3, "Server", rgroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,50, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(15,50), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(65,25));
     assert( mServerBtn != NULL );
 
     mWebCalBtn =
         new JXIconTextButton(4, "WebCal", rgroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,75, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(15,75), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(90,25));
     assert( mWebCalBtn != NULL );
 
     mAccessBtn =
         new JXIconTextButton(5, "Access", rgroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,100, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(15,100), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mAccessBtn != NULL );
 
     JXEngravedRect* obj2 =
         new JXEngravedRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,5, 460,320);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(95,460),JXWidget::ScaleLayoutSpan(5,320));
     assert( obj2 != NULL );
 
     mCards =
         new JXCardFile(obj2,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 450,310);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(95,5),JXWidget::ScaleLayoutSpan(5,5), JXWidget::ScaleLayoutSpan(100,450),JXWidget::ScaleLayoutSpan(10,310));
     assert( mCards != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 466,331, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(466),JXWidget::ScaleLayout(331), JXWidget::ScaleLayoutSpan(466,80),JXWidget::ScaleLayoutSpan(331,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
@@ -161,31 +171,31 @@ void CCalendarPropDialog::Receive(JBroadcaster* sender, const Message& message)
 void CCalendarPropDialog::SetUpPanels(void)
 {
 	CCalendarPropPanel* panel = new CPropCalendarOptions(mCards,
-				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450,310);
+				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450),JXWidget::ScaleLayout(310));
 	panel->OnCreate();
 	mPanelList.push_back(panel);
 	mCards->AppendCard(panel);
 
 	panel = new CPropCalendarGeneral(mCards,
-				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450,310);
+				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450),JXWidget::ScaleLayout(310));
 	panel->OnCreate();
 	mPanelList.push_back(panel);
 	mCards->AppendCard(panel);
 
 	panel = new CPropCalendarServer(mCards,
-				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450,310);
+				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450),JXWidget::ScaleLayout(310));
 	panel->OnCreate();
 	mPanelList.push_back(panel);
 	mCards->AppendCard(panel);
 
 	panel = new CPropCalendarWebcal(mCards,
-				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450,310);
+				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450),JXWidget::ScaleLayout(310));
 	panel->OnCreate();
 	mPanelList.push_back(panel);
 	mCards->AppendCard(panel);
 
 	panel = new CPropCalendarACL(mCards,
-				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 450,310);
+				 				JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(450),JXWidget::ScaleLayout(310));
 	panel->OnCreate();
 	mPanelList.push_back(panel);
 	mCards->AppendCard(panel);

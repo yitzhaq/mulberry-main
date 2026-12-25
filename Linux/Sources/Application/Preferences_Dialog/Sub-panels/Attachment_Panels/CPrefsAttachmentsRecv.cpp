@@ -50,107 +50,128 @@ void CPrefsAttachmentsRecv::OnCreate()
 
     mViewGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 360,50);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(10,50));
     assert( mViewGroup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Double-click Attachment to:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,0, 165,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(15,165),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "View it", mViewGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(25,70),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Save it to Disk", mViewGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,25, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(10,25), JXWidget::ScaleLayoutSpan(25,145),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj3 != NULL );
 
     mSaveToGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,80, 360,115);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(80,115));
     assert( mSaveToGroup != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Save to Disk:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,70, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(15,85),JXWidget::ScaleLayoutSpan(70,20));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(1, "Ask for Location", mSaveToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(80,5), JXWidget::ScaleLayoutSpan(25,120),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj5 != NULL );
 
     JXDownRect* obj6 =
         new JXDownRect(mSaveToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 340,75);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(80,35), JXWidget::ScaleLayoutSpan(20,340),JXWidget::ScaleLayoutSpan(115,75));
     assert( obj6 != NULL );
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(2, "Use Default Location:", mSaveToGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,25, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(80,25), JXWidget::ScaleLayoutSpan(25,145),JXWidget::ScaleLayoutSpan(105,20));
     assert( obj7 != NULL );
 
     mDefaultDownload =
         new CTextInputField(obj6,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 310,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(115,15), JXWidget::ScaleLayoutSpan(30,310),JXWidget::ScaleLayoutSpan(130,20));
     assert( mDefaultDownload != NULL );
 
     mChooseDefault =
         new JXTextButton("Choose...", obj6,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 80,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(115,40), JXWidget::ScaleLayoutSpan(30,80),JXWidget::ScaleLayoutSpan(155,25));
     assert( mChooseDefault != NULL );
 
     mOpenGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,215, 360,120);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(215), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(215,120));
     assert( mOpenGroup != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Open after Save:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,205, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(205,20));
     assert( obj8 != NULL );
 
     JXTextRadioButton* obj9 =
         new JXTextRadioButton(1, "Always", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,5, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(215,5), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(220,20));
     assert( obj9 != NULL );
 
     JXTextRadioButton* obj10 =
         new JXTextRadioButton(2, "Ask", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,25, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(215,25), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(240,20));
     assert( obj10 != NULL );
 
     JXTextRadioButton* obj11 =
         new JXTextRadioButton(3, "Never", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,45, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(215,45), JXWidget::ScaleLayoutSpan(20,80),JXWidget::ScaleLayoutSpan(260,20));
     assert( obj11 != NULL );
 
     mLaunchText =
         new JXTextCheckbox("Include Text Attachments", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(215,70), JXWidget::ScaleLayoutSpan(20,170),JXWidget::ScaleLayoutSpan(285,20));
     assert( mLaunchText != NULL );
 
     mMappingsBtn =
         new JXImageButton(mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 255,10, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,255),JXWidget::ScaleLayoutSpan(215,10), JXWidget::ScaleLayoutSpan(265,32),JXWidget::ScaleLayoutSpan(225,32));
     assert( mMappingsBtn != NULL );
 
     JXStaticText* obj12 =
         new JXStaticText("Launch:", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,95, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(215,95), JXWidget::ScaleLayoutSpan(25,55),JXWidget::ScaleLayoutSpan(310,20));
     assert( obj12 != NULL );
 
     mShellLaunch =
         new CTextInputField(mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,95, 260,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(215,95), JXWidget::ScaleLayoutSpan(80,260),JXWidget::ScaleLayoutSpan(310,20));
     assert( mShellLaunch != NULL );
 
     JXStaticText* obj13 =
         new JXStaticText("Mappings", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 241,43, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,241),JXWidget::ScaleLayoutSpan(215,43), JXWidget::ScaleLayoutSpan(251,65),JXWidget::ScaleLayoutSpan(258,20));
     assert( obj13 != NULL );
 
 // end JXLayout1

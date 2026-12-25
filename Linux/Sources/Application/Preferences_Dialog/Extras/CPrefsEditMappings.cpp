@@ -64,45 +64,52 @@ void CPrefsEditMappings::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 350,240, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(350),JXWindow::ScaleLayout(240), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 350,240);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,350),JXWidget::ScaleLayoutSpan(0,240));
     assert( obj1 != NULL );
 
     mOkBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 260,205, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(260),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(260,70),JXWidget::ScaleLayoutSpan(205,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 170,205, 70,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(170),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(170,70),JXWidget::ScaleLayoutSpan(205,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 330,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,330),JXWidget::ScaleLayoutSpan(10,150));
     assert( sbs != NULL );
 
     mAddBtn =
         new JXTextButton("Add...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,165, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(165,20));
     assert( mAddBtn != NULL );
 
     mChangeBtn =
         new JXTextButton("Change...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 85,165, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(85,60),JXWidget::ScaleLayoutSpan(165,20));
     assert( mChangeBtn != NULL );
 
     mDeleteBtn =
         new JXTextButton("Delete", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 155,165, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(155),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(155,60),JXWidget::ScaleLayoutSpan(165,20));
     assert( mDeleteBtn != NULL );
 
 // end JXLayout
@@ -110,12 +117,12 @@ void CPrefsEditMappings::OnCreate()
 	CSimpleTitleTable* titles = new CSimpleTitleTable(sbs, sbs->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 330, cTitleHeight);
+																	 0, 0, JXWidget::ScaleLayout(330), JXWidget::ScaleLayout(cTitleHeight));
 
 	mItsTable = new CEditMappingsTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 330, 150);
+										0,JXWidget::ScaleLayout(cTitleHeight), JXWidget::ScaleLayout(330), JXWidget::ScaleLayoutSpan(cTitleHeight, 150));
 	mItsTable->OnCreate();
 	titles->OnCreate();
 
@@ -205,7 +212,7 @@ CEditMappingsTable::CEditMappingsTable(
 								 const JCoordinate w, const JCoordinate h)
 	: CTable(scrollbarSet, enclosure, hSizing, vSizing, x,y,w,h)
 {
-	mTableGeometry = new LTableMultiGeometry(this, 128, 20);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(128), ScaleLayout(20));
 	mTableSelector = new CTableSingleRowSelector(this);
 	mItsMap = NULL;
 }
@@ -217,9 +224,9 @@ void CEditMappingsTable::OnCreate()
 {
 	// Create columns
 	InsertCols(3, 1);
-	SetColWidth(80, 2, 2);
-	SetColWidth(64, 3, 3);
-	SetColWidth(GetApertureWidth() - 160, 1, 1);
+	SetColWidth(ScaleLayout(80), 2, 2);
+	SetColWidth(ScaleLayout(64), 3, 3);
+	SetColWidth(GetApertureWidth() - ScaleLayout(16) - ScaleLayout(80) - ScaleLayout(64), 1, 1);
 }
 
 void CEditMappingsTable::SetMap(CMIMEMapVector* theMap)
@@ -294,18 +301,18 @@ void CEditMappingsTable::DrawCell(JPainter* pDC, const STableCell& inCell, const
 		theTxt = item.GetMIMEType();
 		theTxt += "/";
 		theTxt += item.GetMIMESubtype();
-		::DrawClippedStringUTF8(pDC, theTxt, JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, theTxt, JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		break;
 
 	case 2:
 		// Write address
-		::DrawClippedStringUTF8(pDC, item.GetFileSuffix(), JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, item.GetFileSuffix(), JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		break;
 
 	case 3:
 		// Write address
 		theTxt = rsrc::GetIndexedString("UI::Preferences::MIMETypeMap", item.GetAppLaunch());
-		::DrawClippedStringUTF8(pDC, theTxt, JPoint(inLocalRect.left + 4, inLocalRect.top), inLocalRect, eDrawString_Left);
+		::DrawClippedStringUTF8(pDC, theTxt, JPoint(inLocalRect.left + ScaleLayout(4), inLocalRect.top), inLocalRect, eDrawString_Left);
 		break;
 
 

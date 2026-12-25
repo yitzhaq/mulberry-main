@@ -37,12 +37,14 @@ void CPrefsAddressLDAPOptions::OnCreate()
 
     mLDAPSearch =
         new JXTextCheckbox("Use when Searching", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(10,155),JXWidget::ScaleLayoutSpan(35,20));
     assert( mLDAPSearch != NULL );
 
     mLDAPUseExpansion =
         new JXTextCheckbox("Use with Address Expansion", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(15,20));
     assert( mLDAPUseExpansion != NULL );
 
 // end JXLayout1

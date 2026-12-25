@@ -50,113 +50,135 @@ void CPrefsMessageGeneral::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Extension for Saved Messages:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,7, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(7), JXWidget::ScaleLayoutSpan(15,185),JXWidget::ScaleLayoutSpan(7,20));
     assert( obj1 != NULL );
 
     mSaveExtension =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 205,5, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(205),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(205,50),JXWidget::ScaleLayoutSpan(5,20));
     assert( mSaveExtension != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Print Captions:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,32, 100,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(32), JXWidget::ScaleLayoutSpan(15,100),JXWidget::ScaleLayoutSpan(32,20));
     assert( obj2 != NULL );
 
     mPrintSetBtn =
         new JXTextButton("Set...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 110,30, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(110),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(110,50),JXWidget::ScaleLayoutSpan(30,20));
     assert( mPrintSetBtn != NULL );
 
     mSizeLimitGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,70, 360,45);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(70,45));
     assert( mSizeLimitGroup != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Warn when Opening a Message bigger than:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,60, 260,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(15,260),JXWidget::ScaleLayoutSpan(60,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(1, "No Limit", mSizeLimitGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 80,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,15),JXWidget::ScaleLayoutSpan(70,15), JXWidget::ScaleLayoutSpan(25,80),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(2, "Size:", mSizeLimitGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,15, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(70,15), JXWidget::ScaleLayoutSpan(135,60),JXWidget::ScaleLayoutSpan(85,20));
     assert( obj5 != NULL );
 
     mWarnMessageSize =
         new CInputField<JXIntegerInput>(mSizeLimitGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 190,15, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(190),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(190,65),JXWidget::ScaleLayoutSpan(15,20));
     assert( mWarnMessageSize != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("KBytes", mSizeLimitGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 262,17, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,262),JXWidget::ScaleLayoutSpan(70,17), JXWidget::ScaleLayoutSpan(272,55),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj6 != NULL );
 
     mReplyChoiceGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,135, 360,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(135,55));
     assert( mReplyChoiceGroup != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Allow Choice of who to Reply to when:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,125, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(125), JXWidget::ScaleLayoutSpan(20,230),JXWidget::ScaleLayoutSpan(125,20));
     assert( obj7 != NULL );
 
     JXTextRadioButton* obj8 =
         new JXTextRadioButton(1, "Control key is Down", mReplyChoiceGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(135,10), JXWidget::ScaleLayoutSpan(20,150),JXWidget::ScaleLayoutSpan(145,20));
     assert( obj8 != NULL );
 
     JXTextRadioButton* obj9 =
         new JXTextRadioButton(2, "Control key is not Down", mReplyChoiceGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(135,30), JXWidget::ScaleLayoutSpan(20,170),JXWidget::ScaleLayoutSpan(165,20));
     assert( obj9 != NULL );
 
     mForwardGroup =
         new JXRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,195, 360,135);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(195,135));
     assert( mForwardGroup != NULL );
     mForwardGroup->SetBorderWidth(0);
 
     JXDownRect* obj10 =
         new JXDownRect(mForwardGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,35, 360,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(195,35), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(230,100));
     assert( obj10 != NULL );
 
     JXTextRadioButton* obj11 =
         new JXTextRadioButton(1, "Allow Choice of Forward Options", mForwardGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 220,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(195,5), JXWidget::ScaleLayoutSpan(15,220),JXWidget::ScaleLayoutSpan(200,20));
     assert( obj11 != NULL );
 
     JXTextRadioButton* obj12 =
         new JXTextRadioButton(2, "Forward using Options:", mForwardGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(195,25), JXWidget::ScaleLayoutSpan(15,160),JXWidget::ScaleLayoutSpan(220,20));
     assert( obj12 != NULL );
 
     mForwardQuoteOriginal =
         new JXTextCheckbox("Quote Original", obj10,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(230,10), JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(240,20));
     assert( mForwardQuoteOriginal != NULL );
 
     mForwardHeaders =
         new JXTextCheckbox("Include Headers in Quote", obj10,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,30, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,30),JXWidget::ScaleLayoutSpan(230,30), JXWidget::ScaleLayoutSpan(40,175),JXWidget::ScaleLayoutSpan(260,20));
     assert( mForwardHeaders != NULL );
 
     mForwardAttachment =
         new JXTextCheckbox("Always Forward as Attachment", obj10,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,55, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,10),JXWidget::ScaleLayoutSpan(230,55), JXWidget::ScaleLayoutSpan(20,205),JXWidget::ScaleLayoutSpan(285,20));
     assert( mForwardAttachment != NULL );
 
     mForwardRFC822 =
         new JXTextCheckbox("Use Embedded Message", obj10,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 30,75, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,30),JXWidget::ScaleLayoutSpan(230,75), JXWidget::ScaleLayoutSpan(40,175),JXWidget::ScaleLayoutSpan(305,20));
     assert( mForwardRFC822 != NULL );
 
 // end JXLayout1

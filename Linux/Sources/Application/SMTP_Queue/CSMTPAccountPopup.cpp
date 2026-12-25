@@ -58,17 +58,20 @@ void CSMTPAccountPopup::OnCreate()
 
     mAccountsPopup =
         new HPopupMenu("",this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 55,0, 140,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(55,140),JXWidget::ScaleLayoutSpan(0,20));
     assert( mAccountsPopup != NULL );
 
     mTitle =
         new JXStaticText("Accounts:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,3, 55,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(3), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(3,15));
     assert( mTitle != NULL );
 
     mSecure =
         new JXImageWidget(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 200,2, 16,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(200),JXWidget::ScaleLayout(2), JXWidget::ScaleLayoutSpan(200,16),JXWidget::ScaleLayoutSpan(2,16));
     assert( mSecure != NULL );
 
 // end JXLayout1

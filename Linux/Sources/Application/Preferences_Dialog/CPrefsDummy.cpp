@@ -43,7 +43,8 @@ void CPrefsDummy::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Not implemented yet", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 250,30);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(5,250),JXWidget::ScaleLayoutSpan(5,30));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);

@@ -721,10 +721,10 @@ LHierarchyTable::LClickHierarchyRow(UInt32 inAtRow, JPoint point, const JRect& i
 	JRect nested = inLocalRect;
 	
 	// Adjust for size of flag
-	nested.left += 3;
-	nested.top += 3 + mIconOrigin;
-	nested.right = nested.left + 9;
-	nested.bottom = nested.top + 9;
+	nested.left += ScaleLayout(3);
+	nested.top += ScaleLayout(3) + mIconOrigin;
+	nested.right = nested.left + ScaleLayout(9);
+	nested.bottom = nested.top + ScaleLayout(9);
 		
 	if (mCollapsableTree->IsCollapsable(woRow) &&
 		nested.Contains(point))
@@ -773,13 +773,13 @@ int LHierarchyTable::DrawHierarchyRow(JPainter* pDC, UInt32 inAtRow,
 
 	// Draw icon
 	JRect nested = inLocalRect;
-	nested.left = inLocalRect.left + (nestingLevel + 1)*cHorizIndent;
+	nested.left = inLocalRect.left + (nestingLevel + 1)*ScaleLayout(cHorizIndent);
 	if (icon)
 		pDC->Image(*icon, icon->GetBounds(), nested.left, nested.top + mIconOrigin);
 		
 	// Bump past icon (if it exists) or if hierarchic
 	if (icon != NULL)
-		nested.left += cHorizIndent;
+		nested.left += ScaleLayout(cHorizIndent);
 
 	bool selected = CellIsSelected(inCell) || (mHiliteCell == inCell);
 	bool active = (HasFocus() || mIsDropTarget);

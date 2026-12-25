@@ -51,7 +51,7 @@ C3PaneItemsTabs::C3PaneItemsTabs(JXContainer* enclosure,
 		: JXTabs(enclosure, hSizing, vSizing, x, y, w, h)
 {
 	mOwner = NULL;
-	mPopup = new CMultibitPopup("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+	mPopup = new CMultibitPopup("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 	mPopup->SetMenuItems("Move Left|Move Right|Move to Start|Move to End %l|Close|Close All|Close Others %l|Rename %l|Lock %b|Lock All|Dynamic %b %l|Save Current Set|Restore Last Set");
 	mPopup->InitBits();
 	mPopup->SetToHiddenPopupMenu(kTrue);

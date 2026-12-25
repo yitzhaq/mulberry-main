@@ -94,10 +94,10 @@ void CToDoItem::OnCreate()
 	JRect frame = GetAperture();
 
 	// Create the checkbox - top-left corner of control
-	frame.left += cCheckboxLeftOffset;
-	frame.top += cCheckboxTopOffset;
-	frame.right = frame.left + cCheckboxWidth;
-	frame.bottom = frame.top + cCheckboxHeight;
+	frame.left += ScaleLayout(cCheckboxLeftOffset);
+	frame.top += ScaleLayout(cCheckboxTopOffset);
+	frame.right = frame.left + ScaleLayoutSpan(cCheckboxLeftOffset, cCheckboxWidth);
+	frame.bottom = frame.top + ScaleLayoutSpan(cCheckboxTopOffset, cCheckboxHeight);
 
 	mCompleted = new JXTextCheckbox("", this, kFixedLeft, kFixedTop, frame.left, frame.top, frame.width(), frame.height());
 	ListenTo(mCompleted);
@@ -313,15 +313,15 @@ void CToDoItem::Draw(JXWindowPainter& p, const JRect& rect)
 	{
 		CDrawUtils::DrawSimpleBorder(p, actual_rect, false, true);
 		p.SetPenColor(GetColormap()->GetGray50Color());
-		actual_rect.Shrink(0, 3);
+		actual_rect.Shrink(0, ScaleLayout(3));
 	}
 	
 	// Draw summary text
-	actual_rect.Shrink(3, 0);
+	actual_rect.Shrink(ScaleLayout(3), 0);
 	JRect box(actual_rect);
 	if (mType == eToDo)
-		box.left += cCheckboxLeftOffset + cCheckboxSize;
-	box.bottom = box.top + cItemHeight / 2;
+		box.left += ScaleLayout(cCheckboxLeftOffset + cCheckboxSize);
+	box.bottom = box.top + ScaleLayout(cItemHeight) / 2;
 	float red = CCalendarUtils::GetRed(mColour);
 	float green = CCalendarUtils::GetGreen(mColour);
 	float blue = CCalendarUtils::GetBlue(mColour);
@@ -340,7 +340,7 @@ void CToDoItem::Draw(JXWindowPainter& p, const JRect& rect)
 
 	// Draw status text
 	box = actual_rect;
-	box.top += cItemHeight / 2;
+	box.top += ScaleLayout(cItemHeight) / 2;
 	::DrawClippedStringUTF8(&p, mStatus, JPoint(box.left, box.top), box, (mType == eToDo) ? eDrawString_Left : eDrawString_Center);
 }
 

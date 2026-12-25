@@ -38,32 +38,38 @@ void CPrefsAuthKerberos::OnCreate()
 
     mDefaultPrincipal =
         new JXTextCheckbox("Use Default Server Principal", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(0,20));
     assert( mDefaultPrincipal != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Server\nPrincipal:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,18, 60,35);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(18), JXWidget::ScaleLayoutSpan(10,60),JXWidget::ScaleLayoutSpan(18,35));
     assert( obj1 != NULL );
 
     mPrincipal =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,30, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(70,225),JXWidget::ScaleLayoutSpan(30,20));
     assert( mPrincipal != NULL );
 
     mDefaultUID =
         new JXTextCheckbox("Use Default User ID", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 190,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(60,20));
     assert( mDefaultUID != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("User ID:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,87, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(10,60),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj2 != NULL );
 
     mUID =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 70,85, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(70),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(70,225),JXWidget::ScaleLayoutSpan(85,20));
     assert( mUID != NULL );
 
 // end JXLayout1

@@ -25,6 +25,7 @@
 
 #if __framework == __jx
 #include "CMulberryApp.h"
+#include <JXContainer.h>
 #include <JXDisplay.h>
 #include <jXGlobals.h>
 #endif
@@ -62,8 +63,8 @@ template<class T> void CScreenDimensions<T>::GetCurrentScreen()
 	vert = desktop.Height();
 #elif __dest_os == __linux_os
 	JRect rect = JXGetApplication()->GetCurrentDisplay()->GetBounds();
-	long horiz = rect.width();
-	long vert = rect.height();
+	long horiz = JXContainer::UnscaleLayout(rect.width());
+	long vert = JXContainer::UnscaleLayout(rect.height());
 #else
 #error __dest_os
 #endif

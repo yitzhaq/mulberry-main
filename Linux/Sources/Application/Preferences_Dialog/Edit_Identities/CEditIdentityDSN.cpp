@@ -38,42 +38,50 @@ void CEditIdentityDSN::OnCreate()
 
     mFullGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 410,125);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,410),JXWidget::ScaleLayoutSpan(15,125));
     assert( mFullGroup != NULL );
 
     mActive =
         new JXTextCheckbox("Active", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(5,20));
     assert( mActive != NULL );
 
     mUseDSN =
         new JXTextCheckbox("Request DSN", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,15, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,15), JXWidget::ScaleLayoutSpan(30,105),JXWidget::ScaleLayoutSpan(30,20));
     assert( mUseDSN != NULL );
 
     mSuccess =
         new JXTextCheckbox("Success Notification", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,45, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,45), JXWidget::ScaleLayoutSpan(30,145),JXWidget::ScaleLayoutSpan(60,20));
     assert( mSuccess != NULL );
 
     mFailure =
         new JXTextCheckbox("Failure Notification", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,65, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,65), JXWidget::ScaleLayoutSpan(30,145),JXWidget::ScaleLayoutSpan(80,20));
     assert( mFailure != NULL );
 
     mDelay =
         new JXTextCheckbox("Delay Notification", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,85, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,20),JXWidget::ScaleLayoutSpan(15,85), JXWidget::ScaleLayoutSpan(30,145),JXWidget::ScaleLayoutSpan(100,20));
     assert( mDelay != NULL );
 
     JXTextRadioButton* obj1 =
         new JXTextRadioButton(1, "Return Whole Message", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 230,45, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,230),JXWidget::ScaleLayoutSpan(15,45), JXWidget::ScaleLayoutSpan(240,160),JXWidget::ScaleLayoutSpan(60,20));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(2, "Return Headers Only", mFullGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 230,65, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,230),JXWidget::ScaleLayoutSpan(15,65), JXWidget::ScaleLayoutSpan(240,150),JXWidget::ScaleLayoutSpan(80,20));
     assert( obj2 != NULL );
 
 // end JXLayout1

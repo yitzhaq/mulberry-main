@@ -91,10 +91,10 @@ void CSearchBase::MakeGroup()
 		return;
 
 	JRect gsize;
-	gsize.left = cCriteriaHOffset;
-	gsize.right = gsize.left + cCriteriaPanelWidth;
-	gsize.top = cCriteriaVInitOffset;
-	gsize.bottom = gsize.top + cCriteriaPanelHeight;
+	gsize.left = JXWidget::ScaleLayout(cCriteriaHOffset);
+	gsize.right = gsize.left + JXWidget::ScaleLayout(cCriteriaPanelWidth);
+	gsize.top = JXWidget::ScaleLayout(cCriteriaVInitOffset);
+	gsize.bottom = gsize.top + JXWidget::ScaleLayout(cCriteriaPanelHeight);
 	mGroupItems = new CSearchCriteriaContainer(GetContainerWnd(), JXWidget::kHElastic, JXWidget::kFixedTop, gsize.left, gsize.top, gsize.width(), gsize.height());
 	mGroupItems->SetTopLevel();
 	mGroupItems->SetRules(mRules);
@@ -106,7 +106,7 @@ void CSearchBase::MakeGroup()
 
 	// Set group width based on parent
 	JRect size = GetContainerWnd()->GetAperture();
-	mGroupItems->AdjustSize(size.width() - 2 * cCriteriaHOffset - gsize.width(), 0);
+	mGroupItems->AdjustSize(size.width() - 2 * JXWidget::ScaleLayout(cCriteriaHOffset) - gsize.width(), 0);
 
 	// Increase the size of this one
 	Resized(gsize.height());

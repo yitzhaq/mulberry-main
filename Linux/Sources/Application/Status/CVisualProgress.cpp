@@ -53,29 +53,33 @@ void CProgressDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 390,175, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(390),JXWindow::ScaleLayout(175), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 390,175);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,390),JXWidget::ScaleLayoutSpan(0,175));
     assert( obj1 != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,140, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(300,70),JXWidget::ScaleLayoutSpan(140,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mTitle =
         new CStaticText("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,20, 360,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(15,360),JXWidget::ScaleLayoutSpan(20,80));
     assert( mTitle != NULL );
 
     mBarPane =
         new CBarPane(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,105, 350,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(15,350),JXWidget::ScaleLayoutSpan(105,20));
     assert( mBarPane != NULL );
 
 // end JXLayout

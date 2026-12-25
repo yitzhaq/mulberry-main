@@ -39,43 +39,51 @@ void CNewEventTiming::OnCreate()
 
     mAllDay =
         new JXTextCheckbox("All Day Event", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,120),JXWidget::ScaleLayoutSpan(0,20));
     assert( mAllDay != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Starts on:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,32, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(32), JXWidget::ScaleLayoutSpan(15,70),JXWidget::ScaleLayoutSpan(32,20));
     assert( obj1 != NULL );
 
     mStartDateTimeZone =
         new CDateTimeZoneSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,25, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(25,30));
     assert( mStartDateTimeZone != NULL );
 
     mUseGroup =
         new JXRadioGroup(this,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 10,55, 80,60);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(55,60));
     assert( mUseGroup != NULL );
     mUseGroup->SetBorderWidth(0);
 
     mUseEnd =
         new JXTextRadioButton(1, "Ends on:", mUseGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,5, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(55,5), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(60,20));
     assert( mUseEnd != NULL );
 
     mEndDateTimeZone =
         new CDateTimeZoneSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,55, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(55), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(55,30));
     assert( mEndDateTimeZone != NULL );
 
     mUseDuration =
         new JXTextRadioButton(2, "Duration:", mUseGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,35, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(10,0),JXWidget::ScaleLayoutSpan(55,35), JXWidget::ScaleLayoutSpan(10,80),JXWidget::ScaleLayoutSpan(90,20));
     assert( mUseDuration != NULL );
 
     mDuration =
         new CDurationSelect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,85, 400,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(90,400),JXWidget::ScaleLayoutSpan(85,30));
     assert( mDuration != NULL );
 
 // end JXLayout1

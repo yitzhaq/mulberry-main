@@ -230,14 +230,14 @@ void CCalendarEventBase::Draw(JXWindowPainter& p, const JRect& rect)
 		DrawVertFrame(&p, actual_rect);
 	
 	// Draw title
-	actual_rect.left += 3;
-	actual_rect.right -= ((mHoriz && mAllDay) || IsFreeBusy()) ? 3 : 0;
+	actual_rect.left += ScaleLayout(3);
+	actual_rect.right -= ((mHoriz && mAllDay) || IsFreeBusy()) ? ScaleLayout(3) : 0;
 	JRect cliprect(actual_rect);
-	if (cliprect.height() < 16)
+	if (cliprect.height() < ScaleLayout(16))
 	{
-		JCoordinate height_adjust = (16 - cliprect.height()) / 2;
+		JCoordinate height_adjust = (ScaleLayout(16) - cliprect.height()) / 2;
 		cliprect.top -= height_adjust;
-		cliprect.bottom = cliprect.top + 16;
+		cliprect.bottom = cliprect.top + ScaleLayout(16);
 	}
 
 	JFontStyle style;
@@ -270,7 +270,7 @@ void CCalendarEventBase::Draw(JXWindowPainter& p, const JRect& rect)
 	if (mIsCancelled)
 	{
 		actual_rect = image_rect;
-		actual_rect.Shrink(4, 4);
+		actual_rect.Shrink(ScaleLayout(4), ScaleLayout(4));
 		if (mHoriz)
 		{
 			p.Line(actual_rect.left, (actual_rect.top + actual_rect.bottom) / 2, actual_rect.right, (actual_rect.top + actual_rect.bottom) / 2);
@@ -288,14 +288,15 @@ void CCalendarEventBase::DrawHorizFrame(JXWindowPainter* pDC, JRect& rect)
 	// Adjust for ends
 	if (mStartsInCol)
 	{
-		rect.left += 3;
+		rect.left += ScaleLayout(3);
 	}
 	else
 	{
-		rect.left += 1;
+		rect.left += ScaleLayout(1);
 	}
+	// Right and bottom lines are drawn on the rect's edge, so 1 pixel keeps them inside at any scale
 	if (mEndsInCol)
-		rect.right -= 2;
+		rect.right -= ScaleLayout(1) + 1;
 	else
 		rect.right -= 1;
 	rect.bottom -= 1;
@@ -333,20 +334,20 @@ void CCalendarEventBase::DrawHorizFrame(JXWindowPainter* pDC, JRect& rect)
 	DrawHorizFrameOutline(pDC, rect);
 
 	// Adjust for round edges clip
-	if (rect.height() < 20)
+	if (rect.height() < ScaleLayout(20))
 	{
-		rect.left += 3;
-		rect.right -= 3;
+		rect.left += ScaleLayout(3);
+		rect.right -= ScaleLayout(3);
 	}
 
 	// Display alarm indicator
 	if (mHasAlarm)
 	{
 		JXImage* icon = CIconLoader::GetIcon(IDI_HASALARM, this, 16, bkgnd);
-		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - 17, rect.top);
+		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - ScaleLayout(17), rect.top);
 		
 		// Offset right edge of text
-		rect.right -= 16;
+		rect.right -= ScaleLayout(16);
 	}
 
 	// Display attendee indicator
@@ -379,10 +380,10 @@ void CCalendarEventBase::DrawHorizFrame(JXWindowPainter* pDC, JRect& rect)
 		}
 
 		JXImage* icon = CIconLoader::GetIcon(theResID, this, 16, bkgnd);
-		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - 17, rect.top);
+		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - ScaleLayout(17), rect.top);
 		
 		// Offset right edge of text
-		rect.right -= 16;
+		rect.right -= ScaleLayout(16);
 	}
 }
 
@@ -522,11 +523,13 @@ const JCoordinate cJaggedEdgeHeight = 6;
 
 void CCalendarEventBase::DrawVertFrame(JXWindowPainter* pDC, JRect& rect)
 {
-	rect.Shrink(1, 0);
+	const JCoordinate jagged_height = ScaleLayout(cJaggedEdgeHeight);
+	rect.left += ScaleLayout(1);
+	rect.right -= 1;
 	rect.bottom -= 1;
 
 	if (IsFreeBusy())
-		rect.Shrink(3, 3);
+		rect.Shrink(ScaleLayout(3), ScaleLayout(3));
 
 	// Use unsaturated colour for selected item
 	float red = CCalendarUtils::GetRed(mColour);
@@ -564,43 +567,43 @@ void CCalendarEventBase::DrawVertFrame(JXWindowPainter* pDC, JRect& rect)
 	// Adjust rect for jaggies/round corners
 	if (mStartsInCol)
 	{
-		rect.top += 2;
+		rect.top += ScaleLayout(2);
 	}
 	else
 	{
-		rect.top += cJaggedEdgeHeight;
+		rect.top += jagged_height;
 	}
 	if (mEndsInCol)
 	{
-		rect.bottom -= 2;
+		rect.bottom -= ScaleLayout(2);
 	}
 	else
 	{
-		rect.bottom -= cJaggedEdgeHeight;
+		rect.bottom -= jagged_height;
 	}
 
 	// Display alarm indicator
 	if (mHasAlarm)
 	{
 		JCoordinate vOffset = rect.top;
-		if (rect.height() < 16)
-			vOffset = (rect.top + rect.bottom) / 2 - 8;
+		if (rect.height() < ScaleLayout(16))
+			vOffset = (rect.top + rect.bottom) / 2 - ScaleLayout(8);
 		JXImage* icon = CIconLoader::GetIcon(IDI_HASALARM, this, 16, bkgnd);
-		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - 17, vOffset);
+		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - ScaleLayout(17), vOffset);
 		
 		// Offset right edge of text
-		rect.right -= 16;
+		rect.right -= ScaleLayout(16);
 	}
 
 	// Display attendee indicator
 	if (mAttendeeState != iCal::CITIPProcessor::eNone)
 	{
 		// Determine whether to draw alongside or below any alarm
-		JCoordinate horiz_offset = (mHasAlarm && (rect.height() >= 32)) ? 16 : 0;
-		JCoordinate vert_offset = (mHasAlarm && (rect.height() >= 32)) ? 16 : 0;
+		JCoordinate horiz_offset = (mHasAlarm && (rect.height() >= ScaleLayout(32))) ? ScaleLayout(16) : 0;
+		JCoordinate vert_offset = (mHasAlarm && (rect.height() >= ScaleLayout(32))) ? ScaleLayout(16) : 0;
 		JCoordinate vOffset = rect.top;
-		if (rect.height() < 16)
-			vOffset = (rect.top + rect.bottom) / 2 - 8;
+		if (rect.height() < ScaleLayout(16))
+			vOffset = (rect.top + rect.bottom) / 2 - ScaleLayout(8);
 
 		resType theResID = IDI_ATTENDEE;
 		switch(mAttendeeState)
@@ -629,17 +632,18 @@ void CCalendarEventBase::DrawVertFrame(JXWindowPainter* pDC, JRect& rect)
 		}
 
 		JXImage* icon = CIconLoader::GetIcon(theResID, this, 16, bkgnd);
-		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - 17 + horiz_offset, vOffset + vert_offset);
+		pDC->JPainter::Image(*icon, icon->GetBounds(), rect.right - ScaleLayout(17) + horiz_offset, vOffset + vert_offset);
 		
 		// Offset right edge of text
-		rect.right -= 16;
+		rect.right -= ScaleLayout(16);
 	}
 }
 
 void CCalendarEventBase::DrawVertFrameOutline(JXWindowPainter* pDC, JRect& rect)
 {
-	JCoordinate h_radius = rect.height() >= 16 ? cRoundRadius : rect.height() / 2;
-	JCoordinate w_radius = rect.width() >= 16 ? cRoundRadius : rect.width() / 2;
+	const JCoordinate jagged_height = ScaleLayout(cJaggedEdgeHeight);
+	JCoordinate h_radius = rect.height() >= ScaleLayout(16) ? ScaleLayout(cRoundRadius) : rect.height() / 2;
+	JCoordinate w_radius = rect.width() >= ScaleLayout(16) ? ScaleLayout(cRoundRadius) : rect.width() / 2;
 	JCoordinate radius = std::min(h_radius, w_radius);
 	
 	if (mStartsInCol)
@@ -659,11 +663,11 @@ void CCalendarEventBase::DrawVertFrameOutline(JXWindowPainter* pDC, JRect& rect)
 		// Draw jagged top edge
 		pDC->SetPenLocation(rect.left, rect.top + radius);
 		uint32_t ctr = 0;
-		for(JCoordinate x_pos = rect.left; x_pos < rect.right; x_pos += cJaggedEdgeHeight, ctr++)
-			pDC->LineTo(x_pos, rect.top + ((ctr % 2 == 0) ? 0 : cJaggedEdgeHeight));
+		for(JCoordinate x_pos = rect.left; x_pos < rect.right; x_pos += jagged_height, ctr++)
+			pDC->LineTo(x_pos, rect.top + ((ctr % 2 == 0) ? 0 : jagged_height));
 		
 		// Draw last segment
-		pDC->LineTo(rect.right, rect.top + ((ctr % 2 == 1) ? 0 : cJaggedEdgeHeight));
+		pDC->LineTo(rect.right, rect.top + ((ctr % 2 == 1) ? 0 : jagged_height));
 	}
 
 	// Right line
@@ -685,11 +689,11 @@ void CCalendarEventBase::DrawVertFrameOutline(JXWindowPainter* pDC, JRect& rect)
 	{
 		// Draw jagged bottom edge
 		uint32_t ctr = 0;
-		for(JCoordinate x_pos = rect.right; x_pos > rect.left; x_pos -= cJaggedEdgeHeight, ctr++)
-			pDC->LineTo(x_pos, rect.bottom - ((ctr % 2 == 1) ? 0 : cJaggedEdgeHeight));
+		for(JCoordinate x_pos = rect.right; x_pos > rect.left; x_pos -= jagged_height, ctr++)
+			pDC->LineTo(x_pos, rect.bottom - ((ctr % 2 == 1) ? 0 : jagged_height));
 		
 		// Draw last segment
-		pDC->LineTo(rect.left, rect.bottom - ((ctr % 2 == 0) ? 0 : cJaggedEdgeHeight));
+		pDC->LineTo(rect.left, rect.bottom - ((ctr % 2 == 0) ? 0 : jagged_height));
 	}
 
 	// Left line
@@ -698,8 +702,9 @@ void CCalendarEventBase::DrawVertFrameOutline(JXWindowPainter* pDC, JRect& rect)
 
 void CCalendarEventBase::DrawVertFrameFill(JXWindowPainter* pDC, JRect& rect)
 {
-	JCoordinate h_radius = rect.height() >= 16 ? cRoundRadius : rect.height() / 2;
-	JCoordinate w_radius = rect.width() >= 16 ? cRoundRadius : rect.width() / 2;
+	const JCoordinate jagged_height = ScaleLayout(cJaggedEdgeHeight);
+	JCoordinate h_radius = rect.height() >= ScaleLayout(16) ? ScaleLayout(cRoundRadius) : rect.height() / 2;
+	JCoordinate w_radius = rect.width() >= ScaleLayout(16) ? ScaleLayout(cRoundRadius) : rect.width() / 2;
 	JCoordinate radius = std::min(h_radius, w_radius);
 	
 	if (mStartsInCol)
@@ -720,11 +725,11 @@ void CCalendarEventBase::DrawVertFrameFill(JXWindowPainter* pDC, JRect& rect)
 		// Draw jagged top edge
 		poly.AppendElement(JPoint(0, radius));
 		uint32_t ctr = 0;
-		for(JCoordinate x_pos = 0; x_pos < rect.width(); x_pos += cJaggedEdgeHeight, ctr++)
-			poly.AppendElement(JPoint(x_pos, (ctr % 2 == 0) ? 0 : cJaggedEdgeHeight));
+		for(JCoordinate x_pos = 0; x_pos < rect.width(); x_pos += jagged_height, ctr++)
+			poly.AppendElement(JPoint(x_pos, (ctr % 2 == 0) ? 0 : jagged_height));
 
 		// Draw last segments
-		poly.AppendElement(JPoint(rect.width(), (ctr % 2 == 1) ? 0 : cJaggedEdgeHeight));
+		poly.AppendElement(JPoint(rect.width(), (ctr % 2 == 1) ? 0 : jagged_height));
 		poly.AppendElement(JPoint(rect.width(), radius));
 		poly.AppendElement(JPoint(0, radius));
 		
@@ -752,11 +757,11 @@ void CCalendarEventBase::DrawVertFrameFill(JXWindowPainter* pDC, JRect& rect)
 		// Draw jagged top edge
 		poly.AppendElement(JPoint(0, -radius));
 		uint32_t ctr = 0;
-		for(JCoordinate x_pos = 0; x_pos > -rect.width(); x_pos -= cJaggedEdgeHeight, ctr++)
-			poly.AppendElement(JPoint(x_pos, (ctr % 2 == 1) ? 0 : -cJaggedEdgeHeight));
+		for(JCoordinate x_pos = 0; x_pos > -rect.width(); x_pos -= jagged_height, ctr++)
+			poly.AppendElement(JPoint(x_pos, (ctr % 2 == 1) ? 0 : -jagged_height));
 
 		// Draw last segment
-		poly.AppendElement(JPoint(-rect.width(), (ctr % 2 == 0) ? 0 : -cJaggedEdgeHeight));
+		poly.AppendElement(JPoint(-rect.width(), (ctr % 2 == 0) ? 0 : -jagged_height));
 		poly.AppendElement(JPoint(-rect.width(), -radius));
 		poly.AppendElement(JPoint(0, -radius));
 		

@@ -53,7 +53,7 @@ CMonthTable::CMonthTable(JXScrollbarSet* scrollbarSet,
 	mTodayCell.SetCell(0, 0);
 	
 	// Single geometry (all rows/columns are the same size)
-	mTableGeometry = new LTableMonoGeometry(this, 100, 70);
+	mTableGeometry = new LTableMonoGeometry(this, ScaleLayout(100), ScaleLayout(70));
 	
 	// Single selector
 	mTableSelector = new LTableSingleSelector(this);
@@ -156,13 +156,13 @@ void CMonthTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect&
 		if (month >= 1 && month <= 12)
 		{
 			title += " ";
-			title += iCal::CICalendarLocale::GetMonth(month, (inLocalRect.width() < 80) ? iCal::CICalendarLocale::eShort : iCal::CICalendarLocale::eLong);
+			title += iCal::CICalendarLocale::GetMonth(month, (inLocalRect.width() < ScaleLayout(80)) ? iCal::CICalendarLocale::eShort : iCal::CICalendarLocale::eLong);
 		}
 	}
 	
-	adjustedRect.Shrink(3, 2);
+	adjustedRect.Shrink(ScaleLayout(3), ScaleLayout(2));
 
-	adjustedRect.bottom = adjustedRect.top + 16;
+	adjustedRect.bottom = adjustedRect.top + ScaleLayout(16);
 
 	pDC->SetPenColor(GetColormap()->GetBlackColor());
 	::DrawClippedStringUTF8(pDC, title, JPoint(adjustedRect.left, adjustedRect.top + mTextOrigin), adjustedRect, eDrawString_Left);
@@ -210,8 +210,8 @@ void CMonthTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 		JRect my_frame = GetApertureGlobal();
 
 		// Determine new row and column sizes
-		SInt32 row_size = std::max((SInt32) (my_frame.height()/ mRows), 64L);
-		SInt32 col_size = std::max((SInt32) (my_frame.width() / mCols), 64L);
+		SInt32 row_size = std::max((SInt32) (my_frame.height()/ mRows), ScaleLayout(64));
+		SInt32 col_size = std::max((SInt32) (my_frame.width() / mCols), ScaleLayout(64));
 		
 		SetRowHeight(row_size, 1, 1);
 		SetColWidth(col_size, 1, 1);
@@ -337,8 +337,8 @@ void CMonthTable::AddEvent(iCal::CICalendarComponentExpandedShared& vevent)
 
 			start_cellFrame.right = end_cellFrame.right;
 
-			start_cellFrame.top += cEventOffset + cEventHeight * slot;
-			start_cellFrame.bottom = start_cellFrame.top + cEventHeight;
+			start_cellFrame.top += ScaleLayout(cEventOffset) + ScaleLayout(cEventHeight) * slot;
+			start_cellFrame.bottom = start_cellFrame.top + ScaleLayout(cEventHeight);
 
 			// Create new month event
 			CMonthEvent* event = CMonthEvent::Create(this, start_cellFrame);
@@ -394,8 +394,8 @@ void CMonthTable::PositionEvent(CMonthEvent* event, const STableCell& cell, size
 	GetLocalCellRectAlways(cell, cellFrame);
 	JRect eventFrame = cellFrame;
 
-	eventFrame.top += cEventOffset + cEventHeight * offset;
-	eventFrame.bottom = eventFrame.top + cEventHeight;
+	eventFrame.top += ScaleLayout(cEventOffset) + ScaleLayout(cEventHeight) * offset;
+	eventFrame.bottom = eventFrame.top + ScaleLayout(cEventHeight);
 	eventFrame.right = eventFrame.left + eventFrame.width() * event->GetColumnSpan();
 	
 	event->Place(eventFrame.left, eventFrame.top);

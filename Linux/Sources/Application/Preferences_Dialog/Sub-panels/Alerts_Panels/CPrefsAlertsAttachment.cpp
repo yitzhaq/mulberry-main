@@ -38,17 +38,20 @@ void CPrefsAlertsAttachment::OnCreate()
 
     mAttachmentAlert =
         new JXTextCheckbox("Use Alert", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,25, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(25), JXWidget::ScaleLayoutSpan(20,85),JXWidget::ScaleLayoutSpan(25,20));
     assert( mAttachmentAlert != NULL );
 
     mAttachmentPlaySound =
         new JXTextCheckbox("Play Sound:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 20,45, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(20,105),JXWidget::ScaleLayoutSpan(45,20));
     assert( mAttachmentPlaySound != NULL );
 
     mAttachmentSound =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,46, 175,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(46), JXWidget::ScaleLayoutSpan(125,175),JXWidget::ScaleLayoutSpan(46,20));
     assert( mAttachmentSound != NULL );
 
 // end JXLayout1

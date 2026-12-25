@@ -62,7 +62,7 @@ CFreeBusyTable::CFreeBusyTable(JXScrollbarSet* scrollbarSet,
 	mStartHour = 0;
 	mEndHour = 24;
 
-	mTableGeometry = new LTableMultiGeometry(this, 128, 24);
+	mTableGeometry = new LTableMultiGeometry(this, ScaleLayout(128), ScaleLayout(24));
 }
 
 
@@ -86,11 +86,11 @@ CFreeBusyTable::OnCreate()
 	InsertCols(1, 1, NULL);
 	InsertRows(1, 1, NULL);
 
-	SetRowHeight(cRowHeight, 1, 1);
-	SetColWidth(cNameColumnWidth, 1, 1);
+	SetRowHeight(ScaleLayout(cRowHeight), 1, 1);
+	SetColWidth(ScaleLayout(cNameColumnWidth), 1, 1);
 
-	itsScrollbarSet->GetHScrollbar()->SetStepSize(cHourColumnWidth);
-	itsScrollbarSet->GetVScrollbar()->SetStepSize(cRowHeight);
+	itsScrollbarSet->GetHScrollbar()->SetStepSize(ScaleLayout(cHourColumnWidth));
+	itsScrollbarSet->GetVScrollbar()->SetStepSize(ScaleLayout(cRowHeight));
 	
 	CreateContextMenu(CMainMenu::eContextCalendarEventTable);
 
@@ -265,7 +265,7 @@ void CFreeBusyTable::ApertureResized(const JCoordinate dw, const JCoordinate dh)
 	RescaleWidth();
 
 	itsScrollbarSet->GetHScrollbar()->SetStepSize(GetColWidth(cFirstTimedColumn));
-	itsScrollbarSet->GetVScrollbar()->SetStepSize(cRowHeight);
+	itsScrollbarSet->GetVScrollbar()->SetStepSize(ScaleLayout(cRowHeight));
 
 	UInt32 new_width, new_height;
 	mTableGeometry->GetTableDimensions(new_width, new_height);
@@ -283,7 +283,7 @@ void CFreeBusyTable::RescaleWidth()
 	
 		if (mCols > 1)
 		{
-			SInt32 col_size = std::max((SInt32) ((my_frame.width() - GetColWidth(cNameColumn)) / (mCols - 1)), 8L);
+			SInt32 col_size = std::max((SInt32) ((my_frame.width() - GetColWidth(cNameColumn)) / (mCols - 1)), ScaleLayout(8));
 			SetColWidth(col_size, cFirstTimedColumn, mCols);
 		}
 	}
@@ -305,7 +305,7 @@ void CFreeBusyTable::ScaleColumns(uint32_t scale)
 	{
 		mScaleColumns = scale;
 		if (mScaleColumns > 0)
-			SetColWidth(cHourColumnWidth / mScaleColumns, cFirstTimedColumn, mCols);
+			SetColWidth(ScaleLayout(cHourColumnWidth) / mScaleColumns, cFirstTimedColumn, mCols);
 		else
 		{
 			RescaleWidth();

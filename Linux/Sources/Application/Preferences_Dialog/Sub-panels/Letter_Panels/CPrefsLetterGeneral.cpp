@@ -49,157 +49,188 @@ void CPrefsLetterGeneral::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Default Domain for\nOutgoing Email:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,0, 115,35);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(0,35));
     assert( obj1 != NULL );
 
     mMailDomain =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,5, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(125,210),JXWidget::ScaleLayoutSpan(5,20));
     assert( mMailDomain != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Tab Width:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(35,20));
     assert( obj2 != NULL );
 
     mSpacesPerTab =
         new CInputField<JXIntegerInput>(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,33, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(33), JXWidget::ScaleLayoutSpan(125,40),JXWidget::ScaleLayoutSpan(33,20));
     assert( mSpacesPerTab != NULL );
 
     mTabSpace =
         new JXTextCheckbox("Use Spaces for Tabs", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 175,35, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(175),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(175,155),JXWidget::ScaleLayoutSpan(35,20));
     assert( mTabSpace != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Wrap Length:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,58, 85,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(58), JXWidget::ScaleLayoutSpan(10,85),JXWidget::ScaleLayoutSpan(58,20));
     assert( obj3 != NULL );
 
     mWrapLength =
         new CInputField<JXIntegerInput>(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,56, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(56), JXWidget::ScaleLayoutSpan(125,40),JXWidget::ScaleLayoutSpan(56,20));
     assert( mWrapLength != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Reply Prefix:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,81, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(81), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(81,20));
     assert( obj4 != NULL );
 
     mReplyQuote =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,79, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(79), JXWidget::ScaleLayoutSpan(125,60),JXWidget::ScaleLayoutSpan(79,20));
     assert( mReplyQuote != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Caption:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,81, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(81), JXWidget::ScaleLayoutSpan(195,55),JXWidget::ScaleLayoutSpan(81,20));
     assert( obj5 != NULL );
 
     mReplySetBtn =
         new JXTextButton("Set...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,78, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(78), JXWidget::ScaleLayoutSpan(250,50),JXWidget::ScaleLayoutSpan(78,20));
     assert( mReplySetBtn != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Forward Prefix:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,106, 95,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(106), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(106,20));
     assert( obj6 != NULL );
 
     mForwardQuote =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,104, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(104), JXWidget::ScaleLayoutSpan(125,60),JXWidget::ScaleLayoutSpan(104,20));
     assert( mForwardQuote != NULL );
 
     JXStaticText* obj7 =
         new JXStaticText("Caption:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 195,106, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(195),JXWidget::ScaleLayout(106), JXWidget::ScaleLayoutSpan(195,55),JXWidget::ScaleLayoutSpan(106,20));
     assert( obj7 != NULL );
 
     mForwardSetBtn =
         new JXTextButton("Set...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,103, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(103), JXWidget::ScaleLayoutSpan(250,50),JXWidget::ScaleLayoutSpan(103,20));
     assert( mForwardSetBtn != NULL );
 
     JXStaticText* obj8 =
         new JXStaticText("Forward Subject:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,129, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(129), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(129,20));
     assert( obj8 != NULL );
 
     mForwardSubject =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 125,127, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(125),JXWidget::ScaleLayout(127), JXWidget::ScaleLayoutSpan(125,210),JXWidget::ScaleLayoutSpan(127,20));
     assert( mForwardSubject != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Print Captions:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 160,152, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(160),JXWidget::ScaleLayout(152), JXWidget::ScaleLayoutSpan(160,90),JXWidget::ScaleLayoutSpan(152,20));
     assert( obj9 != NULL );
 
     mPrintSetBtn =
         new JXTextButton("Set...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,149, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(149), JXWidget::ScaleLayoutSpan(250,50),JXWidget::ScaleLayoutSpan(149,20));
     assert( mPrintSetBtn != NULL );
 
     mSeparateBCC =
         new JXTextCheckbox("Separate Bcc Message with Caption:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,175, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(15,235),JXWidget::ScaleLayoutSpan(175,20));
     assert( mSeparateBCC != NULL );
 
     mBCCCaption =
         new JXTextButton("Set...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 250,172, 50,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(172), JXWidget::ScaleLayoutSpan(250,50),JXWidget::ScaleLayoutSpan(172,20));
     assert( mBCCCaption != NULL );
 
     mSaveGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,215, 360,95);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(215), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(215,95));
     assert( mSaveGroup != NULL );
 
     mSaveToFile =
         new JXTextRadioButton(0, "Always Save to Disk", mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,7, 150,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(215,7), JXWidget::ScaleLayoutSpan(15,150),JXWidget::ScaleLayoutSpan(222,20));
     assert( mSaveToFile != NULL );
 
     mSaveToMailbox =
         new JXTextRadioButton(1, "Always Save to Mailbox", mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,27, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(215,27), JXWidget::ScaleLayoutSpan(15,170),JXWidget::ScaleLayoutSpan(242,20));
     assert( mSaveToMailbox != NULL );
 
     mSaveToMailboxName =
         new CTextInputField(mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 32,52, 260,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,32),JXWidget::ScaleLayoutSpan(215,52), JXWidget::ScaleLayoutSpan(42,260),JXWidget::ScaleLayoutSpan(267,20));
     assert( mSaveToMailboxName != NULL );
 
     mSaveToMailboxPopup =
         new CMailboxPopupButton(false,mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 302,54, 30,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,302),JXWidget::ScaleLayoutSpan(215,54), JXWidget::ScaleLayoutSpan(312,30),JXWidget::ScaleLayoutSpan(269,16));
     assert( mSaveToMailboxPopup != NULL );
 
     mSaveChoose =
         new JXTextRadioButton(2, "Allow Choice of where to Save", mSaveGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,72, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(215,72), JXWidget::ScaleLayoutSpan(15,210),JXWidget::ScaleLayoutSpan(287,20));
     assert( mSaveChoose != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Save Draft", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,205, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(15,70),JXWidget::ScaleLayoutSpan(205,20));
     assert( obj10 != NULL );
 
     mAutoSaveDrafts =
         new JXTextCheckbox("Save Draft for Recovery Every:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,320, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(320), JXWidget::ScaleLayoutSpan(15,205),JXWidget::ScaleLayoutSpan(320,20));
     assert( mAutoSaveDrafts != NULL );
 
     mAutoSaveDraftsInterval =
         new CInputField<JXIntegerInput>(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 220,318, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(220),JXWidget::ScaleLayout(318), JXWidget::ScaleLayoutSpan(220,40),JXWidget::ScaleLayoutSpan(318,20));
     assert( mAutoSaveDraftsInterval != NULL );
 
     JXStaticText* obj11 =
         new JXStaticText("seconds", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 265,320, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(265),JXWidget::ScaleLayout(320), JXWidget::ScaleLayoutSpan(265,60),JXWidget::ScaleLayoutSpan(320,20));
     assert( obj11 != NULL );
 
 // end JXLayout1

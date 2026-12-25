@@ -53,8 +53,8 @@ CSplitter::CSplitter
 	mSub2 = NULL;
 	
 	mDividerPos = 0;
-	mMin1 = 32;
-	mMin2 = 32;
+	mMin1 = ScaleLayout(32);
+	mMin2 = ScaleLayout(32);
 	mHorizontal = true;
 	mVisible1 = true;
 	mVisible2 = true;

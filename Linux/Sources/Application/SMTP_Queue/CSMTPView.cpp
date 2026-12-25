@@ -73,28 +73,33 @@ void CSMTPView::OnCreate()
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,180);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,180));
     assert( sbs != NULL );
 
     mSortDirectionBtn =
         new JXMultiImageCheckbox(sbs,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 484,0, 16,16);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(484),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(484,16),JXWidget::ScaleLayoutSpan(0,16));
     assert( mSortDirectionBtn != NULL );
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 0,180, 500,20);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(180,20));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Total:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 5,2, 40,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayoutSpan(180,2), JXWidget::ScaleLayoutSpan(5,40),JXWidget::ScaleLayoutSpan(182,16));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
 
     mTotal =
         new JXStaticText("000000", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 45,2, 50,16);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(45),JXWidget::ScaleLayoutSpan(180,2), JXWidget::ScaleLayoutSpan(45,50),JXWidget::ScaleLayoutSpan(182,16));
     assert( mTotal != NULL );
     mTotal->SetFontSize(10);
 
@@ -111,11 +116,11 @@ void CSMTPView::OnCreate()
 
 	mTitles = new CMailboxTitleTable(sbs, sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic, JXWidget::kFixedTop,
-											 0, 0, 500, cTitleHeight);
+											 0, 0, ScaleLayout(500), ScaleLayout(cTitleHeight));
 
 	mTable = new CSMTPTable(sbs, sbs->GetScrollEnclosure(),
 								 JXWidget::kHElastic, JXWidget::kVElastic,
-								 0, cTitleHeight, 500, sbs->GetApertureHeight());
+								 0, ScaleLayout(cTitleHeight), ScaleLayout(500), sbs->GetApertureHeight());
 	
 	mTable->OnCreate();
 	mTitles->OnCreate();
@@ -133,7 +138,7 @@ void CSMTPView::OnCreate()
 void CSMTPView::MakeToolbars(CToolbarView* parent)
 {
 	// Create a suitable toolbar
-	CSMTPToolbar* tb = new CSMTPToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+	CSMTPToolbar* tb = new CSMTPToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 	tb->OnCreate();
 	mToolbar = tb;
 
@@ -158,7 +163,7 @@ void CSMTPView::ResetState(bool force)
 	CMailboxWindowState* state = &CPreferences::sPrefs->mSMTPWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mSMTPWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mSMTPWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Clip to screen
@@ -214,7 +219,7 @@ void CSMTPView::SaveDefaultState(void)
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

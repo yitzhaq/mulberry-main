@@ -70,7 +70,7 @@ CAdbkSearchTable::CAdbkSearchTable(JXScrollbarSet* scrollbarSet,
 {
 	SetBorderWidth(0);
 
-	mTableGeometry = new CTableRowGeometry(this, 128, 18);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);
 
 	SetRowSelect(true);

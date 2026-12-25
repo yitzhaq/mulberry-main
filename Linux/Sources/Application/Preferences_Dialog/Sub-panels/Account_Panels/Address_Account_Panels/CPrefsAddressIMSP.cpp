@@ -39,22 +39,26 @@ void CPrefsAddressIMSP::OnCreate()
 
     mLogonAtStartup =
         new JXTextCheckbox("Login at Startup", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 125,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,125),JXWidget::ScaleLayoutSpan(10,20));
     assert( mLogonAtStartup != NULL );
 
     mDisconnected =
         new JXTextCheckbox("Allow Allow Disconnected Operations", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 245,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,245),JXWidget::ScaleLayoutSpan(40,20));
     assert( mDisconnected != NULL );
 
     mBaseRURLText =
         new JXStaticText("Path:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,92, 35,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(92), JXWidget::ScaleLayoutSpan(15,35),JXWidget::ScaleLayoutSpan(92,20));
     assert( mBaseRURLText != NULL );
 
     mBaseRURL =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 60,90, 280,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(60),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(60,280),JXWidget::ScaleLayoutSpan(90,20));
     assert( mBaseRURL != NULL );
 
 // end JXLayout1

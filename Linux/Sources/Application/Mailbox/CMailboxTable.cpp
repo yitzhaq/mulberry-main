@@ -120,7 +120,7 @@ void CMailboxTable::InitMailboxTable(void)
 	mTestSelectionAndDeleted = false;
 	mUpdating = false;
 
-	mTableGeometry = new CTableRowGeometry(this, 72, 16);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(72), ScaleLayout(16));
 	mTableSelector = new CTableRowSelector(this);
 
 	SetRowSelect(true);
@@ -409,7 +409,7 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 	if (!theEnv)
 		return;
 
-	int x = inLocalRect.left + 4;
+	int x = inLocalRect.left + ScaleLayout(4);
 	int y = inLocalRect.top + mTextOrigin;
 
 	ResIDT plot_flag = 0;
@@ -623,11 +623,11 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 			{
 				// Check for smart address
 				JXImage* icon = CIconLoader::GetIcon(smart_flag, this, 16, bkgnd);
-				pDC->Image(*icon, icon->GetBounds(), inLocalRect.left + 2, inLocalRect.top + mIconOrigin);
+				pDC->Image(*icon, icon->GetBounds(), inLocalRect.left + ScaleLayout(2), inLocalRect.top + mIconOrigin);
 			}
 
 			// Advance over icon (even if not present)
-			x += 12;
+			x += ScaleLayout(12);
 			break;
 		case eMboxColumnSubject:
 		case eMboxColumnThread:
@@ -646,17 +646,17 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 					pDC->SetDashList(dashList, 0);
 
 					// Prevent drawing outside of cell area
-					unsigned long max_depth_offset = inLocalRect.width() - 48;
+					unsigned long max_depth_offset = inLocalRect.width() - ScaleLayout(48);
 
 					// Draw right-angle line
-					unsigned long depth_offset = (depth - 1) * 16;
+					unsigned long depth_offset = (depth - 1) * ScaleLayout(16);
 					
 					// Clip to cell width
 					if (depth_offset < max_depth_offset)
 					{
-						pDC->Line(inLocalRect.left + depth_offset + 8, inLocalRect.top,
-									inLocalRect.left + depth_offset + 8, (inLocalRect.top + inLocalRect.bottom)/2);
-						pDC->LineTo(inLocalRect.left + depth_offset + 16, (inLocalRect.top + inLocalRect.bottom)/2);
+						pDC->Line(inLocalRect.left + depth_offset + ScaleLayout(8), inLocalRect.top,
+									inLocalRect.left + depth_offset + ScaleLayout(8), (inLocalRect.top + inLocalRect.bottom)/2);
+						pDC->LineTo(inLocalRect.left + depth_offset + ScaleLayout(16), (inLocalRect.top + inLocalRect.bottom)/2);
 					}
 
 					// Check for parent/sibling lines
@@ -666,8 +666,8 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 						// Draw vert line if the parent has a sibling after it (clip to cell width)
 						if (parent->GetThreadNext() && (depth_offset < max_depth_offset))
 						{
-							pDC->Line(inLocalRect.left + depth_offset + 8, inLocalRect.top,
-										inLocalRect.left + depth_offset + 8, inLocalRect.bottom);
+							pDC->Line(inLocalRect.left + depth_offset + ScaleLayout(8), inLocalRect.top,
+										inLocalRect.left + depth_offset + ScaleLayout(8), inLocalRect.bottom);
 						}
 						
 						// No more vert lines if depth offset at first 'column'
@@ -675,13 +675,13 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 							break;
 							
 						// Bump back to the next parent 'column'
-						depth_offset -= 16;
+						depth_offset -= ScaleLayout(16);
 						parent = parent->GetThreadParent();
 					}						
 				}
 
 				// Indent
-				unsigned long text_offset = std::min(inLocalRect.width() - 32UL, 16 * depth);
+				unsigned long text_offset = std::min((unsigned long) (inLocalRect.width() - ScaleLayout(32)), ScaleLayout(16) * depth);
 				x += text_offset;
 			}
 			break;

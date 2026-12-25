@@ -121,32 +121,32 @@ void CAddressBookWindow::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,200, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(200), "");
     assert( window != NULL );
     SetWindow(window);
 
 // end JXLayout
 
 	// Create toolbar pane
-	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, cToolbarTop, cWindowWidth, cToolbarHeight);
+	mToolbarView = new CToolbarView(window, JXWidget::kHElastic, JXWidget::kFixedTop, 0, JXWidget::ScaleLayout(cToolbarTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cToolbarTop, cToolbarHeight));
 	mToolbarView->OnCreate();
 
 	JArray<JCoordinate> heights;
 	JArray<JCoordinate> minHeights;
-	heights.InsertElementAtIndex(1, cSplitterHeight/2);
-	heights.InsertElementAtIndex(2, cSplitterHeight/2);
-	minHeights.InsertElementAtIndex(1, 16);
-	minHeights.InsertElementAtIndex(2, 16);
+	heights.InsertElementAtIndex(1, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	heights.InsertElementAtIndex(2, JXWidget::ScaleLayout(cSplitterHeight)/2);
+	minHeights.InsertElementAtIndex(1, JXWidget::ScaleLayout(16));
+	minHeights.InsertElementAtIndex(2, JXWidget::ScaleLayout(16));
 
 	mSplitterView = new CSplitterView(heights, 1, minHeights, window,
-										JXWidget::kHElastic, JXWidget::kVElastic, 0, cSplitterTop, cWindowWidth, cSplitterHeight);
+										JXWidget::kHElastic, JXWidget::kVElastic, 0, JXWidget::ScaleLayout(cSplitterTop), JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayoutSpan(cSplitterTop, cSplitterHeight));
 
 	// Create server view
-	mAddressBookView = new CAddressBookView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+	mAddressBookView = new CAddressBookView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(500), JXWidget::ScaleLayout(200));
 	mAddressBookView->OnCreate();
 	//SetTableView(mAddressBookView);
 
-	mAddressView = new CAddressView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 300);
+	mAddressView = new CAddressView(window, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, JXWidget::ScaleLayout(500), JXWidget::ScaleLayout(300));
 	mAddressView->OnCreate();
 	GetAddressBookView()->SetPreview(mAddressView);
 
@@ -172,7 +172,7 @@ void CAddressBookWindow::OnCreate()
 								 CMainMenu::fHelp);
 
 	// Set current width and height as minimum
-	GetWindow()->SetMinSize(cWindowWidth, cWindowHeight - 45 - 45);
+	GetWindow()->SetMinSize(JXWidget::ScaleLayout(cWindowWidth), JXWidget::ScaleLayout(cWindowHeight - 45 - 45));
 	GetWindow()->SetWMClass(cAdbkWMClass, cMulberryWMClass);
 	GetWindow()->SetIcon(iconFromResource(IDR_ADDRESSBOOKDOCSDI, GetWindow(), 32, 0x00CCCCCC));
 

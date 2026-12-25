@@ -108,165 +108,196 @@ void CPreferencesDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 650,430, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(650),JXWindow::ScaleLayout(430), "");
     assert( window != NULL );
     SetWindow(window);
 
     CResizeNotifier* container =
         new CResizeNotifier(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 650,430);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,650),JXWidget::ScaleLayoutSpan(0,430));
     assert( container != NULL );
 
     mPrefsButtonsGroup =
         new JXRadioGroup(container,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,10, 105,335);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(5,105),JXWidget::ScaleLayoutSpan(10,335));
     assert( mPrefsButtonsGroup != NULL );
     mPrefsButtonsGroup->SetBorderWidth(0);
 
     mAccountsBtn =
         new JXIconTextButton(1, "Accounts", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(15,25));
     assert( mAccountsBtn != NULL );
 
     mAlertsBtn =
         new JXIconTextButton(2, "Alerts", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,30, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,30), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(40,25));
     assert( mAlertsBtn != NULL );
 
     mDisplayBtn =
         new JXIconTextButton(3, "Display", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,55, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,55), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(65,25));
     assert( mDisplayBtn != NULL );
 
     mFontsBtn =
         new JXIconTextButton(4, "Fonts", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,80, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,80), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(90,25));
     assert( mFontsBtn != NULL );
 
     mMailboxBtn =
         new JXIconTextButton(5, "Mailbox", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,105, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,105), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(115,25));
     assert( mMailboxBtn != NULL );
 
     mMessageBtn =
         new JXIconTextButton(6, "Message", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,130, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,130), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(140,25));
     assert( mMessageBtn != NULL );
 
     mOutgoingBtn =
         new JXIconTextButton(7, "Outgoing", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,155, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,155), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(165,25));
     assert( mOutgoingBtn != NULL );
 
     mSecurityBtn =
         new JXIconTextButton(8, "Security", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,180, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,180), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(190,25));
     assert( mSecurityBtn != NULL );
 
     mIdentitiesBtn =
         new JXIconTextButton(9, "Identities", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,205, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,205), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(215,25));
     assert( mIdentitiesBtn != NULL );
 
     mAddressesBtn =
         new JXIconTextButton(10, "Addresses", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,230, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,230), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(240,25));
     assert( mAddressesBtn != NULL );
 
     mCalendarBtn =
         new JXIconTextButton(11, "Calendar", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,255, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,255), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(265,25));
     assert( mCalendarBtn != NULL );
 
     mAttachmentBtn =
         new JXIconTextButton(12, "Attachment", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,280, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,280), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(290,25));
     assert( mAttachmentBtn != NULL );
 
     mSpellingBtn =
         new JXIconTextButton(13, "Spelling", mPrefsButtonsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,305, 95,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(5,5),JXWidget::ScaleLayoutSpan(10,305), JXWidget::ScaleLayoutSpan(10,95),JXWidget::ScaleLayoutSpan(315,25));
     assert( mSpellingBtn != NULL );
 
     JXRadioGroup* obj1 =
         new JXRadioGroup(container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 115,10, 410,410);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(115),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(115,410),JXWidget::ScaleLayoutSpan(10,410));
     assert( obj1 != NULL );
 
     mCards =
         new JXCardFile(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 400,400);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(115,5),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(120,400),JXWidget::ScaleLayoutSpan(15,400));
     assert( mCards != NULL );
 
     mPrefsGroup =
         new JXSecondaryRadioGroup(container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 530,60, 110,50);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(530),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(530,110),JXWidget::ScaleLayoutSpan(60,50));
     assert( mPrefsGroup != NULL );
 
     mPrefsSimpleBtn =
         new JXTextRadioButton(1, "Simple", mPrefsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,5, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,5),JXWidget::ScaleLayoutSpan(60,5), JXWidget::ScaleLayoutSpan(535,90),JXWidget::ScaleLayoutSpan(65,20));
     assert( mPrefsSimpleBtn != NULL );
 
     mPrefsAdvancedBtn =
         new JXTextRadioButton(2, "Advanced", mPrefsGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,25, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,5),JXWidget::ScaleLayoutSpan(60,25), JXWidget::ScaleLayoutSpan(535,90),JXWidget::ScaleLayoutSpan(85,20));
     assert( mPrefsAdvancedBtn != NULL );
 
     mStorageGroup =
         new JXSecondaryRadioGroup(container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 530,150, 110,150);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(530),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(530,110),JXWidget::ScaleLayoutSpan(150,150));
     assert( mStorageGroup != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Storage", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 535,140, 55,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(535),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(535,55),JXWidget::ScaleLayoutSpan(140,20));
     assert( obj2 != NULL );
 
     mPrefsLocalCaption =
         new JXStaticText("Local", mStorageGroup,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 23,20, 70,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,23),JXWidget::ScaleLayoutSpan(150,20), JXWidget::ScaleLayoutSpan(553,70),JXWidget::ScaleLayoutSpan(170,20));
     assert( mPrefsLocalCaption != NULL );
 
     mPrefsRemoteCaption =
         new JXStaticText("Remote", mStorageGroup,
-                    JXWidget::kFixedRight, JXWidget::kFixedTop, 23,20, 70,20);
+                    JXWidget::kFixedRight, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,23),JXWidget::ScaleLayoutSpan(150,20), JXWidget::ScaleLayoutSpan(553,70),JXWidget::ScaleLayoutSpan(170,20));
     assert( mPrefsRemoteCaption != NULL );
 
     mPrefsLocalBtn =
         new JXTextRadioButton(1, "Local", mStorageGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,10, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,5),JXWidget::ScaleLayoutSpan(150,10), JXWidget::ScaleLayoutSpan(535,90),JXWidget::ScaleLayoutSpan(160,20));
     assert( mPrefsLocalBtn != NULL );
 
     mPrefsRemoteBtn =
         new JXTextRadioButton(2, "Remote", mStorageGroup,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,30, 90,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayoutSpan(530,5),JXWidget::ScaleLayoutSpan(150,30), JXWidget::ScaleLayoutSpan(535,90),JXWidget::ScaleLayoutSpan(180,20));
     assert( mPrefsRemoteBtn != NULL );
 
     mPrefsOpenBtn =
         new JXTextButton("Open", mStorageGroup,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 10,55, 90,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(530,10),JXWidget::ScaleLayoutSpan(150,55), JXWidget::ScaleLayoutSpan(540,90),JXWidget::ScaleLayoutSpan(205,25));
     assert( mPrefsOpenBtn != NULL );
 
     mPrefsSaveAsBtn =
         new JXTextButton("Save As...", mStorageGroup,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 10,85, 90,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(530,10),JXWidget::ScaleLayoutSpan(150,85), JXWidget::ScaleLayoutSpan(540,90),JXWidget::ScaleLayoutSpan(235,25));
     assert( mPrefsSaveAsBtn != NULL );
 
     mPrefsSaveDefaultBtn =
         new JXTextButton("Save Default", mStorageGroup,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 10,115, 90,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(530,10),JXWidget::ScaleLayoutSpan(150,115), JXWidget::ScaleLayoutSpan(540,90),JXWidget::ScaleLayoutSpan(265,25));
     assert( mPrefsSaveDefaultBtn != NULL );
 
     mOkBtn =
         new JXTextButton("OK", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 545,380, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(545),JXWidget::ScaleLayout(380), JXWidget::ScaleLayoutSpan(545,80),JXWidget::ScaleLayoutSpan(380,25));
     assert( mOkBtn != NULL );
     mOkBtn->SetShortcuts("^M");
 
     mCancelBtn =
         new JXTextButton("Cancel", container,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 545,340, 80,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(545),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(545,80),JXWidget::ScaleLayoutSpan(340,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
@@ -289,67 +320,67 @@ void CPreferencesDialog::OnCreate()
 	mSpellingBtn->SetImage(IDI_PREFS_SPELLING);
 	
 	// Simple
-	AddPanel(new CPrefsSimple(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsSimple(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[0]);
 
 	// Accounts
-	AddPanel(new CPrefsAccount(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsAccount(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[1]);
 
 	// Alerts
-	AddPanel(new CPrefsAlerts(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsAlerts(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[2]);
 
 	// Display
-	AddPanel(new CPrefsDisplay(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsDisplay(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[3]);
 
 	// Fonts
-	AddPanel(new CPrefsFormatting(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsFormatting(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[4]);
 
 	// Mailboxes
-	AddPanel(new CPrefsMailbox(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsMailbox(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[5]);
 
 	// Messages
-	AddPanel(new CPrefsMessage(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsMessage(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[6]);
 
 	// Outgoing
-	AddPanel(new CPrefsLetter(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsLetter(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[7]);
 
 	// Security
 	if (CPluginManager::sPluginManager.HasSecurity())
 	{
-		AddPanel(new CPrefsSecurity(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+		AddPanel(new CPrefsSecurity(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 		mPanelNames.push_back(cPanelNames[8]);
 	}
 
 	// Identity
-	AddPanel(new CPrefsIdentities(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsIdentities(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[9]);
 
 	// Addresses
-	AddPanel(new CPrefsAddress(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsAddress(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[10]);
 
 	// Calendar
 	if (!CAdminLock::sAdminLock.mPreventCalendars)
 	{
-		AddPanel(new CPrefsCalendar(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+		AddPanel(new CPrefsCalendar(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 		mPanelNames.push_back(cPanelNames[11]);
 	}
 
 	// Attachment
-	AddPanel(new CPrefsAttachments(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+	AddPanel(new CPrefsAttachments(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 	mPanelNames.push_back(cPanelNames[12]);
 
 	// Spelling
 	if (CPluginManager::sPluginManager.HasSpelling())
 	{
-		AddPanel(new CPrefsSpelling(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 400, 400));
+		AddPanel(new CPrefsSpelling(mCards, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, JXWidget::ScaleLayout(400), JXWidget::ScaleLayout(400)));
 		mPanelNames.push_back(cPanelNames[13]);
 	}
 
@@ -414,7 +445,7 @@ void CPreferencesDialog::OnCreate()
 	if (CAdminLock::sAdminLock.mPreventCalendars)
 	{
 		mCalendarBtn->Hide();
-		JCoordinate moveby = mSecurityBtn->GetFrameHeight();
+		JCoordinate moveby = mCalendarBtn->GetFrameHeight();
 
 		mAttachmentBtn->Move(0, -moveby);
 		mAttachmentBtn->SetID(mAttachmentBtn->GetID() - 1);

@@ -83,254 +83,303 @@ void CMatchOptionsDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 500,460, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(500),JXWindow::ScaleLayout(460), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,460);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,460));
     assert( obj1 != NULL );
 
     mViewGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,20, 270,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(20,80));
     assert( mViewGroup != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("View:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,10, 40,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,40),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(eViewAllNoHilight, "All Messages without Match Hilights", mViewGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,10), JXWidget::ScaleLayoutSpan(15,235),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(eViewAllHilight, "All Messages with Match Hilights", mViewGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,30), JXWidget::ScaleLayoutSpan(15,235),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj4 != NULL );
 
     JXTextRadioButton* obj5 =
         new JXTextRadioButton(eViewMatch, "Matched Messages Only", mViewGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 235,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(20,50), JXWidget::ScaleLayoutSpan(15,235),JXWidget::ScaleLayoutSpan(70,20));
     assert( obj5 != NULL );
 
     mMatchUsingGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 290,20, 200,80);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(290,200),JXWidget::ScaleLayoutSpan(20,80));
     assert( mMatchUsingGroup != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Match using:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 295,10, 80,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(295,80),JXWidget::ScaleLayoutSpan(10,15));
     assert( obj6 != NULL );
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(eMatchUsingMatch, "Selected Criteria", mMatchUsingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(20,10), JXWidget::ScaleLayoutSpan(295,185),JXWidget::ScaleLayoutSpan(30,20));
     assert( obj7 != NULL );
 
     JXTextRadioButton* obj8 =
         new JXTextRadioButton(eMatchUsingSearch, "Last Search Results", mMatchUsingGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 185,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(20,30), JXWidget::ScaleLayoutSpan(295,185),JXWidget::ScaleLayoutSpan(50,20));
     assert( obj8 != NULL );
 
     CDivider* obj9 =
         new CDivider(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 480,2);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(110,2));
     assert( obj9 != NULL );
 
     mMatchIfGroup =
         new JXRadioGroup(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 160,140);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(130,140));
     assert( mMatchIfGroup != NULL );
 
     JXStaticText* obj10 =
         new JXStaticText("Match if:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,120, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(120,15));
     assert( obj10 != NULL );
 
     JXTextRadioButton* obj11 =
         new JXTextRadioButton(eMatchOr, "any Criteria met", mMatchIfGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(130,10), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(140,20));
     assert( obj11 != NULL );
 
     JXTextRadioButton* obj12 =
         new JXTextRadioButton(eMatchAnd, "all Criteria met", mMatchIfGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(130,30), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(160,20));
     assert( obj12 != NULL );
 
     JXTextRadioButton* obj13 =
         new JXTextRadioButton(eMatchNor, "no Criteria met", mMatchIfGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(130,50), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(180,20));
     assert( obj13 != NULL );
 
     JXTextRadioButton* obj14 =
         new JXTextRadioButton(eMatchNand, "not all Criteria met", mMatchIfGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(130,70), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(200,20));
     assert( obj14 != NULL );
 
     JXEngravedRect* obj15 =
         new JXEngravedRect(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 180,130, 100,140);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(180,100),JXWidget::ScaleLayoutSpan(130,140));
     assert( obj15 != NULL );
 
     JXStaticText* obj16 =
         new JXStaticText("Flag Criteria:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 185,120, 80,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(185,80),JXWidget::ScaleLayoutSpan(120,15));
     assert( obj16 != NULL );
 
     mNew =
         new JXTextCheckbox("New", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,10), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(140,20));
     assert( mNew != NULL );
 
     mUnseen =
         new JXTextCheckbox("Unseen", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,30), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(160,20));
     assert( mUnseen != NULL );
 
     mImportant =
         new JXTextCheckbox("Important", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,50), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(180,20));
     assert( mImportant != NULL );
 
     mAnswered =
         new JXTextCheckbox("Answered", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,70), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(200,20));
     assert( mAnswered != NULL );
 
     mDeleted =
         new JXTextCheckbox("Deleted", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,90, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,90), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(220,20));
     assert( mDeleted != NULL );
 
     mDraft =
         new JXTextCheckbox("Draft", obj15,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,110, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(130,110), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(240,20));
     assert( mDraft != NULL );
 
     JXEngravedRect* obj17 =
         new JXEngravedRect(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 290,130, 200,140);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(290,200),JXWidget::ScaleLayoutSpan(130,140));
     assert( obj17 != NULL );
 
     JXStaticText* obj18 =
         new JXStaticText("Date Criteria:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 295,120, 80,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(295,80),JXWidget::ScaleLayoutSpan(120,15));
     assert( obj18 != NULL );
 
     mSentToday =
         new JXTextCheckbox("Sent Today", obj17,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(130,10), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(140,20));
     assert( mSentToday != NULL );
 
     mSentSinceYesterday =
         new JXTextCheckbox("Sent since Yesterday", obj17,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(130,30), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(160,20));
     assert( mSentSinceYesterday != NULL );
 
     mSentThisWeek =
         new JXTextCheckbox("Sent this Week", obj17,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(130,50), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(180,20));
     assert( mSentThisWeek != NULL );
 
     mSentWithin7Days =
         new JXTextCheckbox("Sent within 7 Days", obj17,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(130,70), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(200,20));
     assert( mSentWithin7Days != NULL );
 
     JXUpRect* obj19 =
         new JXUpRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 10,280, 160,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(280,25));
     assert( obj19 != NULL );
 
     JXStaticText* obj20 =
         new JXStaticText("Search Sets", obj19,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 40,4, 80,17);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayoutSpan(10,40),JXWidget::ScaleLayoutSpan(280,4), JXWidget::ScaleLayoutSpan(50,80),JXWidget::ScaleLayoutSpan(284,17));
     assert( obj20 != NULL );
 
     CScrollbarSet* sbs =
         new CScrollbarSet(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 10,300, 160,110);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(300), JXWidget::ScaleLayoutSpan(10,160),JXWidget::ScaleLayoutSpan(300,110));
     assert( sbs != NULL );
 
     JXEngravedRect* obj21 =
         new JXEngravedRect(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 180,290, 100,120);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(290), JXWidget::ScaleLayoutSpan(180,100),JXWidget::ScaleLayoutSpan(290,120));
     assert( obj21 != NULL );
 
     JXStaticText* obj22 =
         new JXStaticText("Sent:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 185,280, 40,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(185),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(185,40),JXWidget::ScaleLayoutSpan(280,15));
     assert( obj22 != NULL );
 
     mSentByMe =
         new JXTextCheckbox("by Me", obj21,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(290,10), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(300,20));
     assert( mSentByMe != NULL );
 
     mSentToMe =
         new JXTextCheckbox("to Me", obj21,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(290,30), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(320,20));
     assert( mSentToMe != NULL );
 
     mSentToList =
         new JXTextCheckbox("to List", obj21,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(180,5),JXWidget::ScaleLayoutSpan(290,50), JXWidget::ScaleLayoutSpan(185,90),JXWidget::ScaleLayoutSpan(340,20));
     assert( mSentToList != NULL );
 
     JXEngravedRect* obj23 =
         new JXEngravedRect(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 290,290, 200,120);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(290), JXWidget::ScaleLayoutSpan(290,200),JXWidget::ScaleLayoutSpan(290,120));
     assert( obj23 != NULL );
 
     JXStaticText* obj24 =
         new JXStaticText("Selected:", obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 295,280, 60,15);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(280), JXWidget::ScaleLayoutSpan(295,60),JXWidget::ScaleLayoutSpan(280,15));
     assert( obj24 != NULL );
 
     mSelectedTo =
         new JXTextCheckbox("To Addresses", obj23,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,10, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(290,10), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(300,20));
     assert( mSelectedTo != NULL );
 
     mSelectedFrom =
         new JXTextCheckbox("From Addresses", obj23,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(290,30), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(320,20));
     assert( mSelectedFrom != NULL );
 
     mSelectedCorrespondents =
         new JXTextCheckbox("Correspondents", obj23,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,50, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(290,50), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(340,20));
     assert( mSelectedCorrespondents != NULL );
 
     mSelectedSubjects =
         new JXTextCheckbox("Subjects", obj23,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(290,70), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(360,20));
     assert( mSelectedSubjects != NULL );
 
     mSelectedDates =
         new JXTextCheckbox("Dates", obj23,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,90, 160,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(290,5),JXWidget::ScaleLayoutSpan(290,90), JXWidget::ScaleLayoutSpan(295,160),JXWidget::ScaleLayoutSpan(380,20));
     assert( mSelectedDates != NULL );
 
     mClearBtn =
         new JXTextButton("Clear", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 180,425, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(425), JXWidget::ScaleLayoutSpan(180,70),JXWidget::ScaleLayoutSpan(425,25));
     assert( mClearBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 320,425, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(320),JXWidget::ScaleLayout(425), JXWidget::ScaleLayoutSpan(320,70),JXWidget::ScaleLayoutSpan(425,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kFixedBottom, 410,425, 70,25);
+                    JXWidget::kHElastic, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(410),JXWidget::ScaleLayout(425), JXWidget::ScaleLayoutSpan(410,70),JXWidget::ScaleLayoutSpan(425,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
@@ -339,7 +388,7 @@ void CMatchOptionsDialog::OnCreate()
 	mTable = new CCheckboxTable(sbs,sbs->GetScrollEnclosure(),
 															JXWidget::kHElastic,
 															JXWidget::kVElastic,
-															0,0, 10, 10);
+															0,0, JXWidget::ScaleLayout(10), JXWidget::ScaleLayout(10));
 	mTable->OnCreate();
 
 	window->SetTitle("Match Options");

@@ -59,53 +59,62 @@ void CChooseDateDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 200,300, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(200),JXWindow::ScaleLayout(300), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 200,300);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,200),JXWidget::ScaleLayoutSpan(0,300));
     assert( obj1 != NULL );
 
     mYearMinus =
         new JXMultiImageButton(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,12, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(15,24),JXWidget::ScaleLayoutSpan(12,22));
     assert( mYearMinus != NULL );
 
     mYearPopup =
         new CYearPopup("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,10, 100,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(50,100),JXWidget::ScaleLayoutSpan(10,25));
     assert( mYearPopup != NULL );
 
     mYearPlus =
         new JXMultiImageButton(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 161,12, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(161),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(161,24),JXWidget::ScaleLayoutSpan(12,22));
     assert( mYearPlus != NULL );
 
     mMonthMinus =
         new JXMultiImageButton(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 15,47, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(47), JXWidget::ScaleLayoutSpan(15,24),JXWidget::ScaleLayoutSpan(47,22));
     assert( mMonthMinus != NULL );
 
     mMonthPopup =
         new CMonthPopup("",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,45, 100,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(50,100),JXWidget::ScaleLayoutSpan(45,25));
     assert( mMonthPopup != NULL );
 
     mMonthPlus =
         new JXMultiImageButton(obj1,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 161,47, 24,22);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(161),JXWidget::ScaleLayout(47), JXWidget::ScaleLayoutSpan(161,24),JXWidget::ScaleLayoutSpan(47,22));
     assert( mMonthPlus != NULL );
 
     mTable =
         new CMonthIndicator(NULL,obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,80, 170,170);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(80), JXWidget::ScaleLayoutSpan(15,170),JXWidget::ScaleLayoutSpan(80,170));
     assert( mTable != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,260, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(65,70),JXWidget::ScaleLayoutSpan(260,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^M^[");
 
@@ -193,7 +202,7 @@ void CChooseDateDialog::SetDate(const iCal::CICalendarDateTime& dt)
 {
 	mYearPopup->SetYear(dt.GetYear());
 	mMonthPopup->SetMonth(dt.GetMonth());
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 	
 	// Select the cell with the chosen date
 	mTable->SelectDate(dt);
@@ -215,7 +224,7 @@ void CChooseDateDialog::OnPrevYear()
 	iCal::CICalendarDateTime dt(year - 1, month, 1);
 
 	mYearPopup->SetYear(dt.GetYear());
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 void CChooseDateDialog::OnNextYear()
@@ -226,7 +235,7 @@ void CChooseDateDialog::OnNextYear()
 	iCal::CICalendarDateTime dt(year + 1, month, 1);
 
 	mYearPopup->SetYear(dt.GetYear());
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 void CChooseDateDialog::OnPrevMonth()
@@ -239,7 +248,7 @@ void CChooseDateDialog::OnPrevMonth()
 
 	mYearPopup->SetYear(dt.GetYear());
 	mMonthPopup->SetMonth(dt.GetMonth());
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 void CChooseDateDialog::OnNextMonth()
@@ -252,7 +261,7 @@ void CChooseDateDialog::OnNextMonth()
 
 	mYearPopup->SetYear(dt.GetYear());
 	mMonthPopup->SetMonth(dt.GetMonth());
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 void CChooseDateDialog::OnYearPopup()
@@ -262,7 +271,7 @@ void CChooseDateDialog::OnYearPopup()
 
 	iCal::CICalendarDateTime dt(year, month, 1);
 
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 void CChooseDateDialog::OnMonthPopup()
@@ -272,7 +281,7 @@ void CChooseDateDialog::OnMonthPopup()
 
 	iCal::CICalendarDateTime dt(year, month, 1);
 
-	mTable->ResetTable(dt, cTableWidth);
+	mTable->ResetTable(dt, JXWidget::ScaleLayout(cTableWidth));
 }
 
 bool CChooseDateDialog::PoseDialog(iCal::CICalendarDateTime& dt)

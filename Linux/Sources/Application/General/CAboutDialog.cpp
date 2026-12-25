@@ -55,42 +55,48 @@ void CAboutDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 360,250, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(360),JXWindow::ScaleLayout(250), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 360,250);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,360),JXWidget::ScaleLayoutSpan(0,250));
     assert( obj1 != NULL );
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 145,205, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(145),JXWidget::ScaleLayout(205), JXWidget::ScaleLayoutSpan(145,70),JXWidget::ScaleLayoutSpan(205,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     mVersion =
         new CStaticText("Version v%s", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,110, 340,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(110,20));
     assert( mVersion != NULL );
     mVersion->SetFontSize(10);
 
     JXStaticText* obj2 =
         new JXStaticText("http://www.mulberrymail.com", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,135, 340,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(135), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(135,20));
     assert( obj2 != NULL );
     obj2->SetFontSize(10);
 
     JXStaticText* obj3 =
         new JXStaticText("Copyright Cyrus Daboo, 2006-2014.\nCopyright Mulberry Contributors, 2011-2026.\nAll Rights Reserved.", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,155, 340,40);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(155,40));
     assert( obj3 != NULL );
     obj3->SetFontSize(10);
 
     JXImageWidget* obj4 =
         new JXImageWidget(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 50,5, 260,100);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(50),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(50,260),JXWidget::ScaleLayoutSpan(5,100));
     assert( obj4 != NULL );
 
 // end JXLayout

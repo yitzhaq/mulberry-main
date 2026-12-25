@@ -46,34 +46,40 @@ void CPrefsRemoteSets::OnCreate()
 
     JXUpRect* obj1 =
         new JXUpRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 340,30);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(10,30));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Remote Preference Sets", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 100,5, 145,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,100),JXWidget::ScaleLayoutSpan(10,5), JXWidget::ScaleLayoutSpan(110,145),JXWidget::ScaleLayoutSpan(15,20));
     assert( obj2 != NULL );
 
     CTableScrollbarSet* sbs =
         new CTableScrollbarSet(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,35, 340,130);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(35,130));
     assert( sbs != NULL );
 
     mRefreshBtn =
         new JXTextButton("Refresh", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,175, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(10,70),JXWidget::ScaleLayoutSpan(175,20));
     assert( mRefreshBtn != NULL );
     mRefreshBtn->SetFontSize(10);
 
     mRenameBtn =
         new JXTextButton("Rename...", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,175, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(95,70),JXWidget::ScaleLayoutSpan(175,20));
     assert( mRenameBtn != NULL );
     mRenameBtn->SetFontSize(10);
 
     mDeleteBtn =
         new JXTextButton("Delete", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,175, 70,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(175), JXWidget::ScaleLayoutSpan(180,70),JXWidget::ScaleLayoutSpan(175,20));
     assert( mDeleteBtn != NULL );
     mDeleteBtn->SetFontSize(10);
 
@@ -83,7 +89,7 @@ void CPrefsRemoteSets::OnCreate()
 	mList = new CTextTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,0, 10, 10);
+										0,0, ScaleLayout(10), ScaleLayout(10));
 	mList->OnCreate();
 	mList->SetSelectionMsg(true);
 

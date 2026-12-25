@@ -79,23 +79,26 @@ void CKeyChoiceDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 220,55, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(220),JXWindow::ScaleLayout(55), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 220,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,220),JXWidget::ScaleLayoutSpan(0,55));
     assert( obj1 != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 130,15, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(130),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(130,70),JXWidget::ScaleLayoutSpan(15,25));
     assert( mCancelBtn != NULL );
 
     mKeyTrap =
         new CKeyTrap("Type a Key...",obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,15, 90,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(15,90),JXWidget::ScaleLayoutSpan(15,20));
     assert( mKeyTrap != NULL );
 
 // end JXLayout

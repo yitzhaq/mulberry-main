@@ -501,7 +501,7 @@ void CTextDisplay::ContextEvent(const JPoint& pt, const JXButtonStates& buttonSt
 
 		if (!mSpellPopup)
 		{
-			mSpellPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, 10, 10);
+			mSpellPopup = new HPopupMenu("", this, JXWidget::kFixedLeft, JXWidget::kFixedTop, 0, 0, ScaleLayout(10), ScaleLayout(10));
 			mSpellPopup->SetToHiddenPopupMenu(kTrue);
 			mSpellPopup->SetUpdateAction(JXMenu::kDisableNone);
 			mSpellPopup->Hide();
@@ -571,7 +571,7 @@ void CTextDisplay::ResetHardWrap()
 
 		JFontID fontID = GetFontManager()->GetFontID(name, size, style);
 
-		JSize width = (mWrap * GetFontManager()->GetStringWidth(fontID, size, style, "1234567890im", 12)) / 12 + TEGetLeftMarginWidth() + 2;
+		JSize width = (mWrap * GetFontManager()->GetStringWidth(fontID, size, style, "1234567890im", 12)) / 12 + TEGetLeftMarginWidth() + ScaleLayout(2);
 
 		JSize old_width = GetBoundsWidth();
 

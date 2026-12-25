@@ -28,7 +28,7 @@ CNumberEdit::CNumberEdit(const JCharacter* text, JXContainer* enclosure,
 								const HSizingOption hSizing, const VSizingOption vSizing,
 								const JCoordinate x, const JCoordinate y,
 								const JCoordinate w, const JCoordinate h)
-				: CTextInputField(text, enclosure, menu, hSizing, vSizing, x, y, w - 20, h)
+				: CTextInputField(text, enclosure, menu, hSizing, vSizing, x, y, w - ScaleLayout(20), h)
 {
 	mSpinUp = NULL;
 	mSpinDown = NULL;
@@ -41,7 +41,7 @@ CNumberEdit::CNumberEdit(JXContainer* enclosure,
 							const HSizingOption hSizing, const VSizingOption vSizing,
 							const JCoordinate x, const JCoordinate y,
 							const JCoordinate w, const JCoordinate h)
-				: CTextInputField(enclosure, hSizing, vSizing, x, y, w - 20, h)
+				: CTextInputField(enclosure, hSizing, vSizing, x, y, w - ScaleLayout(20), h)
 {
 	mSpinUp = NULL;
 	mSpinDown = NULL;
@@ -66,12 +66,12 @@ void CNumberEdit::OnCreate(long min, long max, unsigned long filler)
 	// Create spin up/down buttons
     mSpinUp =
         new JXMultiImageButton(const_cast<JXContainer*>(GetEnclosure()),
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, frame.right, frame.top, 20, frame.height() / 2);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop, frame.right, frame.top, ScaleLayout(20), frame.height() / 2);
 	mSpinUp->SetImage(IDI_SPIN_UP);
 
     mSpinDown =
         new JXMultiImageButton(const_cast<JXContainer*>(GetEnclosure()),
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, frame.right, frame.top + frame.height() / 2, 20, frame.height() / 2);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop, frame.right, frame.top + frame.height() / 2, ScaleLayout(20), frame.height() / 2);
 	mSpinDown->SetImage(IDI_SPIN_DOWN);
 
 	ListenTo(mSpinUp);

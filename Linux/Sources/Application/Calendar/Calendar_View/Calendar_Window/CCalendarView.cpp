@@ -109,22 +109,26 @@ void CCalendarView::OnCreate()
 
     CFocusBorder* focus_border =
         new CFocusBorder(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,200);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,200));
     assert( focus_border != NULL );
 
     JXFlatRect* view =
         new JXFlatRect(focus_border,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 494,194);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,494),JXWidget::ScaleLayoutSpan(0,194));
     assert( view != NULL );
 
     mViewContainer =
         new JXWidgetSet(view,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 247,194);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,247),JXWidget::ScaleLayoutSpan(0,194));
     assert( mViewContainer != NULL );
 
     mToDoViewContainer =
         new JXWidgetSet(view,
-                    JXWidget::kFixedRight, JXWidget::kVElastic, 247,0, 247,194);
+                    JXWidget::kFixedRight, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(247),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(247,247),JXWidget::ScaleLayoutSpan(0,194));
     assert( mToDoViewContainer != NULL );
 
 // end JXLayout1
@@ -164,7 +168,7 @@ void CCalendarView::MakeToolbars(CToolbarView* parent)
 	else
 	{
 		// Create a suitable toolbar
-		CCalendarToolbar* tb = new CCalendarToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, 128, 45);
+		CCalendarToolbar* tb = new CCalendarToolbar(parent, JXWidget::kHElastic, JXWidget::kFixedTop, 0, 0, ScaleLayout(128), ScaleLayout(45));
 		tb->OnCreate();
 		mToolbar = tb;
 		
@@ -447,7 +451,7 @@ void CCalendarView::ResetView(NCalendarView::EViewType type, iCal::CICalendarDat
 	case NCalendarView::eViewDay:
 	case NCalendarView::eViewWorkWeek:
 	case NCalendarView::eViewWeek:
-		mCurrentView = new CDayWeekView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+		mCurrentView = new CDayWeekView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 		mCurrentView->OnCreate();
 		mCurrentView->FitToEnclosure();
 		switch(mViewType)
@@ -468,25 +472,25 @@ void CCalendarView::ResetView(NCalendarView::EViewType type, iCal::CICalendarDat
 		break;
 	case NCalendarView::eViewMonth:
 	default:
-		mCurrentView = new CMonthView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+		mCurrentView = new CMonthView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 		mCurrentView->OnCreate();
 		mCurrentView->FitToEnclosure();
 		break;
 	case NCalendarView::eViewYear:
-		mCurrentView = new CYearView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+		mCurrentView = new CYearView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 		mCurrentView->OnCreate();
 		mCurrentView->FitToEnclosure();
 		static_cast<CYearView*>(mCurrentView)->SetLayout(mYearLayout);
 		break;
 	case NCalendarView::eViewSummary:
-		mCurrentView = new CSummaryView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+		mCurrentView = new CSummaryView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 		mCurrentView->OnCreate();
 		mCurrentView->FitToEnclosure();
 		static_cast<CSummaryView*>(mCurrentView)->SetType(mSummaryType);
 		static_cast<CSummaryView*>(mCurrentView)->SetRange(mSummaryRange);
 		break;
 	case NCalendarView::eViewFreeBusy:
-		mCurrentView = new CFreeBusyView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+		mCurrentView = new CFreeBusyView(mViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 		mCurrentView->OnCreate();
 		mCurrentView->FitToEnclosure();
 		static_cast<CFreeBusyView*>(mCurrentView)->SetRange(mFreeBusyRange);
@@ -530,7 +534,7 @@ void CCalendarView::ShowToDo(bool show)
 			// Create the actuial view if its not present
 			if (mToDoView == NULL)
 			{
-				mToDoView = new CToDoView(mToDoViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, 500, 200);
+				mToDoView = new CToDoView(mToDoViewContainer, JXWidget::kHElastic, JXWidget::kVElastic, 0, 0, ScaleLayout(500), ScaleLayout(200));
 				mToDoView->OnCreate();
 				mToDoView->FitToEnclosure();
 				mToDoView->SetCalendarView(this);
@@ -576,7 +580,7 @@ void CCalendarView::ResetState(bool force)
 		state = &CPreferences::sPrefs->mCalendarWindowDefault.Value();
 
 	// Do not set if empty
-	JRect set_rect = state->GetBestRect(CPreferences::sPrefs->mCalendarWindowDefault.GetValue());
+	JRect set_rect = ScaleLayout(state->GetBestRect(CPreferences::sPrefs->mCalendarWindowDefault.GetValue()));
 	if (!set_rect.IsEmpty())
 	{
 		// Only resize if 1-pane
@@ -659,7 +663,7 @@ void CCalendarView::SaveState()
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds
@@ -681,7 +685,7 @@ void CCalendarView::SaveDefaultState()
 	JPoint p = GetWindow()->GetDesktopLocation();
 	JCoordinate w = GetWindow()->GetFrameWidth();
 	JCoordinate h = GetWindow()->GetFrameHeight();
-	JRect bounds(p.y, p.x, p.y + h, p.x + w);
+	JRect bounds = UnscaleLayout(JRect(p.y, p.x, p.y + h, p.x + w));
 	bool zoomed = false;
 
 	// Get unzoomed bounds

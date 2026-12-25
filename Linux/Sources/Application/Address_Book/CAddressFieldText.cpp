@@ -53,27 +53,32 @@ void CAddressFieldText::OnCreate(void)
 
     CToolbarButton* obj1 =
         new CToolbarButton("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,0, 20,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(3,20),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
 
     CToolbarButton* obj2 =
         new CToolbarButton("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 3,1, 20,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(3),JXWidget::ScaleLayout(1), JXWidget::ScaleLayoutSpan(3,20),JXWidget::ScaleLayoutSpan(1,20));
     assert( obj2 != NULL );
 
     CStaticText* obj3 =
         new CStaticText("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 25,0, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(25,80),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj3 != NULL );
 
     HPopupMenu* obj4 =
         new HPopupMenu("", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 106,0, 102,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(106),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(106,102),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj4 != NULL );
 
     mData =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 210,0, 280,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(210,280),JXWidget::ScaleLayoutSpan(0,20));
     assert( mData != NULL );
 
 // end JXLayout1

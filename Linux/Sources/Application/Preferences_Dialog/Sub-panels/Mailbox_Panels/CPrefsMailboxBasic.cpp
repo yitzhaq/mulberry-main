@@ -43,112 +43,134 @@ void CPrefsMailboxBasic::OnCreate()
 
     mOpenGroup =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,15, 200,95);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(10,200),JXWidget::ScaleLayoutSpan(15,95));
     assert( mOpenGroup != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Open Mailbox at:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,5, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj1 != NULL );
 
     JXTextRadioButton* obj2 =
         new JXTextRadioButton(1, "First Message", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(15,5), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj2 != NULL );
 
     JXTextRadioButton* obj3 =
         new JXTextRadioButton(2, "Last Message", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(15,25), JXWidget::ScaleLayoutSpan(15,115),JXWidget::ScaleLayoutSpan(40,20));
     assert( obj3 != NULL );
 
     JXTextRadioButton* obj4 =
         new JXTextRadioButton(3, "First New Message", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,45, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(15,45), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(60,20));
     assert( obj4 != NULL );
 
     mProcessOrder =
         new JXSecondaryRadioGroup(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 225,15, 145,95);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(225,145),JXWidget::ScaleLayoutSpan(15,95));
     assert( mProcessOrder != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Process Messages:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 230,5, 120,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(230),JXWidget::ScaleLayout(5), JXWidget::ScaleLayoutSpan(230,120),JXWidget::ScaleLayoutSpan(5,20));
     assert( obj5 != NULL );
 
     JXTextRadioButton* obj6 =
         new JXTextRadioButton(1, "Oldest to Newest", mProcessOrder,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,5, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(225,5),JXWidget::ScaleLayoutSpan(15,5), JXWidget::ScaleLayoutSpan(230,135),JXWidget::ScaleLayoutSpan(20,20));
     assert( obj6 != NULL );
 
     JXTextRadioButton* obj7 =
         new JXTextRadioButton(2, "Newest to Oldest", mProcessOrder,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,25, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(225,5),JXWidget::ScaleLayoutSpan(15,25), JXWidget::ScaleLayoutSpan(230,135),JXWidget::ScaleLayoutSpan(40,20));
     assert( obj7 != NULL );
 
     mExpungeOnClose =
         new JXTextCheckbox("Expunge on Close", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,120, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(120), JXWidget::ScaleLayoutSpan(10,135),JXWidget::ScaleLayoutSpan(120,20));
     assert( mExpungeOnClose != NULL );
 
     mWarnOnExpunge =
         new JXTextCheckbox("Warn on Expunge", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,140, 135,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(140), JXWidget::ScaleLayoutSpan(10,135),JXWidget::ScaleLayoutSpan(140,20));
     assert( mWarnOnExpunge != NULL );
 
     JXDownRect* obj8 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,270, 360,65);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(270), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(270,65));
     assert( obj8 != NULL );
 
     mMoveFromINBOX =
         new JXTextCheckbox("Move Read Messages in INBOX", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,260, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(15,210),JXWidget::ScaleLayoutSpan(260,20));
     assert( mMoveFromINBOX != NULL );
 
     JXStaticText* obj9 =
         new JXStaticText("Move to:", obj8,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,17, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(270,17), JXWidget::ScaleLayoutSpan(15,60),JXWidget::ScaleLayoutSpan(287,20));
     assert( obj9 != NULL );
 
     mClearMailbox =
         new CTextInputField(obj8,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,15, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,65),JXWidget::ScaleLayoutSpan(270,15), JXWidget::ScaleLayoutSpan(75,230),JXWidget::ScaleLayoutSpan(285,20));
     assert( mClearMailbox != NULL );
 
     mWarnOnClear =
         new JXTextCheckbox("Warn when Moving", obj8,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,40, 140,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(270,40), JXWidget::ScaleLayoutSpan(15,140),JXWidget::ScaleLayoutSpan(310,20));
     assert( mWarnOnClear != NULL );
 
     mClearMailboxPopup =
         new CMailboxPopupButton(true, obj8,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 305,17, 30,16);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,305),JXWidget::ScaleLayoutSpan(270,17), JXWidget::ScaleLayoutSpan(315,30),JXWidget::ScaleLayoutSpan(287,16));
     assert( mClearMailboxPopup != NULL );
 
     mNoOpenPreview =
         new JXTextCheckbox("Don't Preview New Message", mOpenGroup,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,70, 187,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(15,70), JXWidget::ScaleLayoutSpan(15,187),JXWidget::ScaleLayoutSpan(85,20));
     assert( mNoOpenPreview != NULL );
 
     mWarnPuntUnseen =
         new JXTextCheckbox("Warn when Marking All Messages as Seen", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,165, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(165), JXWidget::ScaleLayoutSpan(10,270),JXWidget::ScaleLayoutSpan(165,20));
     assert( mWarnPuntUnseen != NULL );
 
     mDoRollover =
         new JXTextCheckbox("Open Next with New Messages", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,190, 205,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(10,205),JXWidget::ScaleLayoutSpan(190,20));
     assert( mDoRollover != NULL );
 
     mRolloverWarn =
         new JXTextCheckbox("Ask before Opening Next", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,210, 170,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(10,170),JXWidget::ScaleLayoutSpan(210,20));
     assert( mRolloverWarn != NULL );
 
     mScrollForUnseen =
         new JXTextCheckbox("Scroll Mailbox View to Expose Any Unseen Messages", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,235, 350,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(235), JXWidget::ScaleLayoutSpan(10,350),JXWidget::ScaleLayoutSpan(235,20));
     assert( mScrollForUnseen != NULL );
 
 // end JXLayout1

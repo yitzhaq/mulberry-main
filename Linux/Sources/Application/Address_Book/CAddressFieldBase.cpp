@@ -131,10 +131,10 @@ void CAddressFieldBase::HideType()
     mUsesType = false;
     
     // Move and resize data field
-    mTitle->Move(-cButtonHOffset, 0);
+    mTitle->Move(-ScaleLayout(cButtonHOffset), 0);
     JCoordinate size = mType->GetFrameWidth();
-    mDataMove->Move(-size - cButtonHOffset, 0);
-    mDataMove->AdjustSize(size + cButtonHOffset, 0);
+    mDataMove->Move(-size - ScaleLayout(cButtonHOffset), 0);
+    mDataMove->AdjustSize(size + ScaleLayout(cButtonHOffset), 0);
 }
 
 void CAddressFieldBase::HideTitle()

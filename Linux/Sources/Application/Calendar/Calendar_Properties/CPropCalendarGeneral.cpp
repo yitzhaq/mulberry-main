@@ -47,97 +47,114 @@ void CPropCalendarGeneral::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("General", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,55),JXWidget::ScaleLayoutSpan(0,20));
     assert( obj1 != NULL );
     const JFontStyle obj1_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
     obj1->SetFontStyle(obj1_style);
 
     mIconState =
         new JXImageWidget(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 414,4, 32,32);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(414),JXWidget::ScaleLayout(4), JXWidget::ScaleLayoutSpan(414,32),JXWidget::ScaleLayoutSpan(4,32));
     assert( mIconState != NULL );
     mIconState->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj2 =
         new JXStaticText("Name:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,22, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(22), JXWidget::ScaleLayoutSpan(5,45),JXWidget::ScaleLayoutSpan(22,20));
     assert( obj2 != NULL );
 
     mName =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,20, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(20,20));
     assert( mName != NULL );
     mName->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj3 =
         new JXStaticText("Server:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,47, 60,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(47), JXWidget::ScaleLayoutSpan(5,60),JXWidget::ScaleLayoutSpan(47,20));
     assert( obj3 != NULL );
 
     mServer =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,45, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(45), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(45,20));
     assert( mServer != NULL );
     mServer->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj4 =
         new JXStaticText("Hierarchy:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,72, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(72), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(72,20));
     assert( obj4 != NULL );
 
     mHierarchy =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,70, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(70), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(70,20));
     assert( mHierarchy != NULL );
     mHierarchy->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj5 =
         new JXStaticText("Hierarchy\nSeparator:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,92, 70,31);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(92), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(92,31));
     assert( obj5 != NULL );
 
     mSeparator =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,103, 20,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(103), JXWidget::ScaleLayoutSpan(90,20),JXWidget::ScaleLayoutSpan(103,20));
     assert( mSeparator != NULL );
     mSeparator->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj6 =
         new JXStaticText("Size:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,132, 40,18);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(132), JXWidget::ScaleLayoutSpan(5,40),JXWidget::ScaleLayoutSpan(132,18));
     assert( obj6 != NULL );
 
     mSize =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,130, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(90,75),JXWidget::ScaleLayoutSpan(130,20));
     assert( mSize != NULL );
     mSize->SetBorderWidth(kJXDefaultBorderWidth);
 
     mCalculateBtn =
         new JXTextButton("Calculate", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 175,130, 70,19);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(175),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(175,70),JXWidget::ScaleLayoutSpan(130,19));
     assert( mCalculateBtn != NULL );
     mCalculateBtn->SetFontSize(10);
 
     JXStaticText* obj7 =
         new JXStaticText("Status:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,157, 55,22);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(157), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(157,22));
     assert( obj7 != NULL );
 
     mStatus =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,155, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(155,20));
     assert( mStatus != NULL );
     mStatus->SetBorderWidth(kJXDefaultBorderWidth);
 
     JXStaticText* obj8 =
         new JXStaticText("Synchronised:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,182, 88,22);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(182), JXWidget::ScaleLayoutSpan(5,88),JXWidget::ScaleLayoutSpan(182,22));
     assert( obj8 != NULL );
 
     mLastSync =
         new CStaticText("", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,180, 315,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(90,315),JXWidget::ScaleLayoutSpan(180,20));
     assert( mLastSync != NULL );
     mLastSync->SetBorderWidth(kJXDefaultBorderWidth);
 

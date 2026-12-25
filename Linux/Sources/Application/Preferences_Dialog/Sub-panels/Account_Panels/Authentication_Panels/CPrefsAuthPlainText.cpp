@@ -39,22 +39,26 @@ void CPrefsAuthPlainText::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("User ID:", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,12, 55,15);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(10,55),JXWidget::ScaleLayoutSpan(12,15));
     assert( obj1 != NULL );
 
     mUID =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 65,10, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(65),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(65,225),JXWidget::ScaleLayoutSpan(10,20));
     assert( mUID != NULL );
 
     mSaveUser =
         new JXTextCheckbox("Save User ID", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,105),JXWidget::ScaleLayoutSpan(40,20));
     assert( mSaveUser != NULL );
 
     mSavePswd =
         new JXTextCheckbox("Save Password", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,60, 115,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(60,20));
     assert( mSavePswd != NULL );
 
 // end JXLayout1

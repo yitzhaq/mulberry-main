@@ -143,22 +143,26 @@ void CColorPopup::Draw(JXWindowPainter& p, const JRect& rect)
 	JRect r = bounds;
 	if (borderWidth > 0)
 	{
+		const JCoordinate totalArrowWidth = ScaleLayout(_kTotalArrowWidth);
+		const JCoordinate arrowWidth      = ScaleLayout(_kArrowWidth);
+		const JCoordinate arrowHalfHeight = ScaleLayout(_kArrowHalfHeight);
+
 		JRect ra  = bounds;
-		ra.top    = bounds.ycenter() - _kArrowHalfHeight;
-		ra.bottom = ra.top + 2*_kArrowHalfHeight;
+		ra.top    = bounds.ycenter() - arrowHalfHeight;
+		ra.bottom = ra.top + 2*arrowHalfHeight;
 
 		if (GetPopupArrowPosition() == kArrowAtRight)
 		{
-			ra.left  = bounds.right - (_kTotalArrowWidth + _kArrowWidth)/2;
-			ra.right = ra.left + _kArrowWidth;
-			r.right -= _kTotalArrowWidth;
+			ra.left  = bounds.right - (totalArrowWidth + arrowWidth)/2;
+			ra.right = ra.left + arrowWidth;
+			r.right -= totalArrowWidth;
 		}
 		else
 		{
 			assert( GetPopupArrowPosition() == kArrowAtLeft );
-			ra.right = bounds.left + (_kTotalArrowWidth + _kArrowWidth)/2;
-			ra.left  = ra.right - _kArrowWidth;
-			r.left  += _kTotalArrowWidth;
+			ra.right = bounds.left + (totalArrowWidth + arrowWidth)/2;
+			ra.left  = ra.right - arrowWidth;
+			r.left  += totalArrowWidth;
 		}
 
 		if (IsActive())
@@ -175,10 +179,10 @@ void CColorPopup::Draw(JXWindowPainter& p, const JRect& rect)
 
 	// Look for title & icon of selected item
 	const JXImage* image = NULL;
-	r.left += 2;
-	r.top += 2;
-	r.right -= 2;
-	r.bottom -= 2;
+	r.left += ScaleLayout(2);
+	r.top += ScaleLayout(2);
+	r.right -= ScaleLayout(2);
+	r.bottom -= ScaleLayout(2);
 
 	// Get rect for border
 	JRect border(r);

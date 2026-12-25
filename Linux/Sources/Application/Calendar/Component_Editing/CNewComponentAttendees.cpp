@@ -73,12 +73,14 @@ void CNewComponentAttendees::OnCreate()
 
     mAddAttendeesPane =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,300);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,300));
     assert( mAddAttendeesPane != NULL );
 
     mAddAttendees =
         new JXTextButton("Add Attendees...", mAddAttendeesPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 55,50, 140,26);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(55),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(55,140),JXWidget::ScaleLayoutSpan(50,26));
     assert( mAddAttendees != NULL );
 
 // end JXLayout1
@@ -86,47 +88,56 @@ void CNewComponentAttendees::OnCreate()
 
     mAttendeesPane =
         new JXFlatRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 500,300);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,500),JXWidget::ScaleLayoutSpan(0,300));
     assert( mAttendeesPane != NULL );
 
     mOrganiser =
         new JXStaticText("", mAttendeesPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 95,10, 390,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(95),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(95,390),JXWidget::ScaleLayoutSpan(10,20));
     assert( mOrganiser != NULL );
 
     JXStaticText* obj1 =
         new JXStaticText("Organiser:", mAttendeesPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,10, 65,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(15,65),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj1 != NULL );
 
     mIdentity =
         new CIdentityPopup("", mAttendeesPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 90,10, 200,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(90,200),JXWidget::ScaleLayoutSpan(10,20));
     assert( mIdentity != NULL );
 
     CScrollbarSet* sbs =
         new CScrollbarSet(mAttendeesPane,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,40, 480,210);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(40), JXWidget::ScaleLayoutSpan(10,480),JXWidget::ScaleLayoutSpan(40,210));
     assert( sbs != NULL );
 
     mNewBtn =
         new JXTextButton("New...", mAttendeesPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 30,265, 90,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(30),JXWidget::ScaleLayout(265), JXWidget::ScaleLayoutSpan(30,90),JXWidget::ScaleLayoutSpan(265,25));
     assert( mNewBtn != NULL );
 
     mChangeBtn =
         new JXTextButton("Change...", mAttendeesPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 140,265, 90,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(140),JXWidget::ScaleLayout(265), JXWidget::ScaleLayoutSpan(140,90),JXWidget::ScaleLayoutSpan(265,25));
     assert( mChangeBtn != NULL );
 
     mDeleteBtn =
         new JXTextButton("Delete", mAttendeesPane,
-                    JXWidget::kFixedLeft, JXWidget::kFixedBottom, 250,265, 90,25);
+                    JXWidget::kFixedLeft, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(250),JXWidget::ScaleLayout(265), JXWidget::ScaleLayoutSpan(250,90),JXWidget::ScaleLayoutSpan(265,25));
     assert( mDeleteBtn != NULL );
 
     mAvailabilityBtn =
         new JXTextButton("Show Availability", mAttendeesPane,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 360,265, 130,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(360),JXWidget::ScaleLayout(265), JXWidget::ScaleLayoutSpan(360,130),JXWidget::ScaleLayoutSpan(265,25));
     assert( mAvailabilityBtn != NULL );
 
 // end JXLayout2
@@ -134,12 +145,12 @@ void CNewComponentAttendees::OnCreate()
 	mTitles = new CSimpleTitleTable(sbs, sbs->GetScrollEnclosure(),
 																	 JXWidget::kHElastic,
 																	 JXWidget::kFixedTop,
-																	 0, 0, 550, cTitleHeight);
+																	 0, 0, ScaleLayout(550), ScaleLayout(cTitleHeight));
 
 	mTable = new CAttendeeTable(sbs,sbs->GetScrollEnclosure(),
 										JXWidget::kHElastic,
 										JXWidget::kVElastic,
-										0,cTitleHeight, 550, 100);
+										0,ScaleLayout(cTitleHeight), ScaleLayout(550), ScaleLayoutSpan(cTitleHeight, 100));
 
 	mTable->OnCreate();
 	mTitles->OnCreate();

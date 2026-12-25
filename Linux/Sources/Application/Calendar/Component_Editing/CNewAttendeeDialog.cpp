@@ -65,59 +65,69 @@ void CNewAttendeeDialog::OnCreate()
 	// Get UI items
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 440,320, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(440),JXWindow::ScaleLayout(320), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 440,320);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,440),JXWidget::ScaleLayoutSpan(0,320));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Attendees:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,10, 75,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(10,75),JXWidget::ScaleLayoutSpan(10,20));
     assert( obj2 != NULL );
 
     mNames =
         new CCalendarAddressDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 420,150);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,420),JXWidget::ScaleLayoutSpan(30,150));
     assert( mNames != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Role:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,195, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(195), JXWidget::ScaleLayoutSpan(15,55),JXWidget::ScaleLayoutSpan(195,20));
     assert( obj3 != NULL );
 
     mRolePopup =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,190, 180,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(75,180),JXWidget::ScaleLayoutSpan(190,25));
     assert( mRolePopup != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Status:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,230, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(230), JXWidget::ScaleLayoutSpan(15,55),JXWidget::ScaleLayoutSpan(230,20));
     assert( obj4 != NULL );
 
     mStatusPopup =
         new HPopupMenu("", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,225, 180,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(225), JXWidget::ScaleLayoutSpan(75,180),JXWidget::ScaleLayoutSpan(225,25));
     assert( mStatusPopup != NULL );
 
     mRSVP =
         new JXTextCheckbox("RSVP Required", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,260, 155,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(260), JXWidget::ScaleLayoutSpan(15,155),JXWidget::ScaleLayoutSpan(260,20));
     assert( mRSVP != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 225,285, 85,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(225),JXWidget::ScaleLayout(285), JXWidget::ScaleLayoutSpan(225,85),JXWidget::ScaleLayoutSpan(285,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kFixedRight, JXWidget::kFixedBottom, 330,285, 85,25);
+                    JXWidget::kFixedRight, JXWidget::kFixedBottom,
+                    JXWidget::ScaleLayout(330),JXWidget::ScaleLayout(285), JXWidget::ScaleLayoutSpan(330,85),JXWidget::ScaleLayoutSpan(285,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 

@@ -60,7 +60,7 @@ CSummaryTable::CSummaryTable(JXScrollbarSet* scrollbarSet,
 {
 	mTitles = NULL;
 
-	mTableGeometry = new CTableRowGeometry(this, 128, cRowHeight);
+	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(cRowHeight));
 	
 	// Single selector
 	mTableSelector = new CTableSingleRowSelector(this);
@@ -87,12 +87,12 @@ void CSummaryTable::OnCreate()
 
 	InsertCols(6, 1, NULL);
 
-	mColumnInfo.push_back(CColumnSpec(eLink, cLinkColumnWidth));
-	mColumnInfo.push_back(CColumnSpec(eDate, cDateColumnWidth));
-	mColumnInfo.push_back(CColumnSpec(eTime, cTimeColumnWidth));
-	mColumnInfo.push_back(CColumnSpec(eSummary, cSummaryColumnWidth));
-	mColumnInfo.push_back(CColumnSpec(eStatus, cStatusColumnWidth));
-	mColumnInfo.push_back(CColumnSpec(eCalendar, cCalendarColumnWidth));
+	mColumnInfo.push_back(CColumnSpec(eLink, ScaleLayout(cLinkColumnWidth)));
+	mColumnInfo.push_back(CColumnSpec(eDate, ScaleLayout(cDateColumnWidth)));
+	mColumnInfo.push_back(CColumnSpec(eTime, ScaleLayout(cTimeColumnWidth)));
+	mColumnInfo.push_back(CColumnSpec(eSummary, ScaleLayout(cSummaryColumnWidth)));
+	mColumnInfo.push_back(CColumnSpec(eStatus, ScaleLayout(cStatusColumnWidth)));
+	mColumnInfo.push_back(CColumnSpec(eCalendar, ScaleLayout(cCalendarColumnWidth)));
 
 	//SPoint32 pt = {cDateColumnWidth, cRowHeight};
 	//SetScrollUnit(pt);
@@ -252,25 +252,25 @@ void CSummaryTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 	case eLink:
 		if (event->mDayStart)
 		{
-			pDC->SetPenLocation(inLocalRect.left + cLinkHOffset + cLinkWidth, inLocalRect.top + cLinkVOffset);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset, inLocalRect.top + cLinkVOffset);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset, (inLocalRect.top + inLocalRect.bottom) / 2);
+			pDC->SetPenLocation(inLocalRect.left + ScaleLayout(cLinkHOffset) + ScaleLayout(cLinkWidth), inLocalRect.top + ScaleLayout(cLinkVOffset));
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset), inLocalRect.top + ScaleLayout(cLinkVOffset));
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset), (inLocalRect.top + inLocalRect.bottom) / 2);
 		}
 		else
 		{
-			pDC->SetPenLocation(inLocalRect.left + cLinkHOffset, inLocalRect.top);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset, (inLocalRect.top + inLocalRect.bottom) / 2);
+			pDC->SetPenLocation(inLocalRect.left + ScaleLayout(cLinkHOffset), inLocalRect.top);
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset), (inLocalRect.top + inLocalRect.bottom) / 2);
 		}
 		if (event->mDayEnd)
 		{
-			pDC->SetPenLocation(inLocalRect.left + cLinkHOffset, (inLocalRect.top + inLocalRect.bottom) / 2);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset, inLocalRect.bottom - cLinkVOffset);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset + cLinkWidth + 1, inLocalRect.bottom - cLinkVOffset);
+			pDC->SetPenLocation(inLocalRect.left + ScaleLayout(cLinkHOffset), (inLocalRect.top + inLocalRect.bottom) / 2);
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset), inLocalRect.bottom - ScaleLayout(cLinkVOffset));
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset) + ScaleLayout(cLinkWidth) + 1, inLocalRect.bottom - ScaleLayout(cLinkVOffset));
 		}
 		else
 		{
-			pDC->SetPenLocation(inLocalRect.left + cLinkHOffset, (inLocalRect.top + inLocalRect.bottom) / 2);
-			pDC->LineTo(inLocalRect.left + cLinkHOffset, inLocalRect.bottom);
+			pDC->SetPenLocation(inLocalRect.left + ScaleLayout(cLinkHOffset), (inLocalRect.top + inLocalRect.bottom) / 2);
+			pDC->LineTo(inLocalRect.left + ScaleLayout(cLinkHOffset), inLocalRect.bottom);
 		}
 		break;
 	case eDate:

@@ -38,27 +38,32 @@ void CPrefsLetterEditor::OnCreate()
 
     JXDownRect* obj1 =
         new JXDownRect(this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,30, 360,55);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(30), JXWidget::ScaleLayoutSpan(10,360),JXWidget::ScaleLayoutSpan(30,55));
     assert( obj1 != NULL );
 
     mUseExternalEditor =
         new JXTextCheckbox("Enable Use of External Editor", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,20, 210,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(20), JXWidget::ScaleLayoutSpan(15,210),JXWidget::ScaleLayoutSpan(20,20));
     assert( mUseExternalEditor != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Editor Command:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,11, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(30,11), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(41,20));
     assert( obj2 != NULL );
 
     mExternalEditor =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 115,9, 230,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,115),JXWidget::ScaleLayoutSpan(30,9), JXWidget::ScaleLayoutSpan(125,230),JXWidget::ScaleLayoutSpan(39,20));
     assert( mExternalEditor != NULL );
 
     mExternalEditAutoStart =
         new JXTextCheckbox("Use External Editor when Draft is Created", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 5,30, 270,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,5),JXWidget::ScaleLayoutSpan(30,30), JXWidget::ScaleLayoutSpan(15,270),JXWidget::ScaleLayoutSpan(60,20));
     assert( mExternalEditAutoStart != NULL );
 
 // end JXLayout1

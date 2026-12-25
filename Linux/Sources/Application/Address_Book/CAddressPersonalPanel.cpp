@@ -60,52 +60,62 @@ void CAddressPersonalPanel::OnCreate()
 
     JXStaticText* obj1 =
         new JXStaticText("Full Name:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,12, 70,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(12), JXWidget::ScaleLayoutSpan(5,70),JXWidget::ScaleLayoutSpan(12,20));
     assert( obj1 != NULL );
 
     mFullName =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,10, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(10), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(10,20));
     assert( mFullName != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("Nick-Name:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,37, 80,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(37), JXWidget::ScaleLayoutSpan(5,80),JXWidget::ScaleLayoutSpan(37,20));
     assert( obj2 != NULL );
 
     mNickName =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,35, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(35), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(35,20));
     assert( mNickName != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Email:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,62, 55,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(62), JXWidget::ScaleLayoutSpan(5,55),JXWidget::ScaleLayoutSpan(62,20));
     assert( obj3 != NULL );
 
     mEmail =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,60, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(60), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(60,20));
     assert( mEmail != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Calendar:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,87, 65,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(87), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(87,20));
     assert( obj4 != NULL );
 
     mCalendar =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,85, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(85), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(85,20));
     assert( mCalendar != NULL );
 
     JXStaticText* obj5 =
         new JXStaticText("Company:", this,
-                    JXWidget::kFixedLeft, JXWidget::kFixedTop, 5,112, 65,20);
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(112), JXWidget::ScaleLayoutSpan(5,65),JXWidget::ScaleLayoutSpan(112,20));
     assert( obj5 != NULL );
 
     mCompany =
         new CTextInputField(this,
-                    JXWidget::kHElastic, JXWidget::kFixedTop, 85,110, 400,20);
+                    JXWidget::kHElastic, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(85),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(85,400),JXWidget::ScaleLayoutSpan(110,20));
     assert( mCompany != NULL );
 
 // end JXLayout1

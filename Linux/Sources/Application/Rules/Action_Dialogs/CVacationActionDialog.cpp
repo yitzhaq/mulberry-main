@@ -64,70 +64,82 @@ void CVacationActionDialog::OnCreate()
 {
 // begin JXLayout
 
-    JXWindow* window = new JXWindow(this, 390,310, "");
+    JXWindow* window = new JXWindow(this, JXWindow::ScaleLayout(390),JXWindow::ScaleLayout(310), "");
     assert( window != NULL );
     SetWindow(window);
 
     JXUpRect* obj1 =
         new JXUpRect(window,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 0,0, 390,310);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,390),JXWidget::ScaleLayoutSpan(0,310));
     assert( obj1 != NULL );
 
     JXStaticText* obj2 =
         new JXStaticText("On Vacation for:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,17, 105,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(17), JXWidget::ScaleLayoutSpan(15,105),JXWidget::ScaleLayoutSpan(17,20));
     assert( obj2 != NULL );
 
     mDays =
         new CInputField<JXIntegerInput>(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 135,15, 40,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(135),JXWidget::ScaleLayout(15), JXWidget::ScaleLayoutSpan(135,40),JXWidget::ScaleLayoutSpan(15,20));
     assert( mDays != NULL );
 
     JXStaticText* obj3 =
         new JXStaticText("Subject:", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 15,52, 55,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(52), JXWidget::ScaleLayoutSpan(15,55),JXWidget::ScaleLayoutSpan(52,20));
     assert( obj3 != NULL );
 
     mSubject =
         new CTextInputField(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,50, 280,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(75),JXWidget::ScaleLayout(50), JXWidget::ScaleLayoutSpan(75,280),JXWidget::ScaleLayoutSpan(50,20));
     assert( mSubject != NULL );
 
     mTextBtn =
         new JXTextButton("Vacation Text...", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,90, 110,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(90), JXWidget::ScaleLayoutSpan(10,110),JXWidget::ScaleLayoutSpan(90,25));
     assert( mTextBtn != NULL );
 
     mCancelBtn =
         new JXTextButton("Cancel", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 210,275, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(210,70),JXWidget::ScaleLayoutSpan(275,25));
     assert( mCancelBtn != NULL );
     mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 300,275, 70,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(300),JXWidget::ScaleLayout(275), JXWidget::ScaleLayoutSpan(300,70),JXWidget::ScaleLayoutSpan(275,25));
     assert( mOKBtn != NULL );
     mOKBtn->SetShortcuts("^M");
 
     JXStaticText* obj4 =
         new JXStaticText("days", obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 180,17, 45,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(180),JXWidget::ScaleLayout(17), JXWidget::ScaleLayoutSpan(180,45),JXWidget::ScaleLayoutSpan(17,20));
     assert( obj4 != NULL );
 
     mAddresses =
         new CTextDisplay(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,150, 370,90);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(10,370),JXWidget::ScaleLayoutSpan(150,90));
     assert( mAddresses != NULL );
 
     JXUpRect* obj5 =
         new JXUpRect(obj1,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 10,130, 370,25);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(130), JXWidget::ScaleLayoutSpan(10,370),JXWidget::ScaleLayoutSpan(130,25));
     assert( obj5 != NULL );
 
     JXStaticText* obj6 =
         new JXStaticText("Additional Addresses to Count as Mine", obj5,
-                    JXWidget::kHElastic, JXWidget::kVElastic, 75,5, 225,20);
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayoutSpan(10,75),JXWidget::ScaleLayoutSpan(130,5), JXWidget::ScaleLayoutSpan(85,225),JXWidget::ScaleLayoutSpan(135,20));
     assert( obj6 != NULL );
 
 // end JXLayout
