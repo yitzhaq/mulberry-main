@@ -1044,6 +1044,9 @@ void C3PaneWindow::OptionsSetView()
 	ShowList(options.GetListVisible() || !options.GetItemsVisible() && !options.GetPreviewVisible());
 	ShowItems(options.GetItemsVisible());
 	ShowPreview(options.GetPreviewVisible());
+
+	// Items pane may have changed even if the preview has not
+	mItems.UsePreview(mPreviewVisible);
 	
 	// Try to refocus on the last view with focus
 	bool done_focus = false;

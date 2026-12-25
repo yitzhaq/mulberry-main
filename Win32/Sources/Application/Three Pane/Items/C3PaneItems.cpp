@@ -517,12 +517,12 @@ void C3PaneItems::SetIcon(UINT icon)
 // Tell panes to use preview or not
 void C3PaneItems::UsePreview(bool preview)
 {
-	// Test each pane that exists
-	if (GetMailboxView())
+	// Only the current pane has its preview showing
+	if (mMailbox && (mMailbox == mCurrent) && GetMailboxView())
 		GetMailboxView()->SetUsePreview(preview);
-	if (GetAddressBookView())
+	else if (mAddressBook && (mAddressBook == mCurrent) && GetAddressBookView())
 		GetAddressBookView()->SetUsePreview(preview);
-	if (GetCalendarView())
+	else if (mCalendar && (mCalendar == mCurrent) && GetCalendarView())
 		GetCalendarView()->SetUsePreview(preview);
 }
 
