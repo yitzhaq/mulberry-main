@@ -19,6 +19,7 @@
 
 #include "CLetterPartProp.h"
 
+#include "CCharsetManager.h"
 #include "CMIMEContent.h"
 #include "CMulberryCommon.h"
 #include "CTextFieldX.h"
@@ -35,12 +36,14 @@
 // Default constructor
 CLetterPartProp::CLetterPartProp()
 {
+	mOtherCharset = i18n::eUnknown;
 }
 
 // Constructor from stream
 CLetterPartProp::CLetterPartProp(LStream *inStream)
 		: LDialogBox(inStream)
 {
+	mOtherCharset = i18n::eUnknown;
 }
 
 // Default destructor
@@ -141,8 +144,22 @@ void CLetterPartProp::SetFields(CMIMEContent& content)
 
 	mDispositionPopup->SetValue(content.GetContentDisposition());
 
+	// Remove any previous extra item
+	MenuHandle menuH = mCharsetPopup->GetMacMenuH();
+	for(short i = ::CountMenuItems(menuH); i > i18n::eISO_8859_10 + 1; i--)
+		::DeleteMenuItem(menuH, i);
+
 	i18n::ECharsetCode charset = content.GetCharset();
-	mCharsetPopup->SetValue(charset + 1);
+	if (charset > i18n::eISO_8859_10)
+	{
+		// Not in the fixed list so give it an item of its own
+		mOtherCharset = charset;
+		::AppendItemToMenu(menuH, i18n::eISO_8859_10 + 2, i18n::CCharsetManager::sCharsetManager.GetNameFromCode(charset));
+		mCharsetPopup->SetMenuMinMax();
+		mCharsetPopup->SetValue(i18n::eISO_8859_10 + 2);
+	}
+	else
+		mCharsetPopup->SetValue(charset + 1);
 
 	// Sync popups with text fields
 	SyncTypePopup();
@@ -179,6 +196,8 @@ void CLetterPartProp::GetFields(CMIMEContent& content)
 		content.SetContentDisposition((EContentDisposition) mDispositionPopup->GetValue());
 
 	i18n::ECharsetCode charset = (i18n::ECharsetCode) (mCharsetPopup->GetValue() - 1);
+	if (charset > i18n::eISO_8859_10)
+		charset = mOtherCharset;
 	content.SetCharset(charset);
 }
 

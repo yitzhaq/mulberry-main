@@ -23,6 +23,8 @@
 
 #include "CHelpDialog.h"
 
+#include "CCharsetCodes.h"
+
 /////////////////////////////////////////////////////////////////////////////
 // CLetterPartProp dialog
 
@@ -56,6 +58,7 @@ public:
 	int			mCharset;
 	//}}AFX_DATA
 	bool		mHasDisposition;
+	i18n::ECharsetCode	mOtherCharset;		// Charset of part when not in the fixed list
 
 
 // Overrides

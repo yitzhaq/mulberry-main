@@ -22,6 +22,7 @@
 #include "CLetterPartProp.h"
 
 #include "CAttachment.h"
+#include "CCharsetManager.h"
 #include "CMIMESupport.h"
 #include "CUnicodeUtils.h"
 
@@ -45,6 +46,7 @@ CLetterPartProp::CLetterPartProp(CWnd* pParent /*=NULL*/)
 	mCharset = -1;
 	mHasDisposition = true;
 	//}}AFX_DATA_INIT
+	mOtherCharset = i18n::eUnknown;
 }
 
 CLetterPartProp::~CLetterPartProp()
@@ -128,6 +130,10 @@ BOOL CLetterPartProp::OnInitDialog()
 		// Add and set item
 		mCharsetCtrl.AddString(str);
 	}
+
+	// Not in the fixed list so give it an item of its own
+	if (mCharset > i18n::eISO_8859_10)
+		mCharsetCtrl.AddString(cdstring(i18n::CCharsetManager::sCharsetManager.GetNameFromCode(mOtherCharset)).win_str());
 	mCharsetCtrl.SetCurSel(mCharset);
 
 	return true;
@@ -276,7 +282,8 @@ void CLetterPartProp::SetFields(CMIMEContent& content)
 	mEncoding = content.GetTransferMode() - 1;
 	mDescription = content.GetContentDescription();
 	mDisposition = content.GetContentDisposition() ? content.GetContentDisposition() - 1 : 0;
-	mCharset = content.GetCharset();
+	mOtherCharset = content.GetCharset();
+	mCharset = (mOtherCharset > i18n::eISO_8859_10) ? i18n::eISO_8859_10 + 1 : mOtherCharset;
 }
 
 void CLetterPartProp::GetFields(CMIMEContent& content)
@@ -305,6 +312,6 @@ void CLetterPartProp::GetFields(CMIMEContent& content)
 	if (mHasDisposition)
 		content.SetContentDisposition((EContentDisposition) (mDisposition + 1));
 
-	i18n::ECharsetCode charset = (i18n::ECharsetCode) mCharset;
+	i18n::ECharsetCode charset = (mCharset > i18n::eISO_8859_10) ? mOtherCharset : (i18n::ECharsetCode) mCharset;
 	content.SetCharset(charset);
 }

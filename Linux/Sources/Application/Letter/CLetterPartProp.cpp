@@ -22,6 +22,7 @@
 #include "CLetterPartProp.h"
 
 #include "CAttachment.h"
+#include "CCharsetManager.h"
 #include "CMIMESupport.h"
 #include "CStringUtils.h"
 #include "CTextDisplay.h"
@@ -55,6 +56,7 @@ CLetterPartProp::CLetterPartProp(JXDirector* supervisor)
 	mDescription = NULL;
 	mOKBtn = NULL;
 	mCancelBtn = NULL;
+	mOtherCharset = i18n::eUnknown;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -238,7 +240,7 @@ void CLetterPartProp::OnCreate()
 
 	// Add charset to list
 	menu = cdstring::null_str;
-	for(int index = IDS_CHARSET_USASCII; index <= IDS_CHARSET_ISO8858_10; index++)
+	for(int index = IDS_CHARSET_AUTO; index <= IDS_CHARSET_ISO8858_10; index++)
 	{
 		cdstring str;
 		str.FromResource(index);
@@ -333,7 +335,15 @@ void CLetterPartProp::SetFields(CMIMEContent& content)
 	mDispositionPopup->SetValue(content.GetContentDisposition());
 
 	i18n::ECharsetCode charset = content.GetCharset();
-	mCharsetPopup->SetValue(charset + 1);
+	if (charset > i18n::eISO_8859_10)
+	{
+		// Not in the fixed list so give it an item of its own
+		mOtherCharset = charset;
+		mCharsetPopup->AppendItem(i18n::CCharsetManager::sCharsetManager.GetNameFromCode(charset), kFalse, kTrue);
+		mCharsetPopup->SetValue(mCharsetPopup->GetItemCount());
+	}
+	else
+		mCharsetPopup->SetValue(charset + 1);
 
 	// Sync popups with text fields
 	SyncSubtypePopup(content.GetContentTypeText());
@@ -370,6 +380,8 @@ void CLetterPartProp::GetFields(CMIMEContent& content)
 		content.SetContentDisposition((EContentDisposition) mDispositionPopup->GetValue());
 
 	i18n::ECharsetCode charset = (i18n::ECharsetCode) (mCharsetPopup->GetValue() - 1);
+	if (charset > i18n::eISO_8859_10)
+		charset = mOtherCharset;
 	content.SetCharset(charset);
 }
 

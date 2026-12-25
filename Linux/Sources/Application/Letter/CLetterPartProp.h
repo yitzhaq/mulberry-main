@@ -23,6 +23,7 @@
 
 #include "CDialogDirector.h"
 
+#include "CCharsetCodes.h"
 #include "cdstring.h"
 
 #include "HPopupMenu.h"
@@ -79,6 +80,8 @@ protected:
 	virtual void	GetFields(CMIMEContent& content);			// Get fields from dialog
 
 private:
+	i18n::ECharsetCode	mOtherCharset;						// Charset of part when not in the fixed list
+
 			void	SyncSubtypePopup(const cdstring& sel);			// Sync menus and text
 };
 

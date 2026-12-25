@@ -20,6 +20,8 @@
 #ifndef __CLETTERPARTPROP__MULBERRY__
 #define __CLETTERPARTPROP__MULBERRY__
 
+#include "CCharsetCodes.h"
+
 #include <LDialogBox.h>
 
 // Constants
@@ -71,6 +73,7 @@ private:
 	CTextFieldX*		mDescription;
 	LPopupButton*		mDispositionPopup;
 	LPopupButton*		mCharsetPopup;
+	i18n::ECharsetCode	mOtherCharset;						// Charset of part when not in the fixed list
 	
 public:
 	enum { class_ID = 'LPrt' };
