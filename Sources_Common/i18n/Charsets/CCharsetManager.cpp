@@ -457,10 +457,19 @@ bool CCharsetManager::Transcode(ECharsetCode from, ECharsetCode to, const char* 
 	const unsigned char* p = reinterpret_cast<const unsigned char*>(in);
 	const unsigned char* end = p + len;
 	from_unicode->init_w_2_c(sout);
+	bool bom_tested = false;
 	while(p < end)
 	{
 		wchar_t wc = to_unicode->c_2_w(p);
-		
+
+		// Ignore byte order mark
+		if (!bom_tested)
+		{
+			bom_tested = true;
+			if (wc == 0xfeff)
+				continue;
+		}
+
 		// Don't allow NULL's (which may come back for illegal chars)
 		if (wc)
 		{

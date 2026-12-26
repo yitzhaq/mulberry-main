@@ -29,21 +29,16 @@ wchar_t CUTF16::c_2_w(const unsigned char*& c)
 
 	// BOM detection for the first character only (external charset=utf-16 data).
 	// 0xFEFF in current byte order = correct endianness, keep as-is.
-	// 0xFFFE in current byte order = wrong endianness, switch and re-read.
+	// 0xFFFE in current byte order = wrong endianness, switch.
+	// The BOM is returned, as only the caller knows if there is any text after it.
 	if (!mBOMChecked)
 	{
 		mBOMChecked = true;
-		if (wc == 0xfeff)
+		if (wc == 0xfffe)
 		{
-			// BOM confirms current endianness — skip the BOM, don't output it
-			return c_2_w(c);
-		}
-		else if (wc == 0xfffe)
-		{
-			// BOM indicates opposite endianness — switch and re-read
+			// BOM indicates opposite endianness
 			mBigEndian = !mBigEndian;
-			// Skip the BOM, read next character
-			return c_2_w(c);
+			wc = 0xfeff;
 		}
 	}
 

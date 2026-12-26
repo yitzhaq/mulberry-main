@@ -165,9 +165,19 @@ void CConverterBase::ToUnicode(const char* str, size_t len, std::ostream& wout)
 	// Convert each character
 	const unsigned char* p = reinterpret_cast<const unsigned char*>(str);
 	const unsigned char* q = p + len;
+	bool bom_tested = false;
 	while(p < q)
 	{
 		wchar_t wc = c_2_w(p);
+
+		// Ignore byte order mark
+		if (!bom_tested)
+		{
+			bom_tested = true;
+			if (wc == 0xfeff)
+				continue;
+		}
+
 #ifdef big_endian
 		wout.put(wc >> 8);
 		wout.put(wc & 0x00FF);
@@ -379,9 +389,19 @@ void CConverterBase::ToUTF8(const char* str, size_t len, std::ostream& out)
 	// Convert each character
 	const unsigned char* p = reinterpret_cast<const unsigned char*>(str);
 	const unsigned char* q = p + len;
+	bool bom_tested = false;
 	while(p < q)
 	{
 		wchar_t wp = c_2_w(p);
+
+		// Ignore byte order mark
+		if (!bom_tested)
+		{
+			bom_tested = true;
+			if (wp == 0xfeff)
+				continue;
+		}
+
 		if (wp < 0x80)
 		{
 			// Write 1 to buffer
