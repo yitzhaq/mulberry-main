@@ -1523,7 +1523,7 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 					stop = start;
 					while (*stop && (*stop != ';') && !isuspace(*stop))
 						stop++;
-					std::unique_ptr<unichar_t> format(::unistrndup(start, stop - start));
+					std::unique_ptr<unichar_t[]> format(::unistrndup(start, stop - start));
 					
 					if (HandleAmpChar(format.get(), &out, &finalCount))
 					{
@@ -1589,10 +1589,10 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 				if (*p)
 					p++;
 
-				std::unique_ptr<unichar_t> format(::unistrndup(start, stop - start));
+				std::unique_ptr<unichar_t[]> format(::unistrndup(start, stop - start));
 				if (format.get() != NULL)
 				{
-					std::unique_ptr<unichar_t> lformat(::unistrdup(format.get()));
+					std::unique_ptr<unichar_t[]> lformat(::unistrdup(format.get()));
 					::unistrlower(lformat.get());
 
 					// Skip elements with display:none (preheader text, hidden content)

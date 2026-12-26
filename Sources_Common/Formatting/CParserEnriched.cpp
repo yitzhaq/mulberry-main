@@ -369,7 +369,7 @@ const unichar_t* CParserEnriched::Parse(int offset, bool for_display, bool quote
 					stop = p;
 					if (*p) p++;
 
-					std::unique_ptr<unichar_t> format(::unistrndup(start, stop-start));
+					std::unique_ptr<unichar_t[]> format(::unistrndup(start, stop-start));
 					if (format.get())
 					{
 						::unistrlower(format.get());
@@ -522,7 +522,7 @@ void CParserEnriched::RawParse(int offset)
 					currPos++;
 				}
 
-				std::unique_ptr<unichar_t> format(::unistrndup(start, stop-start));
+				std::unique_ptr<unichar_t[]> format(::unistrndup(start, stop-start));
 				if (format.get())
 				{
 					::unistrlower(format.get());

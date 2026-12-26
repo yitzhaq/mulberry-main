@@ -1285,7 +1285,7 @@ void CPGPPluginDLL::GetKeyringPathsText(cdstring& pub, cdstring& sec)
 	{
 		// Get bytes for this data item
 		CFIndex len = CFDataGetLength(data);
-		auto_ptr<unsigned char> temp(new unsigned char[len]);
+		unique_ptr<unsigned char[]> temp(new unsigned char[len]);
 		CFDataGetBytes(data, CFRangeMake(0, len), temp.get());
 
 		// Look for first occurrence of /Volumes, /Users, /Applications, /System or /Library
