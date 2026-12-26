@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" data-round="down">
+<g transform="translate(1 1)"><path fill="#bbbbbb" d="M7.5,4 L12,8.5 L7.5,13 L3,8.5Z"/></g>
+<g transform="translate(0.5 0.5)"><path fill="#888888" d="M7.5,4 L12,8.5 L7.5,13 L3,8.5Z"/></g>
+<path fill="#000000" d="M7.5,4 L12,8.5 L7.5,13 L3,8.5Z"/>
+<path fill="#ccccff" d="M7.5,5 L11,8.5 L7.5,12 L4,8.5Z"/>
+<path fill="#ffffff" d="M7.5,5 L8.2,5.7 L4.7,9.2 L4,8.5Z"/>
+<path fill="#9999ff" d="M10.3,7.8 L6.8,11.3 L6.1,10.6 L9.6,7.1Z"/>
+<path fill="#6666cc" d="M11,8.5 L7.5,12 L6.8,11.3 L10.3,7.8Z"/>
+<path fill="#dd0000" d="M4,5.9 L5,6 L7.4,8.6 L14,2.6 L14,4.6 L7.5,11 L4,7.6Z"/>
+</svg>

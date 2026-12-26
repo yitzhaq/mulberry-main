@@ -949,7 +949,7 @@ DEPENDS = $(OBJS:$O=.dd)
 $(PROGRAM): $(OBJS) $(LIBS)
 	$(CXX) -o $(PROGRAM) $^ $(LDFLAGS)
 
-Sources/Support/HResourceMap.o: Sources/Support/HResourceMap.cpp Resources/xpms.res Resources/xpms.cpp
+Sources/Support/HResourceMap.o: Sources/Support/HResourceMap.cpp Resources/xpms.res Resources/xpms.cpp Resources/icos.res Resources/icos.cpp
 
 ../Plug-ins/CRAM-MD5/sources/md5/md5c.o: ../Plug-ins/CRAM-MD5/sources/md5/md5c.c ../Plug-ins/CRAM-MD5/sources/md5/md5.h
 	 $(CC) -c -o $@ $<

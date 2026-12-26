@@ -15,6 +15,7 @@ cp xpms.cpp stringinit.cpp
 #./makeresxpm < icons_unix.rc >> xpms.res
 #./makeresxpminit < icons_unix.rc >> xpms.cpp
 
+# The larger pictures of the icons drawn in SVG come from ./makesvgico.py
 ./makeresico < icons_ico.rc > icos.res
 ./makeresicoinit < icons_ico.rc >> icos.cpp
 ./makeresico < icons_ico_unix.rc >> icos.res
