@@ -884,6 +884,11 @@ X11 bitmap fonts).
   messages.
 - Fix searches for text in local mailboxes missing some messages,
   mostly longer ones and ones that had not been opened yet.
+- Fix replies to messages with emoji: the quoted text and the subject
+  showed odd characters in place of the emoji, and could lose
+  everything after it.
+- Fix messages and subjects in UTF-16 being unreadable, and text
+  attachments in UTF-16 being damaged when saved.
 
 ### Removed
 
