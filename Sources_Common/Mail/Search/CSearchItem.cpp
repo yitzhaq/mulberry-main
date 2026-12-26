@@ -22,7 +22,9 @@
 #include "CSearchItem.h"
 
 #include "char_stream.h"
+#include "CGeneralException.h"
 #include "CIMAPCommon.h"
+#include "CLog.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
 #include "CSequence.h"
@@ -1064,16 +1066,19 @@ cdstring CSearchItem::GetInfo(void) const
 
 void CSearchItem::SetInfo(char_stream& txt)
 {
+	CSearchItem* first = NULL;
+
+	// Must have something
+	bool damaged = txt.test_end_sexpression();
+
 	if (txt.start_sexpression())
 	{
-		CSearchItem* first = NULL;
-
 		// Get first one
-		first = ParseItem(txt, true);
+		first = ParseSubItem(txt, true, damaged);
 
-		while(!txt.end_sexpression())
+		while(!txt.test_end_sexpression())
 		{
-			CSearchItem* item = ParseItem(txt, true);
+			CSearchItem* item = ParseSubItem(txt, true, damaged);
 
 			if (first && item)
 			{
@@ -1086,26 +1091,41 @@ void CSearchItem::SetInfo(char_stream& txt)
 			}
 			else if (item && mData)
 				reinterpret_cast<CSearchItemList*>(mData)->push_back(item);
+			else
+				delete item;
 		}
 
-		// Grab data if only one
-		if (first)
-		{
-			// Grab data
-			mType = first->mType;
-			mMatchType = first->mMatchType;
-			mData = first->mData;
+		// Cut off if there is no closing bracket
+		if (!*txt)
+			damaged = true;
+		txt.end_sexpression();
+	}
 
-			// Clear and delete
-			first->mType = eAll;
-			first->mData = NULL;
-			delete first;
-		}
+	if (damaged)
+	{
+		// What is left could match more than was asked for, so match nothing
+		delete first;
+		_tidy();
+		mType = eSmaller;
+	}
+
+	// Grab data if only one
+	else if (first)
+	{
+		// Grab data
+		mType = first->mType;
+		mMatchType = first->mMatchType;
+		mData = first->mData;
+
+		// Clear and delete
+		first->mType = eAll;
+		first->mData = NULL;
+		delete first;
 	}
 }
 
 // Parse single item from stream
-CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
+CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert, bool& damaged)
 {
 	if (!*txt)
 		return NULL;
@@ -1117,7 +1137,11 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 
 		// Parse all items
 		while(!txt.end_sexpression())
-			list->push_back(ParseItem(txt, convert));
+		{
+			CSearchItem* item = ParseSubItem(txt, convert, damaged);
+			if (item)
+				list->push_back(item);
+		}
 
 		// Create AND item
 		return new CSearchItem(eAnd, list);
@@ -1162,16 +1186,16 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 			return new CSearchItem(eAnswered, match);
 
 		else if (::strcmp(str, cSEARCH_BCC) == 0)			// cdstring*
-			return ParseAddress(txt, eBcc, match, convert);
+			return ParseAddress(txt, eBcc, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_BEFORE) == 0)		// date
-			return new CSearchItem(eBefore, ParseDate(txt), match);
+			return new CSearchItem(eBefore, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_BODY) == 0)			// cdstring*
-			return new CSearchItem(eBody, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eBody, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_CC) == 0)			// cdstring*
-			return ParseAddress(txt, eCC, match, convert);
+			return ParseAddress(txt, eCC, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_DELETED) == 0)		// -
 			return new CSearchItem(eDeleted, match);
@@ -1183,36 +1207,44 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 			return new CSearchItem(eFlagged, match);
 
 		else if (::strcmp(str, cSEARCH_FROM) == 0)			// cdstring*
-			return ParseAddress(txt, eFrom, match, convert);
+			return ParseAddress(txt, eFrom, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_HEADER) == 0)		// cdstrpair*
 		{
-			cdstring temp1;
-			txt.get(temp1, convert);
-			cdstring temp2;
-			txt.get(temp2, convert);
+			cdstring temp1 = ParseValue(txt, damaged);
+			cdstring temp2 = ParseValue(txt, damaged);
+			if (convert)
+			{
+				temp1.ConvertToOS();
+				temp2.ConvertToOS();
+			}
 			return new CSearchItem(eHeader, temp1, temp2, match);
 		}
 
 		else if (::strcmp(str, cSEARCH_KEYWORD) == 0)		// cdstring*
-			return new CSearchItem(eKeyword, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eKeyword, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_LABEL) == 0)		// unsigned long
-			return new CSearchItem(eLabel, (unsigned long) ::atol(txt.get()), match);
+		{
+			unsigned long index = ParseNumber(txt, damaged);
+			if (index >= NMessage::eMaxLabels)
+				damaged = true;
+			return new CSearchItem(eLabel, index, match);
+		}
 
 		else if (::strcmp(str, cSEARCH_LARGER) == 0)		// long
-			return new CSearchItem(eLarger, ::atol(txt.get()), match);
+			return new CSearchItem(eLarger, ParseNumber(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_LPAREN) == 0)		// CSearchItemList*
 		{
 			std::unique_ptr<CSearchItemList> list(new CSearchItemList);
 
 			// Parse items until NULL
-			CSearchItem* item = ParseItem(txt, convert);
+			CSearchItem* item = ParseItem(txt, convert, damaged);
 			while(item)
 			{
 				list->push_back(item);
-				item = ParseItem(txt, convert);
+				item = ParseItem(txt, convert, damaged);
 			}
 
 			// If more than one => implicit AND
@@ -1232,24 +1264,24 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 			return new CSearchItem(eNew, match);
 
 		else if (::strcmp(str, cSEARCH_NOT) == 0)			// CSearchItem*
-			return new CSearchItem(eNot, ParseItem(txt, convert), match);
+			return new CSearchItem(eNot, ParseSubItem(txt, convert, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_OLD) == 0)			// -
 			return new CSearchItem(eOld, match);
 
 		else if (::strcmp(str, cSEARCH_ON) == 0)			// date
-			return new CSearchItem(eOn, ParseDate(txt), match);
+			return new CSearchItem(eOn, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_OR) == 0)			// CSearchItemList*
 		{
 			CSearchItemList* list = new CSearchItemList;
 
 			// Parse both items
-			CSearchItem* item1 = ParseItem(txt, convert);
-			CSearchItem* item2 = ParseItem(txt, convert);
+			CSearchItem* item1 = ParseSubItem(txt, convert, damaged);
+			CSearchItem* item2 = ParseSubItem(txt, convert, damaged);
 
 			// Add each and collapse if another OR
-			if (item1->GetType() == eOr)
+			if (item1 && (item1->GetType() == eOr))
 			{
 				// Add items in sublist
 				if (item1->GetData())
@@ -1262,9 +1294,9 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 				item1->mData = NULL;
 				delete item1;
 			}
-			else
+			else if (item1)
 				list->push_back(item1);
-			if (item2->GetType() == eOr)
+			if (item2 && (item2->GetType() == eOr))
 			{
 				// Add items in sublist
 				if (item2->GetData())
@@ -1277,7 +1309,7 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 				item2->mData = NULL;
 				delete item2;
 			}
-			else
+			else if (item2)
 				list->push_back(item2);
 
 			// Create OR item
@@ -1298,52 +1330,52 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 			return new CSearchItem(eSelected, match);
 
 		else if (::strcmp(str, cSEARCH_SENTBEFORE) == 0)	// date
-			return new CSearchItem(eSentBefore, ParseDate(txt), match);
+			return new CSearchItem(eSentBefore, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SENTON) == 0)		// date
-			return new CSearchItem(eSentOn, ParseDate(txt), match);
+			return new CSearchItem(eSentOn, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SENTSINCE) == 0)		// date
-			return new CSearchItem(eSentSince, ParseDate(txt), match);
+			return new CSearchItem(eSentSince, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SINCE) == 0)			// date
-			return new CSearchItem(eSince, ParseDate(txt), match);
+			return new CSearchItem(eSince, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SAVEDBEFORE) == 0)	// date (RFC 8514)
-			return new CSearchItem(eSavedBefore, ParseDate(txt), match);
+			return new CSearchItem(eSavedBefore, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SAVEDON) == 0)		// date (RFC 8514)
-			return new CSearchItem(eSavedOn, ParseDate(txt), match);
+			return new CSearchItem(eSavedOn, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SAVEDSINCE) == 0)	// date (RFC 8514)
-			return new CSearchItem(eSavedSince, ParseDate(txt), match);
+			return new CSearchItem(eSavedSince, ParseDate(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SAVEDATESUPPORTED) == 0)	// - (RFC 8514)
 			return new CSearchItem(eSavedDateSupported, match);
 
 		else if (::strcmp(str, cSEARCH_FUZZY) == 0)			// CSearchItem* (RFC 6203)
-			return new CSearchItem(eFuzzy, ParseItem(txt, convert), match);
+			return new CSearchItem(eFuzzy, ParseSubItem(txt, convert, damaged), match);
 
 		else if (::strcmp(str, cEMAILID) == 0)				// cdstring* (RFC 8474)
-			return new CSearchItem(eEmailId, cdstring(txt.get()), match);
+			return new CSearchItem(eEmailId, cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cTHREADID) == 0)				// cdstring* (RFC 8474)
-			return new CSearchItem(eThreadId, cdstring(txt.get()), match);
+			return new CSearchItem(eThreadId, cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_SMALLER) == 0)		// long
-			return new CSearchItem(eSmaller, ::atol(txt.get()), match);
+			return new CSearchItem(eSmaller, ParseNumber(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_SUBJECT) == 0)		// cdstring*
-			return new CSearchItem(eSubject, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eSubject, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_TEXT) == 0)			// cdstring*
-			return new CSearchItem(eText, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eText, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_TO) == 0)			// cdstring*
-			return ParseAddress(txt, eTo, match, convert);
+			return ParseAddress(txt, eTo, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_UID) == 0)			// ulvector*
-			return new CSearchItem(eUID, ParseSequence(txt), match);
+			return new CSearchItem(eUID, ParseSequence(ParseValue(txt, damaged), damaged), match);
 
 		else if (::strcmp(str, cSEARCH_UNANSWERED) == 0)	// -
 			return new CSearchItem(eUnanswered, match);
@@ -1358,35 +1390,45 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert)
 			return new CSearchItem(eUnflagged, match);
 
 		else if (::strcmp(str, cSEARCH_UNKEYWORD) == 0)		// cdstring*
-			return new CSearchItem(eUnkeyword, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eUnkeyword, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, cSEARCH_UNSEEN) == 0)		// -
 			return new CSearchItem(eUnseen, match);
 
 		else if (::strcmp(str, cSEARCH_RECIPIENT) == 0)			// cdstring*
-			return ParseAddress(txt, eRecipient, match, convert);
+			return ParseAddress(txt, eRecipient, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_CORRESPONDENT) == 0)		// cdstring*
-			return ParseAddress(txt, eCorrespondent, match, convert);
+			return ParseAddress(txt, eCorrespondent, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_SENDER) == 0)		// cdstring*
-			return ParseAddress(txt, eSender, match, convert);
+			return ParseAddress(txt, eSender, match, convert, damaged);
 
 		else if (::strcmp(str, cSEARCH_NAMEDSTYLE) == 0)	// cdstring*
-			return new CSearchItem(eNamedStyle, convert ? cdstring::ConvertToOS(txt.get()) : cdstring(txt.get()), match);
+			return new CSearchItem(eNamedStyle, convert ? cdstring::ConvertToOS(ParseValue(txt, damaged)) : cdstring(ParseValue(txt, damaged)), match);
 
 		else if (::strcmp(str, "$") == 0)				// transient SEARCHRES ref
 			return new CSearchItem(eSavedSearch, match);
 
 		else												// ulvector*
-			return new CSearchItem(eNumber, ParseSequence(txt), match);
+			return new CSearchItem(eNumber, ParseSequence(str, damaged), match);
 	}
 }
 
-// Parse search item address
-CSearchItem* CSearchItem::ParseAddress(char_stream& txt, ESearchType type, ESearchMatchType match, bool convert)
+// Parse item that must be there
+CSearchItem* CSearchItem::ParseSubItem(char_stream& txt, bool convert, bool& damaged)
 {
-	char* addr = txt.get();
+	CSearchItem* item = ParseItem(txt, convert, damaged);
+	if (!item)
+		damaged = true;
+
+	return item;
+}
+
+// Parse search item address
+CSearchItem* CSearchItem::ParseAddress(char_stream& txt, ESearchType type, ESearchMatchType match, bool convert, bool& damaged)
+{
+	char* addr = ParseValue(txt, damaged);
 
 	if (!addr || !*addr)
 		return new CSearchItem(type, match);
@@ -1394,26 +1436,72 @@ CSearchItem* CSearchItem::ParseAddress(char_stream& txt, ESearchType type, ESear
 		return new CSearchItem(type, cdstring::ConvertToOS(addr), match);
 }
 
+// Parse search item value
+char* CSearchItem::ParseValue(char_stream& txt, bool& damaged)
+{
+	// A bracket here means the value is missing
+	char* s = (txt.test_start_sexpression() || txt.test_end_sexpression()) ? NULL : txt.get();
+	if (!s)
+		damaged = true;
+
+	return s;
+}
+
+// Parse search item number
+long CSearchItem::ParseNumber(char_stream& txt, bool& damaged)
+{
+	const char* s = ParseValue(txt, damaged);
+	if (!s || (!isdigit((unsigned char) *s) && (*s != '-')))
+	{
+		damaged = true;
+		return 0;
+	}
+
+	return ::atol(s);
+}
+
 // Parse search item date
-unsigned long CSearchItem::ParseDate(char_stream& txt)
+unsigned long CSearchItem::ParseDate(char_stream& txt, bool& damaged)
 {
 	// This maybe in dd-mmm-yyyy format or a single number
-	char* s = txt.get();
-	unsigned long date = CRFC822::ParseDate(s);
-	if (!date)
-		date = ::atol(s);
+	char* s = ParseValue(txt, damaged);
+	if (!s || !isdigit((unsigned char) *s))
+	{
+		damaged = true;
+		return 0;
+	}
+
+	unsigned long date = 0;
+	try
+	{
+		date = CRFC822::ParseDate(s);
+		if (!date)
+			date = ::atol(s);
+	}
+	catch (CGeneralException& ex)
+	{
+		CLOG_LOGCATCH(ex);
+
+		// Not a real month
+		damaged = true;
+	}
 
 	return date;
 }
 
 // Parse search item sequence
-ulvector CSearchItem::ParseSequence(char_stream& txt)
+ulvector CSearchItem::ParseSequence(const char* s, bool& damaged)
 {
 	ulvector nums;
 	unsigned long num1 = 0;
 	unsigned long num_start = 0;
 
-	const char* s = txt.get();
+	// Must have something
+	if (!s || !*s)
+	{
+		damaged = true;
+		return nums;
+	}
 
 	while(true)
 	{
@@ -1446,6 +1534,12 @@ ulvector CSearchItem::ParseSequence(char_stream& txt)
 			// Got a range
 			num_start = num1;
 			num1 = 0;
+		}
+		else
+		{
+			// Not a sequence
+			damaged = true;
+			break;
 		}
 	}
 

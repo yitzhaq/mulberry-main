@@ -196,11 +196,14 @@ protected:
 							const char* search_key2, bool expand_me = true) const;
 	void AddSmartAddressToList(CSearchItemList* list, ESearchType type) const;		// Add smart address items to list
 
-	CSearchItem* ParseItem(char_stream& txt, bool convert);							// Parse single item from stream
+	CSearchItem* ParseItem(char_stream& txt, bool convert, bool& damaged);			// Parse single item from stream
+	CSearchItem* ParseSubItem(char_stream& txt, bool convert, bool& damaged);		// Parse item that must be there
 	CSearchItem* ParseAddress(char_stream& txt, ESearchType type,
-								ESearchMatchType match, bool convert);				// Parse search item address
-	unsigned long ParseDate(char_stream& txt);										// Parse search item date
-	ulvector ParseSequence(char_stream& txt);										// Parse search item sequence
+								ESearchMatchType match, bool convert, bool& damaged);	// Parse search item address
+	char* ParseValue(char_stream& txt, bool& damaged);								// Parse search item value
+	long ParseNumber(char_stream& txt, bool& damaged);								// Parse search item number
+	unsigned long ParseDate(char_stream& txt, bool& damaged);						// Parse search item date
+	ulvector ParseSequence(const char* s, bool& damaged);							// Parse search item sequence
 
 	void GenerateAddressSIEVE(std::ostream& out, const char* hdr) const;					// Generate list of expanded address items
 	void GenerateSIEVEMatchType(std::ostream& out) const;								// Generate match type
