@@ -21,7 +21,7 @@
 
 using namespace i18n;
 
-wchar_t CUCS4::c_2_w(const unsigned char*& c)
+uint32_t CUCS4::c_2_w(const unsigned char*& c)
 {
 	// Just write out two bytes
 	unsigned char c1 = *c++;
@@ -33,7 +33,7 @@ wchar_t CUCS4::c_2_w(const unsigned char*& c)
 	if ((mBigEndian && ((c1 != 0) || (c2 != 0))) || (!mBigEndian && ((c3 != 0) || (c4 != 0))))
 		return undefined_wcharmap;
 	
-	wchar_t	wc = mBigEndian ? ((c3 << 8) | c4) : ((c2 << 8) | c1);
+	uint32_t wc = mBigEndian ? ((c3 << 8) | c4) : ((c2 << 8) | c1);
 
 	// Look for endian switch
 	if (wc == 0xfeff)
@@ -50,13 +50,13 @@ wchar_t CUCS4::c_2_w(const unsigned char*& c)
 	return wc;
 }
 
-int CUCS4::w_2_c(wchar_t wc, char* out)
+int CUCS4::w_2_c(uint32_t wc, char* out)
 {
 	// Just write out four bytes (always big endian)
 	if (wc != 0xfffe)
 	{
-		*out++ = 0;
-		*out++ = 0;
+		*out++ = (wc & 0xFF000000) >> 24;
+		*out++ = (wc & 0x00FF0000) >> 16;
 		*out++ = (wc & 0xFF00) >> 8;
 		*out++ = (wc & 0x00FF);
 		return 4;

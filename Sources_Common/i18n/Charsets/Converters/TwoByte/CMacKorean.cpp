@@ -2006,7 +2006,7 @@ const wchar_t cTableData[cTableSize1][cTableSize2] =
 
 // w_2_c page maps
 const size_t num_pages = 8;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0460},
 	{0x2000, 0x2320},
@@ -2030,7 +2030,7 @@ CMacKorean::CMacKorean()
 	mNumPages = num_pages;
 }
 
-wchar_t CMacKorean::c_2_w(const unsigned char*& c)
+uint32_t CMacKorean::c_2_w(const unsigned char*& c)
 {
 	// Look for ascii map
 	if (*c <= 0x7F)
@@ -2069,7 +2069,7 @@ wchar_t CMacKorean::tabledata(size_t i, size_t j) const
 	return cTableData[i][j];
 }
 
-int CMacKorean::w_2_c(wchar_t wc, char* out)
+int CMacKorean::w_2_c(uint32_t wc, char* out)
 {
 	// Look for ascii
 	if (wc <= 0x007F)
@@ -2097,7 +2097,7 @@ int CMacKorean::w_2_c(wchar_t wc, char* out)
 	return 1;
 }
 
-wchar_t CMacKorean::get_page_bounds(int i, int j) const
+uint32_t CMacKorean::get_page_bounds(int i, int j) const
 {
 	return page_bounds[i][j];
 }

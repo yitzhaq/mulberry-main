@@ -2088,7 +2088,7 @@ const SBig5Planes cTableData[cTableSize1] =
 	},
 };
 
-wchar_t CMacTradChinese::c_2_w(const unsigned char*& c)
+uint32_t CMacTradChinese::c_2_w(const unsigned char*& c)
 {
 	unsigned char c1 = *c++;
 
@@ -2138,7 +2138,7 @@ wchar_t CMacTradChinese::c_2_w(const unsigned char*& c)
 }
 
 static const size_t num_pages = 8;
-static const wchar_t page_bounds[num_pages][2] =
+static const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0100},
 	{0x0200, 0x03D0},
@@ -2151,7 +2151,7 @@ static const wchar_t page_bounds[num_pages][2] =
 };
 static const char* page_map[num_pages] = {NULL};
 
-int CMacTradChinese::w_2_c(wchar_t wc, char* out)
+int CMacTradChinese::w_2_c(uint32_t wc, char* out)
 {
 	// Apple specials — must check before ASCII range
 	if (wc == 0x005C)
@@ -2211,7 +2211,7 @@ void CMacTradChinese::init_tables()
 		for(unsigned long j = 0; j < cTableSize21; j++)
 		{
 			// Detrmine the unicode char
-			wchar_t wc = cTableData[i].plane0[j];
+			uint32_t wc = cTableData[i].plane0[j];
 			
 			// Get the jis char
 			char char1 = i + cTableOffset1;
@@ -2233,7 +2233,7 @@ void CMacTradChinese::init_tables()
 		for(unsigned long j = 0; j < cTableSize22; j++)
 		{
 			// Detrmine the unicode char
-			wchar_t wc = cTableData[i].plane1[j];
+			uint32_t wc = cTableData[i].plane1[j];
 			
 			// Get the jis char
 			char char1 = i + cTableOffset1;

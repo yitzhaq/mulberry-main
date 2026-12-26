@@ -31,8 +31,8 @@ public:
 	CCJKBase() { mOffset1 = 0; mOffset2 = 0; mSize1 = 0; mSize2 = 0; mMax1 = 0; mMax2 = 0; mNumPages = 0; }
 	virtual ~CCJKBase() {}
 
-	virtual wchar_t c_2_w(const unsigned char*& c);
-	virtual int w_2_c(wchar_t wc, char* out);
+	virtual uint32_t c_2_w(const unsigned char*& c);
+	virtual int w_2_c(uint32_t wc, char* out);
 
 protected:
 	size_t mOffset1;
@@ -49,7 +49,7 @@ protected:
 	virtual wchar_t tabledata(size_t i, size_t j) const = 0;
 	
 	// w_2_c page maps
-	virtual wchar_t get_page_bounds(int i, int j) const = 0;
+	virtual uint32_t get_page_bounds(int i, int j) const = 0;
 	virtual void set_page_map(int i, char* pm) = 0;
 	virtual const char* get_page_map(int i) const = 0;
 };

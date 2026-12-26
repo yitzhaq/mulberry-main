@@ -1040,7 +1040,7 @@ const wchar_t cTableData[cTableSize1][cTableSize2] =
 
 // w_2_c page maps
 const size_t num_pages = 7;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0100},
 	{0x0300, 0x0460},
@@ -1068,7 +1068,7 @@ wchar_t CJIS_0208::tabledata(size_t i, size_t j) const
 	return cTableData[i][j];
 }
 
-wchar_t CJIS_0208::get_page_bounds(int i, int j) const
+uint32_t CJIS_0208::get_page_bounds(int i, int j) const
 {
 	return page_bounds[i][j];
 }

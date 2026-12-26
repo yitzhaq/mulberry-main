@@ -43,7 +43,7 @@ void CConverterOneByte::generate_map()
 	// Now fill 7bit map and find largest wchar_t used
 	for(int i = 0; i < 128; i++)
 	{
-		wchar_t wc = m_c_2_w_map[i];
+		uint32_t wc = m_c_2_w_map[i];
 		if ((wc > max_w_2_c) && (wc != 0xFFFD))
 			max_w_2_c = wc;
 	}
@@ -57,13 +57,13 @@ void CConverterOneByte::generate_map()
 	for(int i = 0; i < 128; i++)
 	{
 		bigmap[i] = i;
-		wchar_t wc = m_c_2_w_map[i];
+		uint32_t wc = m_c_2_w_map[i];
 		if (wc && (wc != 0xFFFD))
 			bigmap[wc] = i + 128;
 	}
 }
 
-wchar_t CConverterOneByte::c_2_w(const unsigned char*& c)
+uint32_t CConverterOneByte::c_2_w(const unsigned char*& c)
 {
 	unsigned char cp = *c++;
 	if (cp < 0x80)
@@ -72,7 +72,7 @@ wchar_t CConverterOneByte::c_2_w(const unsigned char*& c)
 		return m_c_2_w_map[cp & 0x7f];
 }
 
-int CConverterOneByte::w_2_c(wchar_t wc, char* out)
+int CConverterOneByte::w_2_c(uint32_t wc, char* out)
 {
 	// Look up in reverse table up to maximum reverse index
 	if (wc <= max_w_2_c)

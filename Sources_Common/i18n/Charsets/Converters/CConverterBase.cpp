@@ -27,15 +27,15 @@
 #include "CEmojiTable.h"
 #include <string.h>
 
-static const char* LookupTypographic(wchar_t wc)
+static const char* LookupTypographic(uint32_t wc)
 {
 	size_t lo = 0, hi = cTypographicSubsSize;
 	while (lo < hi)
 	{
 		size_t mid = lo + (hi - lo) / 2;
-		if (cTypographicSubs[mid].codepoint < (uint32_t)wc)
+		if (cTypographicSubs[mid].codepoint < wc)
 			lo = mid + 1;
-		else if (cTypographicSubs[mid].codepoint > (uint32_t)wc)
+		else if (cTypographicSubs[mid].codepoint > wc)
 			hi = mid;
 		else
 			return cTypographicSubs[mid].text;
@@ -45,15 +45,15 @@ static const char* LookupTypographic(wchar_t wc)
 
 using namespace i18n;
 
-static const char* LookupSmiley(wchar_t wc)
+static const char* LookupSmiley(uint32_t wc)
 {
 	size_t lo = 0, hi = cSmileySubsSize;
 	while (lo < hi)
 	{
 		size_t mid = lo + (hi - lo) / 2;
-		if (cSmileySubs[mid].codepoint < (uint32_t)wc)
+		if (cSmileySubs[mid].codepoint < wc)
 			lo = mid + 1;
-		else if (cSmileySubs[mid].codepoint > (uint32_t)wc)
+		else if (cSmileySubs[mid].codepoint > wc)
 			hi = mid;
 		else
 			return cSmileySubs[mid].text;
@@ -61,10 +61,10 @@ static const char* LookupSmiley(wchar_t wc)
 	return NULL;
 }
 
-static const char* LookupEmoji(wchar_t wc, const unsigned char*& p,
+static const char* LookupEmoji(uint32_t wc, const unsigned char*& p,
 	const unsigned char* q, CConverterBase* conv)
 {
-	uint32_t first = (uint32_t)wc;
+	uint32_t first = wc;
 
 	// Find range of entries starting with this codepoint
 	size_t lo = 0, hi = cEmojiTableSize;
@@ -106,8 +106,8 @@ static const char* LookupEmoji(wchar_t wc, const unsigned char*& p,
 						match = false;
 						break;
 					}
-					wchar_t next = conv->c_2_w(save_p);
-					if ((uint32_t)next != cEmojiTable[i].codepoints[j])
+					uint32_t next = conv->c_2_w(save_p);
+					if (next != cEmojiTable[i].codepoints[j])
 					{
 						match = false;
 						break;
@@ -188,7 +188,7 @@ void CConverterBase::ToUnicode(const char* str, size_t len, std::ostream& wout)
 	bool bom_tested = false;
 	while(p < q)
 	{
-		wchar_t wc = c_2_w(p);
+		uint32_t wc = c_2_w(p);
 
 		// Ignore byte order mark
 		if (!bom_tested)
@@ -243,7 +243,7 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 	const unsigned char* q = p + len;
 	while(p < q)
 	{
-		wchar_t wc = c_2_w(p);
+		uint32_t wc = c_2_w(p);
 		if ((wc < 0x100) || IsEuroSign(wc))
 		{
 			// Latin-1 or Euro — render natively
@@ -276,9 +276,9 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 		else
 		{
 			// Above BMP — surrogate pair for Windows
-			wc -= (wchar_t)0x10000;
-			wchar_t wc1 = 0xD800 | ((wc & 0x000FFC00) >> 10);
-			wchar_t wc2 = 0xDC00 | (wc & 0x000003FF);
+			wc -= 0x10000;
+			uint32_t wc1 = 0xD800 | ((wc & 0x000FFC00) >> 10);
+			uint32_t wc2 = 0xDC00 | (wc & 0x000003FF);
 			wout.put(wc1 & 0x00FF);
 			wout.put((wc1 & 0xFF00) >> 8);
 			wout.put(wc2 & 0x00FF);

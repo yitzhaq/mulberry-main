@@ -21,7 +21,7 @@
 
 using namespace i18n;
 
-wchar_t CCJKBase::c_2_w(const unsigned char*& c)
+uint32_t CCJKBase::c_2_w(const unsigned char*& c)
 {
 	unsigned char c1 = *c++;
 	if (c1 >= mOffset1 && c1 < mMax1)
@@ -37,7 +37,7 @@ wchar_t CCJKBase::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CCJKBase::w_2_c(wchar_t wc, char* out)
+int CCJKBase::w_2_c(uint32_t wc, char* out)
 {
 	// Initialise tables first time through
 	if (!get_page_map(0))
@@ -69,7 +69,7 @@ void CCJKBase::init_tables()
 		for(unsigned long j = 0; j < mSize2; j++)
 		{
 			// Detrmine the unicode char
-			wchar_t wc = tabledata(i, j);
+			uint32_t wc = tabledata(i, j);
 			
 			// Get the jis char
 			char char1 = i + mOffset1;

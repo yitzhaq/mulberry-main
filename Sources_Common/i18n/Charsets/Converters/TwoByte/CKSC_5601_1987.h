@@ -31,8 +31,8 @@ public:
 	CKSC_5601_1987(bool shift = true);
 	virtual ~CKSC_5601_1987() {}
 
-	virtual wchar_t c_2_w(const unsigned char*& c);
-	virtual int w_2_c(wchar_t wc, char* out);
+	virtual uint32_t c_2_w(const unsigned char*& c);
+	virtual int w_2_c(uint32_t wc, char* out);
 
 protected:
 	bool mASCIIShift;
@@ -41,7 +41,7 @@ protected:
 	virtual wchar_t tabledata(size_t i, size_t j) const;
 	
 	// w_2_c page maps
-	virtual wchar_t get_page_bounds(int i, int j) const;
+	virtual uint32_t get_page_bounds(int i, int j) const;
 	virtual void set_page_map(int i, char* pm);
 	virtual const char* get_page_map(int i) const;
 };

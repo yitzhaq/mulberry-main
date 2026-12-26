@@ -494,7 +494,7 @@ bool CCharsetManager::Transcode(ECharsetCode from, ECharsetCode to, const char* 
 		if (wc)
 		{
 			char buf[32];
-			int buflen = from_unicode->w_2_c((wc > WCHAR_MAX) ? CConverterBase::undefined_wcharmap : wc, &buf[0]);
+			int buflen = from_unicode->w_2_c(wc, &buf[0]);
 			for(int i = 0; i < buflen; i++)
 				sout.put(buf[i]);
 		}

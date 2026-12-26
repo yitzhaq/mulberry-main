@@ -21,7 +21,7 @@
 
 using namespace i18n;
 
-wchar_t CUTF8::c_2_w(const unsigned char*& c)
+uint32_t CUTF8::c_2_w(const unsigned char*& c)
 {
 	// Determine length of utf8 encoded wchar_t and mask for first byte bits
 	unsigned char cp = *c;
@@ -66,7 +66,7 @@ wchar_t CUTF8::c_2_w(const unsigned char*& c)
 	// Decode up to 4-byte sequences (covers all of Unicode including emoji)
 	if (charlen <= 4)
 	{
-		wchar_t wc = (*c++ & mask);
+		uint32_t wc = (*c++ & mask);
 
 		while(--charlen != 0)
 		{
@@ -93,7 +93,7 @@ wchar_t CUTF8::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CUTF8::w_2_c(wchar_t wc, char* out)
+int CUTF8::w_2_c(uint32_t wc, char* out)
 {
 	if (wc < 0x0080)
 	{
@@ -114,7 +114,7 @@ int CUTF8::w_2_c(wchar_t wc, char* out)
 
 		return 2;
 	}
-	else if (static_cast<uint32_t>(wc) < 0x10000)
+	else if (wc < 0x10000)
 	{
 		// Write 3 to buffer
 		unsigned char c = 0xe0 | (wc >> 12);
@@ -131,17 +131,16 @@ int CUTF8::w_2_c(wchar_t wc, char* out)
 	else
 	{
 		// Write 4 to buffer
-		uint32_t wp = wc;
-		unsigned char c = 0xf0 | (wp >> 18);
+		unsigned char c = 0xf0 | (wc >> 18);
 		*out++ = c;
 
-		c = 0x80 | ((wp >> 12) & 0x3f);
+		c = 0x80 | ((wc >> 12) & 0x3f);
 		*out++ = c;
 
-		c = 0x80 | ((wp >> 6) & 0x3f);
+		c = 0x80 | ((wc >> 6) & 0x3f);
 		*out++ = c;
 
-		c = 0x80 | (wp & 0x3f);
+		c = 0x80 | (wc & 0x3f);
 		*out++ = c;
 
 		return 4;

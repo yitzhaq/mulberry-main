@@ -29,7 +29,7 @@ const char ESC_JIS = '$';
 const char ESC_JIS0208_1978 = '@';
 const char ESC_JIS0208_1983 = 'B';
 
-wchar_t CISO2022_JP::c_2_w(const unsigned char*& c)
+uint32_t CISO2022_JP::c_2_w(const unsigned char*& c)
 {
 	int count = 0;
 	for (;;)
@@ -103,7 +103,7 @@ wchar_t CISO2022_JP::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CISO2022_JP::w_2_c(wchar_t wc, char* out)
+int CISO2022_JP::w_2_c(uint32_t wc, char* out)
 {
 	int result = 0;
 

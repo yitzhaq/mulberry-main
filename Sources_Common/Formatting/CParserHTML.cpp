@@ -381,7 +381,7 @@ long CParserHTML::FindParam(const unichar_t* param, cdustring& response, bool qu
 bool CParserHTML::GetLatinChar(unichar_t* format, std::ostream* out, unsigned long* added)
 {
 	// Look for XML style hex/decimal notation
-	wchar_t charNum = ' ';
+	uint32_t charNum = ' ';
 	if ((*format == 'x') || (*format == 'X'))
 		charNum = ::unihextoul(format + 1);
 	else
@@ -390,7 +390,7 @@ bool CParserHTML::GetLatinChar(unichar_t* format, std::ostream* out, unsigned lo
 	return GetLatinChar(charNum, out, added);
 }
 
-bool CParserHTML::GetLatinChar(wchar_t charNum, std::ostream* out, unsigned long* added)
+bool CParserHTML::GetLatinChar(uint32_t charNum, std::ostream* out, unsigned long* added)
 {
 	// Never allow NULLs
 	if (!charNum)
@@ -405,6 +405,18 @@ bool CParserHTML::GetLatinChar(wchar_t charNum, std::ostream* out, unsigned long
 	// Drop invisible formatting characters
 	else if (IsInvisibleUnicode(charNum))
 		return true;
+
+	// Add lead word of a character that is more than 16-bits
+	if ((charNum >= 0x10000) && !IsInvalidUnicode(charNum))
+	{
+		charNum -= 0x10000;
+		unichar_t lead = 0xd800 | (charNum >> 10);
+		if (out)
+			out->write((const char*)&lead, sizeof(unichar_t));
+		if (added)
+			*added += 1;
+		charNum = 0xdc00 | (charNum & 0x03ff);
+	}
 
 	// Just add utf16 character
 	unichar_t c = charNum;
@@ -528,7 +540,7 @@ long CParserHTML::FindParamUTF8(const char* param, cdstring &response, bool quot
 bool CParserHTML::GetLatinCharUTF8(char* format, std::ostream* sout, unsigned long* added)
 {
 	// Look for XML style hex/decimal notation
-	wchar_t charNum = ' ';
+	uint32_t charNum = ' ';
 	if ((*format == 'x') || (*format == 'X'))
 		charNum = ::strtol(format + 1, NULL, 16);
 	else
@@ -537,7 +549,7 @@ bool CParserHTML::GetLatinCharUTF8(char* format, std::ostream* sout, unsigned lo
 	return GetLatinCharUTF8(charNum, sout, added);
 }
 
-bool CParserHTML::GetLatinCharUTF8(wchar_t charNum, std::ostream* sout, unsigned long* added)
+bool CParserHTML::GetLatinCharUTF8(uint32_t charNum, std::ostream* sout, unsigned long* added)
 {
 	// Never allow NULLs
 	if (!charNum)

@@ -1076,7 +1076,7 @@ const wchar_t cTableData[cTableSize1][cTableSize2] =
 
 // w_2_c page maps
 const size_t num_pages = 7;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0460},
 	{0x1E30, 0x1E40},
@@ -1099,7 +1099,7 @@ CMacSimpChinese::CMacSimpChinese()
 	mNumPages = num_pages;
 }
 
-wchar_t CMacSimpChinese::c_2_w(const unsigned char*& c)
+uint32_t CMacSimpChinese::c_2_w(const unsigned char*& c)
 {
 	// Look for ascii map
 	if (*c <= 0x7F)
@@ -1140,7 +1140,7 @@ wchar_t CMacSimpChinese::tabledata(size_t i, size_t j) const
 	return cTableData[i][j];
 }
 
-int CMacSimpChinese::w_2_c(wchar_t wc, char* out)
+int CMacSimpChinese::w_2_c(uint32_t wc, char* out)
 {
 	// Look for ascii
 	if (wc <= 0x007F)
@@ -1170,7 +1170,7 @@ int CMacSimpChinese::w_2_c(wchar_t wc, char* out)
 	return 1;
 }
 
-wchar_t CMacSimpChinese::get_page_bounds(int i, int j) const
+uint32_t CMacSimpChinese::get_page_bounds(int i, int j) const
 {
 	return page_bounds[i][j];
 }

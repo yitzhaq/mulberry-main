@@ -1034,7 +1034,7 @@ static wchar_t cTableData2[cTableSize12][cTableSize2] =
 
 // w_2_c page maps
 const size_t num_pages = 9;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0100},
 	{0x0390, 0x0460},
@@ -1059,7 +1059,7 @@ CMacJapanese::CMacJapanese()
 	mNumPages = num_pages;
 }
 
-wchar_t CMacJapanese::c_2_w(const unsigned char*& c)
+uint32_t CMacJapanese::c_2_w(const unsigned char*& c)
 {
 	// Look for ascii map
 	if (*c <= 0x7F)
@@ -1105,7 +1105,7 @@ wchar_t CMacJapanese::tabledata(size_t i, size_t j) const
 		return 0x0000;
 }
 
-int CMacJapanese::w_2_c(wchar_t wc, char* out)
+int CMacJapanese::w_2_c(uint32_t wc, char* out)
 {
 	// Apple specials — must check before ASCII range
 	if (wc == 0x005C)
@@ -1131,7 +1131,7 @@ int CMacJapanese::w_2_c(wchar_t wc, char* out)
 	return 1;
 }
 
-wchar_t CMacJapanese::get_page_bounds(int i, int j) const
+uint32_t CMacJapanese::get_page_bounds(int i, int j) const
 {
 	return page_bounds[i][j];
 }

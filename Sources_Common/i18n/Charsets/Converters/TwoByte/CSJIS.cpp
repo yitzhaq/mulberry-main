@@ -21,7 +21,7 @@
 
 using namespace i18n;
 
-wchar_t CSJIS::c_2_w(const unsigned char*& c)
+uint32_t CSJIS::c_2_w(const unsigned char*& c)
 {
 	// Check for ASCII/JIS_0201
 	if ((*c < 0x80) || (*c >= 0xA1 && *c <= 0xDF))
@@ -61,7 +61,7 @@ wchar_t CSJIS::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CSJIS::w_2_c(wchar_t wc, char* out)
+int CSJIS::w_2_c(uint32_t wc, char* out)
 {
 	// Try JIS_0201 next
 	int len = mJIS0201_Converter.w_2_c(wc, out);

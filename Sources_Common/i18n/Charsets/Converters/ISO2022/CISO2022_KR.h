@@ -50,8 +50,8 @@ public:
 	virtual void init_w_2_c(std::ostream& out);
 	virtual void finish_w_2_c(std::ostream& out);
 
-	virtual wchar_t c_2_w(const unsigned char*& c);
-	virtual int w_2_c(wchar_t wc, char* out);
+	virtual uint32_t c_2_w(const unsigned char*& c);
+	virtual int w_2_c(uint32_t wc, char* out);
 
 protected:
 	EShiftState1 mState1;

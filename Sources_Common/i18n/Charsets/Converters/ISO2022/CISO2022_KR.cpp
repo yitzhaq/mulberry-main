@@ -31,7 +31,7 @@ const char SO_DESIGNATE = ')';
 
 const char SO_KSC5601_1987 = 'C';
 
-wchar_t CISO2022_KR::c_2_w(const unsigned char*& c)
+uint32_t CISO2022_KR::c_2_w(const unsigned char*& c)
 {
 	int count = 0;
 	for (;;)
@@ -97,7 +97,7 @@ wchar_t CISO2022_KR::c_2_w(const unsigned char*& c)
 				break;
 			case eKSC_5601_1987:
 			{
-				wchar_t ret = mKSC5601_1987_Converter.c_2_w(c);
+				uint32_t ret = mKSC5601_1987_Converter.c_2_w(c);
 				
 				// Test for line end and reset states
 				if (ret == 0x000A || ret == 0x000D)
@@ -116,7 +116,7 @@ wchar_t CISO2022_KR::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CISO2022_KR::w_2_c(wchar_t wc, char* out)
+int CISO2022_KR::w_2_c(uint32_t wc, char* out)
 {
 	int result = 0;
 

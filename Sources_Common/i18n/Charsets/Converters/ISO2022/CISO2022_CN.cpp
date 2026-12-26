@@ -43,7 +43,7 @@ const char SO_GB2312 = 'A';
 const char SO_CNS11643_1 = 'G';
 const char SO_CNS11643_2 = 'H';
 
-wchar_t CISO2022_CN::c_2_w(const unsigned char*& c)
+uint32_t CISO2022_CN::c_2_w(const unsigned char*& c)
 {
 	int count = 0;
 	for (;;)
@@ -132,7 +132,7 @@ wchar_t CISO2022_CN::c_2_w(const unsigned char*& c)
 	{
 	case eASCII:
 		{
-			wchar_t ret = mASCII_Converter.c_2_w(c);
+			uint32_t ret = mASCII_Converter.c_2_w(c);
 			
 			// Test for line end and reset states
 			if (ret == 0x000A || ret == 0x000D)
@@ -169,7 +169,7 @@ wchar_t CISO2022_CN::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CISO2022_CN::w_2_c(wchar_t wc, char* out)
+int CISO2022_CN::w_2_c(uint32_t wc, char* out)
 {
 	int result = 0;
 

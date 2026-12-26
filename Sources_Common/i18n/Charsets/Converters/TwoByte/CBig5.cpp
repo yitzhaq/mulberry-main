@@ -2088,7 +2088,7 @@ const SBig5Planes cTableData[cTableSize1] =
 	}
 };
 
-wchar_t CBig5::c_2_w(const unsigned char*& c)
+uint32_t CBig5::c_2_w(const unsigned char*& c)
 {
 	unsigned char c1 = *c++;
 	
@@ -2116,7 +2116,7 @@ wchar_t CBig5::c_2_w(const unsigned char*& c)
 }
 
 const size_t num_pages = 8;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0100},
 	{0x0200, 0x0460},
@@ -2129,7 +2129,7 @@ const wchar_t page_bounds[num_pages][2] =
 };
 const char* page_map[num_pages] = {NULL};
 
-int CBig5::w_2_c(wchar_t wc, char* out)
+int CBig5::w_2_c(uint32_t wc, char* out)
 {
 	// Initialise tables first time through
 	if (!page_map[0])
@@ -2168,7 +2168,7 @@ void CBig5::init_tables()
 		for(unsigned long j = 0; j < cTableSize21; j++)
 		{
 			// Detrmine the unicode char
-			wchar_t wc = cTableData[i].plane0[j];
+			uint32_t wc = cTableData[i].plane0[j];
 			
 			// Get the jis char
 			char char1 = i + cTableOffset1;
@@ -2190,7 +2190,7 @@ void CBig5::init_tables()
 		for(unsigned long j = 0; j < cTableSize22; j++)
 		{
 			// Detrmine the unicode char
-			wchar_t wc = cTableData[i].plane1[j];
+			uint32_t wc = cTableData[i].plane1[j];
 			
 			// Get the jis char
 			char char1 = i + cTableOffset1;

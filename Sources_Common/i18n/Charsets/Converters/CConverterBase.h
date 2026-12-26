@@ -49,8 +49,8 @@ public:
 
 	uint32_t NextChar(const unsigned char*& p, const unsigned char* q);
 
-	virtual wchar_t c_2_w(const unsigned char*& c) = 0;
-	virtual int w_2_c(wchar_t wc, char* out) = 0;
+	virtual uint32_t c_2_w(const unsigned char*& c) = 0;
+	virtual int w_2_c(uint32_t wc, char* out) = 0;
 };
 
 }

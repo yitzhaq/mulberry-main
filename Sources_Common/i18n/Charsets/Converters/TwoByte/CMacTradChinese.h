@@ -31,8 +31,8 @@ public:
 	CMacTradChinese() {}
 	virtual ~CMacTradChinese() {}
 
-	virtual wchar_t c_2_w(const unsigned char*& c);
-	virtual int w_2_c(wchar_t wc, char* out);
+	virtual uint32_t c_2_w(const unsigned char*& c);
+	virtual int w_2_c(uint32_t wc, char* out);
 
 private:
 	void init_tables();

@@ -1076,7 +1076,7 @@ const wchar_t cTableData[cTableSize1][cTableSize2] =
 
 // w_2_c page maps
 const size_t num_pages = 6;
-const wchar_t page_bounds[num_pages][2] =
+const uint32_t page_bounds[num_pages][2] =
 {
 	{0x0000, 0x0460},
 	{0x2000, 0x2650},
@@ -1099,7 +1099,7 @@ CGB2312::CGB2312(bool shift)
 	mNumPages = num_pages;
 }
 
-wchar_t CGB2312::c_2_w(const unsigned char*& c)
+uint32_t CGB2312::c_2_w(const unsigned char*& c)
 {
 	unsigned char c1 = *c;
 	if (mASCIIShift)
@@ -1114,7 +1114,7 @@ wchar_t CGB2312::c_2_w(const unsigned char*& c)
 	return CCJKBase::c_2_w(c);
 }
 
-int CGB2312::w_2_c(wchar_t wc, char* out)
+int CGB2312::w_2_c(uint32_t wc, char* out)
 {
 	if (mASCIIShift)
 	{
@@ -1133,7 +1133,7 @@ wchar_t CGB2312::tabledata(size_t i, size_t j) const
 	return cTableData[i][j];
 }
 
-wchar_t CGB2312::get_page_bounds(int i, int j) const
+uint32_t CGB2312::get_page_bounds(int i, int j) const
 {
 	return page_bounds[i][j];
 }

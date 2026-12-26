@@ -31,13 +31,13 @@ public:
 	CConverterOneByte(const wchar_t* map);
 	virtual ~CConverterOneByte();
 
-	virtual wchar_t c_2_w(const unsigned char*& c);
-	virtual int w_2_c(wchar_t wc, char* out);
+	virtual uint32_t c_2_w(const unsigned char*& c);
+	virtual int w_2_c(uint32_t wc, char* out);
 
 protected:
 	const wchar_t* m_c_2_w_map;
 	const unsigned char* m_w_2_c_map;
-	wchar_t max_w_2_c;
+	uint32_t max_w_2_c;
 
 	void generate_map();
 };

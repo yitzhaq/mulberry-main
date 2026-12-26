@@ -62,7 +62,7 @@ const signed char cmUTF7debase64[] =
 //                  	     0123456789012345678901234567890123456789012345678901234567890123
 const char cmUTF7base64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,";
 
-wchar_t CIMAPUTF7::c_2_w(const unsigned char*& c)
+uint32_t CIMAPUTF7::c_2_w(const unsigned char*& c)
 {
 	// Determine length of utf8 encoded wchar_t and mask for first byte bits
 	unsigned char cp = *c;
@@ -129,7 +129,7 @@ wchar_t CIMAPUTF7::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CIMAPUTF7::w_2_c(wchar_t wc, char* out)
+int CIMAPUTF7::w_2_c(uint32_t wc, char* out)
 {
 	int ctr = 0;
 

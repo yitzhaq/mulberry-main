@@ -23,6 +23,8 @@
 
 #include "cdustring.h"
 
+#include <stdint.h>
+
 class CFormatList;
 class CClickList;
 class cdstring;
@@ -50,12 +52,12 @@ public:
 
 	static long FindParam(const unichar_t* param, cdustring& response, bool quoted = false);
 	static bool GetLatinChar(unichar_t* format, std::ostream* out, unsigned long* added);
-	static bool GetLatinChar(wchar_t charNum, std::ostream* out, unsigned long* added);
+	static bool GetLatinChar(uint32_t charNum, std::ostream* out, unsigned long* added);
 	static bool HandleAmpChar(unichar_t* format, std::ostream* out, unsigned long* added);
 	
 	static long FindParamUTF8(const char* param, cdstring& response, bool quoted = false);
 	static bool GetLatinCharUTF8(char* format, std::ostream* out, unsigned long* added);
-	static bool GetLatinCharUTF8(wchar_t charNum, std::ostream* out, unsigned long* added);
+	static bool GetLatinCharUTF8(uint32_t charNum, std::ostream* out, unsigned long* added);
 	static bool HandleAmpCharUTF8(char* format, std::ostream* out, unsigned long* added);
 	
 	const unichar_t* Parse(int offset, bool for_display, bool quote = false, bool forward = false);

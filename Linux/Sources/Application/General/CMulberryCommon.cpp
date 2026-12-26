@@ -48,7 +48,7 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 	while (p < q)
 	{
 		const unsigned char* start = p;
-		wchar_t wc = utf8.c_2_w(p);
+		uint32_t wc = utf8.c_2_w(p);
 
 		if (IsLatin1(wc) || IsEuroSign(wc))
 		{
@@ -83,9 +83,9 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 			while (lo < hi)
 			{
 				size_t mid = lo + (hi - lo) / 2;
-				if (cTypographicSubs[mid].codepoint < (uint32_t)wc)
+				if (cTypographicSubs[mid].codepoint < wc)
 					lo = mid + 1;
-				else if (cTypographicSubs[mid].codepoint > (uint32_t)wc)
+				else if (cTypographicSubs[mid].codepoint > wc)
 					hi = mid;
 				else
 				{
@@ -104,9 +104,9 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 			while (lo < hi)
 			{
 				size_t mid = lo + (hi - lo) / 2;
-				if (cSmileySubs[mid].codepoint < (uint32_t)wc)
+				if (cSmileySubs[mid].codepoint < wc)
 					lo = mid + 1;
-				else if (cSmileySubs[mid].codepoint > (uint32_t)wc)
+				else if (cSmileySubs[mid].codepoint > wc)
 					hi = mid;
 				else
 				{
@@ -127,18 +127,18 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 			while (lo < hi)
 			{
 				size_t mid = lo + (hi - lo) / 2;
-				if (cEmojiTable[mid].codepoints[0] < (uint32_t)wc)
+				if (cEmojiTable[mid].codepoints[0] < wc)
 					lo = mid + 1;
-				else if (cEmojiTable[mid].codepoints[0] > (uint32_t)wc)
+				else if (cEmojiTable[mid].codepoints[0] > wc)
 					hi = mid;
 				else
 				{
 					// Found first codepoint match — scan range
 					size_t rstart = mid;
-					while (rstart > 0 && cEmojiTable[rstart - 1].codepoints[0] == (uint32_t)wc)
+					while (rstart > 0 && cEmojiTable[rstart - 1].codepoints[0] == wc)
 						rstart--;
 					size_t rend = mid + 1;
-					while (rend < cEmojiTableSize && cEmojiTable[rend].codepoints[0] == (uint32_t)wc)
+					while (rend < cEmojiTableSize && cEmojiTable[rend].codepoints[0] == wc)
 						rend++;
 
 					// Try multi-codepoint sequences first
@@ -155,8 +155,8 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 								match = false;
 								break;
 							}
-							wchar_t next = utf8.c_2_w(save_p);
-							if ((uint32_t)next != cEmojiTable[ri].codepoints[j])
+							uint32_t next = utf8.c_2_w(save_p);
+							if (next != cEmojiTable[ri].codepoints[j])
 							{
 								match = false;
 								break;

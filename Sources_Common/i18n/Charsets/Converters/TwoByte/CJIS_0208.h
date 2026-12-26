@@ -36,7 +36,7 @@ protected:
 	virtual wchar_t tabledata(size_t i, size_t j) const;
 	
 	// w_2_c page maps
-	virtual wchar_t get_page_bounds(int i, int j) const;
+	virtual uint32_t get_page_bounds(int i, int j) const;
 	virtual void set_page_map(int i, char* pm);
 	virtual const char* get_page_map(int i) const;
 };

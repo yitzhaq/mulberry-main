@@ -21,7 +21,7 @@
 
 using namespace i18n;
 
-wchar_t CJIS_0201::c_2_w(const unsigned char*& c)
+uint32_t CJIS_0201::c_2_w(const unsigned char*& c)
 {
 	unsigned char cp = *c++;
 	if (cp < 0x80)
@@ -42,7 +42,7 @@ wchar_t CJIS_0201::c_2_w(const unsigned char*& c)
 	return undefined_wcharmap;
 }
 
-int CJIS_0201::w_2_c(wchar_t wc, char* out)
+int CJIS_0201::w_2_c(uint32_t wc, char* out)
 {
 	if ((wc < 0x0080) && !(wc == 0x005C || wc == 0x007E))
 		*out++ = wc;

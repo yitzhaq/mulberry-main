@@ -21,20 +21,20 @@
 
 // Characters that should be replaced with a space (zero-width
 // separators that provide visual separation between emoji)
-inline bool IsZeroWidthSeparator(wchar_t wc)
+inline bool IsZeroWidthSeparator(uint32_t wc)
 {
 	return (wc >= 0x200B && wc <= 0x200D) ||    // ZWS, ZWNJ, ZWJ
 		   wc == 0x2060;                         // word joiner
 }
 
 // Unicode line/paragraph separators (should render as newline)
-inline bool IsUnicodeLineSeparator(wchar_t wc)
+inline bool IsUnicodeLineSeparator(uint32_t wc)
 {
 	return wc == 0x2028 || wc == 0x2029;        // LS, PS
 }
 
 // Characters that should be silently dropped (invisible formatting)
-inline bool IsInvisibleUnicode(wchar_t wc)
+inline bool IsInvisibleUnicode(uint32_t wc)
 {
 	return wc == 0x00AD ||                       // soft hyphen
 		   (wc >= 0x200E && wc <= 0x200F) ||    // bidi marks
@@ -47,20 +47,20 @@ inline bool IsInvisibleUnicode(wchar_t wc)
 
 // Characters that can be rendered natively by JX (Latin-1)
 // Excludes soft hyphen (U+00AD) which is an invisible hint
-inline bool IsLatin1(wchar_t wc)
+inline bool IsLatin1(uint32_t wc)
 {
 	return wc < 0x100 && wc != 0x00AD;
 }
 
 // Euro sign is also rendered natively - 8-bit text is treated as
 // iso-8859-15 for the Euro (see cdstring::FromISOToUTF8)
-inline bool IsEuroSign(wchar_t wc)
+inline bool IsEuroSign(uint32_t wc)
 {
 	return wc == 0x20AC;
 }
 
 // Characters above the maximum valid Unicode codepoint
-inline bool IsInvalidUnicode(wchar_t wc)
+inline bool IsInvalidUnicode(uint32_t wc)
 {
 	return wc > 0x10FFFF;
 }
@@ -68,7 +68,7 @@ inline bool IsInvalidUnicode(wchar_t wc)
 // Mathematical styled letter → plain ASCII equivalent
 // Covers bold, italic, script, fraktur, double-struck,
 // sans-serif, and monospace variants of A-Z and a-z
-inline char MathLetterToAscii(wchar_t wc)
+inline char MathLetterToAscii(uint32_t wc)
 {
 	struct Range { uint32_t start; char base; };
 	static const Range ranges[] = {

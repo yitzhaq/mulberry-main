@@ -21,11 +21,11 @@
 
 using namespace i18n;
 
-wchar_t CUTF16::c_2_w(const unsigned char*& c)
+uint32_t CUTF16::c_2_w(const unsigned char*& c)
 {
 	unsigned char c1 = *c++;
 	unsigned char c2 = *c++;
-	wchar_t	wc = mBigEndian ? ((c1 << 8) | c2) : ((c2 << 8) | c1);
+	uint32_t wc = mBigEndian ? ((c1 << 8) | c2) : ((c2 << 8) | c1);
 
 	// BOM detection for the first character only (external charset=utf-16 data).
 	// 0xFEFF in current byte order = correct endianness, keep as-is.
@@ -46,8 +46,21 @@ wchar_t CUTF16::c_2_w(const unsigned char*& c)
 	return wc;
 }
 
-int CUTF16::w_2_c(wchar_t wc, char* out)
+int CUTF16::w_2_c(uint32_t wc, char* out)
 {
+	// Write out the two words of a character that is more than 16-bits
+	if (wc >= 0x10000)
+	{
+		wc -= 0x10000;
+		uint32_t wc1 = 0xd800 | (wc >> 10);
+		uint32_t wc2 = 0xdc00 | (wc & 0x03ff);
+		*out++ = (wc1 & 0xFF00) >> 8;
+		*out++ = (wc1 & 0x00FF);
+		*out++ = (wc2 & 0xFF00) >> 8;
+		*out++ = (wc2 & 0x00FF);
+		return 4;
+	}
+
 	// Just write out two bytes (always big endian)
 	if ((wc != 0xfffe) && !((wc >= 0xd800) && (wc < 0xe000)))
 	{
