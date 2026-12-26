@@ -199,7 +199,7 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 				if (::isdigit(*p))
 				{
 					unsigned long num = ::strtoul(p, &p, 10);
-					if (num <= items.size())
+					if (num && (num <= items.size()))
 						temp += items.at(num - 1);
 					else
 					{
