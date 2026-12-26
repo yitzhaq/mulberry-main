@@ -1385,6 +1385,11 @@ bool CRFC822::TextFrom1522(cdstring& str)
 						delete filter;
 						filter = NULL;
 
+						// Must write c-string terminator
+						unsigned long actual_len = data.GetLength();
+						char end = 0;
+						data.WriteBlock(&end, 1);
+
 						// Copy buffer to stream
 						{
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -1392,7 +1397,6 @@ bool CRFC822::TextFrom1522(cdstring& str)
 #endif
 
 							// Convert from '_' to ' '
-							unsigned long actual_len = data.GetLength();
 							unsigned long len = actual_len;
 							if (len != 0)
 							{
@@ -1479,6 +1483,7 @@ bool CRFC822::TextFrom1522(cdstring& str)
 			// strip NUL bytes and C0 control characters that could
 			// enable display spoofing (Mailsploit defense)
 			size_t raw_len = out->pcount();
+			*out << std::ends;
 			char* raw = out->str();
 			char* w = raw;
 			for (size_t i = 0; i < raw_len; i++)
