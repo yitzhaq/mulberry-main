@@ -889,6 +889,9 @@ X11 bitmap fonts).
   everything after it.
 - Fix messages and subjects in UTF-16 being unreadable, and text
   attachments in UTF-16 being damaged when saved.
+- Fix emoji in the names of IMAP folders. New folders got a different
+  character in place of the emoji, and folders made by other programs
+  showed two odd characters.
 - On Linux, emoji can be pasted, copied and edited in drafts. Pasting
   text with an emoji lost everything after it, and Backspace removed
   only half of it.
