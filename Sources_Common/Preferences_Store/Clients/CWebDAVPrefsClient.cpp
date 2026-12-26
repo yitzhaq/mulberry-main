@@ -298,7 +298,9 @@ void CWebDAVPrefsClient::_SetAllAttributes(const cdstring& entry)
 	}
 	os << std::ends;
 	
-	WriteData(entry, os.str());
+	cdstring data;
+	data.steal(os.str());
+	WriteData(entry, data);
 }
 
 // Delete the entire entry

@@ -861,6 +861,7 @@ void CParserHTML::HandleImage(unichar_t* param, std::ostream* out, unsigned long
 							{
 								eout << std::ends << std::ends;
 								decoded.append((const unichar_t*)eout.str(), eadded);
+								eout.freeze(false);
 							}
 							else
 							{

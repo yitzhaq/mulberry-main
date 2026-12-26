@@ -454,7 +454,7 @@ BOOL CMulberryApp::AnotherInstance()
 				}
 			}
 			out << std::ends;
-			temp = out.str();
+			temp.steal(out.str());
 		}
 
 		// Add nested call marker

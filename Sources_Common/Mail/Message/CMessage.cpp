@@ -1214,6 +1214,7 @@ void CMessage::ReadHeader()
 				WriteHeaderToStream(stream_out);
 				out << std::ends;
 				cdstring temp(out.str());
+				out.freeze(false);
 				SetHeader(temp.grab_c_str());
 			}
 			else
@@ -1745,6 +1746,7 @@ void CMessage::ReplaceBody(CStreamAttachment* body)
 
 	// Now set a new header
 	cdstring temp(hdrs.str());
+	hdrs.freeze(false);
 	SetHeader(temp.grab_c_str());
 
 	// Now replace the actual body in this message

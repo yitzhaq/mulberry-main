@@ -277,6 +277,7 @@ void CPrefsEditHeadFoot::UpdateFile()
 		cdifstream fin(fpath, std::ios::in | std::ios::binary);
 		std::ostrstream out;
 		::StreamCopy(fin, out, 0, ::StreamLength(fin));
+		out << std::ends;
 		
 		cdstring result;
 		result.steal(out.str());
