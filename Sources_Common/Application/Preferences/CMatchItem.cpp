@@ -524,6 +524,10 @@ bool CMatchItem::SetInfo(char_stream& txt, NumVersion vers_prefs)
 	{
 		do
 		{
+			// Ignore anything but single items
+			if (txt.skip_sexpression())
+				continue;
+
 			char* item = txt.get();
 			long i = ::strindexfind(item, cMatchDescriptors, eMatchLast + 1);
 			if (i <= eMatchLast)

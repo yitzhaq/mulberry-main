@@ -282,6 +282,10 @@ bool CIdentity::SetTiedInfo(ETiedInfo type, char_stream& info, NumVersion vers_p
 	// Read quoted strings until ')'
 	while(!info.end_sexpression())
 	{
+		// Ignore anything but single items
+		if (info.skip_sexpression())
+			continue;
+
 		char* q = info.get();
 		if (q)
 			GetTied(type).insert(cdstring::ConvertToOS(q));

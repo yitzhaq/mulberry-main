@@ -52,6 +52,7 @@ public:
 	bool end_sexpression();					// End of (...) items
 	bool test_start_sexpression();			// Test for start of (...) items
 	bool test_end_sexpression();			// Test for end of (...) items
+	bool skip_sexpression();				// Step over all of (...) items
 
 private:
 	char* mTxt;

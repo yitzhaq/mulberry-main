@@ -48,6 +48,10 @@ bool CFutureItems::SetInfo(char_stream& txt, NumVersion vers_prefs)
 
 	while(!txt.test_end_sexpression())
 	{
+		// Only single items can be kept
+		if (txt.skip_sexpression())
+			continue;
+
 		cdstring temp;
 		txt.get(temp);
 		push_back(temp);

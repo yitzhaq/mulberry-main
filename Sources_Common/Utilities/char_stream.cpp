@@ -208,6 +208,29 @@ bool char_stream::test_end_sexpression()
 		return (!*mTxt);
 }
 
+// Step over (...) and everything inside it
+bool char_stream::skip_sexpression()
+{
+	if (!test_start_sexpression())
+		return false;
+
+	unsigned long depth = start_sexpression() ? 1 : 0;
+	while(depth)
+	{
+		if (test_start_sexpression())
+		{
+			if (start_sexpression())
+				depth++;
+		}
+		else if (end_sexpression())
+			depth--;
+		else
+			get();
+	}
+
+	return true;
+}
+
 // Handle the putback character
 void char_stream::putback()
 {

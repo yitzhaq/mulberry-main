@@ -1249,6 +1249,10 @@ bool CToolbarManager::SetToolbarInfo(char_stream& txt)
 	// Get each toolbar typer
 	while(!txt.end_sexpression())
 	{
+		// Must start with '('
+		if (!txt.test_start_sexpression())
+			return false;
+
 		cdstrvect items;
 		cdstring::ParseSExpression(txt, items, false);
 		

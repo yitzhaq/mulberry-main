@@ -1291,6 +1291,10 @@ void cdstring::ParseSExpression(char_stream& txt, cdstrvect& list, bool convert)
 	{
 		while(!txt.end_sexpression())
 		{
+			// Ignore anything but single items
+			if (txt.skip_sexpression())
+				continue;
+
 			char* q = txt.get();
 			if (q)
 			{
