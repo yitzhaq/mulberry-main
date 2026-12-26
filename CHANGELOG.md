@@ -889,6 +889,9 @@ X11 bitmap fonts).
   everything after it.
 - Fix messages and subjects in UTF-16 being unreadable, and text
   attachments in UTF-16 being damaged when saved.
+- Fix characters given by number in HTML messages. Hexadecimal numbers
+  with a letter in them, such as `&#xE9;` (é), became a space or another
+  character, and emoji became a different character.
 - Fix emoji in the names of IMAP folders. New folders got a different
   character in place of the emoji, and folders made by other programs
   showed two odd characters.
