@@ -876,6 +876,9 @@ X11 bitmap fonts).
 - Shortened text always ends in three dots. On Linux they were missing
   when the cut fell inside a letter such as ø, and on Windows one of
   the three was lost.
+- In messages with broken UTF-8, each broken character shows as a
+  question mark; the letters and line breaks after it are no longer
+  lost.
 
 ### Removed
 
