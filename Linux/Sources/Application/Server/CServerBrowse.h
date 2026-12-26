@@ -196,6 +196,7 @@ protected:
 	void	SetTextStyle(JPainter* pDC, CMboxProtocol* proto, bool directory, CMbox* mbox, bool& strike);		// Get appropriate text style
 	bool 	UsesBackgroundColor(EServerBrowseDataType type) const;
 	JColorIndex GetBackgroundColor(EServerBrowseDataType type) const;
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 
 	// Server related
 	bool TestSelectionServer(TableIndexT row);				// Test for selected servers only

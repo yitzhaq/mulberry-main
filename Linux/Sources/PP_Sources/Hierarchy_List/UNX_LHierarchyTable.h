@@ -22,15 +22,8 @@
 #include <UNX_LCollapsableTree.h>
 
 class JXImage;
-typedef std::vector<JXImage*> CIconArray;
 
 class	LHierarchyTable : public CTableDragAndDrop {
-
-    enum
-    {
-      eHierUp = 0,
-      eHierDown
-    };
 
 public:
 
@@ -159,7 +152,6 @@ protected:
 	LCollapsableTree*	mCollapsableTree;
 	Rect				mFlagRect;
 	TableIndexT			mHierarchyCol;
-	static CIconArray	sIcons;
 	
 	virtual void		RefreshRowsDownFrom(
 								UInt32			inWideOpenRow);
@@ -181,6 +173,7 @@ protected:
 											const char* title,
 											JXImage* iconID,
 											bool clip_center = false);
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 };
 
 

@@ -31,6 +31,7 @@
 #include "StPenState.h"
 
 #include <JColormap.h>
+#include <JXColormap.h>
 #include <JXImage.h>
 
 CACLTable::CACLTable(
@@ -47,12 +48,6 @@ CACLTable::CACLTable(
 	// Load strings if not already
 	mCurrentUser.FromResource("UI::MailboxProp::CurrentUser");
 
-	// Load icons
-	mIcons.push_back(CIconLoader::GetIcon(IDI_DIAMONDTICKED, this, 16, 0x00FFFFFF));
-	mIcons.push_back(CIconLoader::GetIcon(IDI_DIAMOND, this, 16, 0x00FFFFFF));
-	mIcons.push_back(CIconLoader::GetIcon(IDI_ACL_SET, this, 16, 0x00FFFFFF));
-	mIcons.push_back(CIconLoader::GetIcon(IDI_ACL_UNSET, this, 16, 0x00FFFFFF));
-	
 	mMboxACLs = NULL;
 
 	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
@@ -265,8 +260,8 @@ void CACLTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect& i
 	cdstring name;
 	SACLRight rights;
 	int icon = 0;
-	int icon_on = eACLUnsetIcon;
-	int icon_off = eACLUnsetIcon;
+	int icon_on = IDI_ACL_UNSET;
+	int icon_off = IDI_ACL_UNSET;
 
 	// Draw selection
 	DrawCellSelection(pDC, inCell);
@@ -285,15 +280,15 @@ void CACLTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect& i
 			can_change = static_cast<CCalendarACL&>(acls).CanChange();
 		}
 
-		icon_on = (mReadWrite && can_change) ? eACLDiamondTickedIcon : eACLSetIcon;
-		icon_off = (mReadWrite && can_change) ? eACLDiamondIcon : eACLUnsetIcon;
+		icon_on = (mReadWrite && can_change) ? IDI_DIAMONDTICKED : IDI_ACL_SET;
+		icon_off = (mReadWrite && can_change) ? IDI_DIAMOND : IDI_ACL_UNSET;
 	}
 	else
 	{
 		name = mCurrentUser;
 		rights = mMyRights;
-		icon_on = eACLSetIcon;
-		icon_off = eACLUnsetIcon;
+		icon_on = IDI_ACL_SET;
+		icon_off = IDI_ACL_UNSET;
 
 		// Special background for current user
 		StPenState save(pDC);
@@ -360,7 +355,20 @@ void CACLTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect& i
 	}
 	
 	if (inCell.col > 1)
-		pDC->Image(*mIcons[icon], mIcons[icon]->GetBounds(), inLocalRect.left, inLocalRect.top + mIconOrigin);
+	{
+		JXImage* image = CIconLoader::GetIcon(icon, this, 16, GetCellBackground(inCell));
+		pDC->Image(*image, image->GetBounds(), inLocalRect.left, inLocalRect.top + mIconOrigin);
+	}
+}
+
+unsigned long CACLTable::GetCellBackground(const STableCell& inCell) const
+{
+	if (inCell.row > 1)
+		return CTableDragAndDrop::GetCellBackground(inCell);
+
+	JSize r, g, b;
+	GetColormap()->GetRGB(GetColormap()->Get3DShadeColor(), &r, &g, &b);
+	return ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 }
 
 // Adjust column widths

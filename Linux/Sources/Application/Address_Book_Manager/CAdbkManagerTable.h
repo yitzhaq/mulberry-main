@@ -155,6 +155,7 @@ private:
 							CAdbkProtocol* proto, bool& strike);	// Get appropriate text style
 	bool 	UsesBackgroundColor(const STableCell &inCell) const;
 	JColorIndex GetBackgroundColor(const STableCell &inCell) const;
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 
 	CAddressBook*	GetCellNode(TableIndexT row, bool worow = false) const;			// Get the selected node
 	CAdbkProtocol*	GetCellAdbkProtocol(TableIndexT row) const;					// Get the selected adbk protocol

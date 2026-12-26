@@ -505,15 +505,7 @@ void CAdbkSearchTable::DrawCell(JPainter* pDC, const STableCell& inCell, const J
 	void* data = GetCellData(inCell.row);
 	UInt32	nestingLevel = GetNestingLevel(woRow);
 
-	unsigned long bkgnd = 0x00FFFFFF;
-	if (nestingLevel && CellIsSelected(inCell) && IsActive() && HasFocus())
-	{
-		JColorIndex bkgnd_index = GetColormap()->GetDefaultSelectionColor();
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
-	}
+	unsigned long bkgnd = GetCellBackground(inCell);
 
 	cdstring theTxt;
 
@@ -528,10 +520,6 @@ void CAdbkSearchTable::DrawCell(JPainter* pDC, const STableCell& inCell, const J
 		pDC->SetPenColor(bkgnd_index);
 		pDC->SetFilling(kTrue);
 		pDC->RectInside(rect);
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 	}
 	if (!nestingLevel)
 	{
@@ -604,6 +592,19 @@ void CAdbkSearchTable::DrawCell(JPainter* pDC, const STableCell& inCell, const J
 		theTxt = static_cast<CAddressSearchResult*>(data)->first;
 		DrawHierarchyRow(pDC, inCell.row, inLocalRect, theTxt, icon);
 	}
+}
+
+unsigned long CAdbkSearchTable::GetCellBackground(const STableCell& inCell) const
+{
+	if (GetNestingLevel(GetWideOpenIndex(inCell.row + TABLE_ROW_ADJUST)))
+		return CHierarchyTableDrag::GetCellBackground(inCell);
+
+	JColorIndex bkgnd_index;
+	GetColormap()->JColormap::AllocateStaticColor(CPreferences::sPrefs->mServerBkgndStyle.GetValue().color, &bkgnd_index);
+
+	JSize r, g, b;
+	GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
+	return ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 }
 
 // Send data to target

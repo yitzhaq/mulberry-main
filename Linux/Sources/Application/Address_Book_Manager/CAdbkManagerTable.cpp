@@ -346,7 +346,7 @@ void CAdbkManagerTable::DrawCell(JPainter* pDC, const STableCell& inCell,
 	cdstring theTxt;
 
 	// Erase to ensure drag hightlight is overwritten
-	unsigned long bkgnd = 0x00FFFFFF;
+	unsigned long bkgnd = GetCellBackground(inCell);
 	if (UsesBackgroundColor(inCell))
 	{
 		StPenState save(pDC);
@@ -360,10 +360,6 @@ void CAdbkManagerTable::DrawCell(JPainter* pDC, const STableCell& inCell,
 		pDC->SetPenColor(bkgnd_index);
 		pDC->SetFilling(kTrue);
 		pDC->Rect(bgrect);
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 	}
 
 	// Determine which heading it is
@@ -501,6 +497,16 @@ void CAdbkManagerTable::SetTextStyle(JPainter* pDC, const CAddressBook* adbk, CA
 	pDC->SetPenColor(text_style.color);
 
 	pDC->SetFontStyle(text_style);
+}
+
+unsigned long CAdbkManagerTable::GetCellBackground(const STableCell& inCell) const
+{
+	if (!UsesBackgroundColor(inCell))
+		return CHierarchyTableDrag::GetCellBackground(inCell);
+
+	JSize r, g, b;
+	GetColormap()->GetRGB(GetBackgroundColor(inCell), &r, &g, &b);
+	return ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 }
 
 bool CAdbkManagerTable::UsesBackgroundColor(const STableCell& inCell) const

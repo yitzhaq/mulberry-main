@@ -67,6 +67,7 @@ protected:
 
 	virtual void	DrawCell(JPainter* pDC, const STableCell& inCell,
 			 					const JRect& inLocalRect);				// Draw the items
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 
 	// Command handlers
 	void	OnNewLetter(void);							// Create new draft

@@ -1130,15 +1130,7 @@ void CGroupTable::DrawCell(JPainter* pDC, const STableCell& inCell, const JRect&
 	UInt32 dataSize = sizeof(SGroupTableItem);
 	GetCellData(woCell, &item, dataSize);
 
-	unsigned long bkgnd = 0x00FFFFFF;
-	if (item.mIsGroup && CellIsSelected(inCell) && IsActive() && HasFocus())
-	{
-		JColorIndex bkgnd_index = GetColormap()->GetDefaultSelectionColor();
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
-	}
+	unsigned long bkgnd = GetCellBackground(inCell);
 
 	JXImage* icon;
 	const char* content;

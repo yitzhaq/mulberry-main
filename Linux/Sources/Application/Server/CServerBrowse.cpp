@@ -242,7 +242,7 @@ void CServerBrowse::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 	}
 
 	// Erase to ensure drag hightlight is overwritten
-	unsigned long bkgnd = 0x00FFFFFF;
+	unsigned long bkgnd = GetCellBackground(inCell);
 	if (UsesBackgroundColor(type))
 	{
 		StPenState save(pDC);
@@ -256,10 +256,6 @@ void CServerBrowse::DrawCell(JPainter* pDC, const STableCell& inCell, const JRec
 		pDC->SetPenColor(bkgnd_index);
 		pDC->SetFilling(kTrue);
 		pDC->Rect(bgrect);
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 	}
 
 	// Determine which heading it is
@@ -605,6 +601,17 @@ void CServerBrowse::SetTextStyle(JPainter* pDC, CMboxProtocol* proto, bool direc
 	}
 }
 
+
+unsigned long CServerBrowse::GetCellBackground(const STableCell& inCell) const
+{
+	EServerBrowseDataType type = GetCellDataType(GetWideOpenIndex(inCell.row));
+	if (!UsesBackgroundColor(type))
+		return CHierarchyTableDrag::GetCellBackground(inCell);
+
+	JSize r, g, b;
+	GetColormap()->GetRGB(GetBackgroundColor(type), &r, &g, &b);
+	return ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
+}
 
 bool CServerBrowse::UsesBackgroundColor(EServerBrowseDataType type) const
 {

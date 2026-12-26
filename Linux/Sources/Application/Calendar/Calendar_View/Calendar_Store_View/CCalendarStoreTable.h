@@ -95,6 +95,7 @@ protected:
 							calstore::CCalendarProtocol* proto, bool& strike);	// Get appropriate text style
 	bool 	UsesBackgroundColor(const calstore::CCalendarStoreNode* node) const;
 	JColorIndex GetBackgroundColor(const calstore::CCalendarStoreNode* node) const;
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 
 	void	OnUpdateSelectionCalendarStoreNode(CCmdUI* pCmdUI);
 	void	OnUpdateSelectionCanChangeCalendar(CCmdUI* pCmdUI);

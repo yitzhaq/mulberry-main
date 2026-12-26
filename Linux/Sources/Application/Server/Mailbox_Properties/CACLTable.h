@@ -26,22 +26,10 @@
 #include "CCalendarACL.h"
 #include "CMboxACL.h"
 
-#include <vector>
-class JXImage;
-typedef std::vector<JXImage*> CIconArray;
-
 // Classes
 
 class CACLTable : public CTableDragAndDrop
 {
-	enum
-	{
-		eACLDiamondTickedIcon,
-		eACLDiamondIcon,
-		eACLSetIcon,
-		eACLUnsetIcon
-	};
-
 public:
 		CACLTable(JXScrollbarSet* scrollbarSet,
 						JXContainer* enclosure,
@@ -62,6 +50,7 @@ protected:
 	virtual void		LClickCell(const STableCell& inCell, const JXKeyModifiers& modifiers);				// Clicked somewhere
 	virtual void		DrawCell(JPainter* pDC, const STableCell& inCell,
 									const JRect& inLocalRect);					// Draw the string
+	virtual unsigned long	GetCellBackground(const STableCell& inCell) const;
 	virtual void		ApertureResized(const JCoordinate dw, const JCoordinate dh);
 
 private:
@@ -76,7 +65,6 @@ private:
 	bool		mCalendar;
 	bool		mReadWrite;
 	SACLRight 	mMyRights;
-	CIconArray 	mIcons;
 	cdstring	mCurrentUser;
 
 };

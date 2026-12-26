@@ -411,7 +411,7 @@ void CCalendarStoreTable::DrawCell(JPainter* pDC, const STableCell& inCell, cons
 	calstore::CCalendarStoreNode* node = GetCellNode(inCell.row);
 
 	// Erase to ensure drag hightlight is overwritten
-	unsigned long bkgnd = 0x00FFFFFF;
+	unsigned long bkgnd = GetCellBackground(inCell);
 	if (UsesBackgroundColor(node))
 	{
 		StPenState save(pDC);
@@ -425,10 +425,6 @@ void CCalendarStoreTable::DrawCell(JPainter* pDC, const STableCell& inCell, cons
 		pDC->SetPenColor(bkgnd_index);
 		pDC->SetFilling(kTrue);
 		pDC->Rect(bgrect);
-		
-		JSize r, g, b;
-		GetColormap()->GetRGB(bkgnd_index, &r, &g, &b);
-		bkgnd = ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 	}
 
 	// Determine which heading it is
@@ -625,6 +621,17 @@ void CCalendarStoreTable::SetTextStyle(JPainter* pDC, const calstore::CCalendarS
 
 	if (style_set)
 		pDC->SetFontStyle(text_style);
+}
+
+unsigned long CCalendarStoreTable::GetCellBackground(const STableCell& inCell) const
+{
+	const calstore::CCalendarStoreNode* node = GetCellNode(inCell.row);
+	if (!UsesBackgroundColor(node))
+		return CHierarchyTableDrag::GetCellBackground(inCell);
+
+	JSize r, g, b;
+	GetColormap()->GetRGB(GetBackgroundColor(node), &r, &g, &b);
+	return ((r & 0xFF00) << 8) | (g & 0xFF00) | ((b & 0xFF00) >> 8);
 }
 
 bool CCalendarStoreTable::UsesBackgroundColor(const calstore::CCalendarStoreNode* node) const

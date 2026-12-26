@@ -20,6 +20,7 @@
 
 #include "CNodeVectorTree.h"
 
+#include "CIconLoader.h"
 #include "CLog.h"
 #include "CMulberryApp.h"
 #include "CMulberryCommon.h"
@@ -35,14 +36,11 @@
 #include <JXImage.h>
 
 #include <algorithm>
-#include "HResourceMap.h"
 
 const int cHorizIndent = 18;
 
 const int cLineLeft = 7;
 const int cLineTop = 7;
-
-CIconArray LHierarchyTable::sIcons;
 
 // ---------------------------------------------------------------------------
 //		 LHierarchyTable
@@ -63,15 +61,6 @@ LHierarchyTable::LHierarchyTable(JXScrollbarSet* scrollbarSet,
 	mCollapsableTree = new CNodeVectorTree;
 
 	mHierarchyCol = 1;
-
-  // Load icons
-  if (!sIcons.size())
-    {
-      JXImage* icon = iconFromResource(IDI_TWISTUP, this, 16, 0x00FFFFFF);
-      sIcons.push_back(icon);
-      icon = iconFromResource(IDI_TWISTDOWN, this, 16, 0x00FFFFFF);
-      sIcons.push_back(icon);
-    }
 }
 
 
@@ -817,8 +806,15 @@ int LHierarchyTable::DrawHierarchyRow(JPainter* pDC, UInt32 inAtRow,
 	if (mCollapsableTree->IsCollapsable(woRow))
 	{
 		nested.left = inLocalRect.left;
-		pDC->Image(*sIcons[mCollapsableTree->IsExpanded(woRow) ? eHierDown : eHierUp], sIcons[mCollapsableTree->IsExpanded(woRow) ? eHierDown : eHierUp]->GetBounds(), nested.left, nested.top + mIconOrigin);
+		JXImage* twist = CIconLoader::GetIcon(mCollapsableTree->IsExpanded(woRow) ? IDI_TWISTDOWN : IDI_TWISTUP, this, 16, GetCellBackground(inCell));
+		pDC->Image(*twist, twist->GetBounds(), nested.left, nested.top + mIconOrigin);
 	}
 	
 	return text_start;
+}
+
+// Selection is only drawn behind the text, not behind the icons
+unsigned long LHierarchyTable::GetCellBackground(const STableCell& inCell) const
+{
+	return 0x00FFFFFF;
 }
