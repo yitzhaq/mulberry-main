@@ -31,6 +31,7 @@
 #include "CScrollbarSet.h"
 #include "CSpellPlugin.h"
 #include "CTextEngine.h"
+#include "CUStringUtils.h"
 #include "CWindowStatesFwd.h"
 
 #include "TPopupMenu.h"
@@ -1305,12 +1306,12 @@ bool CTextDisplay::GetMisspelled(JIndex pos, cdustring& word, JIndex& word_start
 		return false;
 
 	// Locate the extent of the marked text
-	for (word_start = pos; (word_start > 0) && IsMisspelled(word_start - 1, word_start) && !isspace(GetTextChar(word_start - 1)); word_start--)
+	for (word_start = pos; (word_start > 0) && IsMisspelled(word_start - 1, word_start) && !isuspace(GetTextChar(word_start - 1)); word_start--)
 	{
 	}
 
 	JIndex word_end;
-	for (word_end = word_start; IsMisspelled(word_end, word_end + 1) && !isspace(GetTextChar(word_end)); ++word_end)
+	for (word_end = word_start; IsMisspelled(word_end, word_end + 1) && !isuspace(GetTextChar(word_end)); ++word_end)
 	{
 		// Do nothing.
 	}

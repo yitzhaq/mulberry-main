@@ -19,7 +19,6 @@
 
 #include "ustrfind.h"
 
-#include <ctype.h>
 #include <stddef.h>
 
 const unichar_t* ustrmatch(const unichar_t* source, const unichar_t* end, const unichar_t* start1, const unichar_t* match1, EFindMode mode);
@@ -64,7 +63,7 @@ const unichar_t* ustrfind(const unichar_t* source, unsigned long len, unsigned l
 
 	// Check case sensitivity
 	if (!(mode & eCaseSensitive))
-		firstc = ::tolower(firstc);
+		firstc = ::unitolower(firstc);
 
 	while(!back_to_start)
 	{
@@ -172,7 +171,7 @@ const unichar_t* ustrmatch(const unichar_t* source, const unichar_t* end, const 
 			{
 				// Check for word delimiter
 				unichar_t cc = *(start1 - 2);
-				word = isspace(cc) || ispunct(cc);
+				word = isuspace(cc) || isupunct(cc);
 			}
 
 			// Check end of word
@@ -183,7 +182,7 @@ const unichar_t* ustrmatch(const unichar_t* source, const unichar_t* end, const 
 					word = true;
 				else
 					// Check for word delimiter
-					word = isspace(c1) || ispunct(c1);
+					word = isuspace(c1) || isupunct(c1);
 
 				// Return if entire word
 				if (word)
