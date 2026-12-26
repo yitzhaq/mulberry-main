@@ -19,8 +19,9 @@
 
 #include "CConverterBase.h"
 
-#if __dest_os != __win32_os
 #include "CUnicodeFilter.h"
+
+#if __dest_os != __win32_os
 #include "CTypographicSubs.h"
 #include "CSmileySubs.h"
 #include "CEmojiTable.h"
