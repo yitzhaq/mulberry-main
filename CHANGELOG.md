@@ -879,6 +879,11 @@ X11 bitmap fonts).
 - In messages with broken UTF-8, each broken character shows as a
   question mark; the letters and line breaks after it are no longer
   lost.
+- Mulberry starts even if a saved search, a rule or a list in the
+  preferences is damaged. A damaged search or rule matches no
+  messages.
+- Fix searches for text in local mailboxes missing some messages,
+  mostly longer ones and ones that had not been opened yet.
 
 ### Removed
 
