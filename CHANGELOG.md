@@ -894,6 +894,8 @@ X11 bitmap fonts).
   only half of it.
 - On Linux, undoing the deletion of a letter such as ø or € brings the
   letter back instead of a box.
+- On Linux, letters such as ø and € in window titles are no longer
+  garbled.
 
 ### Removed
 
