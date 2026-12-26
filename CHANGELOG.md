@@ -641,9 +641,10 @@ X11 bitmap fonts).
   calendar views grow with the text instead of clipping it, so
   Mulberry is usable on high resolution screens. Icons use the larger
   artwork in each icon where there is one and are resampled otherwise;
-  the text caret, underlines and the spelling underline grow with the
-  text, and so do the distances a drag must travel. At 96 dpi and
-  below nothing changes.
+  the simple ones, such as arrows, ticks and formatting buttons, have
+  been redrawn for this; the text caret, underlines and the spelling
+  underline grow with the text, and so do the distances a drag must
+  travel. At 96 dpi and below nothing changes.
 
 ### Fixed
 
