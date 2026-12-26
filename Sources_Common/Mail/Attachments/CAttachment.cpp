@@ -83,6 +83,7 @@
 #include "CRFC822.h"
 #include "cdstring.h"
 
+#include <strstream>
 #include <typeinfo>
 
 #pragma mark ____________________________CAttachment
@@ -298,6 +299,7 @@ CAttachment* CAttachment::CloneAttachment(CMessage* owner, const CAttachment* or
 		// Create new data attachment and copy content
 		CDataAttachment* new_attach = new CDataAttachment;
 		new_attach->GetContent() = original->GetContent();
+		new_attach->GetContent().SetCharset(original->GetTextCharset());
 
 		// Read in attachment data and copy
 		bool delete_after = (original->GetData() == NULL);
@@ -1430,6 +1432,12 @@ bool CAttachment::IsText() const
 	}
 }
 
+// Wide text is converted to utf8 when it is read
+i18n::ECharsetCode CAttachment::GetTextCharset() const
+{
+	return i18n::CCharsetManager::sCharsetManager.IsWide(mContent.GetCharset()) ? i18n::eUTF8 : mContent.GetCharset();
+}
+
 // Check for any non-text parts other than multipart
 bool CAttachment::HasNonText() const
 {
@@ -1724,6 +1732,23 @@ const char* CAttachment::ReadPart(CMessage* owner, bool peek)
 	return owner->ReadPart(this, peek);
 }
 
+// Wide text is held as utf8 as it must be a c-string
+char* CAttachment::LocalText(char* txt, size_t len) const
+{
+	if (!IsText() || (GetTextCharset() == GetContent().GetCharset()))
+		return txt;
+
+	cdstring utf8;
+	std::ostrstream sout;
+	i18n::CCharsetManager::sCharsetManager.ToUTF8(GetContent().GetCharset(), txt, len, sout);
+	sout << std::ends;
+	utf8.steal(sout.str());
+	utf8.ConvertEndl();
+	delete[] txt;
+
+	return utf8.grab_c_str();
+}
+
 // Read into stream
 void CAttachment::ReadAttachment(CMessage* msg, bool peek, bool filter)
 {
@@ -1776,13 +1801,16 @@ void CAttachment::ReadAttachment(CMessage* msg, bool peek, bool filter)
 				char* txt = new char[txt_len + 1];
 				::memcpy(txt, *data.GetDataHandle(), txt_len);
 				txt[txt_len] = 0;
+				txt = LocalText(txt, txt_len);
 #elif __dest_os == __win32_os || __dest_os == __linux_os
+				size_t txt_len = data.GetLength();
+
 				// Must write c-string terminator
 				char end = 0;
 				data.WriteBlock(&end, 1);
 
 				// Get original data
-				char* txt = data.DetachData();
+				char* txt = LocalText(data.DetachData(), txt_len);
 				if (!txt || !*txt)
 				{
 					delete[] txt;

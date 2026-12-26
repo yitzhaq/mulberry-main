@@ -125,6 +125,8 @@ namespace i18n
 		eUCS4 = 1L << 11,
 		eUTF8 = 1L << 12,
 		eUTF16 = 1L << 13,
+		eUTF16LE = 1L << 14,
+		eUTF16BE = 1L << 15,
 
 		// Local ranges
 #if __dest_os == __mac_os || __dest_os == __mac_os_x

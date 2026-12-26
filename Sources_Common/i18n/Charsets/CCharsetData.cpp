@@ -222,6 +222,8 @@ const SNameCode namecodes[] =
 	{"ucs-4", eUCS4},
 	{"utf-8", i18n::eUTF8},
 	{"utf-16", eUTF16},
+	{"utf-16le", eUTF16LE},
+	{"utf-16be", eUTF16BE},
 
 	// Last one to trigger end of loop
 	{NULL, eUSASCII}

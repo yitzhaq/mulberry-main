@@ -421,6 +421,10 @@ void CConverterBase::ToUTF8(const char* str, size_t len, std::ostream& out)
 				continue;
 		}
 
+		// Don't allow NULL's
+		if (!wp)
+			continue;
+
 		if (wp < 0x80)
 		{
 			// Write 1 to buffer

@@ -928,7 +928,7 @@ void CLetterWindow::IncludeMessage(CMessage* theMsg, bool forward, int start, in
 
 			// Read text of specific message part
 			const char* msg_txt = attach->ReadPart(theMsg);
-			i18n::ECharsetCode charset = attach->GetContent().GetCharset();
+			i18n::ECharsetCode charset = attach->GetTextCharset();
 
 			// Convert to utf8
 			cdstring utf8;
@@ -1428,7 +1428,7 @@ void CLetterWindow::SetCurrentPart(CAttachment* part)
 			mCurrentPart = part;
 			const char* data = mCurrentPart->GetData();
 			mText->SetToolbar(mCurrentPart->GetContent());
-			i18n::ECharsetCode charset = mCurrentPart->GetContent().GetCharset();
+			i18n::ECharsetCode charset = mCurrentPart->GetTextCharset();
 			
 			// Must turn off notification which may have been turned on by SetToolbar
 			old_mask = mText->GetRichEditCtrl().GetEventMask();

@@ -37,6 +37,11 @@ public:
 #endif
 		mBOMChecked = false;
 	}
+	explicit CUTF16(bool is_big_endian)
+	{
+		mBigEndian = is_big_endian;
+		mBOMChecked = false;
+	}
 	virtual ~CUTF16() {}
 
 	virtual wchar_t c_2_w(const unsigned char*& c);

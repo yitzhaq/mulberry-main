@@ -197,6 +197,7 @@ public:
 
 	// Nature of part
 	virtual bool		IsText() const;
+	i18n::ECharsetCode	GetTextCharset() const;							// Charset of the text held here
 	virtual bool		HasNonText() const;
 	virtual bool		HasStyledText() const;
 	virtual bool		HasCalendar() const;
@@ -276,6 +277,7 @@ private:
 			const CAttachment*	FirstDisplaySubPart(bool& skip_it,					// Get first displayable attachment
 													bool no_style_test = false) const;
 			const CAttachment*	FirstEditSubPart() const;							// Get first editable attachment
+			char*				LocalText(char* txt, size_t len) const;				// Convert text just read to what is held here
 			void				TryLaunch(CFullFileStream* aFile) const;			// Try to launch the decoded file
 };
 

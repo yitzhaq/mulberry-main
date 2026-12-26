@@ -59,6 +59,8 @@ public:
 	EFontMapCode GetFontMapCode(ECharsetCode charset) const;		// Get font map code for charset
 	const char* GetFontMapDescriptor(EFontMapCode code) const;		// Get descriptor for font map code
 
+	bool IsWide(ECharsetCode charset) const;						// Text has NULL's in it so cannot be a c-string
+
 	bool CanMerge(ECharsetCode code1, ECharsetCode code2) const; 	// Allow merging of common charset subsets
 
 	bool Transcode(ECharsetCode from, ECharsetCode to,				// Convert between charsets

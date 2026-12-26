@@ -1341,6 +1341,7 @@ bool CRFC822::TextFrom1522(cdstring& str)
 				// Filter text according to encoding
 				if (txt_stop > txt_start)
 				{
+					bool is_text = !i18n::CCharsetManager::sCharsetManager.IsWide(charset);
 					CFilter* filter = NULL;
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 					LHandleStream data;
@@ -1356,7 +1357,7 @@ bool CRFC822::TextFrom1522(cdstring& str)
 						{
 						case 'Q':
 						case 'q':
-							filter = new CQPFilter(i18n::eUSASCII, true, false, false, &data);
+							filter = new CQPFilter(i18n::eUSASCII, is_text, false, false, &data);
 							
 							// Do '_' -> ' ' conversion here before the qp decode, as the qp data
 							// may contain legitimate encoded '_' characters
@@ -1371,7 +1372,7 @@ bool CRFC822::TextFrom1522(cdstring& str)
 							break;
 						case 'B':
 						case 'b':
-							filter = new CBase64Filter(i18n::eUSASCII, true, false, false, &data);
+							filter = new CBase64Filter(i18n::eUSASCII, is_text, false, false, &data);
 							break;
 						default:
 							// Parse error
@@ -1679,12 +1680,13 @@ bool CRFC822::TextFrom2231(cdstring& str)
 		}
 
 		// Grab decoded string
+		size_t wide_len = decodedout.pcount();
 		decodedout << std::ends;
 		str.steal(decodedout.str());
 
 		// Convert to utf8 if not already
 		std::ostrstream out;
-		i18n::CCharsetManager::sCharsetManager.ToUTF8(charset, str, str.length(), out);
+		i18n::CCharsetManager::sCharsetManager.ToUTF8(charset, str, i18n::CCharsetManager::sCharsetManager.IsWide(charset) ? wide_len : str.length(), out);
 		out << std::ends;
 		str.steal(out.str());
 	}

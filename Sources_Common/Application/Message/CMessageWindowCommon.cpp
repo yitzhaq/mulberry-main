@@ -153,7 +153,7 @@ void CMessageWindow::ShowPart(CAttachment* attach)
 		}
 
 		// Do charset conversion to utf8
-		Text2UTF16(attach ? attach->GetContent().GetCharset() : i18n::eUSASCII);
+		Text2UTF16(attach ? attach->GetTextCharset() : i18n::eUSASCII);
 
 		// Only do if message still exists
 		if (!mItsMsg)
@@ -923,7 +923,7 @@ void CMessageWindow::OnMessageVerifyDecrypt()
 					mShowText = mCurrentPart->GetData();
 
 					// Do charset conversion to utf8
-					Text2UTF16(mCurrentPart->GetContent().GetCharset());
+					Text2UTF16(mCurrentPart->GetTextCharset());
 
 					ResetText();
 				}

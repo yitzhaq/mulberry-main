@@ -286,6 +286,10 @@ CConverterBase* CCharsetManager::GetConverter(ECharsetCode code) const
 		return new CUTF8;
 	case eUTF16:
 		return new CUTF16;
+	case eUTF16LE:
+		return new CUTF16(false);
+	case eUTF16BE:
+		return new CUTF16(true);
 	}
 }
 
@@ -384,6 +388,22 @@ const char* CCharsetManager::GetFontMapDescriptor(EFontMapCode code) const
 	if (code > eUserDefined)
 		code = eWesternEuropean;
 	return fontmap_descriptor[code];
+}
+
+// Text in these has NULL's in it
+bool CCharsetManager::IsWide(ECharsetCode charset) const
+{
+	switch(charset)
+	{
+	case eUCS2:
+	case eUCS4:
+	case eUTF16:
+	case eUTF16LE:
+	case eUTF16BE:
+		return true;
+	default:
+		return false;
+	}
 }
 
 // Allow merging of common charset subsets

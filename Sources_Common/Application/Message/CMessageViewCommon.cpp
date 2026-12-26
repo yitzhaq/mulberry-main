@@ -121,7 +121,7 @@ void CMessageView::ShowPart(CAttachment* attach, bool restore)
 		mShowText = attach ? attach->ReadPart(mItsMsg, restore || (GetViewOptions().GetPreviewFlagging() != CMailViewOptions::eMarkSeen)) : NULL;
 
 		// Do charset conversion to utf8
-		Text2UTF16(attach ? attach->GetContent().GetCharset() : i18n::eUSASCII);
+		Text2UTF16(attach ? attach->GetTextCharset() : i18n::eUSASCII);
 
 		// Only do if message still exists
 		if (!mItsMsg)
@@ -899,7 +899,7 @@ void CMessageView::OnMessageVerifyDecrypt()
 					mShowText = mCurrentPart->GetData();
 
 					// Do charset conversion to utf8
-					Text2UTF16(mCurrentPart->GetContent().GetCharset());
+					Text2UTF16(mCurrentPart->GetTextCharset());
 
 					ResetText();
 				}

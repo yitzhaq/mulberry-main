@@ -691,12 +691,15 @@ EContentTransferEncoding CMIMESupport::DetermineTextEncoding(const char* text)
 // Get a filter for an encoding type
 CFilter* CMIMESupport::GetFilter(const CAttachment* attach, bool decoding, bool binary)
 {
+	// Wide text must not be changed until its charset has been converted
+	bool is_text = attach->IsText() && !(decoding && i18n::CCharsetManager::sCharsetManager.IsWide(attach->GetContent().GetCharset()));
+
 	// When BINARY FETCH is active, the server already decoded the CTE.
 	// Non-text parts need no filtering at all. Text parts still need
 	// end-of-line normalization via CFilterEndls.
 	if (binary && decoding)
 	{
-		if (!attach->IsText())
+		if (!is_text)
 			return new CFilter();
 		else
 			return new CFilterEndls();
@@ -722,7 +725,6 @@ CFilter* CMIMESupport::GetFilter(const CAttachment* attach, bool decoding, bool 
 		}
 	}
 
-	bool is_text = attach->IsText();
 	bool is_flowed = is_text && attach->GetContent().IsFlowed() &&
 						(decoding || (attach->GetContent().GetContentDisposition() == eContentDispositionInline));
 	bool is_delsp = is_flowed && attach->GetContent().IsDelsp();
