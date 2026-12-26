@@ -66,14 +66,18 @@ wchar_t CUTF8::c_2_w(const unsigned char*& c)
 	// Decode up to 4-byte sequences (covers all of Unicode including emoji)
 	if (charlen <= 4)
 	{
-		wchar_t wc = 0;
+		wchar_t wc = (*c++ & mask);
 
-		while(charlen-- != 0)
+		while(--charlen != 0)
 		{
-			cp = *c++;
+			// Stop at a byte that is not part of this character, which includes the end of the text
+			cp = *c;
+			if ((cp & 0xc0) != 0x80)
+				return undefined_wcharmap;
+
+			c++;
 			wc <<= 6;
-			wc |= (cp & mask);
-			mask = 0x3f;
+			wc |= (cp & 0x3f);
 		}
 
 		return wc;
@@ -81,7 +85,8 @@ wchar_t CUTF8::c_2_w(const unsigned char*& c)
 	else
 	{
 		// 5-6 byte sequences are invalid per RFC 3629
-		while(charlen-- != 0)
+		c++;
+		while((--charlen != 0) && ((*c & 0xc0) == 0x80))
 			c++;
 	}
 
