@@ -435,10 +435,14 @@ char* strgettokenstr(char** s1, const char* tokens, bool unescape)
 				// Nothing left so error
 				return NULL;
 			case '\\':
+				// Punt past quote
+				end++;
 				if (unescape)
-					end += 2;
-				else
+				{
+					if (!*end)
+						return NULL;
 					end++;
+				}
 				break;
 			default:
 				end++;

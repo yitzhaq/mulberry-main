@@ -25,6 +25,7 @@
 #include "cdstring.h"
 
 #include <cstdlib>
+#include <cstring>
 
 #if defined(__MULBERRY) || defined(__MULBERRY_CONFIGURE_V2_0)
 extern const char* cValueBoolTrue;
@@ -39,8 +40,9 @@ char* char_stream::get()
 	// Handle putback
 	putback();
 
-	// Remove leading space
-	while(*mTxt == ' ') mTxt++;
+	// Remove leading space and loose break chars that cannot start an item (these would
+	// be put back each time and never passed)
+	while(*mTxt && ::strchr(" %\\{}", *mTxt)) mTxt++;
 
 	// Ignore null strs
 	if (!*mTxt) return nil;
@@ -60,7 +62,11 @@ char* char_stream::get()
 				// Nothing left so error
 				return nil;
 			case '\\':
-				end += 2;
+				// Punt past quote
+				end++;
+				if (!*end)
+					return nil;
+				end++;
 				break;
 			default:
 				end++;
