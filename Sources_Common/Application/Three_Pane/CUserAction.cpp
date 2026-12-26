@@ -193,8 +193,9 @@ bool CUserAction::SetInfo(char_stream& txt, NumVersion vers_prefs)
 	txt.get(temp);
 	const char* p = temp.c_str();
 	mKey = 0;
-	if (*p++ == '%')
+	if ((*p == '%') && (p[1] != 0) && (p[2] != 0))
 	{
+		p++;
 		mKey = (unsigned char) (cFromHex[(unsigned char) *p++] << 4);
 		mKey |= (unsigned char) cFromHex[(unsigned char) *p++];
 	}

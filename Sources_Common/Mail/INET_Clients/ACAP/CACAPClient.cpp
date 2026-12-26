@@ -39,6 +39,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <strstream>
 
 #include "CACAPCommon.cpp"
@@ -1196,7 +1197,8 @@ cdstring CACAPClient::GetAdbkDatasetEntry(const cdstring& entry, const CAdbkAddr
 		const char* p = entry.c_str();
 
 		// Step over "user/" prefix
-		p += ::strlen("user/");
+		if (::strncmp(p, "user/", ::strlen("user/")) == 0)
+			p += ::strlen("user/");
 		
 		// Step over default address book name
 		while(*p && *p != '/') p++;
@@ -1228,7 +1230,8 @@ cdstring CACAPClient::GetAdbkDataset(const cdstring& entry) const
 			const char* p = entry.c_str();
 
 			// Step over "user/" prefix
-			p += ::strlen("user/");
+			if (::strncmp(p, "user/", ::strlen("user/")) == 0)
+				p += ::strlen("user/");
 			
 			// Step over default address book name
 			while(*p && *p != '/') p++;
