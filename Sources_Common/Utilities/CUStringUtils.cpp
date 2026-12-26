@@ -942,7 +942,7 @@ unsigned long unihextoul(unichar_t* s)
 	// Count digits
 	unichar_t* start = s;
 	
-	while(isudigit(*s)) s++;
+	while(isuxdigit(*s)) s++;
 	
 	// Check range error
 	if (s - start > 8)
