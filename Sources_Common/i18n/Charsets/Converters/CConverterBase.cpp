@@ -156,6 +156,25 @@ using namespace i18n;
 char CConverterBase::undefined_charmap = '?';		// Undefined mapping character
 wchar_t CConverterBase::undefined_wcharmap = L'?';	// Undefined mapping character
 
+// Get next character, joining the two words of one that is more than 16-bits
+uint32_t CConverterBase::NextChar(const unsigned char*& p, const unsigned char* q)
+{
+	uint32_t wc = c_2_w(p);
+	if ((wc >= 0xd800) && (wc < 0xe000))
+	{
+		// Must have a lead word followed by a second word
+		const unsigned char* next = p;
+		uint32_t wc2 = ((wc < 0xdc00) && (next < q)) ? c_2_w(next) : 0;
+		if ((wc2 < 0xdc00) || (wc2 >= 0xe000))
+			return undefined_wcharmap;
+
+		p = next;
+		wc = 0x10000 + ((wc - 0xd800) << 10) + (wc2 - 0xdc00);
+	}
+
+	return wc;
+}
+
 void CConverterBase::ToUnicode(const char* str, size_t len, std::ostream& wout)
 {
 	// Must have valid input
@@ -392,7 +411,7 @@ void CConverterBase::ToUTF8(const char* str, size_t len, std::ostream& out)
 	bool bom_tested = false;
 	while(p < q)
 	{
-		wchar_t wp = c_2_w(p);
+		uint32_t wp = NextChar(p, q);
 
 		// Ignore byte order mark
 		if (!bom_tested)
@@ -417,10 +436,25 @@ void CConverterBase::ToUTF8(const char* str, size_t len, std::ostream& out)
 			c = 0x80 | (wp & 0x3f);
 			out.put(c);
 		}
-		else // if (wp < 0x10000)
+		else if (wp < 0x10000)
 		{
 			// Write 3 to buffer
 			unsigned char c = 0xe0 | (wp >> 12);
+			out.put(c);
+
+			c = 0x80 | ((wp >> 6) & 0x3f);
+			out.put(c);
+
+			c = 0x80 | (wp & 0x3f);
+			out.put(c);
+		}
+		else
+		{
+			// Write 4 to buffer
+			unsigned char c = 0xf0 | (wp >> 18);
+			out.put(c);
+
+			c = 0x80 | ((wp >> 12) & 0x3f);
 			out.put(c);
 
 			c = 0x80 | ((wp >> 6) & 0x3f);

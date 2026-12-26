@@ -460,7 +460,7 @@ bool CCharsetManager::Transcode(ECharsetCode from, ECharsetCode to, const char* 
 	bool bom_tested = false;
 	while(p < end)
 	{
-		wchar_t wc = to_unicode->c_2_w(p);
+		uint32_t wc = to_unicode->NextChar(p, end);
 
 		// Ignore byte order mark
 		if (!bom_tested)
@@ -474,7 +474,7 @@ bool CCharsetManager::Transcode(ECharsetCode from, ECharsetCode to, const char* 
 		if (wc)
 		{
 			char buf[32];
-			int buflen = from_unicode->w_2_c(wc, &buf[0]);
+			int buflen = from_unicode->w_2_c((wc > WCHAR_MAX) ? CConverterBase::undefined_wcharmap : wc, &buf[0]);
 			for(int i = 0; i < buflen; i++)
 				sout.put(buf[i]);
 		}
@@ -646,7 +646,7 @@ bool CCharsetManager::FromUTF8(const char* in, size_t len, std::ostream& out) co
 	const char* p = in;
 	const char* q = p + len;
 	unsigned long charlen = 0;
-	wchar_t wc = 0;
+	uint32_t wc = 0;
 	bool bom_tested = false;
 	while(p < q)
 	{
@@ -654,7 +654,13 @@ bool CCharsetManager::FromUTF8(const char* in, size_t len, std::ostream& out) co
 		if (charlen == 0)
 		{
 			// Determine length of utf8 encoded wchar_t
-			if ((*p & 0xf0 ) == 0xe0)
+			if (((*p & 0xf8 ) == 0xf0) && (q - p > 3) &&
+				((p[1] & 0xc0) == 0x80) && ((p[2] & 0xc0) == 0x80) && ((p[3] & 0xc0) == 0x80))
+			{
+				charlen = 4;
+				mask = 0x07;
+			}
+			else if ((*p & 0xf0 ) == 0xe0)
 			{
 				charlen = 3;
 				mask = 0x0f;
@@ -681,6 +687,20 @@ bool CCharsetManager::FromUTF8(const char* in, size_t len, std::ostream& out) co
 		// Reduce byte remaining count and write it out if done
 		if (!--charlen)
 		{
+			// Write lead word of one that is more than 16-bits, leaving the second
+			if (wc >= 0x10000)
+			{
+				uint32_t lead = 0xd800 | (((wc - 0x10000) >> 10) & 0x03ff);
+#ifdef big_endian
+				out.put(lead >> 8);
+				out.put(lead & 0x00FF);
+#else
+				out.put(lead & 0x00FF);
+				out.put(lead >> 8);
+#endif
+				wc = 0xdc00 | (wc & 0x03ff);
+			}
+
 			// Ignore byte order mark
 			if (bom_tested)
 			{

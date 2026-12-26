@@ -42,22 +42,7 @@ wchar_t CUTF16::c_2_w(const unsigned char*& c)
 		}
 	}
 
-	if ((wc >= 0xd800) && (wc < 0xdc00))
-	{
-		// Have lead word - we do not handle these as they are more than 16-bits
-
-		// Ignore second word
-		c++;
-		c++;
-
-		return undefined_wcharmap;
-	}
-	else if ((wc >= 0xdc00) && (wc < 0xe000))
-	{
-		// Have illegal second word
-		return undefined_wcharmap;
-	}
-	
+	// Lead and second words of characters that are more than 16-bits are returned as they are, and joined in NextChar()
 	return wc;
 }
 

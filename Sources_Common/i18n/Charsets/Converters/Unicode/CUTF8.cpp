@@ -114,7 +114,7 @@ int CUTF8::w_2_c(wchar_t wc, char* out)
 
 		return 2;
 	}
-	else // if (wc < 0x10000)
+	else if (static_cast<uint32_t>(wc) < 0x10000)
 	{
 		// Write 3 to buffer
 		unsigned char c = 0xe0 | (wc >> 12);
@@ -127,6 +127,24 @@ int CUTF8::w_2_c(wchar_t wc, char* out)
 		*out++ = c;
 
 		return 3;
+	}
+	else
+	{
+		// Write 4 to buffer
+		uint32_t wp = wc;
+		unsigned char c = 0xf0 | (wp >> 18);
+		*out++ = c;
+
+		c = 0x80 | ((wp >> 12) & 0x3f);
+		*out++ = c;
+
+		c = 0x80 | ((wp >> 6) & 0x3f);
+		*out++ = c;
+
+		c = 0x80 | (wp & 0x3f);
+		*out++ = c;
+
+		return 4;
 	}
 	return -1;
 }

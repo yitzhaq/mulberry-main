@@ -21,6 +21,7 @@
 #define __CCONVERTERBASE__MULBERRY__
 
 #include <ostream>
+#include <stdint.h>
 
 namespace i18n 
 {
@@ -45,6 +46,8 @@ public:
 
 	virtual void init_w_2_c(std::ostream& out);
 	virtual void finish_w_2_c(std::ostream& out);
+
+	uint32_t NextChar(const unsigned char*& p, const unsigned char* q);
 
 	virtual wchar_t c_2_w(const unsigned char*& c) = 0;
 	virtual int w_2_c(wchar_t wc, char* out) = 0;
