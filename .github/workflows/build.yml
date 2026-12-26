@@ -406,6 +406,26 @@ jobs:
         print(f'Normalized {len(db)} entries ({changed} paths resolved)')
         "
 
+    # The analyzer's symbolic execution crashes in functions that call getline()
+    # and takes the whole scan down with it. Its paths are compared as written in
+    # the compile command, and the property has to list them one by one.
+    - name: Skip symbolic execution of files that crash it
+      run: |
+        python3 -c "
+        import json, os, re, shlex
+        files = set()
+        for entry in json.load(open('compile_commands.json')):
+            name = os.path.basename(entry['file'])
+            args = entry.get('arguments') or shlex.split(entry['command'])
+            source = [a for a in args if os.path.basename(a) == name][-1]
+            path = os.path.join(entry['directory'], source)
+            if re.search(r'\bgetline\s*\(', open(path, encoding='latin-1').read()):
+                files.add(path)
+        with open('sonar-project.properties', 'a') as f:
+            f.write('\nsonar.cfamily.internal.symbolicExecution.exclusions=' + ','.join(sorted(files)) + '\n')
+        print(f'{len(files)} files:', *sorted(files), sep='\n')
+        "
+
     - name: SonarCloud scan
       uses: SonarSource/sonarqube-scan-action@v8
       env:
