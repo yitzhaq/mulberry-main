@@ -45,7 +45,7 @@ public:
 	virtual LStream*	GetLStream()
 		{ return mLOut; }
 	virtual void	SetBuffer(char* out, unsigned long buf_size)
-		{ mBOut = out; mBOutSize = buf_size; }
+		{ mBOut = out; mBOutSize = buf_size; mBOutWritten = 0; }
 
 	virtual void	SetProgress(CProgress* progress)
 		{ mProgress = progress; }

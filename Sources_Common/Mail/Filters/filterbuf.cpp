@@ -102,8 +102,9 @@ void filterbuf::write(const char_type* s, std::streamsize n)
 	}
 	if (mBOut)
 	{
-		mBOutWritten = std::min((unsigned long) n, mBOutSize);
-		::memcpy(mBOut, s, mBOutWritten);
+		unsigned long copy = std::min((unsigned long) n, mBOutSize - mBOutWritten);
+		::memcpy(mBOut + mBOutWritten, s, copy);
+		mBOutWritten += copy;
 	}
 }
 

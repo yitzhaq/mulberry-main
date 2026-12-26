@@ -554,7 +554,7 @@ protected:
 
 			bool	StreamSearch(std::istream& in, unsigned long start, unsigned long length, const cdstring& txt, EContentTransferEncoding cte);
 
-			bool	SearchBuffer(const char* str, unsigned long n, const char* pat, unsigned long& pat_pos, bool crlf_convert);
+			bool	SearchBuffer(const char* str, unsigned long n, const char* pat, unsigned long& unfinished, bool crlf_convert);
 
 			bool	StreamSearch1522(std::istream& in, unsigned long start, unsigned long length, const cdstring& txt);
 

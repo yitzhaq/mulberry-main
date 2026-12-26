@@ -4702,7 +4702,9 @@ bool CLocalClient::TextIndexSearch(const ulvector& indices, const cdstring& txt,
 {
 	for(ulvector::const_iterator iter = indices.begin(); iter != indices.end(); iter++)
 	{
-		if (StreamSearch(mMailbox, start + *iter++, *iter++, txt, static_cast<EContentTransferEncoding>(*iter)))
+		unsigned long body_start = *iter++;
+		unsigned long body_length = *iter++;
+		if (StreamSearch(mMailbox, start + body_start, body_length, txt, static_cast<EContentTransferEncoding>(*iter)))
 			return true;
 	}
 
@@ -4757,7 +4759,7 @@ time_t CLocalClient::InternalDateRead(const CLocalMessage* lmsg)
 bool CLocalClient::StreamSearch(std::istream& in, unsigned long start, unsigned long length, const cdstring& txt, EContentTransferEncoding cte)
 {
 	// Only bother if something to search
-	if (!length)
+	if (!length || txt.empty())
 		return false;
 
 	cdstring pattern = txt;
@@ -4778,42 +4780,51 @@ bool CLocalClient::StreamSearch(std::istream& in, unsigned long start, unsigned 
 	case eQuotedPrintableEncoding:
 		// Convert from QP
 		filter.reset(new CStreamFilter (new mime_qp_filterbuf(false)));
-		filter->SetBuffer(mSearchBuffer, cSearchBufferSize);
 		break;
 	case eBase64Encoding:
 		// Convert from base64
 		filter.reset(new CStreamFilter (new mime_base64_filterbuf(false)));
-		filter->SetBuffer(mSearchBuffer, cSearchBufferSize);
 		break;
 	default:;
 	}
 	
 	// Loop reading into buffer
 	//unsigned long comp_len = pattern.length();
-	unsigned long pat_pos = 0;
+	unsigned long unfinished = 0;
 	while(length)
 	{
+		// Read after any unfinished match kept from the last buffer
+		char* buffer = mSearchBuffer + unfinished;
+		unsigned long buffer_size = cSearchBufferSize - unfinished;
+
 		// Determine length to read into buffer
-		unsigned long read_length = std::min(length, cSearchBufferSize);
+		unsigned long read_length = std::min(length, buffer_size);
 		unsigned long search_length = read_length;
 
 		// Read from stream
-		in.read(mSearchBuffer, search_length);
+		in.read(buffer, search_length);
 		CHECK_STREAM(in)
 
 		// Look for filter
 		if (filter.get())
 		{
-			filter->write(mSearchBuffer, read_length);
+			filter->SetBuffer(buffer, buffer_size);
+			filter->write(buffer, read_length);
 			filter->sync();
 			search_length = filter->GetWritten();
 		}
+		search_length += unfinished;
 
 		// Do brute search
-		bool result = SearchBuffer(mSearchBuffer, search_length, pattern, pat_pos, true);
+		bool result = SearchBuffer(mSearchBuffer, search_length, pattern, unfinished, true);
 		if (result)
 			return true;
 		
+		// Keep an unfinished match, but always leave room to read more
+		if (unfinished > cSearchBufferSize / 2)
+			unfinished = 0;
+		::memmove(mSearchBuffer, mSearchBuffer + search_length - unfinished, unfinished);
+
 		// Adjust length
 		length -= read_length;
 	}
@@ -4822,32 +4833,32 @@ bool CLocalClient::StreamSearch(std::istream& in, unsigned long start, unsigned 
 	return false;
 }
 
-bool CLocalClient::SearchBuffer(const char* str, unsigned long n, const char* pat, unsigned long& pat_pos, bool crlf_convert)
+bool CLocalClient::SearchBuffer(const char* str, unsigned long n, const char* pat, unsigned long& unfinished, bool crlf_convert)
 {
 	const unsigned char* s1 = (const unsigned char *) str;
 	const unsigned char* p1 = (const unsigned char *) pat;
-	const unsigned char* p2 = p1 + pat_pos;
 	
 	unsigned char firstp = tolower(*p1);
-	unsigned char firstc = tolower(*p2);
+
+	unfinished = 0;
 
 	while(n--)
 	{
 		// Compare first character with current
 		unsigned char c1 = tolower(*s1++);
-		if (c1 == firstc)
+		if (c1 == firstp)
 		{
 			// Initialise for compare over remaining pattern
 			size_t m = n;
 			const unsigned char* s2 = s1;
-			p2++;
+			const unsigned char* p2 = p1 + 1;
 
 			// Remember last space
 			bool was_space = false;
-			unsigned char c2 = ' ';
+			unsigned char c2 = tolower(*p2);
 
 			// Do inner loop compare over remaining pattern
-			while (m--)
+			for(; c2 && m; m--)
 			{
 				c1 = tolower(*s2++);
 				
@@ -4862,10 +4873,9 @@ bool CLocalClient::SearchBuffer(const char* str, unsigned long n, const char* pa
 				bool is_space = isspace(c1);
 				if (!is_space || !was_space)
 				{
-					c2 = tolower(*p2++);
-					pat_pos++;
-					if (!c2 || (c1 != c2))
+					if (c1 != c2)
 						break;
+					c2 = tolower(*++p2);
 					was_space = is_space;
 				}
 			}
@@ -4875,13 +4885,11 @@ bool CLocalClient::SearchBuffer(const char* str, unsigned long n, const char* pa
 				return true;
 			
 			// End of search buffer => partial match
-			if (!m && (c1 == c2))
+			if (!m)
+			{
+				unfinished = n + 1;
 				return false;
-			
-			// Reset first character
-			firstc = firstp;
-			p2 = p1;
-			pat_pos = 0;
+			}
 		}
 	}
 
