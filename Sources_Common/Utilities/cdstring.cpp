@@ -1773,17 +1773,22 @@ char* cdstring::ToModifiedUTF7(const char* str, bool charset)
 				TAtom atom;
 				while(*p && !cSafemUTF7[(unsigned char) *p])
 				{
-					// Get converted wchar_t
-					wchar_t wc = utf8.c_2_w((const unsigned char*&) p);
+					// Get converted character
+					uint32_t wc = utf8.c_2_w((const unsigned char*&) p);
 					
-					// Encode two bytes from wchar_t
-					for(int i = 0; i < 2; i++)
+					// Use two words if it is more than 16-bits
+					int count = 2;
+					if (wc >= 0x10000)
 					{
-						unsigned char c;
-						if (i == 0)
-							c = wc >> 8;	// Hi byte
-						else
-							c = wc & 0xFF;	// Lo byte
+						wc -= 0x10000;
+						wc = ((0xd800 | (wc >> 10)) << 16) | 0xdc00 | (wc & 0x03ff);
+						count = 4;
+					}
+					
+					// Encode bytes from high to low
+					while(count--)
+					{
+						unsigned char c = wc >> (8 * count);
 
 						// Determine encoding state
 						switch(atom_pos)
@@ -1886,6 +1891,27 @@ char* cdstring::ToModifiedUTF7(const char* str, bool charset)
 	return q;
 }
 
+// Write one word as utf8, after joining the two words of a character that is more than 16-bits
+static void WriteWordUTF8(std::ostream& out, i18n::CUTF8& utf8, uint32_t wc, uint32_t& lead)
+{
+	char buf[16];
+	if (lead)
+	{
+		// Join with second word, or write as is if there is none
+		if ((wc >= 0xdc00) && (wc < 0xe000))
+			wc = 0x10000 + ((lead - 0xd800) << 10) + (wc - 0xdc00);
+		else
+			out.write(buf, utf8.w_2_c(lead, buf));
+		lead = 0;
+	}
+
+	// Lead word must wait for second word
+	if ((wc >= 0xd800) && (wc < 0xdc00))
+		lead = wc;
+	else
+		out.write(buf, utf8.w_2_c(wc, buf));
+}
+
 // Convert from modified-UTF7 (for IMAP4rev1) directly into utf8
 char* cdstring::FromModifiedUTF7(char* str, bool charset)
 {
@@ -1920,8 +1946,8 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 					int atom_pos = 0;
 					TAtom atom;
 					bool even = false;
-					wchar_t wc = 0;
-					char buf[16];
+					uint32_t wc = 0;
+					uint32_t lead = 0;
 					while(*p && (*p != '-'))
 					{
 						switch(atom_pos)
@@ -1954,17 +1980,13 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								
 								// Already have the HI part of the current wchar_t
 								wc |= atom.base256[0];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 
 								// Now do entire wchar_t
 								wc = atom.base256[1];
 								wc = (wc << 8) | atom.base256[2];
-								len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 							else
@@ -1974,9 +1996,7 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								// Now do entire wchar_t
 								wc = atom.base256[0];
 								wc = (wc << 8) | atom.base256[1];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 
 								// Cache remaining HI part
@@ -1990,17 +2010,13 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								
 								// Already have the HI part of the current wchar_t
 								wc |= atom.base256[2];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 
 								// Now do entire wchar_t
 								wc = atom.base256[1];
 								wc = (wc << 8) | atom.base256[0];
-								len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 							else
@@ -2010,9 +2026,7 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								// Now do entire wchar_t
 								wc = atom.base256[2];
 								wc = (wc << 8) | atom.base256[1];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 
 								// Cache remaining HI part
@@ -2046,9 +2060,7 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 #else
 								wc |= atom.base256[2];
 #endif
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 							else
@@ -2060,9 +2072,7 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 							if (even)
 							{
 								wc |= atom.base256[0];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 							else
@@ -2070,18 +2080,14 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								// Now do entire wchar_t
 								wc = atom.base256[0];
 								wc = (wc << 8) | atom.base256[1];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 #else
 							if (even)
 							{
 								wc |= atom.base256[2];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 							else
@@ -2089,13 +2095,18 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 								// Now do entire wchar_t
 								wc = atom.base256[2];
 								wc = (wc << 8) | atom.base256[1];
-								int len = utf8.w_2_c(wc, buf);
-								if (len)
-									sout.write(buf, len);
+								WriteWordUTF8(sout, utf8, wc, lead);
 								wc = 0;
 							}
 #endif
 							break;
+					}
+
+					// Write a lead word that has no second word
+					if (lead)
+					{
+						char buf[16];
+						sout.write(buf, utf8.w_2_c(lead, buf));
 					}
 
 					// Punt past mUTF7 terminator
