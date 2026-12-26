@@ -268,7 +268,7 @@ void CIntlTextRun::ntoh_transcode()
 			CCharsetManager::sCharsetManager.Transcode(run->Charset(), code_to,
 														c_str() + run->Start(), run->Length(), out);
 			output.insert(code_to, out, ::strlen(out));
-			delete out;
+			delete[] out;
 		}
 		else
 			// Just insert existing data unchaged
@@ -307,7 +307,7 @@ void CIntlTextRun::hton_transcode()
 			const char* out;
 			CCharsetManager::sCharsetManager.Transcode(run->Charset(), code_to, start, length, out);
 			output.insert(code_to, out, ::strlen(out));
-			delete out;
+			delete[] out;
 		}
 		else
 			// Just insert existing data unchaged

@@ -34,7 +34,7 @@ CConverterOneByte::CConverterOneByte(const wchar_t* map)
 CConverterOneByte::~CConverterOneByte()
 {
 	// This is the one we allocated
-	delete m_w_2_c_map;
+	delete[] m_w_2_c_map;
 	m_w_2_c_map = NULL;
 }
 
