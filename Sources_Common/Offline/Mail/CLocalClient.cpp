@@ -4864,7 +4864,7 @@ bool CLocalClient::SearchBuffer(const char* str, unsigned long n, const char* pa
 				{
 					c2 = tolower(*p2++);
 					pat_pos++;
-					if (c1 != c2)
+					if (!c2 || (c1 != c2))
 						break;
 					was_space = is_space;
 				}
