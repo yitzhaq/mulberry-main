@@ -864,6 +864,8 @@ X11 bitmap fonts).
   read, for a message in the Email tab while another tab is shown.
 - On Linux, show the icons in the account lists of the preferences and
   in the toolbar's Add Button menu.
+- On Linux, icons in lists no longer have a pale or coloured edge on
+  coloured or selected rows.
 - On Linux, show the arrows of the time and number fields, which were
   drawn as question marks.
 - On Linux, Help Topics shows the help text instead of an error, and
