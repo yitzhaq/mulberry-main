@@ -568,6 +568,7 @@ OBJS = \
 	../Sources_Common/Mail/Protocols/COptionsProtocol$O \
 	../Sources_Common/Mail/Protocols/CAdbkProtocol$O \
 	../Sources_Common/Mail/Protocols/CFilterProtocol$O \
+	../Sources_Common/Mail/Protocols/CForwardWithoutDownload$O \
 	../Sources_Common/Offline/Mail/CRFC822Parser$O \
 	../Sources_Common/Offline/CLocalCommon$O \
 	../Sources_Common/Offline/Mail/CLocalMessage$O \

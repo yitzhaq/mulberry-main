@@ -17,6 +17,7 @@
 #include "CForwardWithoutDownload.h"
 
 #include "CAttachment.h"
+#include "CAttachmentList.h"
 #include "CIMAPUrl.h"
 #include "CINETAccount.h"
 #include "CMbox.h"
@@ -71,10 +72,10 @@ bool CForwardWithoutDownload::PlanCatenateForward(CMbox* source_mbox,
 		CAttachment* body = original->GetBody();
 		if (body && body->IsMultipart())
 		{
-			CAttachment::CAttachmentList* part_list = body->GetParts();
+			CAttachmentList* part_list = body->GetParts();
 			if (part_list)
 			{
-				for (CAttachment::CAttachmentList::iterator iter = part_list->begin();
+				for (CAttachmentList::iterator iter = part_list->begin();
 					 iter != part_list->end(); iter++)
 				{
 					cdstring section;
@@ -175,10 +176,10 @@ bool CForwardWithoutDownload::PlanChunkingForward(CMbox* source_mbox,
 		CAttachment* body = original->GetBody();
 		if (body && body->IsMultipart())
 		{
-			CAttachment::CAttachmentList* part_list = body->GetParts();
+			CAttachmentList* part_list = body->GetParts();
 			if (part_list)
 			{
-				for (CAttachment::CAttachmentList::iterator iter = part_list->begin();
+				for (CAttachmentList::iterator iter = part_list->begin();
 					 iter != part_list->end(); iter++)
 				{
 					cdstring section;
