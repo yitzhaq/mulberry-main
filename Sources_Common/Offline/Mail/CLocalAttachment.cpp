@@ -167,7 +167,7 @@ void CLocalAttachment::ReadIndexFromStream(std::istream& in, unsigned long vers)
 	mIndexBodyStart = ntohl(items[4]);
 	mIndexBodyLength = ntohl(items[5]);
 
-	unsigned long count = ntohl(items[6]);
+	uint32_t count = ntohl(items[6]);
 
 	// Multipart => write out each part
 	if (IsMultipart() && mParts && mParts->size())
@@ -186,7 +186,7 @@ void CLocalAttachment::ReadIndexFromStream(std::istream& in, unsigned long vers)
 	else if (IsMessage())
 	{
 		// Check message flag and verify
-		if (count != static_cast<unsigned long>(-1))
+		if (count != 0xFFFFFFFF)
 		{
 			CLOG_LOGTHROW(CGeneralException, -1);
 			throw CGeneralException(-1);
@@ -264,10 +264,10 @@ void CLocalAttachment::ReadCacheFromStream(std::istream& in, CLocalMessage* owne
 	else if (IsMessage())
 	{
 		// Read message flag and verify
-		unsigned long msg = 0;
+		uint32_t msg = 0;
 		::ReadHost(in, msg);
 		in.ignore();
-		if (msg != static_cast<unsigned long>(-1))
+		if (msg != 0xFFFFFFFF)
 		{
 			CLOG_LOGTHROW(CGeneralException, -1);
 			throw CGeneralException(-1);
