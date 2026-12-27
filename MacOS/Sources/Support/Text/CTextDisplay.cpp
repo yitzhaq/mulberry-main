@@ -1263,29 +1263,36 @@ void CTextDisplay::DoReplaceAllText()
 	SInt32 sel_start;
 	SInt32 sel_end;
 	GetSelection(&sel_start, &sel_end);
-	SetSelection(sel_start, sel_start);
+
+	// Determine range to replace in: all of it when wrapping, otherwise up to or from the selection
+	bool wrap = (CFindReplaceWindow::sFindMode & eWrap) != 0;
+	bool backwards = (CFindReplaceWindow::sFindMode & eBackwards) != 0;
+	SInt32 range_start = (wrap || backwards) ? 0 : sel_start;
+	SInt32 range_end = (backwards && !wrap) ? sel_start : GetTextLength();
+	SetSelection(range_start, range_start);
 
 	// Loop until no more found (silently) and do replace
 	bool found_once = false;
-	SInt32 first_start;
-	SInt32 first_end;
-
-	while(DoFindNextText(CFindReplaceWindow::sFindMode & eBackwards, true))
+	while(DoFindNextText(false, true))
 	{
-		if (!found_once)
+		// Make sure we stay inside the range and don't repeat ourselves
+		SInt32 found_start;
+		SInt32 found_end;
+		GetSelection(&found_start, &found_end);
+		if ((found_start < range_start) || (found_end > range_end))
 		{
-			// Get the first item found and cache selection range
-			GetSelection(&first_start, &first_end);
-			found_once = true;
+			SetSelection(range_start, range_start);
+			break;
 		}
-		else
-		{
-			// Make sure we don't repeat ourselves
-			GetSelection(&sel_start, &sel_end);
-			if (sel_start == first_start)
-				break;
-		}
+
+		found_once = true;
 		DoReplaceText();
+
+		// Continue after the replacement
+		range_end -= found_end;
+		GetSelection(&found_start, &found_end);
+		range_start = found_end;
+		range_end += found_end;
 	}
 
 	// Reset selection if no change

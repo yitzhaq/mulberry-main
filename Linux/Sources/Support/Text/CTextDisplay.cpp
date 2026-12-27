@@ -1034,14 +1034,36 @@ void CTextDisplay::DoReplaceAllText()
 	JIndex sel_start;
 	JIndex sel_end;
 	GetSel(sel_start, sel_end);
-	SetSel(sel_start, sel_start);
+
+	// Determine range to replace in: all of it when wrapping, otherwise up to or from the selection
+	bool wrap = (CFindReplaceWindow::sFindMode & eWrap) != 0;
+	bool backwards = (CFindReplaceWindow::sFindMode & eBackwards) != 0;
+	JIndex range_start = (wrap || backwards) ? 0 : sel_start;
+	JIndex range_end = (backwards && !wrap) ? sel_start : GetTextLength();
+	SetSel(range_start, range_start);
 
 	// Loop until no more found (silently) and do replace
 	bool found_once = false;
-	while(DoFindNextText(CFindReplaceWindow::sFindMode & eBackwards, true))
+	while(DoFindNextText(false, true))
 	{
+		// Make sure we stay inside the range and don't repeat ourselves
+		JIndex found_start;
+		JIndex found_end;
+		GetSel(found_start, found_end);
+		if ((found_start < range_start) || (found_end > range_end))
+		{
+			SetSel(range_start, range_start);
+			break;
+		}
+
 		found_once = true;
 		DoReplaceText();
+
+		// Continue after the replacement
+		range_end -= found_end;
+		GetSel(found_start, found_end);
+		range_start = found_end;
+		range_end += found_end;
 	}
 	
 	// Reset selection if no change
