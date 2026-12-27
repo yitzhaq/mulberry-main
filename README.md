@@ -38,13 +38,10 @@ support, automatic recovery from network connection drops, and
 recovery of sixteen patches from the original developer's SVN
 repository.
 
-Since the JX toolkit cannot render characters outside Latin-1,
-non-ASCII Unicode in messages is now displayed as human-readable
-text: common emoji as ASCII emoticons, other symbols as CLDR short
-names, typographic characters as their ASCII equivalents, and
-mathematical styled letters as plain text. This provides a clean,
-consistent reading experience for modern email without requiring
-a Unicode-capable GUI toolkit.
+On Linux, text in any alphabet is now drawn with its real characters,
+taken from the installed fonts. Emoji and symbols can be shown in
+colour (install `fonts-noto-color-emoji`), in black and white, or as
+ASCII text such as `[:)]`.
 
 Development and testing focused exclusively on Linux (x86_64,
 Ubuntu 24.04, GCC 13). Some incidental fixes for Win32 and macOS

@@ -16,10 +16,8 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Fix preferences corruption causing 100% CPU on 64-bit
   * Fix offline cache corruption on 64-bit (unsigned long vs uint32_t)
   * Unicode clipboard copy/paste via UTF8_STRING selection
-  * Human-readable text substitution for non-Latin-1 Unicode characters:
-    ASCII emoticons for common emoji, CLDR short names for the rest,
-    transparent typographic substitutions, mathematical letter
-    normalization, and invisible formatting character suppression
+  * Show all alphabets with their real characters on Linux, and emoji and
+    symbols in colour, black and white, or as ASCII text
   * Use aria-label and title as image alt text fallbacks in HTML
   * Compose key and dead key support (JX locale path fix)
   * Font menu: use fontconfig instead of XListFonts

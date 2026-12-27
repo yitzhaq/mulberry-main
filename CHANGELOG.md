@@ -49,23 +49,17 @@ X11 bitmap fonts).
   join soft-wrapped paragraphs before re-quoting, and alternative
   quote markers used by some mail clients (`|`, `#`) are recognized
   and normalized to the user's configured reply prefix (RFC 3676).
-- Display human-readable text for Unicode characters that the JX
-  toolkit cannot render (anything outside Latin-1). Common emoji
-  show ASCII emoticons (e.g., `[:)]` for 😊, `[<3]` for ❤️);
-  other emoji and symbols show CLDR short names (e.g.,
-  `[:waving hand:]` for 👋); multi-codepoint sequences like country
-  flags and skin-tone variants are matched correctly (longest match
-  first); Unicode mathematical styled letters
-  (bold, italic, script, etc.) render as their plain ASCII
-  equivalents; typographic characters like curly quotes, en/em
-  dashes, and ellipsis render transparently as their ASCII
-  counterparts; invisible formatting characters (zero-width
-  joiners, variation selectors, soft hyphens, bidi marks) are
-  suppressed; remaining unmapped characters show `[U+XXXX]`
-  codepoint placeholders. The CLDR annotation table is generated
-  at build time from the `unicode-cldr-core` package. Applies to
-  Linux and macOS, where the GUI toolkits (JX and PowerPlant)
-  cannot render characters outside Latin-1.
+- On Linux, show text in all alphabets with its real characters, taken
+  from the installed fonts, in lists, messages and drafts. A character
+  that no installed font has is shown as its code, `[U+XXXX]`. Arabic
+  and Hebrew letters are not joined yet, and run from left to right.
+- On Linux, show emoji and symbols in colour. Preferences > Display >
+  Styles also has black and white, and ASCII text: common emoji as
+  emoticons (`[:)]` for 😊, `[<3]` for ❤️), others with their CLDR
+  short names (`[:waving hand:]` for 👋), and curly quotes, dashes and
+  styled letters as plain ones. Text is used if no colour emoji font is
+  installed, and always when printing. Only the display changes: copied
+  and sent text keeps the real characters.
 - Hide HTML elements with inline `display:none` style. Prevents
   preheader text, hidden tracking content, and soft-hyphen padding
   from being rendered as visible text in HTML messages. Handles
