@@ -29,7 +29,7 @@
 #include "CStringUtils.h"
 #include "CTextDisplay.h"
 #include "CUStringUtils.h"
-#include "CUTF8.h"
+#include "cdustring.h"
 
 #pragma mark ________________________________CHTMLUtils
 
@@ -262,8 +262,6 @@ char* CHTMLUtils::ToHTML(const unichar_t* text)
 // UTF16 in, UTF8 out
 void CHTMLUtils::Write(std::ostrstream& sout, const unichar_t* string, size_t length)
 {
-	i18n::CUTF8 utf8_converter;
-
 	const unichar_t* p = string;
 	bool space_run = false;
 
@@ -307,10 +305,15 @@ void CHTMLUtils::Write(std::ostrstream& sout, const unichar_t* string, size_t le
 		}
 		else if (*p >= 0x80)
 		{
-			// Do utf8 encoding of utf16 character
-			char buffer[16];
-			int count = utf8_converter.w_2_c(*p, buffer);
-			sout.write(buffer, count);
+			// Do utf8 encoding of run of utf16 characters, as some take two of them
+			size_t run = 1;
+			while(length && (p[run] >= 0x0100))
+			{
+				run++;
+				length--;
+			}
+			sout << cdustring(p, run).ToUTF8().c_str();
+			p += run - 1;
 		}
 		
 		// Look for start of space run
