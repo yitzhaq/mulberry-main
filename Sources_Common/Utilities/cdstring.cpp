@@ -1895,6 +1895,11 @@ char* cdstring::ToModifiedUTF7(const char* str, bool charset)
 static void WriteWordUTF8(std::ostream& out, i18n::CUTF8& utf8, uint32_t wc, uint32_t& lead)
 {
 	char buf[16];
+
+	// Names cannot have a NULL
+	if (!wc)
+		throw -1L;
+
 	if (lead)
 	{
 		// Join with second word, or write as is if there is none
@@ -1950,6 +1955,10 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 					uint32_t lead = 0;
 					while(*p && (*p != '-'))
 					{
+						// Must be a valid base64 character
+						if (cmUTF7debase64[(unsigned char) *p] < 0)
+							throw -1L;
+
 						switch(atom_pos)
 						{
 						case 0:
@@ -2109,6 +2118,10 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 						sout.write(buf, utf8.w_2_c(lead, buf));
 					}
 
+					// Must have mUTF7 terminator
+					if (!*p)
+						throw -1L;
+
 					// Punt past mUTF7 terminator
 					p++;
 				}
@@ -2120,8 +2133,7 @@ char* cdstring::FromModifiedUTF7(char* str, bool charset)
 		catch(long /*ex*/)
 		{
 			// Use unmodified string
-			sout.clear();
-			sout.write(str, ::strlen(str));
+			return ::strdup_new(str);
 		}
 
 		return sout.str();
