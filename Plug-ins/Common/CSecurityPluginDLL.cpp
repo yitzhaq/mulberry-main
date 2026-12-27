@@ -301,8 +301,14 @@ void CSecurityPluginDLL::TempCreate(fspec in_tmp, fspec out_tmp, const char* in)
 			REPORTERROR(eSecurity_UnknownError, "Failed to create temporary input file for signing");
 			throw -1L;
 		}
-		if (in)
-			::write(fd, (void*) in, ::strlen(in));
+
+		// Write data (may be empty)
+		long size_in = (in ? ::strlen(in) : 0);
+		if (size_in && (::write(fd, (void*) in, size_in) != size_in))
+		{
+			REPORTERROR(eSecurity_UnknownError, "Failed to write to temporary input file for signing");
+			throw -1L;
+		}
 		::close(fd);
 		fd = -1;
 
