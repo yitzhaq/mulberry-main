@@ -626,7 +626,8 @@ void CMultiUserDialog::UpdatePrefs(void)
 // Get new text
 void CMultiUserDialog::UpdateConfigPrefs(void)
 {
-	CPluginManager::sPluginManager.GetConfig()->DoConfiguration(mUserID->GetText(), mPassword->GetText(), mRealName->GetText(), mMailServerName);
+	cdstring real_name = (mRealName ? mRealName->GetText().GetCString() : "");
+	CPluginManager::sPluginManager.GetConfig()->DoConfiguration(mUserID->GetText(), mPassword->GetText(), real_name, mMailServerName);
 
 	// At this point prefs have been configured by plugin
 }
