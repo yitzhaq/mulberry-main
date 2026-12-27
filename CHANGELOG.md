@@ -895,6 +895,9 @@ X11 bitmap fonts).
 - Fix emoji in the names of IMAP folders. New folders got a different
   character in place of the emoji, and folders made by other programs
   showed two odd characters.
+- Fix IMAP folder names that a server sends without encoding them, such
+  as a plain `R&D`, showing random characters. They are now shown as the
+  server sends them.
 - On Linux, emoji can be pasted, copied and edited in drafts. Pasting
   text with an emoji lost everything after it, and Backspace removed
   only half of it.
