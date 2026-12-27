@@ -77,6 +77,13 @@ enum ESaveOptions
 	eSaveDraftChoose
 };
 
+enum EEmojiStyle
+{
+	eEmojiColour = 0,
+	eEmojiBlackWhite,
+	eEmojiText
+};
+
 class CPreferences
 {
 public:
@@ -158,6 +165,7 @@ public:
 	CPreferenceValueMap<SStyleTraits>			mMatch;								// Message display for matched messages
 	CPreferenceValueMap<SStyleTraits>			mNonMatch;							// Message display for non-matched messages
 	CPreferenceValueMap<bool>					mUseLocalTimezone;					// Display dates/times adjusted to local timezone
+	CPreferenceValueMap<CPreferenceEnum<EEmojiStyle> >	mEmojiStyle;				// Display of emoji and symbols
 	
 	CPreferenceValueMap<CStyleTraits2List>		mLabels;							// List of label styles
 	CPreferenceValueMap<cdstrvect>				mIMAPLabels;						// List of imap label names

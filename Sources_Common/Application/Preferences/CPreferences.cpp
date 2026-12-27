@@ -42,6 +42,9 @@
 #include "CMessage.h"
 #include "CMessageList.h"
 #include "CMulberryApp.h"
+#if __dest_os == __linux_os
+#include "CMulberryCommon.h"
+#endif
 #include "COptionsProtocol.h"
 #include "CPluginManager.h"
 #include "CPreferencesFile.h"
@@ -234,6 +237,9 @@ void CPreferences::Changed()
 #if __dest_os == __win32_os
 	// Force fonts update
 	CFontCache::ResetFonts(sPrefs);
+#elif __dest_os == __linux_os
+	// Force emoji display to update
+	ResetEmojiDisplay();
 #endif
 
 	// Force mailbox menu reset

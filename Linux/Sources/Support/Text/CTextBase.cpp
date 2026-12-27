@@ -606,6 +606,10 @@ void CTextBase::ResetFont(const SFontInfo& font, long scale)
 
 	SetFontName(font.fontname);
 	SetFontSize((JSize)std::max(1.0, pow(1.2, scale) * font.size));
+
+	// Emoji can have a new width in the same font
+	RecalcAll(kJFalse);
+
 	SetBackgroundColor(GetColormap()->GetDefaultFocusColor());
 }
 

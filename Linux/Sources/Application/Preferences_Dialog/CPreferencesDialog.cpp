@@ -891,6 +891,20 @@ void CPreferencesDialog::MakeChanges(CPreferences* newPrefs)
 		refresh_rules = true;
 	}
 
+	// Emoji are measured again just like a new font
+	if (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() != newPrefs->mEmojiStyle.GetValue().GetValue())
+	{
+		refresh_server = true;
+		refresh_mailbox = true;
+		refresh_message = true;
+		refresh_letter = true;
+		refresh_adbkmanager = true;
+		refresh_adbksearch = true;
+		refresh_addressbook = true;
+		refresh_calendar = true;
+		refresh_rules = true;
+	}
+
 	// Always change font as object is static in prefs
 #ifndef USE_FONTMAPPER
 	if (CPreferences::sPrefs->mDisplayTextFontInfo.GetValue() != newPrefs->mDisplayTextFontInfo.GetValue())

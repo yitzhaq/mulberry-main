@@ -272,6 +272,7 @@ void CPreferences::InitDisplayPrefs()
 	mNonMatch.mValue.color = kMsgNonMatchColor;
 	mNonMatch.mValue.style = 0;
 	mUseLocalTimezone.mValue = false;
+	mEmojiStyle.mValue = eEmojiColour;
 
 	// Labels
 	for(unsigned long i = 0; i < NMessage::eMaxLabels; i++)

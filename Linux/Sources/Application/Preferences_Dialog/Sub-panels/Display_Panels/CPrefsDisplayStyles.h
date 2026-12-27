@@ -22,6 +22,8 @@
 
 #include "CPrefsDisplayPanel.h"
 
+#include "HPopupMenu.h"
+
 // Classes
 class JXColorButton;
 class CTextInputDisplay;
@@ -60,6 +62,7 @@ protected:
     JXTextCheckbox*    mTagUnderline;
     JXColorButton*     mSelectionColour;
     CTextInputDisplay* mURLs;
+    HPopupMenu*        mEmojiStyle;
 
 // end JXLayout1
 

@@ -65,3 +65,10 @@ template<> const char** CPreferenceEnum<EMDNOptions>::GetValues() const
 	return EMDNOptions_values;
 }
 template class CPreferenceEnum<EMDNOptions>;
+
+const char* EEmojiStyle_values[] = {"Colour", "BlackWhite", "Text" };
+template<> const char** CPreferenceEnum<EEmojiStyle>::GetValues() const
+{
+	return EEmojiStyle_values;
+}
+template class CPreferenceEnum<EEmojiStyle>;

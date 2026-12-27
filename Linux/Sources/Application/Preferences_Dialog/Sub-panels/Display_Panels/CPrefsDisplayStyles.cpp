@@ -24,8 +24,11 @@
 #include "CTextDisplay.h"
 
 #include "JXColorButton.h"
+#include "TPopupMenu.h"
 
+#include <JXDisplay.h>
 #include <JXEngravedRect.h>
+#include <JXFontManager.h>
 #include <JXStaticText.h>
 #include <JXTextCheckbox.h>
 #include <JXUpRect.h>
@@ -225,6 +228,18 @@ void CPrefsDisplayStyles::OnCreate()
                     JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(15,175),JXWidget::ScaleLayoutSpan(190,105));
     assert( mURLs != NULL );
 
+    JXStaticText* obj12 =
+        new JXStaticText("Emoji and Symbols:", this,
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(170), JXWidget::ScaleLayoutSpan(210,150),JXWidget::ScaleLayoutSpan(170,20));
+    assert( obj12 != NULL );
+
+    mEmojiStyle =
+        new HPopupMenu("", this,
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(210),JXWidget::ScaleLayout(190), JXWidget::ScaleLayoutSpan(210,155),JXWidget::ScaleLayoutSpan(190,25));
+    assert( mEmojiStyle != NULL );
+
 // end JXLayout1
 
 	// Get controls
@@ -238,6 +253,8 @@ void CPrefsDisplayStyles::OnCreate()
 	mHeaderColour->SetDirector(CPreferencesDialog::sPrefsDlog);
 	mTagColour->SetDirector(CPreferencesDialog::sPrefsDlog);
 	mSelectionColour->SetDirector(CPreferencesDialog::sPrefsDlog);
+
+	mEmojiStyle->SetMenuItems("Colour | Black & White | ASCII Text");
 }
 
 // Set prefs
@@ -259,6 +276,16 @@ void CPrefsDisplayStyles::SetData(void* data)
 		urls += '\n';
 	}
 	mURLs->SetText(urls);
+
+	// Text is used if there is no font for colour
+	EEmojiStyle style = copyPrefs->mEmojiStyle.GetValue().GetValue();
+	if (!GetDisplay()->GetXFontManager()->HasColorEmoji())
+	{
+		mEmojiStyle->DisableItem(eEmojiColour + 1);
+		if (style == eEmojiColour)
+			style = eEmojiText;
+	}
+	mEmojiStyle->SetValue(style + 1);
 }
 
 // Force update of prefs
@@ -290,6 +317,12 @@ bool CPrefsDisplayStyles::UpdateData(void* data)
 		}
 		copyPrefs->mRecognizeURLs.SetValue(accumulate);
 	}
+
+	// Keep colour if text is only used because there is no font for it
+	EEmojiStyle style = static_cast<EEmojiStyle>(mEmojiStyle->GetValue() - 1);
+	if ((style != eEmojiText) || (copyPrefs->mEmojiStyle.GetValue().GetValue() != eEmojiColour) ||
+		GetDisplay()->GetXFontManager()->HasColorEmoji())
+		copyPrefs->mEmojiStyle.SetValue(style);
 	
 	return true;
 }

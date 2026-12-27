@@ -101,6 +101,7 @@ void CPreferences::_copy(const CPreferences &copy)
 	COPY(mMatch)
 	COPY(mNonMatch)
 	COPY(mUseLocalTimezone)
+	COPY(mEmojiStyle)
 
 	COPY(mLabels)
 	COPY(mIMAPLabels)
@@ -568,6 +569,7 @@ int CPreferences::operator==(const CPreferences& other) const
 	NOTEQUAL(mMatch)
 	NOTEQUAL(mNonMatch)
 	NOTEQUAL(mUseLocalTimezone)
+	NOTEQUAL(mEmojiStyle)
 
 	NOTEQUAL(mLabels)
 	NOTEQUAL(mIMAPLabels)
@@ -1087,6 +1089,7 @@ void CPreferences::DiffDirty()
 	SETDIRTY(mMatch)
 	SETDIRTY(mNonMatch)
 	SETDIRTY(mUseLocalTimezone)
+	SETDIRTY(mEmojiStyle)
 
 	SETDIRTY(mLabels)
 	SETDIRTY(mIMAPLabels)

@@ -20,6 +20,7 @@
 #include "CMulberryCommon.h"
 
 #include "CMulberryApp.h"
+#include "CPreferences.h"
 #include "CSoundManager.h"
 
 #include <JPainter.h>
@@ -28,10 +29,12 @@
 #include <JPoint.h>
 #include <JRect.h>
 #include <JXDisplay.h>
+#include <JXFontManager.h>
 #include <JString16.h>
 
 #include <algorithm>
 
+#include "CTextSubstitute.h"
 #include "CUnicodeFilter.h"
 #include "CUTF8.h"
 #include "cdustring.h"
@@ -59,6 +62,40 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 	}
 
 	return result;
+}
+
+// Get the text JX draws for a character
+static JBoolean GetEmojiText(const JCharacter16* str, const JSize charCount, JString* text)
+{
+	cdstring txt;
+	if (!i18n::CTextSubstitute::GetText(str, charCount, txt))
+		return kJFalse;
+
+	*text = txt.c_str();
+	return kJTrue;
+}
+
+void ResetEmojiDisplay()
+{
+	const JXFontManager* mgr = CMulberryApp::sApp->GetCurrentDisplay()->GetXFontManager();
+
+	JXSubstituteFonts::EmojiStyle style = JXSubstituteFonts::kTextEmoji;
+	switch(CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue())
+	{
+	case eEmojiColour:
+		// Use text if there is no font for it
+		if (mgr->HasColorEmoji())
+			style = JXSubstituteFonts::kColorEmoji;
+		break;
+	case eEmojiBlackWhite:
+		style = JXSubstituteFonts::kBlackWhiteEmoji;
+		break;
+	case eEmojiText:
+	default:
+		break;
+	}
+
+	mgr->SetEmojiStyle(style, GetEmojiText);
 }
 
 void MessageBeep(int i)

@@ -224,6 +224,7 @@ const char* cPrefsSection = "Preferences";
 		const char* cMatchedStyleKey = "Matched Style";							// New in v1.4
 		const char* cNonMatchedStyleKey = "Non-matched Style";					// New in v1.4
 		const char* cUseLocalTimezoneKey = "Use Local Timezone";				// New in v3.0a2
+		const char* cEmojiStyleKey = "Emoji Style";								// New as of v4.2a1
 
 		const char* cLabelsKey = "Labels";										// New in v3.1b1
 		const char* cIMAPLabelsKey = "IMAP Labels";								// New in v4.0.1

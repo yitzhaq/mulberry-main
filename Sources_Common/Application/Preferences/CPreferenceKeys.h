@@ -210,6 +210,7 @@ extern const char* cPrefsSection;
 		extern const char* cMatchedStyleKey;			// New in v1.4
 		extern const char* cNonMatchedStyleKey;			// New in v1.4
 		extern const char* cUseLocalTimezoneKey;		// New in v3.0a2
+		extern const char* cEmojiStyleKey;				// New as of v4.2a1
 		extern const char* cLabelsKey;					// New in v3.1b1
 		extern const char* cIMAPLabelsKey;				// New in v4.0.1
 

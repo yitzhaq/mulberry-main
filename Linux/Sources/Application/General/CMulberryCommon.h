@@ -46,6 +46,9 @@ enum EDrawStringClip
 // Take out characters that only control text layout
 cdstring FilterUTF8ForDisplay(const char* txt);
 
+// Set emoji display from prefs
+void ResetEmojiDisplay();
+
 // Draw clipped string if too long
 void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, 
 		       const JPoint& start, const JRect& clip,

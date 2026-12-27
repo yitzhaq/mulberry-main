@@ -654,6 +654,7 @@ OBJS = \
 	../Sources_Common/Mail/URLs/CURL$O \
 	../Sources_Common/Mail/URLs/CIMAPUrl$O \
 	../Sources_Common/i18n/Charsets/CCharsetManager$O \
+	../Sources_Common/i18n/Charsets/CTextSubstitute$O \
 	../Sources_Common/i18n/Charsets/Converters/CConverterBase$O \
 	../Sources_Common/i18n/Charsets/Converters/OneByte/CASCII$O \
 	../Sources_Common/i18n/Charsets/Converters/OneByte/CConverterOneByte$O \

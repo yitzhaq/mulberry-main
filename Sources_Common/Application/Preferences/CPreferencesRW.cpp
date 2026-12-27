@@ -186,6 +186,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mMatch, cMatchedStyleKey)								// >= v1.4a5
 		WRITETOMAP(mNonMatch, cNonMatchedStyleKey)							// >= v1.4a5
 		WRITETOMAP(mUseLocalTimezone, cUseLocalTimezoneKey)					// >= v3.0a3
+		WRITETOMAP(mEmojiStyle, cEmojiStyleKey)								// >= v4.2a1
 
 		mLabels.GetValue().WriteToMapMulti(theMap, cLabelsKey, dirty_only);	// >= v3.1b1
 		WRITETOMAP(mIMAPLabels, cIMAPLabelsKey)								// >= v4.0.1
@@ -1096,6 +1097,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mMatch, cMatchedStyleKey)
 		READFROMMAP(mNonMatch, cNonMatchedStyleKey)
 		READFROMMAP(mUseLocalTimezone, cUseLocalTimezoneKey)
+		READFROMMAP(mEmojiStyle, cEmojiStyleKey)
 
 		mLabels.Value().ReadFromMapMulti(theMap, cLabelsKey, vers_prefs, false);
 		READFROMMAP(mIMAPLabels, cIMAPLabelsKey)
