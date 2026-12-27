@@ -1022,14 +1022,19 @@ ECharsetCode CCharsetManager::CharsetForText(const char* txt, bool always_unicod
 		const unsigned char* p = reinterpret_cast<const unsigned char*>(txt);
 		const unsigned char* q = p + ::strlen(txt);
 		unsigned long charlen = 0;
-		wchar_t wc = 0;
+		uint32_t wc = 0;
 		while(p < q)
 		{
 			unsigned char mask = 0x3f;
 			if (charlen == 0)
 			{
-				// Determine length of utf8 encoded wchar_t
-				if ((*p & 0xf0 ) == 0xe0)
+				// Determine length of utf8 encoded character
+				if ((*p & 0xf8 ) == 0xf0)
+				{
+					charlen = 4;
+					mask = 0x07;
+				}
+				else if ((*p & 0xf0 ) == 0xe0)
 				{
 					charlen = 3;
 					mask = 0x0f;
