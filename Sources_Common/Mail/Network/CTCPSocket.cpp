@@ -723,7 +723,7 @@ void CTCPSocket::TCPGetLocalIPAddr()
 		if (host_ent)
 		{
 			struct in_addr sin_addr;
-			sin_addr.s_addr = *(unsigned long*) host_ent->h_addr_list[0];
+			sin_addr = *(struct in_addr*) host_ent->h_addr_list[0];
 			TCPIPToName(sin_addr.s_addr, sLocalName);
 		}
 		else
@@ -736,7 +736,7 @@ void CTCPSocket::TCPGetLocalIPAddr()
 			if (host_ent)
 			{
 				struct in_addr sin_addr;
-				sin_addr.s_addr = *(unsigned long*) host_ent->h_addr_list[0];
+				sin_addr = *(struct in_addr*) host_ent->h_addr_list[0];
 				TCPIPToName(sin_addr.s_addr, sLocalName);
 			}
 			else
