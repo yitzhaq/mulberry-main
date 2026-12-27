@@ -158,7 +158,7 @@ const char* strmatch(const char* source, const char* end, const char* start1, co
 
 	// If at end of match string then we have a match!
 	// Or if end of find string and end of match string have a match!
-	if (!c2 || ((p > end) && !*q))
+	if (!c2 || ((c1 == c2) && (p > end) && !*q))
 	{
 		// Check for entire word
 		if (mode & eEntireWord)
@@ -178,7 +178,7 @@ const char* strmatch(const char* source, const char* end, const char* start1, co
 			// Check end of word
 			if (word)
 			{
-				if (p > end)
+				if (c2 || (p > end + 1))
 					// End of string => word
 					word = true;
 				else
