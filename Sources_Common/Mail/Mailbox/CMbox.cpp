@@ -2810,7 +2810,7 @@ void CMbox::CacheMessage(unsigned long msg_num,	unsigned long count)
 			for(ulvector::iterator iter = difference.begin();
 					num_to_remove && (iter != difference.end()); iter++)
 			{
-				if (mOpenInfo->mMessages->at(*iter)->IsCached())
+				if (mOpenInfo->mMessages->at(*iter - 1)->IsCached())
 				{
 					UncacheMessage(*iter);
 					num_to_remove--;
