@@ -127,6 +127,7 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Build every part, including JX and ACE, with the optimisation, LTO
     and full hardening flags (bindnow, PIE, RELRO, stack protector,
     FORTIFY_SOURCE, format security)
+  * Recommend GnuPG 2.1 or later, which signing and decrypting need
   * Added debian/copyright in DEP-5 machine-readable format
   * Added debian/source/format (3.0 native)
   * Added desktop entry and .install file

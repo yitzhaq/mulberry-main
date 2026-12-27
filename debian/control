@@ -32,7 +32,8 @@ Build-Depends: debhelper-compat (= 13),
 Package: mulberry
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Recommends: fonts-noto-color-emoji
+Recommends: fonts-noto-color-emoji,
+ gnupg (>= 2.1)
 Description: Email and calendar client with IMAP, CalDAV, and CardDAV support
  Mulberry is a traditional desktop email client supporting modern internet
  protocols for email, calendars, and contacts:
