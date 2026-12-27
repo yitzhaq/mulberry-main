@@ -1152,6 +1152,10 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				::write (passfd[1], passphrase, ::strlen(passphrase));
 				::write (passfd[1], "\n", 1);
 
+				// GnuPG 2.1 and later only use the pipe if told not to ask for the passphrase
+				out.push_back("--pinentry-mode");
+				out.push_back("loopback");
+
 				// Make sure gpg knows what the pipe's fd is
 				out.push_back("--passphrase-fd");
 				out.push_back(cdstring((unsigned long) passfd[0]));
@@ -1430,6 +1434,10 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				DWORD written;
 				::WriteFile(passfd[1], passphrase, ::strlen(passphrase), &written, NULL);
 				::WriteFile(passfd[1], "\n", 1, &written, NULL);
+
+				// GnuPG 2.1 and later only use the pipe if told not to ask for the passphrase
+				out.push_back("--pinentry-mode");
+				out.push_back("loopback");
 
 				// Make sure gpg knows what the pipe's fd is
 				out.push_back("--passphrase-fd");
