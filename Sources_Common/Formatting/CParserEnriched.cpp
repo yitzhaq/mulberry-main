@@ -303,7 +303,7 @@ void CParserEnriched::HandleScaledSize(long start, long stop, long relsize, bool
 
 const unichar_t* CParserEnriched::Parse(int offset, bool for_display, bool quote, bool forward)
 {
-	CParserEnrichedStackElement* tempElement;
+	CParserEnrichedStackElement* tempElement = NULL;
 	int finalCount = 0;
 	int nofill = 0;
 	unsigned long quote_depth = 0;
@@ -381,8 +381,10 @@ const unichar_t* CParserEnriched::Parse(int offset, bool for_display, bool quote
 							start = p;
 							while(*p && (*p != '<')) p++;
 							stop = p;
-							p++;
-							if (mFormatList)
+							if (*p) p++;
+
+							// Stack is empty if there is no element for the parameter
+							if (mFormatList && (tempElement != NULL))
 							{
 								tempElement->mParam = cdustring(start, stop-start);
 								mStack->push(tempElement);
@@ -538,8 +540,11 @@ void CParserEnriched::RawParse(int offset)
 
 						stop = p;
 
-						p++;
-						currPos++;
+						if (*p)
+						{
+							p++;
+							currPos++;
+						}
 
 						while(*p && (*p != '>'))
 						{
