@@ -32,7 +32,6 @@
 #include "cdfstream.h"
 #else
 #include <fstream>
-#define cdfstream fstream
 #endif
 
 // consts
@@ -47,6 +46,10 @@ class LStream;
 
 class CLocalClient: public CMboxClient
 {
+#ifndef FAST_STREAM
+	typedef std::fstream cdfstream;		// Only for this class: a macro would change other headers
+#endif
+
 protected:
 	struct SIndexHeader
 	{
