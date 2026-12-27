@@ -21,6 +21,7 @@
 
 #include "CLog.h"
 
+#include <cerrno>
 #include <unistd.h>
 #include <jDirUtil.h>
 #include <JString.h>
@@ -151,7 +152,18 @@ LFileStream::PutBytes(
 	SInt32		&ioByteCount)
 {
 	//Write(inBuffer, ioByteCount);
-	write(theFilePointer, inBuffer, ioByteCount);
+	const char* p = static_cast<const char*>(inBuffer);
+	SInt32 totalWritten = 0;
+	while (totalWritten < ioByteCount)
+	{
+		SInt32 amtWritten = write(theFilePointer, p + totalWritten, ioByteCount - totalWritten);
+		if (amtWritten < 0)
+		{
+			ioByteCount = totalWritten;
+			return errno;
+		}
+		totalWritten += amtWritten;
+	}
 	return noErr;
 }
 

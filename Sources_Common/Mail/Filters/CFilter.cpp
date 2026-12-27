@@ -100,7 +100,14 @@ ExceptionCode CFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 ExceptionCode CFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 {
 	// Copy direct to stream
-	return mStream->PutBytes(inBuffer, inByteCount);
+	OSErr err = mStream->PutBytes(inBuffer, inByteCount);
+	if (err)
+	{
+		CLOG_LOGTHROW(CGeneralException, err);
+		throw CGeneralException(err);
+	}
+
+	return noErr;
 }
 
 #pragma mark -
