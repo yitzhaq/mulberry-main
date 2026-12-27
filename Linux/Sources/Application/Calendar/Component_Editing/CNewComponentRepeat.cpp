@@ -211,6 +211,7 @@ void CNewComponentRepeat::SetRecurrence(const iCal::CICalendarRecurrenceSet* rec
 
 			// Is repeating
 			mRepeats->SetState(true);
+			mRepeatsTabs->SelectItem(eOccurs_Simple);
 			mRepeatsTabs->ShowCard(eOccurs_Simple);
 
 			// Set frequency
@@ -257,6 +258,7 @@ void CNewComponentRepeat::SetRecurrence(const iCal::CICalendarRecurrenceSet* rec
 			
 			// Is repeating
 			mRepeats->SetState(true);
+			mRepeatsTabs->SelectItem(eOccurs_Advanced);
 			mRepeatsTabs->ShowCard(eOccurs_Advanced);
 			
 			// Always remove the complex tab as user cannot create a complex item
@@ -270,6 +272,7 @@ void CNewComponentRepeat::SetRecurrence(const iCal::CICalendarRecurrenceSet* rec
 
 		// Is repeating
 		mRepeats->SetState(true);
+		mRepeatsTabs->SelectItem(eOccurs_Complex);
 		mRepeatsTabs->ShowCard(eOccurs_Complex);
 				
 	}
@@ -277,6 +280,7 @@ void CNewComponentRepeat::SetRecurrence(const iCal::CICalendarRecurrenceSet* rec
 	{
 		// Is not repeating
 		mRepeats->SetState(false);
+		mRepeatsTabs->SelectItem(eOccurs_Simple);
 		mRepeatsTabs->ShowCard(eOccurs_Simple);
 		
 		// Always remove the complex tab as user cannot create a complex item
