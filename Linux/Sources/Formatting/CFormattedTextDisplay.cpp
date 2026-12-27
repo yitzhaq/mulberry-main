@@ -28,6 +28,7 @@
 #include "CParserPlain.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
+#include "CUnicodeFilter.h"
 #include "CURL.h"
 #include "CURLHelpersMap.h"
 #include "ETag.h"
@@ -336,6 +337,16 @@ const unichar_t* CFormattedTextDisplay::ParseBody(const unichar_t* body, EConten
 	else
 	{
 		mText += body;
+	}
+
+	// Text widget only starts a new line at a newline
+	if (mHandleClick)
+	{
+		for(unichar_t* p = mText.c_str_mod(); *p; p++)
+		{
+			if (IsUnicodeLineSeparator(*p))
+				*p = lendl1;
+		}
 	}
 
 	return mText.c_str();

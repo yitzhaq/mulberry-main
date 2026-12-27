@@ -28,11 +28,11 @@
 #include <JPoint.h>
 #include <JRect.h>
 #include <JXDisplay.h>
+#include <JString16.h>
+
+#include <algorithm>
 
 #include "CUnicodeFilter.h"
-#include "CSmileySubs.h"
-#include "CTypographicSubs.h"
-#include "CEmojiTable.h"
 #include "CUTF8.h"
 #include "cdustring.h"
 
@@ -50,154 +50,12 @@ cdstring FilterUTF8ForDisplay(const char* txt)
 		const unsigned char* start = p;
 		uint32_t wc = utf8.c_2_w(p);
 
-		if (IsLatin1(wc) || IsEuroSign(wc))
-		{
-			// Copy original UTF-8 bytes (not raw Latin-1)
-			result.append((const char*)start, p - start);
-		}
-		else if (IsUnicodeLineSeparator(wc))
-		{
+		if (IsUnicodeLineSeparator(wc))
 			result += ' ';
-		}
-		else if (IsZeroWidthSeparator(wc))
-		{
-			result += ' ';
-		}
-		else if (IsInvisibleUnicode(wc))
-		{
-			// drop
-		}
 		else if (IsInvalidUnicode(wc))
-		{
 			result += '?';
-		}
-		else if (MathLetterToAscii(wc))
-		{
-			result += MathLetterToAscii(wc);
-		}
-		else
-		{
-			// Typographic substitution (transparent)
-			const char* sub = NULL;
-			size_t lo = 0, hi = cTypographicSubsSize;
-			while (lo < hi)
-			{
-				size_t mid = lo + (hi - lo) / 2;
-				if (cTypographicSubs[mid].codepoint < wc)
-					lo = mid + 1;
-				else if (cTypographicSubs[mid].codepoint > wc)
-					hi = mid;
-				else
-				{
-					sub = cTypographicSubs[mid].text;
-					break;
-				}
-			}
-			if (sub)
-			{
-				result += sub;
-				continue;
-			}
-
-			// Smiley substitution
-			lo = 0; hi = cSmileySubsSize;
-			while (lo < hi)
-			{
-				size_t mid = lo + (hi - lo) / 2;
-				if (cSmileySubs[mid].codepoint < wc)
-					lo = mid + 1;
-				else if (cSmileySubs[mid].codepoint > wc)
-					hi = mid;
-				else
-				{
-					sub = cSmileySubs[mid].text;
-					break;
-				}
-			}
-			if (sub)
-			{
-				result += '[';
-				result += sub;
-				result += ']';
-				continue;
-			}
-
-			// CLDR lookup (multi-codepoint sequences supported)
-			lo = 0; hi = cEmojiTableSize;
-			while (lo < hi)
-			{
-				size_t mid = lo + (hi - lo) / 2;
-				if (cEmojiTable[mid].codepoints[0] < wc)
-					lo = mid + 1;
-				else if (cEmojiTable[mid].codepoints[0] > wc)
-					hi = mid;
-				else
-				{
-					// Found first codepoint match — scan range
-					size_t rstart = mid;
-					while (rstart > 0 && cEmojiTable[rstart - 1].codepoints[0] == wc)
-						rstart--;
-					size_t rend = mid + 1;
-					while (rend < cEmojiTableSize && cEmojiTable[rend].codepoints[0] == wc)
-						rend++;
-
-					// Try multi-codepoint sequences first
-					for (size_t ri = rstart; ri < rend; ri++)
-					{
-						if (cEmojiTable[ri].length <= 1)
-							continue;
-						const unsigned char* save_p = p;
-						bool match = true;
-						for (uint8_t j = 1; j < cEmojiTable[ri].length; j++)
-						{
-							if (save_p >= q)
-							{
-								match = false;
-								break;
-							}
-							uint32_t next = utf8.c_2_w(save_p);
-							if (next != cEmojiTable[ri].codepoints[j])
-							{
-								match = false;
-								break;
-							}
-						}
-						if (match)
-						{
-							sub = cEmojiTable[ri].name;
-							p = save_p;
-							break;
-						}
-					}
-
-					// Fall back to single-codepoint
-					if (!sub)
-					{
-						for (size_t ri = rstart; ri < rend; ri++)
-						{
-							if (cEmojiTable[ri].length == 1)
-							{
-								sub = cEmojiTable[ri].name;
-								break;
-							}
-						}
-					}
-					break;
-				}
-			}
-			if (sub)
-			{
-				result += "[:";
-				result += sub;
-				result += ":]";
-				continue;
-			}
-
-			// Fallback
-			char hex[14];
-			::snprintf(hex, sizeof(hex), "[U+%04lX]", (unsigned long)wc);
-			result += hex;
-		}
+		else if (!IsInvisibleUnicode(wc))
+			result.append((const char*)start, p - start);
 	}
 
 	return result;
@@ -208,11 +66,42 @@ void MessageBeep(int i)
 	CMulberryApp::sApp->GetCurrentDisplay()->Beep();
 }
 
+// Take out what is left of characters that were only cut in half
+static void RemoveCutCharacters(cdustring& str, const cdustring& original)
+{
+	// Get the parts at the start and end that were not cut
+	size_t len = original.length();
+	size_t shorter = std::min(str.length(), len);
+	size_t head = 0;
+	while((head < shorter) && (str.c_str()[head] == original.c_str()[head]))
+		head++;
+	size_t tail = 0;
+	while((tail < shorter - head) && (str.c_str()[str.length() - tail - 1] == original.c_str()[len - tail - 1]))
+		tail++;
+
+	// See if they stop inside a character
+	size_t head_cut = 0;
+	size_t tail_cut = 0;
+	size_t end = 0;
+	for(size_t start = 0; start < len; start = end)
+	{
+		end = start + JGetCharacterLength(original.c_str() + start, len - start);
+		if ((start < head) && (end > head))
+			head_cut = head - start;
+		if ((start < len - tail) && (end > len - tail))
+			tail_cut = end - (len - tail);
+	}
+
+	// Do end first so that the start does not move
+	str.erase(str.length() - tail, tail_cut);
+	str.erase(head - head_cut, head_cut);
+}
+
 // Draw clipped string if too long
 void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& start, const JRect& clip,
 						EDrawStringAlignment align, EDrawStringClip clip_string)
 {
-	// Filter non-Latin-1 characters for display
+	// Take out characters that only control text layout
 	cdstring filtered = FilterUTF8ForDisplay(theTxt);
 
 	// Get utf16 string
@@ -254,6 +143,7 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 			len = 255;
 			str[len] = 0;
 		}
+		cdustring original(str);
 
 		switch(clip_string)
 		{
@@ -329,7 +219,9 @@ void DrawClippedStringUTF8(JPainter* pDC, const char* theTxt, const JPoint& star
 		}
 
 		// Draw clipped string
-		pDC->String16(JPoint(start.x, start.y), str, width, JPainter::kHAlignLeft);
+		cdustring clipped(str);
+		RemoveCutCharacters(clipped, original);
+		pDC->String16(JPoint(start.x, start.y), clipped.c_str(), width, JPainter::kHAlignLeft);
 	}
 
 }

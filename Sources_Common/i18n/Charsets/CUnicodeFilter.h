@@ -9,23 +9,11 @@
 */
 
 // CUnicodeFilter.h — shared Unicode character classification
-//
-// Used by CConverterBase (charset conversion) and CParserHTML
-// (HTML entity decoding) to consistently handle non-Latin-1
-// characters across all rendering paths.
 
 #ifndef __CUNICODEFILTER__MULBERRY__
 #define __CUNICODEFILTER__MULBERRY__
 
 #include <stdint.h>
-
-// Characters that should be replaced with a space (zero-width
-// separators that provide visual separation between emoji)
-inline bool IsZeroWidthSeparator(uint32_t wc)
-{
-	return (wc >= 0x200B && wc <= 0x200D) ||    // ZWS, ZWNJ, ZWJ
-		   wc == 0x2060;                         // word joiner
-}
 
 // Unicode line/paragraph separators (should render as newline)
 inline bool IsUnicodeLineSeparator(uint32_t wc)
@@ -40,23 +28,8 @@ inline bool IsInvisibleUnicode(uint32_t wc)
 		   (wc >= 0x200E && wc <= 0x200F) ||    // bidi marks
 		   (wc >= 0x202A && wc <= 0x202E) ||    // bidi embeddings
 		   (wc >= 0x2061 && wc <= 0x2069) ||    // invisible operators, bidi isolates
-		   (wc >= 0x0300 && wc <= 0x036F) ||    // combining diacritical marks
-		   wc == 0xFE0E || wc == 0xFE0F ||      // variation selectors
+		   wc == 0x034F ||                      // combining grapheme joiner
 		   wc == 0xFEFF;                         // BOM / ZWNBSP
-}
-
-// Characters that can be rendered natively by JX (Latin-1)
-// Excludes soft hyphen (U+00AD) which is an invisible hint
-inline bool IsLatin1(uint32_t wc)
-{
-	return wc < 0x100 && wc != 0x00AD;
-}
-
-// Euro sign is also rendered natively - 8-bit text is treated as
-// iso-8859-15 for the Euro (see cdstring::FromISOToUTF8)
-inline bool IsEuroSign(uint32_t wc)
-{
-	return wc == 0x20AC;
 }
 
 // Characters above the maximum valid Unicode codepoint

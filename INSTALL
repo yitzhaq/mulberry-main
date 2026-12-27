@@ -272,6 +272,7 @@ Required:
   - libsodium development headers (libsodium-dev)
   - libunistring development headers (libunistring-dev)
   - PCRE2 development headers (libpcre2-dev)
+  - HarfBuzz development headers (libharfbuzz-dev)
   - X11/Xft/XPM development headers
   - Unicode CLDR annotations (unicode-cldr-core, for emoji table)
 

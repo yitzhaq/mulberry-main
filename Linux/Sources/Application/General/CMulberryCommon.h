@@ -43,7 +43,7 @@ enum EDrawStringClip
 	eClipString_Right
 };
 
-// Filter non-Latin-1 Unicode for JX display
+// Take out characters that only control text layout
 cdstring FilterUTF8ForDisplay(const char* txt);
 
 // Draw clipped string if too long

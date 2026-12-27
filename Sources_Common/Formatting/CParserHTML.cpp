@@ -399,9 +399,6 @@ bool CParserHTML::GetLatinChar(uint32_t charNum, std::ostream* out, unsigned lon
 	// Unicode line/paragraph separators → newline
 	if (IsUnicodeLineSeparator(charNum))
 		charNum = '\n';
-	// Replace zero-width separators with space
-	else if (IsZeroWidthSeparator(charNum))
-		charNum = ' ';
 	// Drop invisible formatting characters
 	else if (IsInvisibleUnicode(charNum))
 		return true;
@@ -558,9 +555,6 @@ bool CParserHTML::GetLatinCharUTF8(uint32_t charNum, std::ostream* sout, unsigne
 	// Unicode line/paragraph separators → newline
 	if (IsUnicodeLineSeparator(charNum))
 		charNum = '\n';
-	// Replace zero-width separators with space
-	else if (IsZeroWidthSeparator(charNum))
-		charNum = ' ';
 	// Drop invisible formatting characters
 	else if (IsInvisibleUnicode(charNum))
 		return true;

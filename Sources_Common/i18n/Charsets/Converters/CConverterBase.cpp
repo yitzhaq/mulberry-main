@@ -19,139 +19,6 @@
 
 #include "CConverterBase.h"
 
-#include "CUnicodeFilter.h"
-
-#if __dest_os != __win32_os
-#include "CTypographicSubs.h"
-#include "CSmileySubs.h"
-#include "CEmojiTable.h"
-#include <string.h>
-
-static const char* LookupTypographic(uint32_t wc)
-{
-	size_t lo = 0, hi = cTypographicSubsSize;
-	while (lo < hi)
-	{
-		size_t mid = lo + (hi - lo) / 2;
-		if (cTypographicSubs[mid].codepoint < wc)
-			lo = mid + 1;
-		else if (cTypographicSubs[mid].codepoint > wc)
-			hi = mid;
-		else
-			return cTypographicSubs[mid].text;
-	}
-	return NULL;
-}
-
-using namespace i18n;
-
-static const char* LookupSmiley(uint32_t wc)
-{
-	size_t lo = 0, hi = cSmileySubsSize;
-	while (lo < hi)
-	{
-		size_t mid = lo + (hi - lo) / 2;
-		if (cSmileySubs[mid].codepoint < wc)
-			lo = mid + 1;
-		else if (cSmileySubs[mid].codepoint > wc)
-			hi = mid;
-		else
-			return cSmileySubs[mid].text;
-	}
-	return NULL;
-}
-
-static const char* LookupEmoji(uint32_t wc, const unsigned char*& p,
-	const unsigned char* q, CConverterBase* conv)
-{
-	uint32_t first = wc;
-
-	// Find range of entries starting with this codepoint
-	size_t lo = 0, hi = cEmojiTableSize;
-	while (lo < hi)
-	{
-		size_t mid = lo + (hi - lo) / 2;
-		if (cEmojiTable[mid].codepoints[0] < first)
-			lo = mid + 1;
-		else if (cEmojiTable[mid].codepoints[0] > first)
-			hi = mid;
-		else
-		{
-			// Found a match on first codepoint — scan for longest sequence
-			size_t start = mid;
-			while (start > 0 && cEmojiTable[start - 1].codepoints[0] == first)
-				start--;
-			size_t end = mid + 1;
-			while (end < cEmojiTableSize && cEmojiTable[end].codepoints[0] == first)
-				end++;
-
-			// Try multi-codepoint sequences first (longest match wins)
-			const char* single_match = NULL;
-			for (size_t i = start; i < end; i++)
-			{
-				if (cEmojiTable[i].length == 1)
-				{
-					if (!single_match)
-						single_match = cEmojiTable[i].name;
-					continue;
-				}
-
-				// Try multi-codepoint match
-				const unsigned char* save_p = p;
-				bool match = true;
-				for (uint8_t j = 1; j < cEmojiTable[i].length; j++)
-				{
-					if (save_p >= q)
-					{
-						match = false;
-						break;
-					}
-					uint32_t next = conv->c_2_w(save_p);
-					if (next != cEmojiTable[i].codepoints[j])
-					{
-						match = false;
-						break;
-					}
-				}
-				if (match)
-				{
-					p = save_p;
-					return cEmojiTable[i].name;
-				}
-			}
-
-			// Fall back to single-codepoint match
-			if (single_match)
-				return single_match;
-			return NULL;
-		}
-	}
-	return NULL;
-}
-
-static void OutputWChar(std::ostream& wout, char c)
-{
-#ifdef big_endian
-	wout.put('\0');
-	wout.put(c);
-#else
-	wout.put(c);
-	wout.put('\0');
-#endif
-}
-
-static void OutputSubstitution(const char* sub, std::ostream& wout,
-	char open, char close)
-{
-	if (open)
-		OutputWChar(wout, open);
-	for (const char* s = sub; *s; s++)
-		OutputWChar(wout, *s);
-	if (close)
-		OutputWChar(wout, close);
-}
-#endif
-
 using namespace i18n;
 
 char CConverterBase::undefined_charmap = '?';		// Undefined mapping character
@@ -244,9 +111,8 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 	while(p < q)
 	{
 		uint32_t wc = c_2_w(p);
-		if ((wc < 0x100) || IsEuroSign(wc))
+		if (wc < 0x10000)
 		{
-			// Latin-1 or Euro — render natively
 #ifdef big_endian
 			wout.put((wc & 0xFF00) >> 8);
 			wout.put(wc & 0x00FF);
@@ -257,7 +123,6 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 		}
 		else if (wc > 0x10FFFF)
 		{
-			// Invalid codepoint
 #ifdef big_endian
 			wout.put('\0');
 			wout.put('?');
@@ -266,79 +131,24 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 			wout.put('\0');
 #endif
 		}
-#if __dest_os == __win32_os
-		else if (wc < 0x10000)
-		{
-			// BMP non-Latin-1 — Windows can render natively
-			wout.put(wc & 0x00FF);
-			wout.put((wc & 0xFF00) >> 8);
-		}
 		else
 		{
-			// Above BMP — surrogate pair for Windows
 			wc -= 0x10000;
 			uint32_t wc1 = 0xD800 | ((wc & 0x000FFC00) >> 10);
 			uint32_t wc2 = 0xDC00 | (wc & 0x000003FF);
+
+#ifdef big_endian
+			wout.put((wc1 & 0xFF00) >> 8);
+			wout.put(wc1 & 0x00FF);
+			wout.put((wc2 & 0xFF00) >> 8);
+			wout.put(wc2 & 0x00FF);
+#else
 			wout.put(wc1 & 0x00FF);
 			wout.put((wc1 & 0xFF00) >> 8);
 			wout.put(wc2 & 0x00FF);
 			wout.put((wc2 & 0xFF00) >> 8);
-		}
-#else
-		else
-		{
-			// Non-Latin-1 on Linux/Mac — text substitution
-
-			if (IsUnicodeLineSeparator(wc))
-			{
-				OutputWChar(wout, '\n');
-				continue;
-			}
-			if (IsZeroWidthSeparator(wc))
-			{
-				OutputWChar(wout, ' ');
-				continue;
-			}
-			if (IsInvisibleUnicode(wc))
-				continue;
-
-			// Mathematical styled letters → plain ASCII
-			char mathc = MathLetterToAscii(wc);
-			if (mathc)
-			{
-				OutputWChar(wout, mathc);
-				continue;
-			}
-
-			// Transparent typographic substitutions (no wrapping)
-			const char* sub = LookupTypographic(wc);
-			if (sub)
-			{
-				OutputSubstitution(sub, wout, 0, 0);
-			}
-			// Smiley emoticons [wrapped in brackets]
-			else if ((sub = LookupSmiley(wc)) != NULL)
-			{
-				OutputSubstitution(sub, wout, '[', ']');
-			}
-			else
-			{
-				sub = LookupEmoji(wc, p, q, this);
-				if (sub)
-				{
-					OutputWChar(wout, '[');
-					OutputSubstitution(sub, wout, ':', ':');
-					OutputWChar(wout, ']');
-				}
-				else
-				{
-					char hex[14];
-					snprintf(hex, sizeof(hex), "U+%04lX", (unsigned long)wc);
-					OutputSubstitution(hex, wout, '[', ']');
-				}
-			}
-		}
 #endif
+		}
 	}
 }
 
