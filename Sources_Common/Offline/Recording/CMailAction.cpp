@@ -22,6 +22,7 @@
 #include "CStringUtils.h"
 
 #include <istream>
+#include <stdint.h>
 
 extern const char* cValueBoolTrue;
 extern const char* cValueBoolFalse;
@@ -331,11 +332,11 @@ void CMailAction::WriteUIDS(std::ostream& out, const ulvector& uids, bool text) 
 
 void CMailAction::ReadUIDS(std::istream& in, unsigned long vers, ulvector& uids)
 {
-	unsigned long size;
+	uint32_t size = 0;
 	in.read(reinterpret_cast<char*>(&size), 4);
 	for(unsigned long i = 0; i < size; i++)
 	{
-		unsigned long temp;
+		uint32_t temp = 0;
 		in.read(reinterpret_cast<char*>(&temp), 4);
 		uids.push_back(temp);
 	}
@@ -368,12 +369,12 @@ void CMailAction::WriteUIDMap(std::ostream& out, const ulmap& uids, bool text) c
 
 void CMailAction::ReadUIDMap(std::istream& in, unsigned long vers, ulmap& uids)
 {
-	unsigned long size;
+	uint32_t size = 0;
 	in.read(reinterpret_cast<char*>(&size), 4);
 	for(unsigned long i = 0; i < size; i++)
 	{
-		unsigned long temp1;
-		unsigned long temp2;
+		uint32_t temp1 = 0;
+		uint32_t temp2 = 0;
 		in.read(reinterpret_cast<char*>(&temp1), 4);
 		in.read(reinterpret_cast<char*>(&temp2), 4);
 		uids.insert(ulmap::value_type(temp1, temp2));
