@@ -1395,7 +1395,7 @@ bool CCmdEditView::DoFindNextText(bool backwards, bool silent)
 	{
 		// Determine new selection
 		sel_start = found;
-		sel_end = sel_start + CFindReplaceWindow::sFindText.length();
+		sel_end = sel_start + cdustring(CFindReplaceWindow::sFindText).length();
 		GetRichEditCtrl().SetSel(sel_start, sel_end);
 		result = true;
 	}

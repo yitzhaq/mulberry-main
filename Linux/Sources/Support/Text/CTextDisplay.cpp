@@ -967,8 +967,9 @@ bool CTextDisplay::DoFindNextText(bool backwards, bool silent)
 	JIndex sel_end;
 	GetSel(sel_start, sel_end);
 	
-	// Get current text and lock while dereferences
-	const char* text = GetText();
+	// Get current text
+	cdustring text;
+	GetText(text);
 	
 	// Find starts after current selection (forward) or before it (backwards)
 	if (sel_start != sel_end)
@@ -984,15 +985,16 @@ bool CTextDisplay::DoFindNextText(bool backwards, bool silent)
 	if (backwards)
 		mode = (EFindMode) (mode | eBackwards);
 
-	const char* found = ::strfind(text, GetTextLength(), sel_start,
-									CFindReplaceWindow::sFindText.c_str(), mode);
+	cdustring findit(CFindReplaceWindow::sFindText);
+
+	const unichar_t* found = ::ustrfind(text, text.length(), sel_start, findit, mode);
 	
 	// Was it found
 	if (found)
 	{
 		// Determine new selection
-		sel_start = found - text;
-		sel_end = sel_start + CFindReplaceWindow::sFindText.length();
+		sel_start = found - text.c_str();
+		sel_end = sel_start + findit.length();
 		SetSel(sel_start, sel_end);
 		TEScrollToSelection(kTrue);
 		result = true;
