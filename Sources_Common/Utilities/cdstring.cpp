@@ -1774,7 +1774,9 @@ char* cdstring::ToModifiedUTF7(const char* str, bool charset)
 				while(*p && !cSafemUTF7[(unsigned char) *p])
 				{
 					// Get converted character
-					uint32_t wc = utf8.c_2_w((const unsigned char*&) p);
+					const unsigned char* up = reinterpret_cast<const unsigned char*>(p);
+					uint32_t wc = utf8.c_2_w(up);
+					p = reinterpret_cast<const char*>(up);
 					
 					// Use two words if it is more than 16-bits
 					int count = 2;
