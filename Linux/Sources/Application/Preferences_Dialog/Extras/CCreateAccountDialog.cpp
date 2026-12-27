@@ -156,13 +156,13 @@ void CCreateAccountDialog::InitAccountTypePopup()
 	}
 	if (CAdminLock::sAdminLock.mNoRemotePrefs)
 	{
-		mType->DisableItem(5);
 		mType->DisableItem(6);
+		mType->DisableItem(7);
 	}
 	if (CAdminLock::sAdminLock.mPreventCalendars)
 	{
-		mType->DisableItem(11);
-		mType->DisableItem(12);
+		mType->DisableItem(13);
+		mType->DisableItem(14);
 	}
 
 	mType->SetToPopupChoice(kTrue, 1);

@@ -3357,7 +3357,7 @@ BEGIN
         MENUITEM "SMTP Send Email",             IDM_ACCOUNT_SMTP
         MENUITEM SEPARATOR
         MENUITEM "WebDAV Options",              IDM_ACCOUNT_WEBDAV_OPTIONS
-        MENUITEM "IMSP Options",                IDM_ACCOUNT_LDAP
+        MENUITEM "IMSP Options",                IDM_ACCOUNT_IMSP_OPTIONS
         MENUITEM "ACAP Options",                IDM_ACCOUNT_ACAP_OPTIONS
         MENUITEM SEPARATOR
         MENUITEM "CardDAV Address Books",       IDM_ACCOUNT_CARDDAV_ADBK
