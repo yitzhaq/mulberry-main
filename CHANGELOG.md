@@ -898,6 +898,18 @@ X11 bitmap fonts).
 - Fix IMAP folder names that a server sends without encoding them, such
   as a plain `R&D`, showing random characters. They are now shown as the
   server sends them.
+- On Linux, Find selects the text it found instead of something else.
+- Fix Find on Linux and macOS finding text at the very end that isn't
+  the same, and "Entire Word" matching a word there with one more
+  letter.
+- On Linux, links and attachments open correctly when the link or file
+  name has spaces, quotes or semicolons in it. A link could also add
+  options to the command that starts the browser.
+- On Linux, the external editor setting "%s" uses `$EDITOR`.
+- When an administrator locks out calendars, pressing 6 in the main
+  window no longer crashes. On Linux, the locks for calendars and remote
+  preferences disable the right types in the new account dialog.
+- On Linux, fix a crash when logging in with a configuration plug-in.
 - On Linux, emoji can be pasted, copied and edited in drafts. Pasting
   text with an emoji lost everything after it, and Backspace removed
   only half of it.
