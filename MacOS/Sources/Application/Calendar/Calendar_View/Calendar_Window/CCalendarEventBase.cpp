@@ -123,7 +123,7 @@ void CCalendarEventBase::SetDetails(iCal::CICalendarComponentExpandedShared& eve
 		name = "?? ";
 	}
 	name += title;
-	mTitle = MyCFString(name.c_str(), kCFStringEncodingUTF8);
+	mTitle = name;
 	mAllDay = all_day;
 	mStartsInCol = start_col;
 	mEndsInCol = end_col;
@@ -155,7 +155,7 @@ void CCalendarEventBase::SetDetails(iCal::CICalendarVFreeBusy* freebusy, const i
 	mPeriod = period;
 	mTable = table;
 
-	mTitle = MyCFString(title, kCFStringEncodingUTF8);
+	mTitle = title;
 	mAllDay = all_day;
 	mStartsInCol = start_col;
 	mEndsInCol = end_col;
@@ -242,7 +242,7 @@ void CCalendarEventBase::DrawSelf()
 		::CGContextSetRGBFillColor(inContext, red, green, blue, text_transparency);
 	}
 
-	MyCFString trunc(mTitle, kCFStringEncodingUTF8);
+	MyCFString trunc(FilterUTF8ForDisplay(mTitle), kCFStringEncodingUTF8);
 	if (mHoriz)
 		::TruncateThemeText(trunc, kThemeSmallSystemFont, kThemeStateActive, rect.size.width, truncEnd, NULL);
 	::DrawThemeTextBox(trunc, kThemeSmallSystemFont, kThemeStateActive, !mHoriz, &box, (mHoriz && mAllDay || IsFreeBusy()) ? teJustCenter : teJustLeft, inContext);

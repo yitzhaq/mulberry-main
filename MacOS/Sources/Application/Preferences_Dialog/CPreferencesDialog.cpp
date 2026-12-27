@@ -723,6 +723,19 @@ void CPreferencesDialog::MakeChanges(CPreferences* newPrefs)
 		refresh_rules = true;
 	}
 
+	// Check for change of emoji display
+	if (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() != newPrefs->mEmojiStyle.GetValue().GetValue())
+	{
+		refresh_server = true;
+		refresh_mailbox = true;
+		refresh_message = true;
+		refresh_letter = true;
+		refresh_adbkmanager = true;
+		refresh_adbksearch = true;
+		refresh_addressbook = true;
+		refresh_rules = true;
+	}
+
 	// Check for change of font or size in text display
 	if ((CPreferences::sPrefs->mDisplayTextTraits.GetValue().traits.size != newPrefs->mDisplayTextTraits.GetValue().traits.size) ||
 		::PLstrcmp(CPreferences::sPrefs->mDisplayTextTraits.GetValue().traits.fontName, newPrefs->mDisplayTextTraits.GetValue().traits.fontName) != 0)

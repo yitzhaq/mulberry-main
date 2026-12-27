@@ -33,6 +33,8 @@
 #include "Mac2Win.h"
 #endif
 
+#include "CTextSubstitute.h"
+
 #if __dest_os == __linux_os
 #include <ctype.h>
 #include <string.h>
@@ -71,6 +73,12 @@ void CFormatElement::setStart(SInt32 start)
 void CFormatElement::setStop(SInt32 stop)
 {
 	CFormatElement::stop = stop;
+}
+
+void CFormatElement::adjust(const ulvector& offsets)
+{
+	i18n::CTextSubstitute::MoveOffset(offsets, start);
+	i18n::CTextSubstitute::MoveOffset(offsets, stop);
 }
 
 CFontFormatElement::CFontFormatElement() : CFormatElement()

@@ -37,6 +37,8 @@ enum EDrawStringClip
 	eClipString_Right
 };
 
+cdstring FilterUTF8ForDisplay(const char* txt);					// Get text with emoji as ascii if wanted
+
 void DrawClippedStringUTF8(CDC* pDC, const char* theTxt, CPoint start, CRect clip,
 						EDrawStringAlignment align, EDrawStringClip clip_string = eClipString_Right);	// Draw clipped string if too long
 

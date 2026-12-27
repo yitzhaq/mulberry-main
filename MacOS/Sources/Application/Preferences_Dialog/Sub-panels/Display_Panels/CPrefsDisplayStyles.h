@@ -43,6 +43,7 @@ const	PaneIDT		paneid_DSTagBold = 'TBLD';
 const	PaneIDT		paneid_DSTagItalic = 'TITL';
 const	PaneIDT		paneid_DSTagUnderline = 'TUND';
 const	PaneIDT		paneid_DSURLs = 'URLs';
+const	PaneIDT		paneid_DSEmojiText = 'EMOJ';
 
 // Mesages
 
@@ -61,6 +62,7 @@ private:
 	SStyleItems		mHeader;
 	SStyleItems		mTag;
 	CTextDisplay*	mURLs;
+	LCheckBox*		mEmojiText;
 
 public:
 	enum { class_ID = 'Dsty' };

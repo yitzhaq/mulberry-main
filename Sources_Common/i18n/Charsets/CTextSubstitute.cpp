@@ -24,6 +24,8 @@
 #include "CTypographicSubs.h"
 #include "CUnicodeFilter.h"
 
+#include <algorithm>
+
 using namespace i18n;
 
 const uint32_t cTextSelector = 0xFE0E;
@@ -85,6 +87,92 @@ bool CTextSubstitute::GetText(const unichar_t* str, size_t len, cdstring& txt)
 	return true;
 }
 
+// Replace all emoji and symbols, and get where each part of the original now is
+void CTextSubstitute::ReplaceText(cdustring& str, ulvector* offsets)
+{
+	std::vector<unichar_t> result;
+	result.reserve(str.length() + 1);
+
+	const unichar_t* p = str.c_str();
+	while(*p)
+	{
+		size_t len = GetLength(p);
+		size_t start = result.size();
+
+		cdstring txt;
+		bool replace = GetText(p, len, txt);
+		if (replace)
+		{
+			// Those joined to it are each done on their own
+			if (p[len] == cJoiner)
+				len++;
+			result.insert(result.end(), txt.c_str(), txt.c_str() + txt.length());
+		}
+		else
+			result.insert(result.end(), p, p + len);
+
+		if (offsets)
+		{
+			for(size_t i = 0; i < len; i++)
+				offsets->push_back(replace ? start : start + i);
+		}
+		p += len;
+	}
+
+	if (offsets)
+		offsets->push_back(result.size());
+	result.push_back(0);
+	str = &result.front();
+}
+
+void CTextSubstitute::MoveOffset(const ulvector& offsets, int& offset)
+{
+	if (offset >= 0)
+		offset = offsets[std::min<size_t>(offset, offsets.size() - 1)];
+}
+
+// Get length of the longest known emoji at the start, or else of one character
+size_t CTextSubstitute::GetLength(const unichar_t* str)
+{
+	const unichar_t* p = str;
+	uint32_t first = GetCharacter(p);
+
+	// Most text has no emoji
+	if ((first < 0x100) && (*p < 0x100))
+		return p - str;
+
+	while((*p == cTextSelector) || (*p == cEmojiSelector))
+		p++;
+
+	size_t longest = p - str;
+	for(size_t pos = FindEmoji(first); (pos < cEmojiTableSize) && (cEmojiTable[pos].codepoints[0] == first); pos++)
+	{
+		p = str;
+		uint8_t i = 0;
+		for(; i < cEmojiTable[pos].length; i++)
+		{
+			if (cEmojiTable[pos].codepoints[i] == cEmojiSelector)
+				continue;
+			if (!*p || (GetCharacter(p) != cEmojiTable[pos].codepoints[i]))
+				break;
+			while((*p == cTextSelector) || (*p == cEmojiSelector))
+				p++;
+		}
+		if (i == cEmojiTable[pos].length)
+			longest = std::max<size_t>(longest, p - str);
+	}
+
+	return longest;
+}
+
+uint32_t CTextSubstitute::GetCharacter(const unichar_t*& str)
+{
+	uint32_t wc = *str++;
+	if ((wc >= 0xD800) && (wc < 0xDC00) && (*str >= 0xDC00) && (*str < 0xE000))
+		wc = 0x10000 + ((wc - 0xD800) << 10) + (*str++ - 0xDC00);
+	return wc;
+}
+
 bool CTextSubstitute::AddEmoji(const CCharacters& chars, cdstring& txt)
 {
 	const char* sub = (chars.size() == 1) ? LookupSmiley(chars.front()) : NULL;
@@ -140,21 +228,25 @@ const char* CTextSubstitute::LookupSmiley(uint32_t wc)
 	return NULL;
 }
 
-const char* CTextSubstitute::LookupEmoji(const CCharacters& chars)
+// Find first entry starting with a character
+size_t CTextSubstitute::FindEmoji(uint32_t wc)
 {
-	// Find first entry starting with the first character
 	size_t lo = 0, hi = cEmojiTableSize;
 	while (lo < hi)
 	{
 		size_t mid = lo + (hi - lo) / 2;
-		if (cEmojiTable[mid].codepoints[0] < chars.front())
+		if (cEmojiTable[mid].codepoints[0] < wc)
 			lo = mid + 1;
 		else
 			hi = mid;
 	}
+	return lo;
+}
 
+const char* CTextSubstitute::LookupEmoji(const CCharacters& chars)
+{
 	// Look for the whole sequence
-	for(; (lo < cEmojiTableSize) && (cEmojiTable[lo].codepoints[0] == chars.front()); lo++)
+	for(size_t lo = FindEmoji(chars.front()); (lo < cEmojiTableSize) && (cEmojiTable[lo].codepoints[0] == chars.front()); lo++)
 	{
 		size_t matched = 0;
 		uint8_t i = 0;

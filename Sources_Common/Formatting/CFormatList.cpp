@@ -71,6 +71,12 @@ void CFormatList::addElement(CFormatElement* element)
 	}
 }
 
+void CFormatList::adjust(const ulvector& offsets)
+{
+	for(CFormatElement *curr = mList; curr; curr=curr->next)
+		curr->adjust(offsets);
+}
+
 CFormatElement *CFormatList::GetElement()
 {
 	return mList;

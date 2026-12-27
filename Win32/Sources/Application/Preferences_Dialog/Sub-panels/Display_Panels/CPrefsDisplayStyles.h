@@ -57,6 +57,7 @@ public:
 	BOOL	mTagUnder;
 	cdstring	mRecogniseURLs;
 	CEdit		mRecogniseURLsCtrl;
+	BOOL	mEmojiText;
 	//}}AFX_DATA
 
 	virtual void	SetContent(void* data);			// Set data

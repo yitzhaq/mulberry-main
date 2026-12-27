@@ -21,6 +21,7 @@
 #include "CPreferences.h"
 #include "CRFC822.h"
 #include "CStringUtils.h"
+#include "CTextSubstitute.h"
 #include "CURL.h"
 
 #if 0
@@ -47,6 +48,12 @@ CClickElement::CClickElement(int start, int stop)
 	mStart = start;
 	mStop = stop;
 	next = NULL;
+}
+
+void CClickElement::adjust(const ulvector& offsets)
+{
+	i18n::CTextSubstitute::MoveOffset(offsets, mStart);
+	i18n::CTextSubstitute::MoveOffset(offsets, mStop);
 }
 
 bool CClickElement::findCursor(int offset) const

@@ -280,6 +280,18 @@ Optional:
   - aspell development headers (for spell checking plugin)
   - Kerberos 5 development headers (for GSSAPI plugin)
 
+macOS and Windows projects
+--------------------------
+
+The Xcode and Visual Studio projects do not generate the emoji table.
+Generate it once before building, from the top directory, with Python 3
+and the annotations from Unicode CLDR (https://cldr.unicode.org):
+
+  python3 scripts/generate-emoji-table.py \
+    Sources_Common/i18n/Charsets/CEmojiTable.h \
+    cldr/common/annotations/en.xml \
+    cldr/common/annotationsDerived/en.xml
+
 Configure flags
 ---------------
 

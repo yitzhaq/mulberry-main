@@ -20,6 +20,7 @@
 #ifndef __CMULBERRYCOMMON__MULBERRY__
 #define __CMULBERRYCOMMON__MULBERRY__
 
+#include "cdstring.h"
 
 // General constants
 const	SInt16	kMinMailboxWidth = 460;
@@ -173,6 +174,8 @@ enum EDrawStringClip
 
 void DrawClippedString(const unsigned char* theTxt, short width,
 						EDrawStringAlignment align, EDrawStringClip clip = eClipString_Right);	// Draw clipped string if too long
+
+cdstring FilterUTF8ForDisplay(const char* txt);						// Get text with emoji as ascii if wanted
 
 void DrawClippedStringUTF8(const char* theTxt, short width,
 						EDrawStringAlignment align, EDrawStringClip clip = eClipString_Right);	// Draw clipped string if too long

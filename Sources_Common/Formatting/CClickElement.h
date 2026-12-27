@@ -21,6 +21,7 @@
 #include <map>
 
 #include "cdstring.h"
+#include "templs.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x || __dest_os == __linux_os
 #define CDisplayFormatter CFormattedTextDisplay
@@ -42,6 +43,7 @@ public:
 		{ mStop = stop; }
 	int getStop() const
 		{ return mStop; }
+	void adjust(const ulvector& offsets);
 
 	virtual cdstring GetDescriptor() const = 0;
 

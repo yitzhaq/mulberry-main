@@ -31,6 +31,7 @@ public:
 	void pop_front();
 
 	void addElement(CClickElement*);
+	void adjust(const ulvector& offsets);				// Move elements after text is replaced
 	CClickElement* findCursor(int offset);
 private:
 	CClickElement* list;

@@ -74,6 +74,7 @@ protected:
 	CLetterTextEditView*	mLetterText;
 
 	void ResetColors();
+	void ReplaceEmoji();
 		
 public:
 	void FaceFormat(ETag tagid);

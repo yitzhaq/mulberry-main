@@ -1772,7 +1772,7 @@ void CMessageView::ResetCaption()
 			mCaption1->SetFontStyle(bold);
 			mCaption1->InsertUTF8(cHDR_FROM, 6);
 			mCaption1->SetFontStyle(normal);
-			cdstring addr = env->GetFrom()->front()->GetFullAddress();
+			cdstring addr = FilterUTF8ForDisplay(env->GetFrom()->front()->GetFullAddress());
 			mCaption1->InsertUTF8(addr);
 		}
 
@@ -1782,7 +1782,7 @@ void CMessageView::ResetCaption()
 			mCaption2->SetFontStyle(bold);
 			mCaption2->InsertUTF8(cHDR_TO, 4);
 			mCaption2->SetFontStyle(normal);
-			cdstring addr = env->GetTo()->front()->GetFullAddress();
+			cdstring addr = FilterUTF8ForDisplay(env->GetTo()->front()->GetFullAddress());
 			if (env->GetTo()->size() > 1)
 				addr += ", …";
 			mCaption2->InsertUTF8(addr);
@@ -1797,7 +1797,7 @@ void CMessageView::ResetCaption()
 			mCaption2->SetFontStyle(bold);
 			mCaption2->InsertUTF8(cHDR_CC, 4);
 			mCaption2->SetFontStyle(normal);
-			cdstring addr = env->GetCC()->front()->GetFullAddress();
+			cdstring addr = FilterUTF8ForDisplay(env->GetCC()->front()->GetFullAddress());
 			if (env->GetCC()->size() > 1)
 				addr += ", …";
 			mCaption2->InsertUTF8(addr);
@@ -1821,7 +1821,7 @@ void CMessageView::ResetCaption()
 			mCaption1->SetFontStyle(bold);
 			mCaption1->InsertUTF8(cHDR_SUBJECT, 9);
 			mCaption1->SetFontStyle(normal);
-			cdstring subj = env->GetSubject();
+			cdstring subj = FilterUTF8ForDisplay(env->GetSubject());
 			mCaption1->InsertUTF8(subj);
 		}
 

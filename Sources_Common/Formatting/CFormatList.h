@@ -37,6 +37,7 @@ public:
 	~CFormatList();
 	
 	void addElement(CFormatElement*);
+	void adjust(const ulvector& offsets);				// Move elements after text is replaced
 	void draw(CDisplayFormatter* display);
 	CFormatElement* GetElement();
 

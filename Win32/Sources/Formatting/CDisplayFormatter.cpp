@@ -31,6 +31,7 @@
 #include "CParserHTML.h"
 #include "CPreferences.h"
 #include "CStringUtils.h"
+#include "CTextSubstitute.h"
 	
 /////////////////////////////////////////////////////////////////////////////
 // CDisplayFormatter
@@ -396,9 +397,35 @@ const unichar_t* CDisplayFormatter::ParseBody(const unichar_t* body, EContentSub
 	return mText.c_str();
 }
 
+// Replace emoji with ascii text and move the styles and links with it
+void CDisplayFormatter::ReplaceEmoji()
+{
+	// Styles do not count LFs as RichEdit2.0 only uses CR
+	::FilterOutLFs(mText.c_str_mod());
+
+	ulvector offsets;
+	i18n::CTextSubstitute::ReplaceText(mText, &offsets);
+
+	if (mList)
+		mList->adjust(offsets);
+	if (mOverrideList)
+		mOverrideList->adjust(offsets);
+	if (mClickList)
+		mClickList->adjust(offsets);
+	if (mAnchorMap)
+	{
+		for(CAnchorElementMap::iterator iter = mAnchorMap->begin(); iter != mAnchorMap->end(); iter++)
+			(*iter).second.adjust(offsets);
+	}
+}
+
 void CDisplayFormatter::InsertFormatted(EView parse)
 {
 	mView = parse;
+
+	// Only in messages being read - drafts keep the real text
+	if (mMessageText && (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText))
+		ReplaceEmoji();
 
 	{
 		// Prvent drawing while this is added

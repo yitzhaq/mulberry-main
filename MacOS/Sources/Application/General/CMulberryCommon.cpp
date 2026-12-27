@@ -21,6 +21,9 @@
 
 #include "CPreferences.h"
 #include "CSoundManager.h"
+#include "CTextSubstitute.h"
+
+#include "cdustring.h"
 
 #include <stdio.h>
 #include <TextUtils.h>
@@ -180,6 +183,17 @@ void DrawClippedString(const unsigned char* theTxt, short width, EDrawStringAlig
 	}
 }
 
+// Get text with emoji as ascii if the user wants that - only for display
+cdstring FilterUTF8ForDisplay(const char* txt)
+{
+	if (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() != eEmojiText)
+		return cdstring(txt);
+
+	cdustring utf16(txt);
+	i18n::CTextSubstitute::ReplaceText(utf16);
+	return utf16.ToUTF8();
+}
+
 // Draw clipped string if too long
 void DrawClippedStringUTF8(const char* theTxt, short width, EDrawStringAlignment align, EDrawStringClip clip)
 {
@@ -216,7 +230,7 @@ void DrawClippedStringUTF8(CGContextRef inContext, const char* theTxt, Rect area
 	}
 	
 	// Create CFString of text
-	MyCFString cfstring(theTxt, kCFStringEncodingUTF8);
+	MyCFString cfstring(FilterUTF8ForDisplay(theTxt), kCFStringEncodingUTF8);
 	
 	// Get height of text being drawn
 	Point ioBounds;

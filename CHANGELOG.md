@@ -60,6 +60,18 @@ X11 bitmap fonts).
   styled letters as plain ones. Text is used if no colour emoji font is
   installed, and always when printing. Only the display changes: copied
   and sent text keeps the real characters.
+- On macOS and Windows, "Emoji as ASCII Text" in Preferences > Display >
+  Styles shows the same ASCII text in lists, calendars and messages
+  being read. It is off by default, and the system then draws emoji its
+  own way. Not compiled or tested yet. Known limits:
+  - Text copied from a message, or selected in it to quote in a reply,
+    is the ASCII text. Replies with nothing selected, forwarded and
+    saved messages keep the real characters.
+  - Find in a message looks for the ASCII text, not the emoji.
+  - Drafts, window titles, menus, other text fields and the header
+    summary added when printing still show emoji.
+  - A message that is already open may have to be opened again after
+    the setting is changed.
 - Hide HTML elements with inline `display:none` style. Prevents
   preheader text, hidden tracking content, and soft-hyphen padding
   from being rendered as visible text in HTML messages. Handles

@@ -102,6 +102,7 @@ protected:
 	long				mFontScale;
 
 	void ResetColors();
+	void ReplaceEmoji();
 
 	void CaptureAddress();
 

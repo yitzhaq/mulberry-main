@@ -18,6 +18,7 @@
 
 #include "CCommands.h"
 #include "CContextMenu.h"
+#include "CMulberryCommon.h"
 #include "CNewToDoDialog.h"
 #include "CCalendarTableBase.h"
 #include "CCalendarViewBase.h"
@@ -409,7 +410,7 @@ void CToDoItem::DrawSelf()
 		CGUtils::DarkenColours(red, green, blue);
 		::CGContextSetRGBFillColor(inContext, red, green, blue, text_transparency);
 	}
-	MyCFString trunc1(mSummary, kCFStringEncodingUTF8);
+	MyCFString trunc1(FilterUTF8ForDisplay(mSummary), kCFStringEncodingUTF8);
 	::TruncateThemeText(trunc1, kThemeSmallSystemFont, kThemeStateActive, box.right - box.left, truncEnd, NULL);
 	::DrawThemeTextBox(trunc1, kThemeSmallSystemFont, kThemeStateActive, false, &box, (mType == eToDo) ? teJustLeft : teJustCenter, inContext);
 

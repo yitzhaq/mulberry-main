@@ -1828,6 +1828,7 @@
 #define IDC_TAGITALIC                   5364
 #define IDC_TAGUNDER                    5365
 #define IDC_RECOGNISEURLS               5366
+#define IDC_EMOJITEXT                   5367
 #define IDC_LISTFONT                    5370
 #define IDC_LISTFONTSIZE                5371
 #define IDC_LISTFONTBTN                 5372

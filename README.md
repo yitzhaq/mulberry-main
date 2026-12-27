@@ -41,7 +41,8 @@ repository.
 On Linux, text in any alphabet is now drawn with its real characters,
 taken from the installed fonts. Emoji and symbols can be shown in
 colour (install `fonts-noto-color-emoji`), in black and white, or as
-ASCII text such as `[:)]`.
+ASCII text such as `[:)]`. The ASCII text is also a setting on macOS
+and Windows, with some limits: see the changelog.
 
 Development and testing focused exclusively on Linux (x86_64,
 Ubuntu 24.04, GCC 13). Some incidental fixes for Win32 and macOS

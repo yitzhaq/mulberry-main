@@ -540,6 +540,9 @@
     <ClInclude Include="..\sources_common\i18n\charsets\CCharsetManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\sources_common\i18n\charsets\CTextSubstitute.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\sources_common\utilities\CCharSpecials.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -4014,6 +4017,9 @@
       <Filter>Source Files</Filter>
     </None>
     <None Include="..\sources_common\i18n\charsets\CCharsetManager.cpp">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="..\sources_common\i18n\charsets\CTextSubstitute.cpp">
       <Filter>Source Files</Filter>
     </None>
     <None Include="..\sources_common\utilities\CCharSpecials.cpp">

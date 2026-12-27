@@ -435,6 +435,7 @@
     <ClInclude Include="..\sources_common\http\webdavclient\CWebDAVXMLResponseParser.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\CCharsetCodes.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\CCharsetManager.h" />
+    <ClInclude Include="..\sources_common\i18n\charsets\CTextSubstitute.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\CConverterBase.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\iso2022\CISO2022_CN.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\iso2022\CISO2022_JP.h" />
@@ -1619,6 +1620,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
     <None Include="..\sources_common\i18n\charsets\CCharsetManager.cpp" />
+    <None Include="..\sources_common\i18n\charsets\CTextSubstitute.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\CConverterBase.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\iso2022\CISO2022_CN.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\iso2022\CISO2022_JP.cpp" />

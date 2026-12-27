@@ -21,6 +21,7 @@
 #include "ETag.h"
 
 #include "cdstring.h"
+#include "templs.h"
 
 #if __dest_os == __win32_os
 #include "jWin.h"
@@ -49,6 +50,7 @@ public:
 	void setStart(SInt32 start);
 	SInt32 getStart();
 	void setStop(SInt32 stop);
+	void adjust(const ulvector& offsets);
 	virtual void draw(CDisplayFormatter *display)=0;
 	CFormatElement *next;
 protected:

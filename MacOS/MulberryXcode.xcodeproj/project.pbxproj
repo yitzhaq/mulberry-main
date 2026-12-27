@@ -1138,6 +1138,7 @@
 		AFCDE4420AE176E500E30447 /* CLocalAdbkClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0E80AE176DF00E30447 /* CLocalAdbkClient.cpp */; };
 		AFCDE4430AE176E500E30447 /* CMacOSXAdbkClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0EA0AE176DF00E30447 /* CMacOSXAdbkClient.cpp */; };
 		AFCDE4440AE176E500E30447 /* CCharsetManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0EF0AE176DF00E30447 /* CCharsetManager.cpp */; };
+		2D86BF4D2A3AEA13386010F8 /* CTextSubstitute.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CD746248657FF414718BE652 /* CTextSubstitute.cpp */; };
 		AFCDE4450AE176E500E30447 /* CConverterBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0F20AE176DF00E30447 /* CConverterBase.cpp */; };
 		AFCDE4460AE176E500E30447 /* CASCII.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0F50AE176DF00E30447 /* CASCII.cpp */; };
 		AFCDE4470AE176E500E30447 /* CConverterOneByte.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE0F70AE176DF00E30447 /* CConverterOneByte.cpp */; };
@@ -3784,7 +3785,9 @@
 		AFCDE0EA0AE176DF00E30447 /* CMacOSXAdbkClient.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CMacOSXAdbkClient.cpp; path = ../Sources_Common/Mail/Local_Clients/CMacOSXAdbkClient.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE0ED0AE176DF00E30447 /* CCharsetCodes.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CCharsetCodes.h; path = ../Sources_Common/i18n/Charsets/CCharsetCodes.h; sourceTree = SOURCE_ROOT; };
 		AFCDE0EE0AE176DF00E30447 /* CCharsetManager.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CCharsetManager.h; path = ../Sources_Common/i18n/Charsets/CCharsetManager.h; sourceTree = SOURCE_ROOT; };
+		11AD226178AC923991E89F41 /* CTextSubstitute.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CTextSubstitute.h; path = ../Sources_Common/i18n/Charsets/CTextSubstitute.h; sourceTree = SOURCE_ROOT; };
 		AFCDE0EF0AE176DF00E30447 /* CCharsetManager.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CCharsetManager.cpp; path = ../Sources_Common/i18n/Charsets/CCharsetManager.cpp; sourceTree = SOURCE_ROOT; };
+		CD746248657FF414718BE652 /* CTextSubstitute.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CTextSubstitute.cpp; path = ../Sources_Common/i18n/Charsets/CTextSubstitute.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE0F10AE176DF00E30447 /* CConverterBase.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CConverterBase.h; path = ../Sources_Common/i18n/Charsets/Converters/CConverterBase.h; sourceTree = SOURCE_ROOT; };
 		AFCDE0F20AE176DF00E30447 /* CConverterBase.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CConverterBase.cpp; path = ../Sources_Common/i18n/Charsets/Converters/CConverterBase.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE0F40AE176DF00E30447 /* CASCII.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CASCII.h; path = ../Sources_Common/i18n/Charsets/Converters/OneByte/CASCII.h; sourceTree = SOURCE_ROOT; };
@@ -7767,7 +7770,9 @@
 				AFCDE0F00AE176DF00E30447 /* Converters */,
 				AFCDE0ED0AE176DF00E30447 /* CCharsetCodes.h */,
 				AFCDE0EE0AE176DF00E30447 /* CCharsetManager.h */,
+				11AD226178AC923991E89F41 /* CTextSubstitute.h */,
 				AFCDE0EF0AE176DF00E30447 /* CCharsetManager.cpp */,
+				CD746248657FF414718BE652 /* CTextSubstitute.cpp */,
 			);
 			name = Charsets;
 			sourceTree = "<group>";
@@ -9272,6 +9277,7 @@
 				AFCDE4420AE176E500E30447 /* CLocalAdbkClient.cpp in Sources */,
 				AFCDE4430AE176E500E30447 /* CMacOSXAdbkClient.cpp in Sources */,
 				AFCDE4440AE176E500E30447 /* CCharsetManager.cpp in Sources */,
+				2D86BF4D2A3AEA13386010F8 /* CTextSubstitute.cpp in Sources */,
 				AFCDE4450AE176E500E30447 /* CConverterBase.cpp in Sources */,
 				AFCDE4460AE176E500E30447 /* CASCII.cpp in Sources */,
 				AFCDE4470AE176E500E30447 /* CConverterOneByte.cpp in Sources */,

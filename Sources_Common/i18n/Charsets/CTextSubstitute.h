@@ -22,6 +22,7 @@
 
 #include "cdstring.h"
 #include "cdustring.h"
+#include "templs.h"
 
 #include <stdint.h>
 #include <vector>
@@ -33,6 +34,8 @@ class CTextSubstitute
 {
 public:
 	static bool	GetText(const unichar_t* str, size_t len, cdstring& txt);	// Get ascii text for an emoji or symbol
+	static void	ReplaceText(cdustring& str, ulvector* offsets = NULL);		// Replace all emoji and symbols with their ascii text
+	static void	MoveOffset(const ulvector& offsets, int& offset);			// Get where an offset is after replacing
 
 private:
 	typedef std::vector<uint32_t> CCharacters;
@@ -40,6 +43,9 @@ private:
 	static const char*	LookupTypographic(uint32_t wc);
 	static const char*	LookupSmiley(uint32_t wc);
 	static const char*	LookupEmoji(const CCharacters& chars);
+	static size_t		FindEmoji(uint32_t wc);
+	static size_t		GetLength(const unichar_t* str);
+	static uint32_t		GetCharacter(const unichar_t*& str);
 	static bool			AddEmoji(const CCharacters& chars, cdstring& txt);
 };
 

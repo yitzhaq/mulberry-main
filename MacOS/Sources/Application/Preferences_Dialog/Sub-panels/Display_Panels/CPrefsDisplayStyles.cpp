@@ -23,6 +23,8 @@
 #include "CStringUtils.h"
 #include "CTextDisplay.h"
 
+#include <LCheckBox.h>
+
 // C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
 
 // Default constructor
@@ -56,6 +58,24 @@ void CPrefsDisplayStyles::FinishCreateSelf(void)
 	GetControls(mTag, paneid_DSTagColor, paneid_DSTagBold, paneid_DSTagItalic, paneid_DSTagUnderline);
 
 	mURLs = (CTextDisplay*) FindPaneByID(paneid_DSURLs);
+
+	// Create the checkbox - to the right of the URL list
+	SPaneInfo pane;
+	pane.visible = true;
+	pane.enabled = true;
+	pane.userCon = 0L;
+	pane.superView = this;
+	pane.bindings.left =
+	pane.bindings.top =
+	pane.bindings.right =
+	pane.bindings.bottom = false;
+	pane.paneID = paneid_DSEmojiText;
+	pane.width = 150;
+	pane.height = 18;
+	pane.left = 170;
+	pane.top = 110;
+
+	mEmojiText = new LCheckBox(pane, 0, 0, "\pEmoji as ASCII Text", 261);
 }
 
 // Set prefs
@@ -76,6 +96,8 @@ void CPrefsDisplayStyles::SetData(void* data)
 		urls += os_endl;
 	}
 	mURLs->SetText(urls);
+
+	mEmojiText->SetValue(copyPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText);
 }
 
 // Force update of prefs
@@ -108,4 +130,10 @@ void CPrefsDisplayStyles::UpdateData(void* data)
 		}
 		copyPrefs->mRecognizeURLs.SetValue(accumulate);
 	}
+
+	// Do not lose the choice between colour and black & white made on Linux
+	if (mEmojiText->GetValue())
+		copyPrefs->mEmojiStyle.SetValue(eEmojiText);
+	else if (copyPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText)
+		copyPrefs->mEmojiStyle.SetValue(eEmojiColour);
 }

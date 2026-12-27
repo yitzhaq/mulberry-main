@@ -1059,6 +1059,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\sources_common\i18n\charsets\CTextSubstitute.h"
+				>
+			</File>
+			<File
 				RelativePath="..\sources_common\mail\charsets\CCharSets.h"
 				>
 				<FileConfiguration
@@ -6396,6 +6400,10 @@
 			</File>
 			<File
 				RelativePath="..\sources_common\i18n\charsets\CCharsetManager.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\sources_common\i18n\charsets\CTextSubstitute.cpp"
 				>
 			</File>
 			<File

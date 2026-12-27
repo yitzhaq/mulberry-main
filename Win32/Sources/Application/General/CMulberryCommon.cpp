@@ -19,17 +19,31 @@
 
 #include "CMulberryCommon.h"
 
+#include "CPreferences.h"
+#include "CTextSubstitute.h"
+
 #include "cdustring.h"
 
 #include <mmsystem.h>
 
 #include <SHLOBJ.H>
 
+// Get text with emoji as ascii if the user wants that - only for display
+cdstring FilterUTF8ForDisplay(const char* txt)
+{
+	if (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() != eEmojiText)
+		return cdstring(txt);
+
+	cdustring utf16(txt);
+	i18n::CTextSubstitute::ReplaceText(utf16);
+	return utf16.ToUTF8();
+}
+
 // Draw clipped string if too long
 void DrawClippedStringUTF8(CDC* pDC, const char* theTxt, CPoint start, CRect clip, EDrawStringAlignment align, EDrawStringClip clip_string)
 {
 	// Get utf16 string
-	cdustring utf16(theTxt);
+	cdustring utf16(FilterUTF8ForDisplay(theTxt));
 
 	// Adjust width for slop
 	const short cSlop = 4;

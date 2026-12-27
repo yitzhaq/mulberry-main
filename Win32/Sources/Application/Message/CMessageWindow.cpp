@@ -561,7 +561,7 @@ void CMessageWindow::SetTwistList(CCmdEdit* aField,
 	bool got_two = false;
 	for(CAddressList::iterator iter = list->begin(); iter != list->end(); iter++)
 	{
-		cdstring txt = (*iter)->GetFullAddress();
+		cdstring txt = FilterUTF8ForDisplay((*iter)->GetFullAddress());
 		if (!first)
 			to_addrs += os_endl;
 		to_addrs += txt;
@@ -616,7 +616,7 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 	SetTwistList(&mHeader->mCCField, &mHeader->mCCTwister, &mHeader->mCCMove, theEnv->GetCC());
 
 	// Set Subject: text
-	mHeader->mSubjectField.SetText(theEnv->GetSubject());
+	mHeader->mSubjectField.SetText(FilterUTF8ForDisplay(theEnv->GetSubject()));
 
 	// Set Date: text
 	mHeader->mDateField.SetText(theEnv->GetTextDate(true, true));

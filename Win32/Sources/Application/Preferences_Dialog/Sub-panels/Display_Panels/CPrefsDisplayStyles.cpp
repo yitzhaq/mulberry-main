@@ -44,6 +44,7 @@ CPrefsDisplayStyles::CPrefsDisplayStyles()
 	mTagBold = FALSE;
 	mTagItalic = FALSE;
 	mTagUnder = FALSE;
+	mEmojiText = FALSE;
 	//}}AFX_DATA_INIT
 }
 
@@ -66,6 +67,7 @@ void CPrefsDisplayStyles::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_TAGUNDER, mTagUnder);
 	DDX_UTF8Text(pDX, IDC_RECOGNISEURLS, mRecogniseURLs);
 	DDX_Control(pDX, IDC_RECOGNISEURLS, mRecogniseURLsCtrl);
+	DDX_Check(pDX, IDC_EMOJITEXT, mEmojiText);
 	//}}AFX_DATA_MAP
 }
 
@@ -119,6 +121,8 @@ void CPrefsDisplayStyles::SetContent(void* data)
 	{
 		mRecogniseURLs += copyPrefs->mRecognizeURLs.GetValue()[i] + "\r\n";
 	}
+
+	mEmojiText = (copyPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText) ? 1 : 0;
 }
 
 // Force update of data
@@ -166,6 +170,12 @@ bool CPrefsDisplayStyles::UpdateContent(void* data)
 		p = ::strtok(NULL, "\r\n");
 	}	
 	copyPrefs->mRecognizeURLs.SetValue(accumulate);
+
+	// Do not lose the choice between colour and black & white made on Linux
+	if (mEmojiText)
+		copyPrefs->mEmojiStyle.SetValue(eEmojiText);
+	else if (copyPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText)
+		copyPrefs->mEmojiStyle.SetValue(eEmojiColour);
 	
 	return true;
 }

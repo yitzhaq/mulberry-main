@@ -127,7 +127,7 @@ protected:
 	iCal::CICalendarVFreeBusy*				mVFreeBusy;
 
 	CCalendarTableBase*		mTable;
-	PPx::CFString			mTitle;
+	cdstring				mTitle;
 	bool					mAllDay;
 	bool					mStartsInCol;
 	bool					mEndsInCol;

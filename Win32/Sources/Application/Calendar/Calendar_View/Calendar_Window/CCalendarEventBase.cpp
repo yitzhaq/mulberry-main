@@ -272,7 +272,7 @@ void CCalendarEventBase::OnPaint()
 		::DrawClippedStringUTF8(&dc, mTitle, CPoint(rect.left, rect.top), cliprect, (mAllDay || IsFreeBusy()) ? eDrawString_Center : eDrawString_Left);
 	else
 	{
-		cdustring utf16(mTitle);
+		cdustring utf16(FilterUTF8ForDisplay(mTitle));
 		size_t len = utf16.length();
 		::DrawTextExW(dc, utf16, len, cliprect, DT_END_ELLIPSIS | (IsFreeBusy() ? DT_CENTER : DT_LEFT) | DT_NOPREFIX | DT_TOP | DT_WORDBREAK, NULL);
 	}

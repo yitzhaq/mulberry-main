@@ -71,6 +71,12 @@ void CClickList::addElement(CClickElement *element)
 	}
 }
 
+void CClickList::adjust(const ulvector& offsets)
+{
+	for(CClickElement *curr = list; curr; curr = curr->next)
+		curr->adjust(offsets);
+}
+
 void CClickList::pop_front()
 {
 	if (list)

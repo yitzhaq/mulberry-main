@@ -30,6 +30,7 @@
 #include "CParserPlain.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
+#include "CTextSubstitute.h"
 #include "CTooltip.h"
 #include "CURL.h"
 
@@ -446,9 +447,32 @@ const unichar_t* CFormattedTextDisplay::ParseBody(const unichar_t* body, EConten
 	return mText.c_str();
 }
 
+// Replace emoji with ascii text and move the styles and links with it
+void CFormattedTextDisplay::ReplaceEmoji()
+{
+	ulvector offsets;
+	i18n::CTextSubstitute::ReplaceText(mText, &offsets);
+
+	if (mList)
+		mList->adjust(offsets);
+	if (mOverrideList)
+		mOverrideList->adjust(offsets);
+	if (mClickList)
+		mClickList->adjust(offsets);
+	if (mAnchorMap)
+	{
+		for(CAnchorElementMap::iterator iter = mAnchorMap->begin(); iter != mAnchorMap->end(); iter++)
+			(*iter).second.adjust(offsets);
+	}
+}
+
 void CFormattedTextDisplay::InsertFormatted(EView parse)
 {
 	mView = parse;
+
+	// Only in messages being read - drafts keep the real text
+	if (mHandleClick && (CPreferences::sPrefs->mEmojiStyle.GetValue().GetValue() == eEmojiText))
+		ReplaceEmoji();
 
 	// Set mono style flag
 	switch(mView)
