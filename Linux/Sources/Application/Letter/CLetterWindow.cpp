@@ -1906,7 +1906,7 @@ void CLetterWindow::OnExternalEdit()
 
 	// Form command line, quoting path
 	cdstring cmd;
-	::InsertPathIntoStringWithQuotes(cmd, CPreferences::sPrefs->mExternalEditor.GetValue(), mExternalEditFile);
+	::InsertPathIntoStringWithQuotes(cmd, editor, mExternalEditFile);
 
 	// Create a process to edit a temp file
 	mExternalEditProcess = NULL;
