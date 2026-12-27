@@ -34,6 +34,9 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Open a window saved off the screen at the nearest edge on Linux
   * Fix crashes in rule triggers, draft part properties and the calendar's
     month view
+  * Send changes made to mail while offline to the server on Linux
+  * Keep the repeat rule of calendar events when they are changed on Linux
+  * Fix a crash on damaged text/enriched messages
   * Show the icons in menus and the text in Help Topics on Linux
   * Install only the XML files in the Resources folder
   * IMAP ID extension (RFC 2971) with server ID parsing and display

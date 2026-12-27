@@ -928,6 +928,23 @@ X11 bitmap fonts).
   letter back instead of a box.
 - On Linux, letters such as ø and € in window titles are no longer
   garbled.
+- Fix events losing their repeat rule on Linux. Changing anything in an
+  event with an advanced or complex rule, such as every Tuesday and
+  Thursday, made it repeat every day without end.
+- Fix a crash on events that have exceptions but no repeat rule.
+- Fix changes made to mail while offline on Linux. Flags, copies,
+  deleted messages, and new, renamed, deleted or unsubscribed mailboxes
+  were not sent to the server when going online again.
+- Fix local mailboxes, and mailboxes synchronised for offline use, that
+  could not be opened on 64-bit systems if a message had another message
+  attached. Going offline with one ended Mulberry.
+- Show the right time zone for messages from west of UTC in these
+  mailboxes on 64-bit systems.
+- Synchronise the mailboxes added when going offline, also when the
+  AutoSync cabinet is empty.
+- Fix a crash when viewing damaged text/enriched messages.
+- Warn when an attachment could not be saved completely, for example
+  because the disk is full. On Linux it was cut off without a warning.
 
 ### Removed
 
