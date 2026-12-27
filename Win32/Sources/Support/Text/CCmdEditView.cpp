@@ -1003,9 +1003,10 @@ bool CCmdEditView::ExpandMacro()
 				// Get the currently selected text
 				SetSelectionRange(selStart, selEnd);
 				GetSelectedText(selected);
+				cdustring utxt(selected);
 
 				// Test for word break
-				if (isspace(selected[(cdstring::size_type)0]) || ispunct(selected[(cdstring::size_type)0]))
+				if (isuspace(utxt[(cdstring::size_type)0]) || isupunct(utxt[(cdstring::size_type)0]))
 				{
 					// Bump up to start of word itself
 					selStart++;
