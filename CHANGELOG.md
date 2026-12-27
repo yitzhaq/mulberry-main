@@ -887,6 +887,8 @@ X11 bitmap fonts).
 - Fix replies to messages with emoji: the quoted text and the subject
   showed odd characters in place of the emoji, and could lose
   everything after it.
+- Fix emoji in messages sent with styled text, or with the setting for
+  always using Unicode off. They arrived broken or were lost.
 - Fix messages and subjects in UTF-16 being unreadable, and text
   attachments in UTF-16 being damaged when saved.
 - Fix characters given by number in HTML messages. Hexadecimal numbers
@@ -902,6 +904,9 @@ X11 bitmap fonts).
 - Fix Find on Linux and macOS finding text at the very end that isn't
   the same, and "Entire Word" matching a word there with one more
   letter.
+- Fix Replace All never finishing with Wrap or Backwards on when the new
+  text contains the old one, such as `cat` and `my cat`. On Windows and
+  macOS it could also stop too early.
 - On Linux, links and attachments open correctly when the link or file
   name has spaces, quotes or semicolons in it. A link could also add
   options to the command that starts the browser.
