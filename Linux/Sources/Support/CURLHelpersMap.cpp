@@ -19,6 +19,8 @@
 
 #include "CURLHelpersMap.h"
 
+#include "CLocalCommon.h"
+
 #include "cdfstream.h"
 
 #include <JSimpleProcess.h>
@@ -112,11 +114,9 @@ bool CURLHelpersMap::LaunchURL(const char* url)
 		// Get launch spec
 		cdstring launch = found->second;
 
-		// Now snprintf the URL into the spec
+		// Now insert the URL into the spec
 		cdstring cmd;
-		size_t cmd_reserve = launch.length() + ::strlen(url);
-		cmd.reserve(cmd_reserve);
-		::snprintf(cmd.c_str_mod(), cmd_reserve, launch, url);
+		::InsertPathIntoStringWithQuotes(cmd, launch, url);
 
 		// Now shell execute this
 		JSimpleProcess* execd = NULL;
@@ -129,8 +129,8 @@ bool CURLHelpersMap::LaunchURL(const char* url)
 	}
 
 	// Fallback: try xdg-open as default URL handler (modern Linux standard)
-	cdstring cmd("xdg-open ");
-	cmd += url;
+	cdstring cmd;
+	::InsertPathIntoStringWithQuotes(cmd, "xdg-open %s", url);
 	JSimpleProcess* execd = NULL;
 	const JError err = JSimpleProcess::Create(&execd, cmd, kTrue);
 	if (err.OK())

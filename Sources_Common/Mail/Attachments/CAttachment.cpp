@@ -39,6 +39,7 @@
 #include "CICSupport.h"
 #endif
 #if __dest_os == __linux_os
+#include "CLocalCommon.h"
 #include "CMailcapMap.h"
 #endif
 #include "CMbox.h"
@@ -2208,43 +2209,17 @@ void CAttachment::TryLaunch(CFullFileStream* aFile) const
 			// Get view-command from mailcap
 			cdstring cmd = CMailcapMap::sMailcapMap.GetCommand(type);
 
-			if (!cmd.empty())
-			{
-				// Mailcap match found — use it. CMailcapMap leaves %s
-				// substitution to the caller (RFC 1524), so do it by string
-				// replacement, not by feeding the command to a printf-style
-				// formatter: a mailcap entry may carry other codes (%t, %{...})
-				// that printf would treat as conversions on a missing argument,
-				// and an entry without %s must not consume fpath.
-				cdstring buf;
-				for(const char* p = cmd.c_str(); *p != 0; p++)
-				{
-					if ((*p == '%') && (*(p + 1) == 's'))
-					{
-						buf += fpath;
-						p++;
-					}
-					else if ((*p == '%') && (*(p + 1) == '%'))
-					{
-						buf += '%';
-						p++;
-					}
-					else
-						buf += *p;
-				}
+			// No mailcap match - delegate to desktop environment
+			if (cmd.empty())
+				cmd = "xdg-open %s";
 
-				pid_t childPID;
-				JExecute(buf.c_str(), &childPID);
-			}
-			else
-			{
-				// No mailcap match — delegate to desktop environment
-				cdstring buf = "xdg-open ";
-				buf += fpath;
+			// Do file name substitution
+			cdstring buf;
+			::InsertPathIntoStringWithQuotes(buf, cmd, fpath);
 
-				pid_t childPID;
-				JExecute(buf.c_str(), &childPID);
-			}
+			// Execute the command
+			pid_t childPID;
+			JExecute(buf.c_str(), &childPID);
 #endif
 		}
 	}

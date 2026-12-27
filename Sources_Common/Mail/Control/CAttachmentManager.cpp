@@ -62,6 +62,7 @@
 #include <jFileUtil.h>
 #include <jDirUtil.h>
 #include <jProcessUtil.h>
+#include "CLocalCommon.h"
 #include "CMailcapMap.h"
 #include "CMIMETypesMap.h"
 #endif
@@ -957,9 +958,7 @@ bool CAttachmentManager::LaunchURL(const cdstring& url) const
 
 	// Do file name substitution
 	cdstring buf;
-	size_t buf_reserve = cmd.length() + fspec.length() + 1;
-	buf.reserve(buf_reserve);
-	::snprintf(buf.c_str_mod(), buf_reserve, cmd.c_str(), fspec.c_str());
+	::InsertPathIntoStringWithQuotes(buf, cmd, fspec);
 
 	// Execute the command
 	pid_t childPID;
@@ -1099,9 +1098,7 @@ void CAttachmentManager::TryLaunch(const CAttachment* attach, const fspectype& f
 
 			// Do file name substitution
 			cdstring buf;
-			size_t buf_reserve = cmd.length() + fspec.length() + 1;
-			buf.reserve(buf_reserve);
-			::snprintf(buf.c_str_mod(), buf_reserve, cmd.c_str(), fspec.c_str());
+			::InsertPathIntoStringWithQuotes(buf, cmd, fspec);
 
 			// Execute the command
 			pid_t childPID;

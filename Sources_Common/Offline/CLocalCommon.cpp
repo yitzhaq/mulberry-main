@@ -990,25 +990,34 @@ void TempFileSpec(fspectype& ftemp, const cdstring& name, bool attachment, bool 
 
 void InsertPathIntoStringWithQuotes(cdstring& result, const cdstring& cmd, const cdstring& path)
 {
-	// Look for %s in cmd
-	const char* p = ::strstr(cmd.c_str(), "%s");
-	if (!p)
-	{
-		result = cmd;
-		return;
-	}
-	
-	// Check whether %s already surrounded by quotes
-	bool quoted = ((p[-1] == '\"') && (p[2] == '\"')) ||
-					((p[-1] == '\'') && (p[2] == '\''));
-	
-	// Force path to be quoted if quotes not around %s
+	// Always quote path, escaping only quotes and backslashes in it
 	cdstring actual_path(path);
-	if (!quoted)
-		actual_path.quote();
+	actual_path.quote(true, true);
 	
-	// Form the command using the quoted path
-	size_t result_reserve = cmd.length() + actual_path.length();
-	result.reserve(result_reserve);
-	::snprintf(result.c_str_mod(), result_reserve, cmd.c_str(), actual_path.c_str());
+	// Form the command using the quoted path. Do it by string replacement, not by
+	// feeding the command to a printf-style formatter: a mailcap entry may carry
+	// other codes (%t, %{...}) that printf would treat as conversions on a missing
+	// argument, and an entry without %s must not consume path.
+	result = cdstring::null_str;
+	for(const char* p = cmd.c_str(); *p != 0; p++)
+	{
+		if (((*p == '\"') || (*p == '\'')) && (::strncmp(p + 1, "%s", 2) == 0) && (*(p + 3) == *p))
+		{
+			// Quotes already around %s are replaced by those in the quoted path
+			result += actual_path;
+			p += 3;
+		}
+		else if ((*p == '%') && (*(p + 1) == 's'))
+		{
+			result += actual_path;
+			p++;
+		}
+		else if ((*p == '%') && (*(p + 1) == '%'))
+		{
+			result += '%';
+			p++;
+		}
+		else
+			result += *p;
+	}
 }
