@@ -2378,14 +2378,14 @@ void CMailAccountManager::GoOffline(bool force, bool sync, bool fast, bool parti
 void CMailAccountManager::DoOfflineSync(bool fast, bool partial, unsigned long size, CProgress* progress)
 {
 	// Only check if there are some mailboxes
-	if (mFavourites.at(eFavouriteAutoSync)->empty())
+	const CMboxRefList&	targets = CDisconnectDialog::GetDisconnectDialog()->GetTargets();
+	if (targets.empty())
 		return;
 
 	// Resolve to all possible mboxes
 	CMboxList match;
 	//ResolveCabinetList(match, eFavouriteAutoSync);
 
-	const CMboxRefList&	targets = CDisconnectDialog::GetDisconnectDialog()->GetTargets();
 	for(CMboxRefList::const_iterator iter = targets.begin(); iter != targets.end(); iter++)
 	{
 		CMbox* mbox = static_cast<CMboxRef*>(*iter)->ResolveMbox(true);
