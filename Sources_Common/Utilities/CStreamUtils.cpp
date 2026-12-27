@@ -174,10 +174,10 @@ void ReadHost(std::istream& in, uint32_t& data)
 void ReadHost(std::istream& in, long& data)
 {
 	// ntohl operates on uint32_t (4 bytes), not long (8 bytes on LP64)
-	// Read only 4 bytes and convert properly
+	// Read only 4 bytes and convert properly, keeping the sign
 	uint32_t temp;
 	in.read(reinterpret_cast<char*>(&temp), sizeof(uint32_t));
-	data = static_cast<long>(ntohl(temp));
+	data = static_cast<int32_t>(ntohl(temp));
 }
 
 void ReadHost(std::istream& in, ulvector* data)
