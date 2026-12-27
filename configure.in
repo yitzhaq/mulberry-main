@@ -86,7 +86,10 @@ case $CXX in
     HAS_MM="yes"
     ;;
 esac
-CPPFLAGS=""
+BUILD_CPPFLAGS="$CPPFLAGS"
+BUILD_LDFLAGS="$LDFLAGS"
+AC_SUBST(BUILD_CPPFLAGS)
+AC_SUBST(BUILD_LDFLAGS)
 AC_ARG_WITH(extra-cppflags,
     [  --with-extra-cppflags   Specify additional flags to pass to the C preprocessor.],
     CPPFLAGS="${CPPFLAGS} $withval")
@@ -237,7 +240,6 @@ AC_SUBST(SSLLIB)
 # Checks for libs which may or may not be there
 # ---------------------------------------------------------------------------
 
-LDFLAGS=""
 AC_CHECK_LIB(rt, main, LDFLAGS="$LDFLAGS -lrt")
 AC_CHECK_LIB(gen, main, LDFLAGS="$LDFLAGS -lgen")
 AC_CHECK_LIB(fontconfig, main, LDFLAGS="$LDFLAGS -lfontconfig")
@@ -253,11 +255,11 @@ AC_CHECK_LIB(zstd, ZSTD_createDStream,
 case $host_os in
   *solaris*)
      LDFLAGS="$LDFLAGS -nodefaultlibs -lc -lm -lgcc"
-     SO_LDFLAGS="-nodefaultlibs -lc -lm -lgcc -socket -lresolv"
+     SO_LDFLAGS="$BUILD_LDFLAGS -nodefaultlibs -lc -lm -lgcc -socket -lresolv"
      PROC_NAME="`uname -p`"
      ;;
   *)
-     SO_LDFLAGS="-lresolv"
+     SO_LDFLAGS="$BUILD_LDFLAGS -lresolv"
      PROC_NAME="`uname -m`"
      ;;
 esac
@@ -378,7 +380,7 @@ AC_CHECK_HEADER([aspell.h],
 )
 CPPFLAGS="$CPPFLAGS_ORG"
 
-ASPELLLIB="-dynamic -laspell"
+ASPELLLIB="-laspell"
 AC_ARG_WITH(aspell-libs,
     [  --with-aspell-libs      Specify link args for aspell],
     ASPELLLIB="$withval")

@@ -953,7 +953,7 @@ $(PROGRAM): $(OBJS) $(LIBS)
 Sources/Support/HResourceMap.o: Sources/Support/HResourceMap.cpp Resources/xpms.res Resources/xpms.cpp Resources/icos.res Resources/icos.cpp
 
 ../Plug-ins/CRAM-MD5/sources/md5/md5c.o: ../Plug-ins/CRAM-MD5/sources/md5/md5c.c ../Plug-ins/CRAM-MD5/sources/md5/md5.h
-	 $(CC) -c -o $@ $<
+
 install: $(PROGRAM)
 	$(INSTALL) -d $(BINDIR)
 	$(INSTALL) -m 755 $(PROGRAM) $(BINDIR)

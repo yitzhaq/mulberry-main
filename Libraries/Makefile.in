@@ -36,7 +36,8 @@ jx: jxinit
 		echo "Skipping build of JX as requested."; \
 		exit 0; \
 	else \
-		$(MAKE) J_BUILD_BOTH_LIB=1 -C JX $(JX_TARGET); \
+		CFLAGS="@CFLAGS@" CXXFLAGS="@CXXFLAGS@" CPPFLAGS="@BUILD_CPPFLAGS@" LDFLAGS="@BUILD_LDFLAGS@" \
+			$(MAKE) J_BUILD_BOTH_LIB=1 -C JX $(JX_TARGET); \
 	fi
 
 clean:
