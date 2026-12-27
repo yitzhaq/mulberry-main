@@ -414,6 +414,10 @@ X11 bitmap fonts).
   96 dpi values: on a screen above 96 dpi they open larger than
   before, in step with the larger layout.
 - The text caret on Linux is black, as on Mac and Windows (it was red).
+- On Linux, every part of the build uses the compiler and linker flags
+  it is given (`CFLAGS`, `CXXFLAGS`, `CPPFLAGS`, `LDFLAGS`). Before,
+  almost everything was built without optimisation, and parts of it
+  without hardening.
 
 ### Added
 
@@ -945,6 +949,9 @@ X11 bitmap fonts).
 - Fix a crash when viewing damaged text/enriched messages.
 - Warn when an attachment could not be saved completely, for example
   because the disk is full. On Linux it was cut off without a warning.
+- Use the passphrase typed into Mulberry with GnuPG 2.1 and later.
+  GnuPG asked for it again in a window of its own, or failed. Signing
+  and decrypting now need GnuPG 2.1 or later.
 
 ### Removed
 

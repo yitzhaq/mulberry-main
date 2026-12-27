@@ -124,8 +124,9 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Migrated to debhelper compatibility level 13 (from 7)
   * Rewrote debian/rules using modern dh sequencer
   * Build in parallel, including the bundled JX toolkit and ACE library
-  * Build with full hardening flags (bindnow, PIE, RELRO,
-    stack protector, FORTIFY_SOURCE, format security)
+  * Build every part, including JX and ACE, with the optimisation, LTO
+    and full hardening flags (bindnow, PIE, RELRO, stack protector,
+    FORTIFY_SOURCE, format security)
   * Added debian/copyright in DEP-5 machine-readable format
   * Added debian/source/format (3.0 native)
   * Added desktop entry and .install file
