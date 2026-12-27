@@ -69,7 +69,7 @@ void CMailAction::_copy(const CMailAction& copy)
 		mData = static_cast<void*>(new SCopyAction(copy.GetCopyAction()));
 		break;
 	case eAppend:
-		mData = static_cast<void*>(new SNameUIDAction(copy.GetNameUIDAction()));
+		mData = static_cast<void*>(new SAppendAction(copy.GetAppendAction()));
 		break;
 	case eExpunge:
 		mData = static_cast<void*>(new SExpungeAction(copy.GetExpungeAction()));
@@ -102,7 +102,7 @@ void CMailAction::_tidy()
 		delete &GetCopyAction();
 		break;
 	case eAppend:
-		delete &GetNameUIDAction();
+		delete &GetAppendAction();
 		break;
 	case eExpunge:
 		delete &GetExpungeAction();

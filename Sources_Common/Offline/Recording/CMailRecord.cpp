@@ -1196,7 +1196,7 @@ void CMailRecord::Playback_CopyToFull(CMailAction& action, ulvector& uids, const
 void CMailRecord::Playback_CopyToPartial(CMailAction& action, unsigned long local_uid)
 {
 	// Now fake an append
-	CMailAction temp(CMailAction::eAppend, 0, action.GetCopyAction().first, local_uid);
+	CMailAction temp(CMailAction::eAppend, 0, action.GetCopyAction().first, local_uid, NMessage::eNone);
 	Playback_AppendTo(temp);
 }
 
