@@ -41,6 +41,8 @@
 #include "CTCPStream.h"
 #include "CLog.h"
 
+#include <stdint.h>
+
 #include <memory>
 #include <stdexcept>
 
@@ -331,7 +333,7 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 		case CAuthPlugin::eAuthSendLiteralDataToServer:
 			{
 				// Send literal to server
-				long len = *(long*) buffer;
+				int32_t len = *(int32_t*) buffer;		// Plugin writes 4 bytes
 				const char* start = &buffer[4];
 				stream.write(start, len);
 				stream << net_endl << std::flush;
@@ -347,7 +349,7 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 		case CAuthPlugin::eAuthMoreLiteralData:	// More data to come
 			{
 				// Read literal
-				long len = *(long*) buffer;
+				int32_t len = *(int32_t*) buffer;		// Plugin writes 4 bytes
 				if ((len < 0) || ((size_t) len >= buflen))
 				{
 					// Reject oversized/invalid literal length from server
