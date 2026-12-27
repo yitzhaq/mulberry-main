@@ -765,7 +765,8 @@ void CMailRecord::Playback_Unsubscribe(CMailAction& action)
 			uidvalidity_override = true;
 		}
 
-
+		// Only unsubscribes if subscribed
+		mbox->SetFlags(NMbox::eSubscribed);
 		mbox->Unsubscribe(false);		// No update of UI on unsubscribe
 
 		if (mLog)
