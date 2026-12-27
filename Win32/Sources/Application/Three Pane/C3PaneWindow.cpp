@@ -719,6 +719,10 @@ void C3PaneWindow::SetViewType(N3Pane::EViewType view)
 	if (mViewType == view)
 		return;
 
+	// Don't do if admin locks it out
+	if ((view == N3Pane::eView_Calendar) && CAdminLock::sAdminLock.mPreventCalendars)
+		return;
+
 	// Lock out updates to prevent flashes
 	BOOL locked = LockWindowUpdate();
 	

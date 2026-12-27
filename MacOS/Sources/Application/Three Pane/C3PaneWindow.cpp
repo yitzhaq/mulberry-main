@@ -636,6 +636,10 @@ void C3PaneWindow::SetViewType(N3Pane::EViewType view)
 	if (mViewType == view)
 		return;
 
+	// Don't do if admin locks it out
+	if ((view == N3Pane::eView_Calendar) && CAdminLock::sAdminLock.mPreventCalendars)
+		return;
+
 	// Prevent ugly screen redraws while doing bug UI switch over
 	StNoRedraw _noredraw(this);
 
