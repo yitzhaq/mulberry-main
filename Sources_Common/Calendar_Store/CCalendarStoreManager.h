@@ -73,7 +73,7 @@ public:
 			if (mNode != NULL)
 				sCalendarStoreManager->ActivateNode(mNode);
 		}
-		~StNodeActivate()
+		~StNodeActivate() noexcept(false)		// Errors must reach the caller
 		{
 			if (mNode != NULL) sCalendarStoreManager->DeactivateNode(mNode);
 		}

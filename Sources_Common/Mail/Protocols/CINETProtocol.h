@@ -245,7 +245,7 @@ class StProtocolLogin
 {
 public:
 	StProtocolLogin(CINETProtocol* proto);
-	~StProtocolLogin();
+	~StProtocolLogin() noexcept(false);		// Errors must reach the caller
 private:
 	CINETProtocol* mProtocol;
 	bool mWasLoggedIn;

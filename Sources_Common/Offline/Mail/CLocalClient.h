@@ -275,7 +275,7 @@ protected:
 	public:
 		StLocalProcess(CLocalClient* client)
 			{ mClient = client; mClient->_PreProcess(); }
-		~StLocalProcess()
+		~StLocalProcess() noexcept(false)		// Errors must reach the caller
 			{ mClient->_PostProcess(); }
 	private:
 		CLocalClient* mClient;

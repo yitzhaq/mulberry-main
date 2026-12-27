@@ -1174,7 +1174,7 @@ StProtocolLogin::StProtocolLogin(CINETProtocol* proto)
 		mProtocol->Logon();
 }
 
-StProtocolLogin::~StProtocolLogin()
+StProtocolLogin::~StProtocolLogin() noexcept(false)
 {
 	if (!mWasLoggedIn)
 		mProtocol->Logoff();
