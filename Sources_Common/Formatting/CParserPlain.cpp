@@ -250,7 +250,7 @@ void CParserPlain::Probe(int char_offset, int offset, char delimiter)
 			int last = char_offset + i;
 			
 			// Bump down if ends in punctuation and not bracketed
-			if((mTxt[last] != delimiter) && isupunct(mTxt[last-1]) &&
+			if((!delimiter || (mTxt[last] != delimiter)) && isupunct(mTxt[last-1]) &&
 						(mTxt[last-1] != ':') && (mTxt[last-1] != '/') && (mTxt[last-1] != '~'))
 				last--;
 

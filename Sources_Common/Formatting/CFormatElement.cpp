@@ -163,6 +163,11 @@ CColorFormatElement::CColorFormatElement(SInt32 start, SInt32 stop, const char *
 	else if(col[0] == '#')
 	{
 		long value = ::strtol(col+1, NULL, 16);
+
+		// Each digit is doubled in the short form
+		if (::strlen(col) == 4)
+			value = ((value & 0x0F00) * 0x1100) | ((value & 0x00F0) * 0x0110) | ((value & 0x000F) * 0x0011);
+
 		int r = (value & 0x00FF0000);
 		r = (r >> 8) | (r >> 16);
 		int g = (value & 0x0000FF00);
@@ -188,8 +193,12 @@ CColorFormatElement::CColorFormatElement(SInt32 start, SInt32 stop, const char *
 			b = (int) ::strtol(value, NULL, 16);
 		setColor(r,g,b);
 	}
+
+	// Default to black (text) or white (background)
+	else if (background)
+		setColor(0xFFFF, 0xFFFF, 0xFFFF);
 	else
-		setColor(-1, -1, -1);
+		setColor(0x0000, 0x0000, 0x0000);
 }
 
 void CColorFormatElement::draw(CDisplayFormatter *display)

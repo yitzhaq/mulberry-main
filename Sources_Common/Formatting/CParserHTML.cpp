@@ -40,6 +40,8 @@
 #endif 
 
 const int cRulerWidth = 50;
+const unsigned long cMaxMissingEnds = 100;
+const long cMaxAmpChar = 32;
 
 CParserHTML::CParserHTML(const unichar_t* st, CFormatList* format, CClickList* click, CAnchorElementMap* anchor, bool use_styles)
 #if __dest_os == __linux_os
@@ -152,6 +154,14 @@ ETag CParserHTML::GetTag(unichar_t* format, long &offset)
 	cdustring lformat = format;
 	::unistrlower(lformat);
 
+	// Trim to starting tag
+	{
+		unichar_t* p = lformat.c_str_mod();
+		while(*p && !isuspace(*p))
+			p++;
+		*p = 0;
+	}
+
 	if(!::unistrcmp(lformat, "b"))
 	{
 		offset = -1;
@@ -179,7 +189,7 @@ ETag CParserHTML::GetTag(unichar_t* format, long &offset)
 			offset++;
 		return E_FONT;
 	}
-	else if(!::unistrcmp(lformat, "a") || ((*lformat.c_str() == 'a') && isuspace(*(lformat.c_str() + 1))))
+	else if(!::unistrcmp(lformat, "a"))
 	{
 		offset = 1;
 		while(isuspace(*(format + offset)))
@@ -307,6 +317,7 @@ long CParserHTML::FindParam(const unichar_t* param, cdustring& response, bool qu
 	bool done = false;
 	long eaten = 0;
 	bool quoting = false;
+	char quote = '\"';
 
 	int i = ::unistrlen(param);
 
@@ -330,9 +341,10 @@ long CParserHTML::FindParam(const unichar_t* param, cdustring& response, bool qu
 			if (isuspace(*param))
 			{
 			}
-			else if (*param == '\"')
+			else if ((*param == '\"') || (*param == '\''))
 			{
 				quoting = true;
+				quote = *param;
 				state = 2;
 			}
 			else if ((*param < 0x80) && cUSASCIIChar[*param])
@@ -345,13 +357,10 @@ long CParserHTML::FindParam(const unichar_t* param, cdustring& response, bool qu
 		}
 		else if (state == 2)
 		{
-			if (*param == '\"')
+			if (*param == quote)
 			{
 				if (quoted || quoting)
-				{
-					eaten++;
 					done = true;
-				}
 			}
 			else if (isuspace(*param))
 			{
@@ -395,6 +404,8 @@ bool CParserHTML::GetLatinChar(uint32_t charNum, std::ostream* out, unsigned lon
 	// Never allow NULLs
 	if (!charNum)
 		charNum = ' ';
+	if (IsInvalidUnicode(charNum))
+		charNum = 0xFFFD;
 
 	// Unicode line/paragraph separators → newline
 	if (IsUnicodeLineSeparator(charNum))
@@ -404,7 +415,7 @@ bool CParserHTML::GetLatinChar(uint32_t charNum, std::ostream* out, unsigned lon
 		return true;
 
 	// Add lead word of a character that is more than 16-bits
-	if ((charNum >= 0x10000) && !IsInvalidUnicode(charNum))
+	if (charNum >= 0x10000)
 	{
 		charNum -= 0x10000;
 		unichar_t lead = 0xd800 | (charNum >> 10);
@@ -432,7 +443,7 @@ bool CParserHTML::HandleAmpChar(unichar_t* format, std::ostream* out, unsigned l
 	{
 		if (out)
 		{
-			unichar_t uc = '?';
+			unichar_t uc = '&';
 			out->write((const char*)&uc, sizeof(unichar_t));
 			if (added)
 				*added += 1;
@@ -468,6 +479,7 @@ long CParserHTML::FindParamUTF8(const char* param, cdstring &response, bool quot
 	bool done = false;
 	long eaten = 0;
 	bool quoting = false;
+	char quote = '\"';
 
 	int i = ::strlen(param);
 
@@ -491,8 +503,12 @@ long CParserHTML::FindParamUTF8(const char* param, cdstring &response, bool quot
 			if(isspace(*param))
 			{
 			}
-			else if(*param == '\"')
+			else if ((*param == '\"') || (*param == '\''))
+			{
 				quoting = true;
+				quote = *param;
+				state = 2;
+			}
 			else if(cUSASCIIChar[(unsigned char) *param])
 			{
 				output << param[0];
@@ -503,13 +519,10 @@ long CParserHTML::FindParamUTF8(const char* param, cdstring &response, bool quot
 		}
 		else if (state == 2)
 		{
-			if (*param == '\"')
+			if (*param == quote)
 			{
 				if (quoted || quoting)
-				{
-					eaten++;
 					done = true;
-				}
 			}
 			else if (isspace(*param))
 			{
@@ -551,6 +564,8 @@ bool CParserHTML::GetLatinCharUTF8(uint32_t charNum, std::ostream* sout, unsigne
 	// Never allow NULLs
 	if (!charNum)
 		charNum = ' ';
+	if (IsInvalidUnicode(charNum))
+		charNum = 0xFFFD;
 
 	// Unicode line/paragraph separators → newline
 	if (IsUnicodeLineSeparator(charNum))
@@ -628,7 +643,7 @@ void CParserHTML::HandleBody(unichar_t* param)
 			while(*p == ' ') p++;
 			if (*p != '=')
 			{
-				param += 7;
+				param += 6;
 				continue;
 			}
 
@@ -653,7 +668,7 @@ void CParserHTML::HandleBody(unichar_t* param)
 			while(*p == ' ') p++;
 			if (*p != '=')
 			{
-				param += 4;
+				param += 3;
 				continue;
 			}
 
@@ -740,7 +755,7 @@ void CParserHTML::HandleFormat(unichar_t* format, int index)
 		if (element.get() != NULL)
 		{
 			// Some tags only make sense when they actuall enclose some valid data
-			if (element->mStart < index)
+			if ((element->mStart < index) && !element->mNoStyle)
 			{
 				switch(tag)
 				{
@@ -825,6 +840,15 @@ void CParserHTML::HandleFormat(unichar_t* format, int index)
 		CParserHTMLStackElement* element = new CParserHTMLStackElement(tag, index);
 		if (offset>= 0)
 			element->mParam = format + offset;
+
+		// Some mailers put all of a message in a bold tag whose style turns bold off
+		if ((tag == E_BOLD) || (tag == E_STRONG))
+		{
+			cdustring lformat = format;
+			::unistrlower(lformat);
+			cdstring params = lformat.ToUTF8();
+			element->mNoStyle = ::strstr(params.c_str(), "font-weight:normal") || ::strstr(params.c_str(), "font-weight: normal");
+		}
 
 		mHStack.push(element);
 	}
@@ -1190,7 +1214,7 @@ void CParserHTML::FlushStack(int index)
 		// Only do styles if requested by user
 		if (mUseStyles)
 		{
-			if (element->mStart < index)
+			if ((element->mStart < index) && !element->mNoStyle)
 			{
 				switch(element->mTagid)
 				{
@@ -1267,7 +1291,7 @@ void CParserHTML::ConvertAmpChar(cdustring& txt)
 			// Sniff what follows to see if it is valid
 			const unichar_t* start = p + 1;
 			const unichar_t* stop = start;
-			while (*stop && (*stop != ';') && !isuspace(*stop))
+			while (*stop && (*stop != ';') && !isuspace(*stop) && (stop - start < cMaxAmpChar))
 				stop++;
 			cdustring format(start, stop - start);
 			
@@ -1300,7 +1324,8 @@ void CParserHTML::ConvertAmpChar(cdustring& txt)
 bool CParserHTML::ParseURL(unichar_t* param, cdustring &outScheme, cdustring &outLocation)
 {
 	unichar_t* p = param;
-	while(*p && ::unistrncmpnocase(p, "href", 4))
+	// Must be all of the name as there is hreflang too
+	while(*p && (::unistrncmpnocase(p, "href", 4) || ((p[4] != '=') && !isuspace(p[4]))))
 		p++;
 
 	if (*p)
@@ -1475,6 +1500,7 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 	bool line_break = false;
 	bool convert_CR_Space = false;
 	unsigned long quote_depth = 0;
+	unsigned long missing_ends = 0;
 
 #if __dest_os == __win32_os
 	// Windows RichEdit2.0 uses CR only not CRLF so that's what we use
@@ -1527,7 +1553,7 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 					// Sniff what follows to see if it is valid
 					start = p + 1;
 					stop = start;
-					while (*stop && (*stop != ';') && !isuspace(*stop))
+					while (*stop && (*stop != ';') && !isuspace(*stop) && (stop - start < cMaxAmpChar))
 						stop++;
 					std::unique_ptr<unichar_t[]> format(::unistrndup(start, stop - start));
 					
@@ -1605,7 +1631,8 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 					{
 						cdustring uwide(lformat.get());
 						cdstring narrow = uwide.ToUTF8();
-						if (::strstr(narrow.c_str(), "display:none") || ::strstr(narrow.c_str(), "display: none"))
+						if ((narrow.c_str()[0] != '!') &&
+							(::strstr(narrow.c_str(), "display:none") || ::strstr(narrow.c_str(), "display: none")))
 						{
 							char* pname = narrow.c_str_mod();
 							while(*pname && !isspace((unsigned char)*pname) && *pname != '/')
@@ -1633,7 +1660,11 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 
 							// Nesting-aware skip: track depth so nested
 							// same-name tags don't cause early exit
+							// NB Looking for missing ones takes too long if there are many
+							if (missing_ends >= cMaxMissingEnds)
+								break;
 							int depth = 1;
+							const unichar_t* contents = p;
 							while(*p && depth > 0)
 							{
 								if (*p == '<')
@@ -1652,6 +1683,15 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 								if (depth > 0)
 									p++;
 							}
+							// HTML allows some end tags to be left out - do not hide
+							// everything that follows in that case
+							if (depth > 0)
+							{
+								missing_ends++;
+								p = contents;
+								break;
+							}
+
 							// Skip past closing tag
 							while(*p && (*p != '>'))
 								p++;
@@ -1797,7 +1837,8 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 					else if (!::unistrcmp(lformat.get(), "head"))
 					{
 						// Punt to /HEAD or BODY tag as that is where displayable items start
-						while(*p)
+						const unichar_t* contents = p;
+						while(*p && (missing_ends < cMaxMissingEnds))
 						{
 							if (*p == '<')
 							{
@@ -1812,6 +1853,13 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 							}
 							
 							p++;
+						}
+
+						// HTML allows both to be left out
+						if (!*p)
+						{
+							p = contents;
+							missing_ends++;
 						}
 					}
 
@@ -1873,7 +1921,7 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 									p++;
 									break;
 								}
-								else
+								else if (*p)
 									p++;
 							}
 						}
@@ -2032,7 +2080,7 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 
 						convert_CR_Space = false;
 					}
-					else if ((*lformat.get() == '/') && (lformat.get()[1] == 'h') && (format.get()[1] >= '1') && (format.get()[1] <= '6'))
+					else if ((*lformat.get() == '/') && (lformat.get()[1] == 'h') && (format.get()[2] >= '1') && (format.get()[2] <= '6'))
 					{
 						// Do formatting change before CR added
 						if (mFormatList)
@@ -2050,6 +2098,8 @@ const unichar_t* CParserHTML::Parse(int offset, bool for_display, bool quote, bo
 						case '2':
 						case '3':
 						case '4':
+						case '5':
+						case '6':
 							out.write((const char*)end_line, end_line_len * sizeof(unichar_t));
 							finalCount += end_line_len;
 							line_break = true;
@@ -2145,7 +2195,7 @@ void CParserHTML::RawParse(int offset)
 			// Sniff what follows to see if it is valid
 			const unichar_t* start = p + 1;
 			const unichar_t* stop = start;
-			while (*stop && (*stop != ';') && !isuspace(*stop))
+			while (*stop && (*stop != ';') && !isuspace(*stop) && (stop - start < cMaxAmpChar))
 				stop++;
 			unichar_t* format = ::unistrndup(start, stop - start);
 

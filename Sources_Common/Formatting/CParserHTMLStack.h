@@ -34,6 +34,7 @@ public:
 	ETag 						mTagid;
 	int							mStart;
 	cdustring					mParam;
+	bool						mNoStyle;
 	CParserHTMLStackElement*	mNext;
 };
 

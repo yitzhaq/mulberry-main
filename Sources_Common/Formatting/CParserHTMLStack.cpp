@@ -21,6 +21,7 @@ CParserHTMLStackElement::CParserHTMLStackElement(ETag tag, int s)
 {
 	mTagid = tag;
 	mStart = s;
+	mNoStyle = false;
 	mNext = NULL;
 }
 
