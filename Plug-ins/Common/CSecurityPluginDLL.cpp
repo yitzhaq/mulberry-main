@@ -433,6 +433,13 @@ void CSecurityPluginDLL::TempRead(fspec out_tmp, char** out, unsigned long* out_
 			throw -1L;
 		}
 		ssize_t rdsize = ::read(fd, *out, fbuf.st_size);
+		if (rdsize == -1)
+		{
+			::free(*out);
+			*out = NULL;
+			REPORTERROR(eSecurity_UnknownError, "Could not read temporary output file after signing");
+			throw -1L;
+		}
 		(*out)[rdsize] = 0;
 		*out_len = rdsize;
 

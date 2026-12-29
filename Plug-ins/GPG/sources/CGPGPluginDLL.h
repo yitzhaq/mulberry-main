@@ -145,6 +145,7 @@ protected:
 		cdstrvect 		mSignatureKeys;
 		cdstrvect 		mEncryptionKeys;
 		cdstring		mLastID;
+		bool			mLastValid;
 		cdstrvectmap	mKeyIDMap;
 		const char**	mSignedByList;
 		const char**	mEncryptedToList;
@@ -163,6 +164,7 @@ protected:
 		bool			mExpiredKey;
 		bool			mRevokedKey;
 		bool			mDecryptionOK;
+		bool			mSignatureFailed;
 		bool			mWeakHashDetected;
 		long			mSigCreatedHashAlgo;
 		cdstring		mSigCreatedMicalg;
@@ -253,7 +255,6 @@ protected:
 public:
 	bool CheckKeyHealth(const char* key_id, cdstring& warning);
 	bool CheckRecipientKeys(const char** recipients, cdstrvect& missing);
-	bool ExportPublicKey(const char* key_id, cdstring& key_data);
 };
 
 #endif

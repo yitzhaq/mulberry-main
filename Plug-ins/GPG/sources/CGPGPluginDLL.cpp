@@ -39,6 +39,7 @@
 #include "CUnicodeStdLib.h"
 #endif
 
+#include <errno.h>
 #include <stdarg.h>
 #include <string.h>
 #include <unistd.h>
@@ -203,6 +204,7 @@ CGPGPluginDLL::CGPGPluginDLL()
 	mData->mEncryptedToList = NULL;
 	mData->mErrno = eSecurity_NoErr;
 	mData->mDidSig = false;
+	mData->mLastValid = false;
 
 	mData->mHashAlgorithm = 0;
 	mData->mCipherAlgorithm = 0;
@@ -212,6 +214,7 @@ CGPGPluginDLL::CGPGPluginDLL()
 	mData->mExpiredKey = false;
 	mData->mRevokedKey = false;
 	mData->mDecryptionOK = false;
+	mData->mSignatureFailed = false;
 	mData->mWeakHashDetected = false;
 	mData->mSigCreatedHashAlgo = 0;
 
@@ -419,6 +422,7 @@ long CGPGPluginDLL::SignData(const char* in, const char* key, char** out, unsign
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -465,6 +469,7 @@ long CGPGPluginDLL::EncryptData(const char* in, const char** to, char** out, uns
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -511,6 +516,7 @@ long CGPGPluginDLL::EncryptSignData(const char* in, const char** to, const char*
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -559,6 +565,7 @@ long CGPGPluginDLL::DecryptVerifyData(const char* in, const char* sig, const cha
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -792,6 +799,9 @@ long CGPGPluginDLL::DecryptVerifyFileX(fspec in, const char* sig, const char* in
 {
 	long result = 0;
 	mData->mDidSig = false;
+	mData->mExpiredSignature = false;
+	mData->mDecryptionOK = false;
+	mData->mSignatureFailed = false;
 	cdstrvect signedBy;
 	cdstrvect encryptedTo;
 
@@ -899,10 +909,37 @@ long CGPGPluginDLL::DecryptVerifyFileX(fspec in, const char* sig, const char* in
 	*did_sig = mData->mDidSig;
 	*sig_ok = (result == 1);
 
-	// Recover signed by info if not already found
-	if (mData->mDidSig && (signedBy.size() == 0) && mData->mSignatureKeys.size())
+	// GPG stops at an expired signature before it confirms the text so decrypt that on its own
+	if (!sig && (result != 1) && encryptedTo.size() && mData->mExpiredSignature && !mData->mDecryptionOK)
 	{
+		args.insert(args.begin(), "--skip-verify");
+		result = CallGPG(args, passphrase, binary);
+		*success = (result == 1) && mData->mDecryptionOK;
+		if (*success)
+		{
+			REPORTERROR(eSecurity_DubiousKey, " WARNING: Signature has expired!");
+		}
+		else
+			result = 0;
+	}
+
+	// Text can be read even if the signature inside could not be checked, e.g. because the key is missing
+	if (!sig && (result != 1) && mData->mDecryptionOK && mData->mSignatureFailed)
+	{
+		*success = true;
+		*did_sig = true;
+		result = 1;
+	}
+
+	// The signature data may list other keys so use only those actually verified
+	if (mData->mDidSig && mData->mSignatureKeys.size())
+	{
+		signedBy.clear();
+
+		// Keep any warning about the signature as the lookup clears it
+		long sig_errno = mData->mErrno;
 		LookupKeys(false, mData->mSignatureKeys, signedBy, true, true);
+		mData->mErrno = sig_errno;
 	}
 
 	mData->mSignedByList = cdstring::ToArray(signedBy);
@@ -1073,6 +1110,25 @@ void CGPGPluginDLL::SetMIMEDetails(SMIMEInfo* mime, const char* type, const char
 	mime->params = params;
 }
 
+#if __dest_os == __mac_os_x || __dest_os == __linux_os
+// Wait a short time for something to read
+static int SelectInput(int select_fd, fd_set& readfds)
+{
+	fd_set wanted = readfds;
+	int result = 0;
+	do
+	{
+		readfds = wanted;
+		struct timeval timeout = { 0, 10000 };
+		result = ::select(select_fd, &readfds, NULL, NULL, &timeout);
+
+	// Interrupted e.g. by the child exiting
+	} while ((result == -1) && (errno == EINTR));
+
+	return result;
+}
+#endif
+
 long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary, bool file_status, bool key_list)
 {
 	mData->mErrno = 0;
@@ -1195,6 +1251,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 	if (pid == -1)
 	{
 		REPORTERROR(eSecurity_UnknownError, "Failed to fork");
+		result = 0;
 		unix_closepipes(outputfd);
 		unix_closepipes(errorfd);
 		unix_closepipes(statusfd);
@@ -1276,9 +1333,8 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 			FD_SET (outputfd[0], &readfds);
 		FD_SET (errorfd[0], &readfds);
 		FD_SET (statusfd[0], &readfds);
-		struct timeval timeout = { 0, 0 };
 		int select_fd = std::max(outputfd[0], std::max(errorfd[0], statusfd[0])) + 1;
-		int dataavail = ::select(select_fd, &readfds, NULL, NULL, &timeout);
+		int dataavail = SelectInput(select_fd, readfds);
 
 		cdstring output_line;
 		mData->mStdError = cdstring::null_str;
@@ -1291,7 +1347,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				const int bufsize = 1024;
 				cdstring buf;
 				buf.reserve(bufsize);
-				int readsize = ::read(outputfd[0], buf, bufsize);
+				int readsize = ::read(outputfd[0], buf, bufsize - 1);
 				if (readsize == -1)
 					break;
 				buf[(unsigned long) std::min(bufsize - 1, readsize)] = 0;
@@ -1315,7 +1371,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				const int bufsize = 1024;
 				cdstring buf;
 				buf.reserve(bufsize);
-				int readsize = ::read(errorfd[0], buf, bufsize);
+				int readsize = ::read(errorfd[0], buf, bufsize - 1);
 				if (readsize == -1)
 					break;
 				buf[(unsigned long) std::min(bufsize - 1, readsize)] = 0;
@@ -1334,7 +1390,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				const int bufsize = 1024;
 				cdstring buf;
 				buf.reserve(bufsize);
-				int readsize = ::read(statusfd[0], buf, bufsize);
+				int readsize = ::read(statusfd[0], buf, bufsize - 1);
 				if (readsize == -1)
 					break;
 				buf[(unsigned long) std::min(bufsize - 1, readsize)] = 0;
@@ -1360,7 +1416,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				FD_SET (outputfd[0], &readfds);
 			FD_SET (errorfd[0], &readfds);
 			FD_SET (statusfd[0], &readfds);
-			dataavail = ::select(select_fd, &readfds, NULL, NULL, &timeout);
+			dataavail = SelectInput(select_fd, readfds);
 			if (dataavail == -1)
 				break;
 		}
@@ -1494,7 +1550,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				cdstring buf;
 				buf.reserve(bufsize);
 				DWORD bufread;
-				if (::ReadFile(outputfd[0], buf.c_str_mod(), bufsize, &bufread, NULL) && bufread)
+				if (::ReadFile(outputfd[0], buf.c_str_mod(), bufsize - 1, &bufread, NULL) && bufread)
 				{
 					buf[(cdstring::size_type)std::min(bufsize - 1, bufread)] = 0;
 					buf.ConvertEndl();
@@ -1519,7 +1575,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				cdstring buf;
 				buf.reserve(bufsize);
 				DWORD bufread;
-				if (::ReadFile(errorfd[0], buf.c_str_mod(), bufsize, &bufread, NULL) && bufread)
+				if (::ReadFile(errorfd[0], buf.c_str_mod(), bufsize - 1, &bufread, NULL) && bufread)
 				{
 					buf[(cdstring::size_type)std::min(bufsize - 1, bufread)] = 0;
 					buf.ConvertEndl();
@@ -1538,7 +1594,7 @@ long CGPGPluginDLL::CallGPG(cdstrvect& args, const char* passphrase, bool binary
 				cdstring buf;
 				buf.reserve(bufsize);
 				DWORD bufread;
-				if (::ReadFile(statusfd[0], buf.c_str_mod(), bufsize, &bufread, NULL) && bufread)
+				if (::ReadFile(statusfd[0], buf.c_str_mod(), bufsize - 1, &bufread, NULL) && bufread)
 				{
 					buf[(cdstring::size_type)std::min(bufsize - 1, bufread)] = 0;
 					buf.ConvertEndl();
@@ -1957,6 +2013,7 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		{
 			mData->mDidSig = true;
 			mData->mExpiredSignature = true;
+			REPORTERROR(eSecurity_DubiousKey, " WARNING: Signature has expired!");
 			cdstring tok(q + ::strlen(cEXPSIG));
 			char* keyid = ::strtok(tok.c_str_mod(), " ");
 			if (keyid)
@@ -1967,6 +2024,7 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		{
 			mData->mDidSig = true;
 			mData->mExpiredKey = true;
+			REPORTERROR(eSecurity_DubiousKey, " WARNING: Key has expired!");
 			cdstring tok(q + ::strlen(cEXPKEYSIG));
 			char* keyid = ::strtok(tok.c_str_mod(), " ");
 			if (keyid)
@@ -1977,6 +2035,7 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		{
 			mData->mDidSig = true;
 			mData->mRevokedKey = true;
+			REPORTERROR(eSecurity_DubiousKey, " WARNING: Key has been revoked!");
 			cdstring tok(q + ::strlen(cREVKEYSIG));
 			char* keyid = ::strtok(tok.c_str_mod(), " ");
 			if (keyid)
@@ -1985,11 +2044,13 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		// Bad signature
 		else if (!::strncmp(q, cBADSIG, ::strlen(cBADSIG)))
 		{
+			mData->mSignatureFailed = true;
 			REPORTERROR(eSecurity_InvalidSignature, "Bad Signature");
 		}
 		// Error in signature verification
 		else if (!::strncmp(q, cERRSIG, ::strlen(cERRSIG)))
 		{
+			mData->mSignatureFailed = true;
 			REPORTERROR(eSecurity_InvalidSignature, "Error in Signature");
 		}
 		// No public key
@@ -2049,7 +2110,10 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		else if (!::strncmp(q, cTRUST_UNDEFINED, ::strlen(cTRUST_UNDEFINED)))
 		{
 			mData->mTrustLevel = 2;
-			REPORTERROR(eSecurity_DubiousKey, " WARNING: Key has no trusted signature!");
+			
+			// Keep a more serious warning, e.g. key has been revoked
+			if (mData->mErrno != eSecurity_DubiousKey)
+				REPORTERROR(eSecurity_DubiousKey, " WARNING: Key has no trusted signature!");
 		}
 		else if (!::strncmp(q, cTRUST_NEVER, ::strlen(cTRUST_NEVER)))
 		{
@@ -2061,6 +2125,11 @@ long CGPGPluginDLL::ProcessStatus(cdstring& status)
 		else if (!::strncmp(q, cDECRYPTION_OKAY, ::strlen(cDECRYPTION_OKAY)))
 		{
 			mData->mDecryptionOK = true;
+
+			// When decrypting a message to multiple recipients NO_SECKEY will occur for each
+			// key that belongs to somebody else, so clear that error once decryption is done.
+			if (mData->mErrno == eSecurity_KeyUnavailable)
+				REPORTERROR(eSecurity_NoErr, "Decryption OK");
 		}
 		else if (!::strncmp(q, cDECRYPTION_FAILED, ::strlen(cDECRYPTION_FAILED)))
 		{
@@ -2199,9 +2268,15 @@ long CGPGPluginDLL::ProcessFileStatusOutput(cdstring& output)
 		{
 			// Look for keyid
 			char* q = ::strstr(line.c_str_mod(), "keyid ");
-			q += 6;
-			char* r = ::strtok(q, " ");
-			mData->mSignatureKeys.push_back(r);
+			if (q)
+			{
+				q += 6;
+				char* r = ::strtok(q, " ");
+				if (r)
+				{
+					mData->mSignatureKeys.push_back(r);
+				}
+			}
 		}
 
 		p = ::strchr(output.c_str(), os_endl[0]);
@@ -2255,6 +2330,7 @@ long CGPGPluginDLL::ProcessKeyListOutput(cdstring& output)
 		if ((type == "sec" || type == "pub") && fields.size() > 4)
 		{
 			mData->mLastID = fields[4];
+			mData->mLastValid = false;
 
 			cdstrvect empty;
 			mData->mKeyIDMap["current"] = empty;
@@ -2272,6 +2348,20 @@ long CGPGPluginDLL::ProcessKeyListOutput(cdstring& output)
 			{
 				p = ::strchr(output.c_str(), os_endl[0]);
 				continue;
+			}
+
+			// Ignore others once there is one that has been certified (m, f, u)
+			bool valid = (fields[1] == "m") || (fields[1] == "f") || (fields[1] == "u");
+			if (mData->mLastValid && !valid)
+			{
+				p = ::strchr(output.c_str(), os_endl[0]);
+				continue;
+			}
+			if (valid && !mData->mLastValid)
+			{
+				mData->mKeyIDMap["current"].clear();
+				mData->mKeyIDMap[mData->mLastID].clear();
+				mData->mLastValid = true;
 			}
 
 			cdstring name = fields[9];
@@ -2338,54 +2428,4 @@ bool CGPGPluginDLL::CheckRecipientKeys(const char** recipients, cdstrvect& missi
 	}
 
 	return missing.empty();
-}
-
-// Export public key as ASCII-armored text
-bool CGPGPluginDLL::ExportPublicKey(const char* key_id, cdstring& key_data)
-{
-	if (!key_id || !*key_id)
-		return false;
-
-	char out_tmp[1024];
-	*out_tmp = 0;
-
-	try
-	{
-		TempCreate(NULL, out_tmp, NULL);
-	}
-	catch(...)
-	{
-		return false;
-	}
-
-	if (!*out_tmp)
-		return false;
-
-	StRemoveFileSpec _remove_tmp(out_tmp);
-
-	cdstrvect args;
-	args.push_back("--export");
-	args.push_back("--armor");
-	args.push_back("-o");
-	args.push_back(out_tmp);
-	args.push_back(key_id);
-
-	mData->mStdError = cdstring::null_str;
-	mData->mErrno = eSecurity_NoErr;
-	long result = CallGPG(args, NULL, true);
-
-	if (result == 1)
-	{
-		char* data = NULL;
-		unsigned long data_len = 0;
-		TempRead(out_tmp, &data, &data_len);
-		if (data)
-		{
-			key_data = data;
-			::free(data);
-			return true;
-		}
-	}
-
-	return false;
 }
