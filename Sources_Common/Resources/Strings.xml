@@ -91,6 +91,7 @@
 <!-- iTIP -->
 	<string id="CITIPProcessor::NoCalendars">There are no active calendars. Please activate a calendar before trying to save incoming calendar requests.</string>
 	<string id="CITIPProcessor::NoData">Could not find any useful calendar data.</string>
+	<string id="CITIPProcessor::NotSupported">This kind of calendar message cannot be processed yet.</string>
 	<string id="CITIPProcessor::ChangedEvent">Do you want to update the event "%s" in calendar "%s"?</string>
 	<string id="CITIPProcessor::ChangedEventDontShow">Update all events in this message.</string>
 	<string id="CITIPProcessor::IgnoredItems">Ignored %s items(s) that are the same or older than existing ones.</string>
@@ -121,9 +122,9 @@
 	<string id="CITIPProcessor::PartStat::InProcess">In Progress</string>
 	<string id="CITIPProcessor::PartStat::Unknown">Unknown</string>
 
-	<string id="CITIPProcessor::AuthFailed">The organizer's domain did not pass email authentication. The invitation may not be from who it claims. Accept anyway?</string>
+	<string id="CITIPProcessor::AuthFailed">The sender's domain did not pass email authentication. The calendar message may not be from who it claims. Accept anyway?</string>
 	<string id="CITIPProcessor::AuthUntrusted">This message contains email authentication results, but none are from a recognized server. You may need to configure 'Auth Results Trusted Servers' in your preferences. Accept anyway?</string>
-	<string id="CITIPProcessor::AuthMissing">The organizer's identity could not be verified because this message has no email authentication data. This is normal for some mail systems. Accept anyway?</string>
+	<string id="CITIPProcessor::AuthMissing">The sender's identity could not be verified because this message has no email authentication data. This is normal for some mail systems. Accept anyway?</string>
 
 <!-- Cryptographic message summary -->
 	<string id="CMessageCryptoInfo::DecryptFailed">Decryption failed</string>
