@@ -242,6 +242,7 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 	if (CTextListChoice::PoseDialog("Alerts::Preferences::DeleteIdsTitle", "Alerts::Preferences::DeleteIdsDesc", NULL, false, false, false, false, items, cdstring::null_str, styles, "Alerts::Preferences::DeleteIdsButton"))
 	{
 		JIndex new_value = mValue;
+		bool changed = false;
 
 		// Remove in reverse order to stay in sync
 		for(ulvector::reverse_iterator iter = styles.rbegin(); iter != styles.rend(); iter++)
@@ -252,7 +253,10 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 
 			prefs->DeleteIdentity(&(*(prefs->mIdentities.Value().begin() + *iter)));
 
-			if (*iter + FirstIndex() <= new_value)
+			// Selection stays at same position when first one is deleted
+			if (*iter + FirstIndex() == new_value)
+				changed = true;
+			if ((*iter + FirstIndex() <= new_value) && (new_value > FirstIndex()))
 				new_value--;
 		}
 		
@@ -262,7 +266,7 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 
 		// Must sync first
 		Reset(ids, mHasCustom);
-		if (new_value != mValue)
+		if (changed || (new_value != mValue))
 		{
 			SetValue(new_value);
 			BroadcastSelection(mValue, &kJFalse);
@@ -320,15 +324,16 @@ CIdentityPopup::AdjustPopupChoiceTitle
 	const JIndex index
 	)
 {
-	// For identity items, update both the title and value via the parent.
-	// For command items (New/Edit/Delete/Custom), set the value so the
-	// selection is broadcast to listeners, but don't update the popup
-	// title — it should remain the current identity name.
+	//We only want to change what is checked if it is not one of the commands
+	//We still want to act on that action (and will elsewhere) but here
+	//we don't want to update the title or value, so we don't call the parent
+	//AdjustPopupChoiceTitle and it never knows anything was selected.
 	if (index >= FirstIndex())
 	{
 		HPopupMenu::AdjustPopupChoiceTitle(index);
 	}
-	else
+	//The custom identity is a choice too but it keeps the title
+	else if (mHasCustom && (index == eIdentityPopup_Custom))
 	{
 		SetValue(index);
 	}

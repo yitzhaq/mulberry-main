@@ -337,6 +337,8 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 	ulvector styles;
 	if (CTextListChoice::PoseDialog("Alerts::Preferences::DeleteIdsTitle", "Alerts::Preferences::DeleteIdsDesc", NULL, false, false, false, false, items, cdstring::null_str, styles, "Alerts::Preferences::DeleteIdsButton"))
 	{
+		bool changed = false;
+
 		// Remove in reverse order to stay in sync
 		for(ulvector::reverse_iterator iter = styles.rbegin(); iter != styles.rend(); iter++)
 		{
@@ -346,7 +348,10 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 
 			prefs->DeleteIdentity(&(*(ids.begin() + *iter)));
 
-			if (*iter + FirstIndex() <= mOldValue)
+			// Selection stays at same position when first one is deleted
+			if (*iter + FirstIndex() == mOldValue)
+				changed = true;
+			if ((*iter + FirstIndex() <= mOldValue) && (mOldValue > FirstIndex()))
 				mOldValue--;
 		}
 		
@@ -356,7 +361,7 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 
 		// Must sync first
 		Reset(ids, mHasCustom);
-		if (mOldValue != mValue)
+		if (changed || (mOldValue != mValue))
 			SetValue(mOldValue);
 	}
 	else

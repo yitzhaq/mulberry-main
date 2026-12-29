@@ -305,7 +305,8 @@ void CIdentityPopup::DoDeleteIdentity(CPreferences* prefs)
 			prefs->DeleteIdentity(&(*(prefs->mIdentities.Value().begin() + *iter)));
 			pPopup->RemoveMenu(*iter + IDM_IDENTITYStart, MF_BYCOMMAND);
 
-			if (*iter + IDM_IDENTITYStart <= new_value)
+			// Selection stays at same position when first one is deleted
+			if ((*iter + IDM_IDENTITYStart <= new_value) && (new_value > IDM_IDENTITYStart))
 				new_value--;
 		}
 		
