@@ -806,7 +806,19 @@ CCalendarStoreNode* CCalendarProtocol::GetNode(const cdstring& cal, bool parent)
 		path.join(segments, cdstring(GetDirDelim()));
 	}
 
-	return ((path.empty() || path == mStoreRoot.GetName()) ? const_cast<CCalendarStoreNode*>(&mStoreRoot) : mStoreRoot.FindNode(path));
+	if (path.empty() || path == mStoreRoot.GetName())
+		return const_cast<CCalendarStoreNode*>(&mStoreRoot);
+
+	CCalendarStoreNode* result = mStoreRoot.FindNode(path);
+
+	// Hierarchies on a WebDAV server have a trailing delimiter
+	if (parent && (result == NULL) && GetDirDelim())
+	{
+		path += GetDirDelim();
+		result = mStoreRoot.FindNode(path);
+	}
+
+	return result;
 }
 
 CCalendarStoreNode* CCalendarProtocol::GetNodeByRemoteURL(const cdstring& url) const

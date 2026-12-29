@@ -874,7 +874,19 @@ CAddressBook* CAdbkProtocol::GetNode(const cdstring& adbk, bool parent) const
 		path.join(segments, cdstring(GetDirDelim()));
 	}
 
-	return ((path.empty() || path == mStoreRoot.GetName())? const_cast<CAddressBook*>(&mStoreRoot) : mStoreRoot.FindNode(path));
+	if (path.empty() || path == mStoreRoot.GetName())
+		return const_cast<CAddressBook*>(&mStoreRoot);
+
+	CAddressBook* result = mStoreRoot.FindNode(path);
+
+	// Hierarchies on a WebDAV server have a trailing delimiter
+	if (parent && (result == NULL) && GetDirDelim())
+	{
+		path += GetDirDelim();
+		result = mStoreRoot.FindNode(path);
+	}
+
+	return result;
 }
 
 CAddressBook* CAdbkProtocol::GetParentNode(const cdstring& adbk) const
