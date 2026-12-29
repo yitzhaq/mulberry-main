@@ -140,6 +140,7 @@ CTextDisplay::~CTextDisplay()
 {
 	if (mDeleted)
 		*mDeleted = true;
+	CFindReplaceWindow::RemoveTarget(this);
 	delete mSpellPopup;
 }
 

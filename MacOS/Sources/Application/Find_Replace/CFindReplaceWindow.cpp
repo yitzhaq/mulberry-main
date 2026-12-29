@@ -102,6 +102,16 @@ void CFindReplaceWindow::DestroyFindReplaceWindow()
 	sFindReplaceWindow = nil;
 }
 
+// Text has gone away
+void CFindReplaceWindow::RemoveTarget(CTextDisplay* display)
+{
+	if (sFindReplaceWindow && (sFindReplaceWindow->mTargetDisplay == display))
+	{
+		sFindReplaceWindow->mTargetDisplay = NULL;
+		sFindReplaceWindow->UpdateButtons();
+	}
+}
+
 // Update details in any open window
 void CFindReplaceWindow::UpdateFindReplace()
 {
@@ -327,10 +337,10 @@ void CFindReplaceWindow::UpdateButtons()
 	if (mTargetDisplay != NULL)
 		mTargetDisplay->GetSelectionRange(sel_start, sel_end);
 	bool has_selection = (sel_start != sel_end);
-	bool is_editable = (mTargetDisplay != NULL) ? !mTargetDisplay->IsReadOnly() : true;
+	bool is_editable = (mTargetDisplay != NULL) && !mTargetDisplay->IsReadOnly();
 
 	// Now update buttons
-	if (has_find)
+	if (has_find && (mTargetDisplay != NULL))
 		mFindBtn->Enable();
 	else
 		mFindBtn->Disable();

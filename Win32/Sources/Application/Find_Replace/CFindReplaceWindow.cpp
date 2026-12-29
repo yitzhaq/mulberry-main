@@ -44,6 +44,7 @@ cdstrvect CFindReplaceWindow::sReplaceHistory;
 CFindReplaceWindow::CFindReplaceWindow()
 	: CHelpDialog()
 {
+	mTargetDisplay = NULL;
 	sFindReplaceWindow = this;
 }
 
@@ -128,6 +129,16 @@ void CFindReplaceWindow::CreateFindReplaceWindow(CCmdEditView* display)
 	sFindReplaceWindow->GotoDlgCtrl(&sFindReplaceWindow->mFindText);
 }
 
+// Text has gone away
+void CFindReplaceWindow::RemoveTarget(CCmdEditView* display)
+{
+	if (sFindReplaceWindow && (sFindReplaceWindow->mTargetDisplay == display))
+	{
+		sFindReplaceWindow->mTargetDisplay = NULL;
+		sFindReplaceWindow->UpdateButtons();
+	}
+}
+
 // Update details in any open window
 void CFindReplaceWindow::UpdateFindReplace()
 {
@@ -199,14 +210,15 @@ void CFindReplaceWindow::UpdateButtons()
 	bool has_find = mFindText.GetWindowTextLength();
 	
 	// Check for selection in editable target
-	long sel_start;
-	long sel_end;
-	mTargetDisplay->GetSelectionRange(sel_start, sel_end);
+	long sel_start = 0;
+	long sel_end = 0;
+	if (mTargetDisplay != NULL)
+		mTargetDisplay->GetSelectionRange(sel_start, sel_end);
 	bool has_selection = (sel_start != sel_end);
-	bool is_editable = !(mTargetDisplay->GetRichEditCtrl().GetStyle() & ES_READONLY);
+	bool is_editable = (mTargetDisplay != NULL) && !(mTargetDisplay->GetRichEditCtrl().GetStyle() & ES_READONLY);
 	
 	// Now update buttons
-	mFindBtn.EnableWindow(has_find);
+	mFindBtn.EnableWindow(has_find && (mTargetDisplay != NULL));
 	mReplaceBtn.EnableWindow(has_selection && is_editable);
 	mReplaceFindBtn.EnableWindow(has_find && has_selection && is_editable);
 	mReplaceAllBtn.EnableWindow(has_find && is_editable);

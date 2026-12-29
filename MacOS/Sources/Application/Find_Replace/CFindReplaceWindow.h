@@ -83,6 +83,7 @@ public:
 
 	static void CreateFindReplaceWindow(CTextDisplay* target);	// Create it or bring it to the front
 	static void DestroyFindReplaceWindow();						// Destroy it
+	static void RemoveTarget(CTextDisplay* target);				// Text has gone away
 	static void UpdateFindReplace();							// Update current details
 	static void SetFindText(const char* text);					// Set find text and push into history
 

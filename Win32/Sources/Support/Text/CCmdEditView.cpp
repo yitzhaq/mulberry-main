@@ -71,6 +71,7 @@ CCmdEditView::CCmdEditView()
 
 CCmdEditView::~CCmdEditView()
 {
+	CFindReplaceWindow::RemoveTarget(this);
 }
 
 

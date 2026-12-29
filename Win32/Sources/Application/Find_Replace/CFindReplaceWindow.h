@@ -65,6 +65,7 @@ public:
 	static cdstrvect				sReplaceHistory;
 
 	static void CreateFindReplaceWindow(CCmdEditView* target);	// Create it or bring it to the front
+	static void RemoveTarget(CCmdEditView* target);				// Text has gone away
 	static void UpdateFindReplace();							// Update current details
 	static void SetFindText(const char* text);					// Set find text and push into history
 

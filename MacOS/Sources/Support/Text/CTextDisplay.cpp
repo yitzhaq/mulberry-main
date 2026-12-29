@@ -92,6 +92,7 @@ CTextDisplay::CTextDisplay(LStream *inStream)
 // Default destructor
 CTextDisplay::~CTextDisplay()
 {
+	CFindReplaceWindow::RemoveTarget(this);
 }
 
 
