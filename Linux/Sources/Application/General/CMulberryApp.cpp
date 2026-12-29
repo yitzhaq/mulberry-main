@@ -317,8 +317,18 @@ void CMulberryApp::CommandLine(const JPtrArray<JString>& argList)
 		else if (arg.EndsWith(".ics") || arg.BeginsWith("file:"))
 		{
 			cdstring path(arg);
-			if (path.compare_start("file://"))
-				path.erase(0, 7);
+			if (path.compare_start("file:"))
+			{
+				path.erase(0, 5);
+
+				// Step over any host
+				if (path.compare_start("//"))
+				{
+					const char* p = ::strchr(path.c_str() + 2, '/');
+					path = cdstring(p ? p : path.c_str() + 2);
+				}
+				path.DecodeURL();
+			}
 			if (!startedYet)
 				openurls.push_back(cdstring("ics-file:") + path);
 			else
@@ -454,12 +464,12 @@ void CMulberryApp::ProcessURL(const cdstring& url)
 
 	cdstring scheme(url.c_str(), colon - url.c_str());
 	const char* addr = colon + 1;
-	// Skip leading slashes (e.g., "mailto://")
-	while (*addr == '/')
-		addr++;
 
 	if (::strcmpnocase(scheme, "mailto") == 0)
 	{
+		// Skip leading slashes (e.g., "mailto://")
+		while (*addr == '/')
+			addr++;
 		ProcessMailto(addr);
 	}
 	else if (::strcmpnocase(scheme, "webcal") == 0)
@@ -2037,13 +2047,13 @@ void CMulberryApp::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	{
 	case CCommand::eFileNewMessage:
 	case CCommand::eToolbarNewLetter:
-		OnUpdateOpenDraft(cmdui);
+		OnUpdateServerManager(cmdui);
 		return;
 	case CCommand::eFileOpenMailbox:
 		OnUpdateServerManager(cmdui);
 		return;
 	case CCommand::eFileOpenDraft:
-		OnUpdateServerManager(cmdui);
+		OnUpdateOpenDraft(cmdui);
 		return;
 	case CCommand::eFilePreferences:
 		OnUpdateAlways(cmdui);

@@ -161,11 +161,15 @@ void CURLHelpersMap::SetupHelp()
 		// Get launch spec
 		cdstring launch = found->second;
 
-		// Now snprintf the URL into the spec
-		cdstring cmd;
-		size_t cmd_reserve = launch.length() + ::strlen(url);
-		cmd.reserve(cmd_reserve);
-		::snprintf(cmd.c_str_mod(), cmd_reserve, launch, url.c_str());
+		// Now put the URL into the spec
+		cdstring cmd(launch);
+		cdstring::size_type pos = launch.find("%s");
+		if (pos != cdstring::npos)
+		{
+			cmd.assign(launch, 0, pos);
+			cmd += url;
+			cmd += launch.c_str() + pos + 2;
+		}
 		
 		// Now set this command as the JXWebBrowser view item
 		JXGetWebBrowser()->SetShowURLCmd(cmd);

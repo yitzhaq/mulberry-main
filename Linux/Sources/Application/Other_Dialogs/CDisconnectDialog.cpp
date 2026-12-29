@@ -337,7 +337,7 @@ void CDisconnectDialog::OnCreate()
 	ListenTo(mMailboxListPanel->mMailboxList);
 
 	// Reset to last twist state after starting to listen to twister
-	if (!sIsTwisted)
+	if (sIsTwisted)
 		mMailboxListPanel->mTwister->SetState(kTrue);
 }
 
@@ -443,6 +443,10 @@ void CDisconnectDialog::Receive(JBroadcaster* sender, const Message& message)
 // Show or hide the progress panel
 void CDisconnectDialog::ShowProgressPanel(bool show)
 {
+	// Only if changed
+	if (show == (bool) mMailboxListPanel->IsVisible())
+		return;
+
 	const int cShrinkOffset = 24;
 	int moveby = mMailboxListPanel->mTwisted ?
 					mMailboxListPanel->mMailboxArea->GetFrameHeight() : 0;

@@ -762,6 +762,12 @@ void CToolbar::Receive(JBroadcaster* sender, const Message& message)
 			GetCommander()->ObeyCommand(cmd, &menuchoice);
 		}
 	}
+	else if (((sender == mContextPopup) || (sender == mContextAddPopup) || (sender == mContextRulesPopup)) && message.Is(JXMenu::kItemSelected))
+	{
+		const JXMenu::ItemSelected* is = dynamic_cast<const JXMenu::ItemSelected*>(&message);
+		ContextResult(dynamic_cast<HPopupMenu*>(sender), is->GetIndex());
+		return;
+	}
 	else if(message.Is(JXTextMenu::kItemSelected))
 	{
 		JXTextMenu* popup = dynamic_cast<JXTextMenu*>(sender);
@@ -787,12 +793,6 @@ void CToolbar::Receive(JBroadcaster* sender, const Message& message)
 			unsigned long cmd = (item_index < mItemList.size()) ? mItemList[item_index].mDetails.GetItem()->GetCommand() : 0;
 			UpdatePopupControl(mu->GetBtn(), cmd);
 		}
-	}
-	else if (((sender == mContextPopup) || (sender == mContextAddPopup) || (sender == mContextRulesPopup)) && message.Is(JXMenu::kItemSelected))
-	{
-		const JXMenu::ItemSelected* is = dynamic_cast<const JXMenu::ItemSelected*>(&message);
-		ContextResult(dynamic_cast<HPopupMenu*>(sender), is->GetIndex());
-		return;
 	}
 	else if ((sender == mContextPopup) && message.Is(JXMenu::kClosed))
 	{

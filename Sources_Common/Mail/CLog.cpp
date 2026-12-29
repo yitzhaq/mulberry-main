@@ -546,9 +546,12 @@ void CLog::BeginLog(cdofstream*& log, const char* name, bool user_start)
 		}
 	}
 
-	// No valid path => exit
+	// No valid path => exit with a log that goes nowhere
 	if (!ok)
+	{
+		log = new cdofstream;
 		return;
+	}
 
 	// Now add the actual log file name
 	::addtopath(fullpath, name);

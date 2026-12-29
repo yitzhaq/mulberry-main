@@ -34,7 +34,6 @@ class CWindowsMenu
 private:
 	static CWindowList		sWindowList;
 	static long				sNumServers;
-	static bool				sDirty;
 
 	class AddWindowToMenu : public std::unary_function<void, JXWindowDirector*>
 	{

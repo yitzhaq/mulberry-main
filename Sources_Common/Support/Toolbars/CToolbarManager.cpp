@@ -1273,6 +1273,11 @@ bool CToolbarManager::SetToolbarInfo(char_stream& txt)
 		for(cdstrvect::const_iterator iter = items.begin() + 1; iter != items.end(); iter++)
 		{
 			unsigned long item_index = ::strindexfind(*iter, cToolbarItemsDescriptor, eToolbar_Last);
+
+			// Ignore if unknown
+			if (item_index == eToolbar_Last)
+				continue;
+
 			mCurrentCommands[toolbar_index].push_back(mAllToolbarCommands[item_index]);
 			
 			// Special case rules - have extra info

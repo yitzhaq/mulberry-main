@@ -45,8 +45,8 @@ CCommander::~CCommander()
 	// Delete all sub-commanders
 	while(mSubCommanders.size())
 	{
+		// This removes it from the list
 		delete mSubCommanders.front();
-		RemoveSubCommander(mSubCommanders.front());
 	}
 
 	SetSuperCommander(NULL);

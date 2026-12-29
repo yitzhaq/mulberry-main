@@ -156,6 +156,14 @@ JIndex i;
 			return;
 			}
 		}
+
+	// keep a font that is not installed so that it does not get replaced by the current one
+
+	if (name && *name)
+		{
+		AppendItem(name, kTrue, kTrue);
+		SetFontName1(GetItemCount());
+		}
 }
 
 // private

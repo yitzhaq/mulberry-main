@@ -52,6 +52,9 @@ void CServerTitleTable::OnCreate(void)
 
 	cdstring menu = "State %r| Total %r| Recent %r| Unseen %r| Favourite %r| Size %r%l | Insert Column after | Insert Column before | Delete Column";
 	SetTitleInfo(false, true, "UI::Titles::Server", eServerColumnMax, menu);
+
+	// Turn on tooltips
+	EnableTooltips();
 }
 
 // Clicked somewhere
@@ -63,8 +66,7 @@ void CServerTitleTable::OnRButtonDown(const JPoint& point,
 	sClickColumn = 0;
 
 	// Find column clicked
-	JPoint imagePt;
-	LocalToImagePoint(point, imagePt);
+	JPoint imagePt = point;
 	STableCell cell;
 	if (GetCellHitBy(imagePt, cell))
 		sClickColumn = cell.col;

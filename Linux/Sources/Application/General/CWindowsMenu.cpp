@@ -32,7 +32,6 @@
 // Statics
 CWindowsMenu::CWindowList CWindowsMenu::sWindowList;
 long CWindowsMenu::sNumServers = 0;
-bool CWindowsMenu::sDirty = false;
 
 // C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
 
@@ -71,9 +70,6 @@ void CWindowsMenu::AddWindow(JXWindowDirector* theWindow, bool server)
 	else
 		// Insert into array
 		sWindowList.push_back(theWindow);
-	
-	// Set flag to force refresh
-	sDirty = true;
 }
 
 
@@ -86,31 +82,22 @@ void CWindowsMenu::RemoveWindow(JXWindowDirector* theWindow)
 	if ((found - sWindowList.begin()) + 1 <= sNumServers)
 		sNumServers--;
 	sWindowList.erase(found);
-	
-	// Set flag to force refresh
-	sDirty = true;
 }
 
 void CWindowsMenu::RenamedWindow()
 { 
-	sDirty = true;
+	// Each menu gets the current titles when it is opened
 }
 
 void CWindowsMenu::UpdateMenu(JXTextMenu* menu)
 {
-	// Only do if changed
-	if (sDirty)
-	{
-		// Remove any existing items
-		short num_menu = menu->GetItemCount();
-		for(short i = num_menu; i >= CMainMenu::kWindowsDynamicStart; i--)
-			menu->RemoveItem(i);
-		
-		// Add windows to list
-		for_each(sWindowList.begin(), sWindowList.end(), AddWindowToMenu(menu));
-		
-		sDirty = false;
-	}
+	// Remove any existing items
+	short num_menu = menu->GetItemCount();
+	for(short i = num_menu; i >= CMainMenu::kWindowsDynamicStart; i--)
+		menu->RemoveItem(i);
+	
+	// Add windows to list
+	for_each(sWindowList.begin(), sWindowList.end(), AddWindowToMenu(menu));
 }
 
 void CWindowsMenu::UpdateMenuItem(CCommander::CCmdUI* cmdui)

@@ -115,6 +115,12 @@ CProgressDialog* CProgressDialog::StartDialog(const cdstring& rsrc)
 {
 	CProgressDialog* dlog = new CProgressDialog(JXGetApplication());
 	dlog->OnCreate();
+
+	// Get the progress description
+	cdstring status;
+	status.FromResource(rsrc);
+	dlog->SetDescriptor(status);
+
 	dlog->BeginDialog();
 
 	JXApplication* app = JXGetApplication();

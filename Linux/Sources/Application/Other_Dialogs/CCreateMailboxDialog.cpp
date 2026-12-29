@@ -226,6 +226,7 @@ void CCreateMailboxDialog::SetDetails(SCreateMailbox* create)
 	if (create->account.empty())
 	{
 		mAccount->Hide();
+		OnAccountPopup(1);
 	}
 	else
 	{

@@ -93,6 +93,13 @@ const cdstring& CMIMETypesMap::GetMIMEType(const cdstring& extension)
 	if (found != mExtToType.end())
 		return found->second;
 
+	// The types are listed in lower case
+	cdstring lower_ext(extension);
+	::strlower(lower_ext.c_str_mod());
+	found = mExtToType.find(lower_ext);
+	if (found != mExtToType.end())
+		return found->second;
+
 	return cdstring::null_str;
 }
 
@@ -120,6 +127,10 @@ cdstring CMIMETypesMap::GetExtension(const cdstring& MIMEType, const cdstring& o
 
 void CMIMETypesMap::ReadFromStream(std::istream& ins)
 {
+	// Each file overrides the ones before it
+	cdstrmap previous;
+	previous.swap(mExtToType);
+
 	while (ins)
 	{
 		cdstring line;
@@ -160,6 +171,8 @@ void CMIMETypesMap::ReadFromStream(std::istream& ins)
 		}
 		AddEntry(type, extlist, desc);
 	}
+
+	mExtToType.insert(previous.begin(), previous.end());
 }
 
 void CMIMETypesMap::AddEntry(const cdstring& mimetype, const cdstring& extensions,
