@@ -28,6 +28,7 @@
 #include "CHTTPRequestResponse.h"
 #include "CLog.h"
 #include "CPreferences.h"
+#include "CTCPException.h"
 #include "os_dep.h"
 
 #include <sstream>
@@ -127,6 +128,29 @@ void CHTTPSession::SendRequest(CHTTPRequestResponse* request)
 		// Check the final connection state and close if that's what the server wants
 		if (request->GetConnectionClose())
 			CloseConnection();
+	}
+	catch(CNetworkException& ex)
+	{
+		CLOG_LOGCATCH(CNetworkException&);
+		mConnectionState = eClosed;
+
+		// Request was not completed
+		ex.setdisconnect();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+	catch(std::ios_base::failure&)
+	{
+		CLOG_LOGCATCH(std::ios_base::failure&);
+		mConnectionState = eClosed;
+
+		// iostream failure from dead socket is effectively a network error
+		CTCPException ex(CTCPException::err_TCPAbort);
+		ex.setdisconnect();
+
+		CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+		throw ex;
 	}
 	catch(...)
 	{

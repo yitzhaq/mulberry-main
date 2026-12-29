@@ -138,3 +138,21 @@ namespace carddav
 }
 
 }
+
+// Same request may work later
+bool http::IsTemporaryError(uint32_t status)
+{
+	switch(status)
+	{
+	case eStatus_RequestTimeout:
+	case webdav::eStatus_Locked:
+	case eStatus_TooManyRequests:
+	case eStatus_InternalServerError:
+	case eStatus_BadGateway:
+	case eStatus_ServiceUnavailable:
+	case eStatus_GatewayTimeout:
+		return true;
+	default:
+		return false;
+	}
+}

@@ -24,6 +24,8 @@
 #ifndef CHTTPDefinitions_H
 #define CHTTPDefinitions_H
 
+#include <stdint.h>
+
 namespace http {
 
 extern const unsigned short cHTTPServerPort;
@@ -114,6 +116,7 @@ enum
 	eStatus_UnsupportedMediaType = 415,
 	eStatus_RequestedRangeNotSatisfiable = 416,
 	eStatus_ExpectationFailed = 417,
+	eStatus_TooManyRequests = 429,				// RFC 6585
 	eStatus_InternalServerError = 500,
 	eStatus_NotImplemented = 501,
 	eStatus_BadGateway = 502,
@@ -122,6 +125,9 @@ enum
 	eStatus_HTTPVersionNotSupported = 505
 	
 };
+
+// Same request may work later
+extern bool IsTemporaryError(uint32_t status);
 
 namespace webdav 
 {

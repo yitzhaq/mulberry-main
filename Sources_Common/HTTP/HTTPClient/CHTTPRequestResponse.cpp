@@ -173,13 +173,13 @@ void CHTTPRequestResponse::WriteContentHeaderToStream(std::ostream& os)
 
 void CHTTPRequestResponse::ClearResponse()
 {
-	mETagMatch = false;
 	mStatusCode = eStatus_Unknown;
 	mStatusReason.clear();
 	mHeaders.clear();
 	mConnectionClose = false;
 	mContentLength = 0;
 	mChunked = false;
+	mContentEncoding = eEncodingNone;
 	mCompleted = false;
 	
 	if (mResponseData != NULL)
@@ -223,11 +223,10 @@ void CHTTPRequestResponse::ParseResponseHeader(std::istream& is, std::ostream* l
 		// Get value
 		cdstring::size_type pos2 = line1.find_first_not_of("\t ", pos1 + 1);
 		if (pos2 == cdstring::npos)
-			pos2 = pos1 + 1;
+			// Value may be empty
+			pos2 = line1.length();
 
 		cdstring value(line1, pos2);
-		if (value.empty())
-			throw CHTTPResponseException("missing header value in response");
 		
 		// Add to multimap
 		mHeaders.insert(std::multimap<cdstring, cdstring>::value_type(header, value));
@@ -268,7 +267,8 @@ void CHTTPRequestResponse::ParseStatusLine(cdstring& line)
 	mStatusCode = (*p++ - '0') * 100;
 	mStatusCode += (*p++ - '0') * 10;
 	mStatusCode += (*p++ - '0');
-	p++;
+	if (*p)
+		p++;
 	
 	// Remainder is reason
 	mStatusReason = p;

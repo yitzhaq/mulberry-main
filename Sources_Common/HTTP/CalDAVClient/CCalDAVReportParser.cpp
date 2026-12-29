@@ -24,6 +24,7 @@
 #include "CCalDAVReportParser.h"
 
 #include "CHTTPUtils.h"
+#include "CURL.h"
 #include "CWebDAVDefinitions.h"
 #include "XMLNode.h"
 
@@ -147,9 +148,7 @@ void CCalDAVReportParser::ParsePropElement(const xmllib::XMLNode* response, cons
 void CCalDAVReportParser::ParseCalendarData(const xmllib::XMLNode* response, const cdstring& href, const cdstring& etag)
 {
 	// Get last segment of RURL path
-	cdstring last_path(href);
-	if (href.find('/') != cdstring::npos)
-		last_path.assign(href, href.rfind('/') + 1, cdstring::npos);
+	cdstring last_path = CURL(href, true).ToString(CURL::eLastPath);
 	
 	// Read calendar component(s) from file
 	std::istrstream is(response->Data().c_str());

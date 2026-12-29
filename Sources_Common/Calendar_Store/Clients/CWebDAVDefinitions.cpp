@@ -119,7 +119,7 @@ namespace caldav
 const char*	cNamespace = "urn:ietf:params:xml:ns:caldav";
 const xmllib::XMLName	cProperty_caldavcalendar("calendar", cNamespace);
 
-const xmllib::XMLName	cElement_calendarquery("calendar", cNamespace);
+const xmllib::XMLName	cElement_calendarquery("calendar-query", cNamespace);
 const xmllib::XMLName	cElement_calendarmultiget("calendar-multiget", cNamespace);
 const xmllib::XMLName	cElement_freebusyquery("free-busy-query", cNamespace);
 

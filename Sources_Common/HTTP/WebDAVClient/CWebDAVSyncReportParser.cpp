@@ -23,6 +23,7 @@
 
 #include "CWebDAVSyncReportParser.h"
 
+#include "CHTTPDefinitions.h"
 #include "CHTTPUtils.h"
 #include "CURL.h"
 #include "CWebDAVDefinitions.h"
@@ -38,6 +39,7 @@ using namespace xmllib;
 CWebDAVSyncReportParser::CWebDAVSyncReportParser(cdstrmap& changed, cdstrset& removed, cdstring& sync_token) :
 	mChanged(changed), mRemoved(removed), mSyncToken(sync_token)
 {
+	mTruncated = false;
 }
 
 CWebDAVSyncReportParser::~CWebDAVSyncReportParser()
@@ -95,7 +97,12 @@ void CWebDAVSyncReportParser::ParseStatus(const xmllib::XMLNode* response, const
 		if (status_result == 404)
 		{
 			mRemoved.insert(href);
+			mChanged.erase(href);
 		}
+		
+		// 507 means there is more to come (RFC 6578 §3.6)
+		else if (status_result == http::webdav::eStatus_InsufficientStorage)
+			mTruncated = true;
 	}
 }
 
@@ -159,5 +166,6 @@ void CWebDAVSyncReportParser::ParsePropElement(const xmllib::XMLNode* response, 
 	if (fullname == "DAV:getetag")
 	{
 		mChanged[href] = response->Data();
+		mRemoved.erase(href);
 	}
 }

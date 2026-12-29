@@ -41,11 +41,14 @@ namespace http {
 			CWebDAVSyncReportParser(cdstrmap& changed, cdstrset& removed, cdstring& sync_token);
 			virtual ~CWebDAVSyncReportParser();
 			
+			bool IsTruncated() const
+				{ return mTruncated; }
 			
 		protected:
 			cdstrmap&	mChanged;
 			cdstrset&	mRemoved;
 			cdstring&	mSyncToken;
+			bool		mTruncated;
 			
 			// Parse the response element down to the properties
 			
