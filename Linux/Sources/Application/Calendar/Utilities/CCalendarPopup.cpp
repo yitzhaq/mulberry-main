@@ -19,6 +19,8 @@
 #include "CCalendarStoreManager.h"
 #include "CXStringResources.h"
 
+#include <algorithm>
+
 #pragma mark -
 
 void CCalendarPopup::OnCreate()
@@ -32,6 +34,8 @@ void CCalendarPopup::OnCreate()
 
 void CCalendarPopup::Reset()
 {
+	mCalendars.clear();
+
 	// Clear existing menu
 	RemoveAllItems();
 
@@ -58,29 +62,23 @@ void CCalendarPopup::Reset()
 				name.AppendResource("UI::Calendar::ReadOnly");
 			}
 			AppendItem(name.c_str(), kFalse, kTrue);
+			mCalendars.push_back((*iter)->GetRef());
 		}
 	}
 }
 
 void CCalendarPopup::SetCalendar(const iCal::CICalendarRef& calref)
 {
-	iCal::CICalendar* cal = iCal::CICalendar::GetICalendar(calref);
-	if (cal)
-	{
-		int32_t index = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveIndex(cal);
-		if (index >= 0)
-			SetValue(index + 1);
-	}
+	std::vector<iCal::CICalendarRef>::const_iterator found = std::find(mCalendars.begin(), mCalendars.end(), calref);
+	if (found != mCalendars.end())
+		SetValue(1 + (found - mCalendars.begin()));
 }
 
 void CCalendarPopup::GetCalendar(iCal::CICalendarRef& calref) const
 {
+	// Use the calendars in the menu, not the active ones as those may have changed since
 	calref = 0;
-	JIndex value = GetValue();
-	if (calstore::CCalendarStoreManager::sCalendarStoreManager != NULL)
-	{
-		if (GetValue() > calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().size())
-			value = 1;
-		calref = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().at(value - 1)->GetRef();
-	}
+	size_t value = GetValue() - 1;
+	if (!mCalendars.empty())
+		calref = mCalendars.at((value < mCalendars.size()) ? value : 0);
 }

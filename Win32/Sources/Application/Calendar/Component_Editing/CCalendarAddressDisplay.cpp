@@ -130,12 +130,12 @@ void CCalendarAddressDisplay::ResolveAddressList(CWnd* pNewWnd)
 	// Resolve addresses
 	cdstring str;
 	GetText(str);
-	short text_length = str.length();
+	size_t text_length = str.length();
 	if (text_length && sResolve)
 	{
 		// See if resolution or expand required
 		bool resolution = !CPreferences::sPrefs->mExpandNoNicknames.GetValue();
-		bool expand = !CPreferences::sPrefs->mExpandFailedNicknames.GetValue();
+		bool expand = CPreferences::sPrefs->mExpandFailedNicknames.GetValue();
 		
 		// Tokenize
 		cdstrvect tokens;
@@ -181,11 +181,13 @@ void CCalendarAddressDisplay::ResolveExpandAddress(const cdstring& text, cdstrve
 		}
 	}
 
+	cdstrvect::size_type old_size = results.size();
 	if (expand)
-	{
 		ExpandAddressText(text, results);
-		return;
-	}
+
+	// Keep what the user typed if nothing was found
+	if (results.size() == old_size)
+		results.push_back(text);
 }
 
 // Expand address

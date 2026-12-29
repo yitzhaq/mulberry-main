@@ -171,7 +171,9 @@ void CNewToDoDialog::GetComponent(iCal::CICalendarComponentRecur& vcomponent)
 	CNewComponentDialog::GetComponent(vcomponent);
 
 	// Do descriptive items
-	static_cast<iCal::CICalendarVToDo&>(vcomponent).EditStatus(mCompleted->GetValue() == 1 ? iCal::eStatus_VToDo_Completed : iCal::eStatus_VToDo_NeedsAction);
+	// Leave any other status alone if it is still not completed
+	if ((mCompleted->GetValue() == 1) != (static_cast<iCal::CICalendarVToDo&>(vcomponent).GetStatus() == iCal::eStatus_VToDo_Completed))
+		static_cast<iCal::CICalendarVToDo&>(vcomponent).EditStatus(mCompleted->GetValue() == 1 ? iCal::eStatus_VToDo_Completed : iCal::eStatus_VToDo_NeedsAction);
 	
 	// Changed completed date if needed
 	mCompletedDateTimeZone->GetDateTimeZone(mActualCompleted, false);

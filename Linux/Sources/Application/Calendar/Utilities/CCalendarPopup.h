@@ -22,6 +22,8 @@
 
 #include "CICalendar.h"
 
+#include <vector>
+
 // ===========================================================================
 //	CCalendarPopup
 
@@ -45,6 +47,9 @@ public:
 	void		GetCalendar(iCal::CICalendarRef& calref) const;
 
 	void		Reset();
+
+private:
+	std::vector<iCal::CICalendarRef>	mCalendars;
 };
 
 #endif

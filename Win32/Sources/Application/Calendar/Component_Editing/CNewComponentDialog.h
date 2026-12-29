@@ -77,7 +77,7 @@ protected:
 	EModelessAction			mAction;
 	CNewComponentPanelList	mPanels;
 	iCal::CICalendarComponentRecur*	mComponent;
-	const iCal::CICalendarComponentExpanded* mExpanded;
+	iCal::CICalendarDateTime	mRecurrenceID;
 	bool					mRecurring;
 	bool					mIsOverride;
 	bool					mReadOnly;

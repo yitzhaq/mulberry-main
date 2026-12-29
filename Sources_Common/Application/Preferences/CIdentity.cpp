@@ -646,6 +646,7 @@ cdstring CIdentity::GetCalendarAddress() const
 		if (!result.empty())
 			result += " ";
 		result += "<";
+		result += cMailtoURLScheme;
 		result += addr.GetMailAddress();
 		result += ">";
 	}

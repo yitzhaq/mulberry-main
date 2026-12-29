@@ -237,21 +237,38 @@ bool CNewEventDialog::DoEditOK()
 			// Change the master and all overrides
 			if (mIsOverride)
 			{
+				CErrorDialog::StopAlert(rsrc::GetString("CNewEventDialog::CannotChangeSeries"));
+				return false;
 			}
 			else
 			{
 				// Get updated info into original event
+				iCal::CICalendarDateTime series_start(original->GetStart());
 				GetComponent(*original);
+
+				// The dialog has the timing of one instance
+				if (original->IsRecurring())
+					original->MoveToSeries(series_start, mRecurrenceID);
 
 				// Do calendar change
 				if (new_cal != NULL)
 				{
+					// Changed instances belong to the original
+					iCal::CICalendarComponentRecurs instances;
+					if (!original->IsRecurrenceInstance())
+						old_cal->GetRecurrenceInstances(iCal::CICalendarComponent::eVEVENT, original->GetUID(), instances);
+
 					// Remove from old calendar (without deleting)
 					old_cal->RemoveVEvent(original, false);
 
 					// Add to new calendar (without initialising)
 					original->SetCalendar(newcal);
 					new_cal->AddNewVEvent(original, true);
+					for(iCal::CICalendarComponentRecurs::const_iterator iter = instances.begin(); iter != instances.end(); iter++)
+					{
+						(*iter)->SetCalendar(newcal);
+						new_cal->AddNewVEvent(static_cast<iCal::CICalendarVEvent*>(*iter), true);
+					}
 				}
 
 				// Tell it it has changed (i.e. bump sequence, dirty calendar)
@@ -265,7 +282,7 @@ bool CNewEventDialog::DoEditOK()
 		else if (result == CErrorDialog::eBtn2)
 		{
 			// If override, just change it
-			if (mIsOverride)
+			if (mIsOverride || original->IsRecurrenceInstance())
 			{
 				// Get updated info into original event
 				GetComponent(*original);
@@ -290,7 +307,7 @@ bool CNewEventDialog::DoEditOK()
 			{
 				// Need to create an override for this instance. Use original instance start as RECURRENCE-ID
 				iCal::CICalendarVEvent* new_override = new iCal::CICalendarVEvent(*original);
-				iCal::CICalendarProperty rid(iCal::cICalProperty_RECURRENCE_ID, mExpanded->GetInstanceStart());
+				iCal::CICalendarProperty rid(iCal::cICalProperty_RECURRENCE_ID, mRecurrenceID);
 				new_override->AddProperty(rid);
 
 				// Get updated info into new override event
@@ -303,7 +320,11 @@ bool CNewEventDialog::DoEditOK()
 				new_override->RemoveProperties(iCal::cICalProperty_EXDATE);
 
 				new_override->InitDTSTAMP();
+				new_override->UpdateLastModified();
 				new_override->Finalise();
+
+				if (new_cal != NULL)
+					new_override->SetCalendar(newcal);
 
 				// Add to calendar (this will do the display update)
 				(new_cal != NULL ? new_cal : old_cal)->AddNewVEvent(static_cast<iCal::CICalendarVEvent*>(new_override), true);
@@ -314,6 +335,8 @@ bool CNewEventDialog::DoEditOK()
 		// Future events
 		else if (result == CErrorDialog::eBtn3)
 		{
+			CErrorDialog::StopAlert(rsrc::GetString("CNewEventDialog::CannotChangeSeries"));
+			return false;
 		}
 	}
 	else

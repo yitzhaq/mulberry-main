@@ -21,6 +21,8 @@
 
 #include "MyCFString.h"
 
+#include <algorithm>
+
 // ---------------------------------------------------------------------------
 //	CCalendarPopup														  [public]
 /**
@@ -53,6 +55,8 @@ void CCalendarPopup::FinishCreateSelf()
 
 void CCalendarPopup::Reset()
 {
+	mCalendars.clear();
+
 	// Clear existing menu
 	MenuRef menu = GetMacMenuH();
 	::DeleteMenuItems(menu, 1, ::CountMenuItems(menu));
@@ -79,6 +83,7 @@ void CCalendarPopup::Reset()
 			}
 			MyCFString menu_title(name.c_str(), kCFStringEncodingUTF8);
 			::AppendMenuItemTextWithCFString(menu, menu_title, 0, 0, NULL);
+			mCalendars.push_back((*iter)->GetRef());
 		}
 	}
 
@@ -88,23 +93,16 @@ void CCalendarPopup::Reset()
 
 void CCalendarPopup::SetCalendar(const iCal::CICalendarRef& calref)
 {
-	iCal::CICalendar* cal = iCal::CICalendar::GetICalendar(calref);
-	if (cal)
-	{
-		int32_t index = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveIndex(cal);
-		if (index >= 0)
-			SetValue(index + 1);
-	}
+	std::vector<iCal::CICalendarRef>::const_iterator found = std::find(mCalendars.begin(), mCalendars.end(), calref);
+	if (found != mCalendars.end())
+		SetValue(1 + (found - mCalendars.begin()));
 }
 
 void CCalendarPopup::GetCalendar(iCal::CICalendarRef& calref) const
 {
+	// Use the calendars in the menu, not the active ones as those may have changed since
 	calref = 0;
-	SInt32 value = GetValue();
-	if (calstore::CCalendarStoreManager::sCalendarStoreManager != NULL)
-	{
-		if (GetValue() > calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().size())
-			value = 1;
-		calref = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().at(value - 1)->GetRef();
-	}
+	size_t value = GetValue() - 1;
+	if (!mCalendars.empty())
+		calref = mCalendars.at((value < mCalendars.size()) ? value : 0);
 }

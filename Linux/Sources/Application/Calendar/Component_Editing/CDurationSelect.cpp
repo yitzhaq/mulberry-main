@@ -136,7 +136,7 @@ void CDurationSelect::OnCreate()
 // end JXLayout1
 
 	mDurationNumber->OnCreate(0, 0x7FFFFFF);
-	mDurationPeriod->SetMenuItems("Days %r | Months %r");
+	mDurationPeriod->SetMenuItems("Days %r | Weeks %r");
 	mDurationPeriod->SetValue(eDurationPeriod_Days);
 	mDurationHours->OnCreate(0, 23, 2);
 	mDurationMinutes->OnCreate(0, 59, 2);

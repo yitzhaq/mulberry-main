@@ -181,7 +181,8 @@ void CRecurrenceDialog::SetRecurrence(const iCal::CICalendarRecurrence& recur, c
 		
 		// Adjust UNTIL to new timezone
 		iCal::CICalendarDateTime until(recur.GetUntil());
-		until.AdjustTimezone(tzid);
+		if (!until.IsDateOnly())
+			until.AdjustTimezone(tzid);
 
 		mOccursDateTimeZone->SetDateTimeZone(until, all_day);
 	}
@@ -296,6 +297,9 @@ void CRecurrenceDialog::GetRecurrence(iCal::CICalendarRecurrence& recur, const i
 	// Set interval
 	temp.SetInterval(mOccursInterval.GetValue());
 	
+	// Keep start of week
+	temp.SetWeekstart(recur.GetWeekstart());
+	
 	// Determine end
 	if (mOccursForEver.GetCheck() == 1)
 	{
@@ -316,7 +320,8 @@ void CRecurrenceDialog::GetRecurrence(iCal::CICalendarRecurrence& recur, const i
 		mOccursDateTimeZone->GetDateTimeZone(until, all_day);
 		
 		// Adjust to UTC
-		until.AdjustToUTC();
+		if (!until.IsDateOnly())
+			until.AdjustToUTC();
 
 		temp.SetUseUntil(true);
 		temp.SetUntil(until);

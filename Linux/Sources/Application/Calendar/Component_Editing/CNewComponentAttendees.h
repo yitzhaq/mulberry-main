@@ -82,7 +82,7 @@ protected:
 	bool							mOrganizerIsMe;
 	bool							mOrganizerChanged;
 	bool							mUseIdentity;
-	const CIdentity*				mOldIdentity;
+	cdstring								mOldCalendarAddress;
 	iCal::CICalendarProperty		mOrganizer;
 	iCal::CICalendarPropertyList	mAttendees;
 	

@@ -30,6 +30,7 @@
 #include "CStringUtils.h"
 #include "CTextListChoice.h"
 #include "CTwister.h"
+#include "CUStringUtils.h"
 
 #include "StValueChanger.h"
 
@@ -120,12 +121,12 @@ void CCalendarAddressDisplay::ResolveAddressList()
 {
 	// Resolve addresses
 	cdstring str = GetText();
-	short text_length = str.length();
+	size_t text_length = str.length();
 	if (text_length && sResolve)
 	{
 		// See if resolution or expand required
 		bool resolution = !CPreferences::sPrefs->mExpandNoNicknames.GetValue();
-		bool expand = !CPreferences::sPrefs->mExpandFailedNicknames.GetValue();
+		bool expand = CPreferences::sPrefs->mExpandFailedNicknames.GetValue();
 		
 		// Tokenize
 		cdstrvect tokens;
@@ -137,7 +138,7 @@ void CCalendarAddressDisplay::ResolveAddressList()
 		}
 
 		cdstring result;
-		result.join(results, "\r");
+		result.join(results, "\n");
 
 		// Only change if different (do not change scroll pos)
 		bool twist = true;
@@ -182,11 +183,13 @@ void CCalendarAddressDisplay::ResolveExpandAddress(const cdstring& text, cdstrve
 		}
 	}
 
+	cdstrvect::size_type old_size = results.size();
 	if (expand)
-	{
 		ExpandAddressText(text, results);
-		return;
-	}
+
+	// Keep what the user typed if nothing was found
+	if (results.size() == old_size)
+		results.push_back(text);
 }
 
 void CCalendarAddressDisplay::OnExpandAddress()
@@ -201,8 +204,9 @@ void CCalendarAddressDisplay::OnExpandAddress()
 	GetSel(selStart, selEnd);
 	if (selStart == selEnd)
 	{
-		cdstring str = GetText();
-		expand.assign(str, selStart);
+		// Get text before the cursor
+		SetSel(0, selStart);
+		GetSelectedText(expand);
 		const char* p1 = ::strrchr(expand.c_str(), ',');
 		const char* p2 = ::strrchr(expand.c_str(), '\n');
 		if (p1 || p2)
@@ -210,7 +214,7 @@ void CCalendarAddressDisplay::OnExpandAddress()
 			const char* p = (p1 > p2) ? p1 : p2;
 			p++;
 			while(*p == ' ') p++;
-			SetSel(p - expand.c_str(), selStart);
+			SetSel(UTF8OffsetToUTF16Offset(expand, p - expand.c_str()), selStart);
 		}
 		else
 			SetSel(0, selStart);

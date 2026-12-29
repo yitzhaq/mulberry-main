@@ -20,6 +20,8 @@
 #include "CUnicodeUtils.h"
 #include "CXStringResources.h"
 
+#include <algorithm>
+
 // ---------------------------------------------------------------------------
 //	CCalendarPopup														  [public]
 /**
@@ -75,6 +77,8 @@ BOOL CCalendarPopup::SubclassDlgItem(UINT nID, CWnd* pParent)
 
 void CCalendarPopup::Reset()
 {
+	mCalendars.clear();
+
 	// Remove any existing items from main menu
 	CMenu* pPopup = GetPopupMenu();
 	UINT num_menu = pPopup->GetMenuItemCount();
@@ -106,29 +110,23 @@ void CCalendarPopup::Reset()
 
 			// Convert from UTF8 data
 			CUnicodeUtils::AppendMenuUTF8(pPopup, MF_STRING, menu_id++, name);
+			mCalendars.push_back((*iter)->GetRef());
 		}
 	}
 }
 
 void CCalendarPopup::SetCalendar(const iCal::CICalendarRef& calref)
 {
-	iCal::CICalendar* cal = iCal::CICalendar::GetICalendar(calref);
-	if (cal)
-	{
-		int32_t index = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveIndex(cal);
-		if (index >= 0)
-			SetValue(IDM_POPUP_CALENDARS_FIRST + index);
-	}
+	std::vector<iCal::CICalendarRef>::const_iterator found = std::find(mCalendars.begin(), mCalendars.end(), calref);
+	if (found != mCalendars.end())
+		SetValue(IDM_POPUP_CALENDARS_FIRST + (found - mCalendars.begin()));
 }
 
 void CCalendarPopup::GetCalendar(iCal::CICalendarRef& calref) const
 {
+	// Use the calendars in the menu, not the active ones as those may have changed since
 	calref = 0;
-	UINT value = GetValue() - IDM_POPUP_CALENDARS_FIRST;
-	if (calstore::CCalendarStoreManager::sCalendarStoreManager != NULL)
-	{
-		if (value >= calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().size())
-			value = 0;
-		calref = calstore::CCalendarStoreManager::sCalendarStoreManager->GetActiveCalendars().at(value)->GetRef();
-	}
+	size_t value = GetValue() - IDM_POPUP_CALENDARS_FIRST;
+	if (!mCalendars.empty())
+		calref = mCalendars.at((value < mCalendars.size()) ? value : 0);
 }

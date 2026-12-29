@@ -155,6 +155,10 @@ void CNewToDoDialog::GetComponent(iCal::CICalendarComponentRecur& vcomponent)
 {
 	CNewComponentDialog::GetComponent(vcomponent);
 
+	// Leave any other status alone if it is still not completed
+	if ((mCompleted.GetCheck() == 1) != (static_cast<iCal::CICalendarVToDo&>(vcomponent).GetStatus() == iCal::eStatus_VToDo_Completed))
+		static_cast<iCal::CICalendarVToDo&>(vcomponent).EditStatus((mCompleted.GetCheck() == 1) ? iCal::eStatus_VToDo_Completed : iCal::eStatus_VToDo_NeedsAction);
+
 	// Changed completed date if needed
 	mCompletedDateTimeZone->GetDateTimeZone(mActualCompleted, false);
 	if ((mCompleted.GetCheck() == 1) && (static_cast<iCal::CICalendarVToDo&>(vcomponent).GetCompleted() != mActualCompleted))

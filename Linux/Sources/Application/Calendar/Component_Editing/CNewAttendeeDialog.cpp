@@ -138,7 +138,7 @@ void CNewAttendeeDialog::OnCreate()
 	mRolePopup->SetMenuItems("Chair %r | Participation Required %r | Participation Optional %r | Not Participating %r");
 	mRolePopup->SetValue(2);
 
-	mStatusPopup->SetMenuItems("Needs Action %r | Accepted %r | Declined %r | Tentative %r | Delegated %r");
+	mStatusPopup->SetMenuItems("Needs Action %r | Accepted %r | Declined %r | Tentative %r | Delegated %r | Completed %r | In Process %r");
 	mStatusPopup->SetValue(1);
 
 	// Link controls to this window
@@ -267,7 +267,24 @@ void CNewAttendeeDialog::GetDetails(iCal::CICalendarProperty& prop)
 	GetDetails(temp);
 
 	if (temp.size() > 0)
+	{
+		// Keep any other attributes that are not shown here
+		iCal::CICalendarProperty old_prop(prop);
 		prop = temp.front();
+
+		// Not when it is now someone else
+		if (!old_prop.GetCalAddressValue() || !prop.GetCalAddressValue() ||
+			old_prop.GetCalAddressValue()->GetValue().compare(prop.GetCalAddressValue()->GetValue(), true))
+			return;
+
+		for(iCal::CICalendarAttributeMap::const_iterator iter = old_prop.GetAttributes().begin(); iter != old_prop.GetAttributes().end(); iter++)
+		{
+			if ((*iter).first.compare(iCal::cICalAttribute_CN, true) && (*iter).first.compare(iCal::cICalAttribute_ROLE, true) &&
+				(*iter).first.compare(iCal::cICalAttribute_PARTSTAT, true) && (*iter).first.compare(iCal::cICalAttribute_RSVP, true) &&
+				(*iter).first.compare(iCal::cICalAttribute_ATTENDEE_X_NEEDS_ITIP, true))
+				prop.AddAttribute((*iter).second);
+		}
+	}
 }
 
 // Get the details
@@ -277,6 +294,10 @@ void CNewAttendeeDialog::GetDetails(iCal::CICalendarPropertyList& proplist)
 
 	for(CCalendarAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
 	{
+		// Must have an address
+		if (!(*iter)->IsValid())
+			continue;
+
 		// Get calendar user address
 		cdstring addr = (*iter)->GetCalendarAddress();
 

@@ -51,7 +51,6 @@ CNewComponentPanel(inStream)
 	mOrganizerIsMe = false;
 	mOrganizerChanged = false;
 	mUseIdentity = false;
-	mOldIdentity = NULL;
 }
 
 
@@ -176,7 +175,7 @@ void CNewComponentAttendees::SetComponent(const iCal::CICalendarComponentRecur& 
 		
 		if (id != NULL)
 		{
-			mOldIdentity = id;
+			mOldCalendarAddress = id->GetCalendarAddress();
 			mUseIdentity = true;
 			mOrganizerIsMe = true;
 			
@@ -262,7 +261,7 @@ void CNewComponentAttendees::ChangedMyStatus(const iCal::CICalendarProperty& att
 	for(iCal::CICalendarPropertyList::iterator iter = mAttendees.begin(); iter != mAttendees.end(); iter++)
 	{
 		// Copy the property
-		if ((*iter).GetCalAddressValue()->GetValue() == attendee.GetCalAddressValue()->GetValue())
+		if (((*iter).GetCalAddressValue() != NULL) && ((*iter).GetCalAddressValue()->GetValue() == attendee.GetCalAddressValue()->GetValue()))
 		{
 			// Work on Attendee property
 			(*iter).RemoveAttributes(iCal::cICalAttribute_PARTSTAT);
@@ -313,9 +312,10 @@ void CNewComponentAttendees::SetIdentity(const CIdentity* id)
 	
 	// Set the organiser
 	mOrganizer = prop;
+	mOrganizerChanged = true;
 	
 	// Look for CHAIR in attendees and see if it matches the old identity
-	if (mOldIdentity != NULL)
+	if (!mOldCalendarAddress.empty())
 	{
 		for(iCal::CICalendarPropertyList::const_iterator iter = mAttendees.begin(); iter != mAttendees.end(); iter++)
 		{
@@ -324,12 +324,12 @@ void CNewComponentAttendees::SetIdentity(const CIdentity* id)
 			if (prop.HasAttribute(iCal::cICalAttribute_ROLE))
 			{
 				const cdstring& role = prop.GetAttributeValue(iCal::cICalAttribute_ROLE);
-				if (role.compare(iCal::cICalAttribute_ROLE_CHAIR, true) == 0)
+				if ((role.compare(iCal::cICalAttribute_ROLE_CHAIR, true) == 0) && (prop.GetCalAddressValue() != NULL))
 				{
 					// See if value matches this identity
 					const cdstring& caladdr = prop.GetCalAddressValue()->GetValue();
 					cdstrvect addrs;
-					mOldIdentity->GetCalendarAddress().split("\r\n", addrs);
+					mOldCalendarAddress.split("\r\n", addrs);
 					CCalendarAddress old_addr(addrs.front());
 					if (old_addr.GetAddress() == caladdr)
 					{
@@ -355,8 +355,8 @@ void CNewComponentAttendees::SetIdentity(const CIdentity* id)
 		}
 	}
 	
-	// Cache old identity
-	mOldIdentity = id;
+	// Cache old address
+	mOldCalendarAddress = id->GetCalendarAddress();
 }
 
 void CNewComponentAttendees::OnAddAttendees()
@@ -521,10 +521,14 @@ void CNewComponentAttendees::OnAvailability()
 
 void CNewComponentAttendees::SortAttendees()
 {
+	// Only an address can be compared
+	if (mOrganizer.GetCalAddressValue() == NULL)
+		return;
+
 	for(iCal::CICalendarPropertyList::iterator iter = mAttendees.begin(); iter != mAttendees.end(); iter++)
 	{
 		// Copy the property
-		if ((*iter).GetCalAddressValue()->GetValue() == mOrganizer.GetCalAddressValue()->GetValue())
+		if (((*iter).GetCalAddressValue() != NULL) && ((*iter).GetCalAddressValue()->GetValue() == mOrganizer.GetCalAddressValue()->GetValue()))
 		{
 			const iCal::CICalendarProperty attendee = *iter;
 			mAttendees.erase(iter);

@@ -259,7 +259,8 @@ void CNewComponentRepeat::SetRecurrence(const iCal::CICalendarRecurrenceSet* rec
 				
 				// Adjust UNTIL to new timezone
 				iCal::CICalendarDateTime until(recur->GetUntil());
-				until.AdjustTimezone(tzid);
+				if (!until.IsDateOnly())
+					until.AdjustTimezone(tzid);
 				
 				mOccursDateTimeZone->SetDateTimeZone(until, GetTimingPanel()->GetAllDay());
 			}
@@ -312,7 +313,12 @@ void CNewComponentRepeat::GetEvent(iCal::CICalendarVEvent& vevent)
 	// NB in complex mode we do not change the existing set
 	iCal::CICalendarRecurrenceSet recurs;
 	if (GetRecurrence(recurs))
+	{
+		// Keep the deleted instances
+		if (recurs.HasRecurrence() && (vevent.GetRecurrenceSet() != NULL))
+			recurs.SetExdates(vevent.GetRecurrenceSet()->GetExdates());
 		vevent.EditRecurrenceSet(recurs);
+	}
 }
 
 void CNewComponentRepeat::GetToDo(iCal::CICalendarVToDo& vtodo)
@@ -372,7 +378,8 @@ bool CNewComponentRepeat::GetRecurrence(iCal::CICalendarRecurrenceSet& recurs)
 			mOccursDateTimeZone->GetDateTimeZone(until, GetTimingPanel()->GetAllDay());
 			
 			// Adjust to UTC
-			until.AdjustToUTC();
+			if (!until.IsDateOnly())
+				until.AdjustToUTC();
 			
 			recur.SetUseUntil(true);
 			recur.SetUntil(until);

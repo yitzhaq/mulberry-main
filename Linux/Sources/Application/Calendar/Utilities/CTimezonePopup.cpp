@@ -148,12 +148,10 @@ void CTimezonePopup::SetTimezone(const iCal::CICalendarTimezone& tz)
 		}
 	}
 	
-	// Set value only if different
-	if (new_value != GetValue())
-	{
-		SetValue(new_value);
-		mOldValue = new_value;
-	}
+	// The list was rebuilt so the same value can be another item - clear it so the title is refreshed
+	SetValue(0);
+	SetValue(new_value);
+	mOldValue = new_value;
 }
 
 void CTimezonePopup::GetTimezone(iCal::CICalendarTimezone& tz) const

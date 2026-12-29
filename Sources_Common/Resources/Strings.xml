@@ -87,6 +87,8 @@
 
 <!-- New Component Dialog Bits -->
 	<string id="CNewComponentDialog::MissingNewCalendar">The chosen calendar no longer exists or is not open. Choose another calendar for this item.</string>
+	<string id="CNewComponentDialog::AlreadyInCalendar">The chosen calendar already has this item. Choose another calendar for this item.</string>
+	<string id="CNewEventDialog::CannotChangeSeries">This choice is not possible yet. Please change only this event, or open an unchanged event of the set to change all events.</string>
 	<string id="CNewEventDialog::MissingOriginal">The event being edited no longer exists and changes to it cannot be saved.</string>
 	<string id="CNewToDoDialog::MissingOriginal">The task being edited no longer exists and changes to it cannot be saved.</string>
 	<string id="CNewComponentAttendees::ReallyDelete">Do you really want to remove the selected attendees?</string>

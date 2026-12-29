@@ -137,7 +137,7 @@ void CNewComponentDialog::OnCreate()
                     JXWidget::kFixedLeft, JXWidget::kVElastic,
                     JXWidget::ScaleLayout(290),JXWidget::ScaleLayout(435), JXWidget::ScaleLayoutSpan(290,85),JXWidget::ScaleLayoutSpan(435,25));
     assert( mCancelBtn != NULL );
-    mCancelBtn->SetShortcuts("]");
+    mCancelBtn->SetShortcuts("^[");
 
     mOKBtn =
         new JXTextButton("OK", mContainer,
@@ -155,7 +155,7 @@ void CNewComponentDialog::OnCreate()
 	
 	mCalendar->OnCreate();
 
-	mAttend->SetMenuItems("Needs Action %r | Accepted %r | Declined %r | Tentative %r | Delegated %r");
+	mAttend->SetMenuItems("Needs Action %r | Accepted %r | Declined %r | Tentative %r | Delegated %r | Completed %r | In Process %r");
 	mAttend->SetValue(1);
 
 	ListenTo(mSummary);
@@ -255,7 +255,8 @@ void CNewComponentDialog::SetComponent(iCal::CICalendarComponentRecur& vcomponen
 		cal->Add_Listener(this);
 	
 	mComponent = &vcomponent;
-	mExpanded = expanded;
+	if (expanded != NULL)
+		mRecurrenceID = expanded->GetRecurrenceID();
 	mRecurring = expanded ? expanded->Recurring() : false;
 	mIsOverride = expanded ? expanded->GetTrueMaster<iCal::CICalendarComponentRecur>() != expanded->GetMaster<iCal::CICalendarComponentRecur>() : false;
 
@@ -340,7 +341,7 @@ void CNewComponentDialog::ChangedCalendar()
 	iCal::CICalendarRef newcal;
 	mCalendar->GetCalendar(newcal);
 	iCal::CICalendar* cal = iCal::CICalendar::GetICalendar(newcal);
-	mOKBtn->SetActive(!mReadOnly && (cal != NULL) && (!cal->IsReadOnly()));
+	mOKBtn->SetActive((!mReadOnly || mAttended) && (cal != NULL) && (!cal->IsReadOnly()));
 }
 
 void CNewComponentDialog::ChangedMyStatus(const iCal::CICalendarProperty& attendee, const cdstring& new_status)
@@ -470,6 +471,13 @@ bool CNewComponentDialog::GetCalendar(iCal::CICalendarRef oldcal, iCal::CICalend
 			// Force calendar popup reset and return to dialog
 			mCalendar->Reset();
 			mCalendar->SetCalendar(oldcal);
+			return false;
+		}
+		
+		// An existing item can only be moved if it is not there already
+		if ((oldcal != 0) && (new_cal->GetComponentByKey(mComponent->GetMapKey()) != NULL))
+		{
+			CErrorDialog::StopAlert(rsrc::GetString("CNewComponentDialog::AlreadyInCalendar"));
 			return false;
 		}
 	}

@@ -235,11 +235,13 @@ void CCalendarAddressDisplay::ResolveExpandAddress(const cdstring& text, cdstrve
 		}
 	}
 	
+	cdstrvect::size_type old_size = results.size();
 	if (expand)
-	{
 		ExpandAddressText(text, results);
-		return;
-	}
+
+	// Keep what the user typed if nothing was found
+	if (results.size() == old_size)
+		results.push_back(text);
 }
 
 // Expand address
