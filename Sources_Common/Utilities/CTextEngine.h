@@ -59,6 +59,7 @@ private:
 	static long	sSpacesPerTab;
 	static cdstring sCurrentPrefix;
 
+	static long UTF8Break(const char* text, long count);
 	static long GetPrefixDepth(const char*& text, long& remaining, const cdstrvect& matches);
 	static void AddPrefix(std::ostream& out, const cdstring& prefix, long prefix_length, long num_add, long depth, long& prefixed);
 

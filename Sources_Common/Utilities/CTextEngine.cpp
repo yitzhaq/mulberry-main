@@ -31,6 +31,15 @@ extern const char* cSpace;
 long CTextEngine::sSpacesPerTab = 8;
 cdstring CTextEngine::sCurrentPrefix;
 
+// Move a forced break to the start of a utf8 character
+long CTextEngine::UTF8Break(const char* text, long count)
+{
+	long result = count;
+	while((result > 0) && ((text[result] & 0xC0) == 0x80))
+		result--;
+	return result ? result : count;
+}
+
 const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsigned long wrap_len, bool flowed, bool delsp)
 {
 	// Create stream to handle writing
@@ -150,7 +159,8 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 			else
 			{
 				// Copy whole line to buffer & bump down to not loose characters at end
-				out.write(text, --count);
+				count = UTF8Break(text, count - 1);
+				out.write(text, count);
 			}
 
 			remaining -= count;
@@ -381,7 +391,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 
 				// Adjust prefix counter length for prefixes longer than wrap length
 				if ((unsigned long)prefixed >= wrap_len)
-					prefixed = wrap_len - 16;
+					prefixed = (wrap_len > 16) ? wrap_len - 16 : 0;
 
 				crlf_run = (*text == lendl1);
 			}
@@ -399,7 +409,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 
 					// Adjust prefix counter length for prefixes longer than wrap length
 					if ((unsigned long)prefixed >= wrap_len)
-						prefixed = wrap_len - 16;
+						prefixed = (wrap_len > 16) ? wrap_len - 16 : 0;
 
 					crlf_run = true;
 					rewrap = false;
@@ -415,7 +425,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 
 					// Adjust prefix counter length for prefixes longer than wrap length
 					if ((unsigned long)prefixed >= wrap_len)
-						prefixed = wrap_len - 16;
+						prefixed = (wrap_len > 16) ? wrap_len - 16 : 0;
 
 					crlf_run = false;
 				}
@@ -485,7 +495,9 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 				}
 				
 				// Take care => count may be 1 so force it out
-				out.write(text, count > 1 ? --count : count);
+				if (count > 1)
+					count = UTF8Break(text, count - 1);
+				out.write(text, count);
 			}
 
 			// Add line end to force wrap
@@ -509,7 +521,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 
 				// Adjust prefix counter length for prefixes longer than wrap length
 				if ((unsigned long)prefixed >= wrap_len)
-					prefixed = wrap_len - 16;
+					prefixed = (wrap_len > 16) ? wrap_len - 16 : 0;
 			}
 		}
 		else
