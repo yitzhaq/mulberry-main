@@ -31,6 +31,7 @@
 #include "base64.h"
 #include "md5.h"
 
+#include <algorithm>
 #include <memory>
 #include <stdio.h>
 
@@ -121,7 +122,10 @@ void CHTTPAuthorizationDigest::ParseAuthenticateHeader(const cdstrvect& hdrs)
 			}
 			else if (::strcmpnocase(name, "qop") == 0)
 			{
-				mQop = value;
+				// Server can offer more than one but only auth is ever used
+				cdstrvect qops;
+				cdstring(value).split(",", qops, true);
+				mQop = (std::find(qops.begin(), qops.end(), cdstring("auth")) != qops.end()) ? "auth" : value;
 			}
 			else
 			{

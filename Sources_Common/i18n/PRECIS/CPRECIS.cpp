@@ -616,7 +616,7 @@ void CPRECIS::UTF8ToUCS4(const cdstring& input, uint32_t*& cps, size_t& len)
 		}
 		else if ((c & 0xE0) == 0xC0)
 		{
-			if (i + 1 >= src_len)
+			if ((i + 1 >= src_len) || ((src[i + 1] & 0xC0) != 0x80))
 				throw std::invalid_argument("PRECIS: invalid UTF-8");
 			cp = (c & 0x1F) << 6;
 			cp |= (src[i + 1] & 0x3F);
@@ -624,7 +624,7 @@ void CPRECIS::UTF8ToUCS4(const cdstring& input, uint32_t*& cps, size_t& len)
 		}
 		else if ((c & 0xF0) == 0xE0)
 		{
-			if (i + 2 >= src_len)
+			if ((i + 2 >= src_len) || ((src[i + 1] & 0xC0) != 0x80) || ((src[i + 2] & 0xC0) != 0x80))
 				throw std::invalid_argument("PRECIS: invalid UTF-8");
 			cp = (c & 0x0F) << 12;
 			cp |= (src[i + 1] & 0x3F) << 6;
@@ -633,7 +633,7 @@ void CPRECIS::UTF8ToUCS4(const cdstring& input, uint32_t*& cps, size_t& len)
 		}
 		else if ((c & 0xF8) == 0xF0)
 		{
-			if (i + 3 >= src_len)
+			if ((i + 3 >= src_len) || ((src[i + 1] & 0xC0) != 0x80) || ((src[i + 2] & 0xC0) != 0x80) || ((src[i + 3] & 0xC0) != 0x80))
 				throw std::invalid_argument("PRECIS: invalid UTF-8");
 			cp = (c & 0x07) << 18;
 			cp |= (src[i + 1] & 0x3F) << 12;
@@ -695,6 +695,22 @@ cdstring CPRECIS::UCS4ToUTF8(const uint32_t* cps, size_t len)
 // RFC 8265 §3.4 — UsernameCasePreserved profile
 cdstring CPRECIS::EnforceUsernameCasePreserved(const cdstring& input)
 {
+	// User name may have several parts with spaces between them (RFC 8265 §3.5)
+	cdstring::size_type space = input.find(' ');
+	if (space != cdstring::npos)
+	{
+		cdstring rest(input, space + 1);
+		cdstring parts = EnforceUsernameCasePreserved(cdstring(input.c_str(), space));
+		parts += ' ';
+		while(rest.length() && (rest[0UL] == ' '))
+		{
+			parts += ' ';
+			rest.erase(0, 1);
+		}
+		parts += EnforceUsernameCasePreserved(rest);
+		return parts;
+	}
+
 	cdstring result = input;
 
 	// Idempotency loop (RFC 8264 §7 SHOULD)

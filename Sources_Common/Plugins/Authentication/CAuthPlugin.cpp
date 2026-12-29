@@ -169,12 +169,12 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 		{
 			CAuthenticatorUserPswd* auth = (CAuthenticatorUserPswd*) acct_auth->GetAuthenticator();
 
-			// RFC 8265 PRECIS enforcement — CaseMapped for SASL plugins that compute hashes
+			// RFC 8265 PRECIS enforcement — any case mapping is left to the server (§3.2)
 			cdstring precis_uid;
 			cdstring precis_pwd;
 			try
 			{
-				precis_uid = precis::CPRECIS::EnforceUsernameCaseMapped(auth->GetUID());
+				precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
 				precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
 			}
 			catch (std::invalid_argument&)
@@ -242,7 +242,7 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 			::memcpy(cbData.mData, cbBuf, cbLen);
 			mechName += "-PLUS";
 		}
-		else
+		else if (!serverSupportsPlus)
 		{
 			cbData.mMode = 'y';
 		}
@@ -308,13 +308,21 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 	while(!done)
 	{
 		bool read_more = false;
+
+		// Is server waiting for our answer to a challenge
+		bool challenged = (*buffer == '+') || (*buffer == '"') || (*buffer == '{') || (::strncmp(buffer, "334", 3) == 0);
 		plugin_result = (CAuthPlugin::EAuthPluginReturnCode) clone->ProcessData(buffer, buflen);
 		switch(plugin_result)
 		{
 		case CAuthPlugin::eAuthError:
 		case CAuthPlugin::eAuthServerError:
-			// Cancel AUTH exchange (RFC 4954)
-			stream << "*" << net_endl << std::flush;
+			// Cancel AUTH exchange (RFC 4954) unless server has already ended it
+			if (challenged)
+			{
+				char dummy[256];
+				stream << "*" << net_endl << std::flush;
+				stream.qgetline(dummy, 256);
+			}
 			result = false;
 			done = true;
 			break;

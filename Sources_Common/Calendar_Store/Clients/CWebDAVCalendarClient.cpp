@@ -1932,7 +1932,7 @@ CHTTPAuthorization* CWebDAVCalendarClient::GetAuthorization(bool first_time, con
 				cdstring precis_pwd;
 				try
 				{
-					precis_uid = precis::CPRECIS::EnforceUsernameCaseMapped(auth->GetUID());
+					precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
 					precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
 				}
 				catch (std::invalid_argument&)
