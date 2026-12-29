@@ -29,6 +29,11 @@
 #include "CMessageWindow.h"
 #include "CPopupButton.h"
 
+#include "cdmutexprotect.h"
+
+#include <atomic>
+#include <vector>
+
 // Constants
 
 // Classes
@@ -40,8 +45,12 @@ class CMessageList;
 struct SReplyElement
 {
 	EReplyTo	original_type;
+	unsigned long	original_types;		// Bits for every type that has the address
 	CAddress	reply_addr;
 	EReplyTo	reply_type;
+
+	bool HasType(EReplyTo type) const
+		{ return (original_types & (1UL << type)) != 0; }
 };
 
 typedef std::vector<SReplyElement> CReplyList;
@@ -102,6 +111,9 @@ class CReplyChooseDialog : public CHelpDialog
 {
 // Construction
 public:
+	typedef std::vector<CReplyChooseDialog*> CReplyChooseDialogList;
+	static cdmutexprotect<CReplyChooseDialogList> sReplyDialogs;	// List of open dialogs (protected for multi-thread access)
+
 	CReplyChooseDialog(UINT nID, CWnd* pParent = NULL);   // standard constructor
 	~CReplyChooseDialog();   					// standard destructor
 
@@ -136,6 +148,10 @@ public:
 						{ mItsMsg = aMsg; }
 			void	SetMessageList(CMessageList* msgs)
 						{ mMsgs = msgs; }
+			const CMessage*	GetMessage() const;						// Get message being replied to
+			void	MessageRemoved(const CMessage* msg);		// Message removed
+			bool	IsMessageRemoved() const
+						{ return mMessageRemoved; }
 			void	SetReplyQuote(EReplyQuote& quote, bool has_selection);
 			void	GetReplyQuote(EReplyQuote& quote);
 						
@@ -153,6 +169,7 @@ public:
 	protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
 	//}}AFX_VIRTUAL
+	virtual BOOL ContinueModal();
 
 private:
 	enum EAddToDraft
@@ -168,6 +185,7 @@ private:
 	CPopupButton mAddToDraft;
 	int		mQuote;
 	bool	mHasSelection;
+	std::atomic<bool> mMessageRemoved;
 	
 	void InitAddToDraft();
 

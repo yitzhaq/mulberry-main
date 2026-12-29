@@ -52,6 +52,7 @@
 #include "CNewMailTask.h"
 #include "CPasswordManager.h"
 #include "CPreferences.h"
+#include "CReplyChooseDialog.h"
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include "CResources.h"
 #endif
@@ -176,6 +177,17 @@ bool CMailControl::CleanUpServerDisconnect(CMboxProtocol* server, bool reconnect
 			(*iter)->ServerState(server, false);
 	}
 
+	// Tell reply dialogs
+	{
+		cdmutexprotect<CReplyChooseDialog::CReplyChooseDialogList>::lock _lock(CReplyChooseDialog::sReplyDialogs);
+		for(CReplyChooseDialog::CReplyChooseDialogList::iterator iter = CReplyChooseDialog::sReplyDialogs->begin(); iter != CReplyChooseDialog::sReplyDialogs->end(); iter++)
+		{
+			const CMessage* aMsg = (*iter)->GetMessage();
+			if (aMsg && (aMsg->GetMbox()->GetMsgProtocol() == server))
+				(*iter)->MessageRemoved(aMsg);
+		}
+	}
+
 	// Close all message windows belonging to server - in reverse
 	{
 		cdmutexprotect<CMessageWindow::CMessageWindowList>::lock _lock(CMessageWindow::sMsgWindows);
@@ -260,6 +272,17 @@ void CMailControl::CleanUpMboxClose(CMbox* mbox)
 		cdmutexprotect<CLetterWindow::CLetterWindowList>::lock _lock(CLetterWindow::sLetterWindows);
 		for(CLetterWindow::CLetterWindowList::iterator iter = CLetterWindow::sLetterWindows->begin(); iter != CLetterWindow::sLetterWindows->end(); iter++)
 			(*iter)->MailboxState(mbox);
+	}
+
+	// Tell reply dialogs
+	{
+		cdmutexprotect<CReplyChooseDialog::CReplyChooseDialogList>::lock _lock(CReplyChooseDialog::sReplyDialogs);
+		for(CReplyChooseDialog::CReplyChooseDialogList::iterator iter = CReplyChooseDialog::sReplyDialogs->begin(); iter != CReplyChooseDialog::sReplyDialogs->end(); iter++)
+		{
+			const CMessage* aMsg = (*iter)->GetMessage();
+			if (aMsg && (aMsg->GetMbox() == mbox))
+				(*iter)->MessageRemoved(aMsg);
+		}
 	}
 
 	// Close all message windows belonging to server - in reverse
@@ -588,6 +611,13 @@ void CMailControl::MessageRemoved(CMessage* msg)
 				task->Go();
 			}
 		}
+	}
+
+	// Close reply dialog that uses this message
+	{
+		cdmutexprotect<CReplyChooseDialog::CReplyChooseDialogList>::lock _lock(CReplyChooseDialog::sReplyDialogs);
+		for(CReplyChooseDialog::CReplyChooseDialogList::iterator iter = CReplyChooseDialog::sReplyDialogs->begin(); iter != CReplyChooseDialog::sReplyDialogs->end(); iter++)
+			(*iter)->MessageRemoved(msg);
 	}
 
 	// Make sure all draft windows remove references to this message

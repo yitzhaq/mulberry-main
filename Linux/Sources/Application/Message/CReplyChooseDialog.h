@@ -25,6 +25,10 @@
 #include "CTable.h"
 #include "CMessageWindow.h"
 #include "CMIMETypes.h"
+
+#include "cdmutexprotect.h"
+
+#include <atomic>
 #include <vector>
 
 #include "HPopupMenu.h"
@@ -41,8 +45,13 @@ class cdstring;
 struct SReplyElement
 {
 	EReplyTo	original_type;
+	unsigned long	original_types;		// Bits for every type that has the address
+	bool		use_from;				// From is used as there is no reply-to
 	CAddress	reply_addr;
 	EReplyTo	reply_type;
+
+	bool HasType(EReplyTo type) const
+		{ return (original_types & (1UL << type)) != 0; }
 };
 
 class JXImage;
@@ -118,6 +127,9 @@ class CReplyChooseDialog : public CDialogDirector
 {
 // Construction
 public:
+	typedef std::vector<CReplyChooseDialog*> CReplyChooseDialogList;
+	static cdmutexprotect<CReplyChooseDialogList> sReplyDialogs;	// List of open dialogs (protected for multi-thread access)
+
 	CReplyChooseDialog(JXDirector* supervisor, bool reply);
 	~CReplyChooseDialog();   					// standard destructor
 
@@ -142,6 +154,9 @@ public:
 								CAddressList** reply_cc,
 								CAddressList** reply_bcc,
 								CLetterWindow*& add_to);
+
+			const CMessage*	GetMessage() const;						// Get message being replied to
+			void	MessageRemoved(const CMessage* msg);		// Message removed
 
 // Implementation
 protected:
@@ -175,9 +190,11 @@ protected:
 	CSimpleTitleTable*	mTitles;
 	CReplyChooseTable*	mItsTable;
 	bool mIsReply;
+	std::atomic<bool> mMessageRemoved;
 
 	virtual void OnCreate();
 	virtual void Receive(JBroadcaster* sender, const Message& message);
+	virtual void Continue();
 
 	void OnCreateNewBtn();
 	void OnSelectReplyToBtn();

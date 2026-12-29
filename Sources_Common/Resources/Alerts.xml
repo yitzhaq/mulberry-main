@@ -204,6 +204,7 @@
 	<string id="Alerts::Message::DecodeBinHex">Decoding BinHex attachments...</string>
 	<string id="Alerts::Message::DecodeUU">Decoding UU attachments...</string>
 	<string id="Alerts::Message::NoSave">while saving a message.</string>
+	<string id="Alerts::Message::ReplyMessageRemoved">The message that you are replying to has been removed from its mailbox, so a reply cannot be created.</string>
 	<string id="Alerts::Message::NoCopyToSame">This message cannot be copied because it is already in the chosen mailbox.</string>
 	<string id="Alerts::Message::MissingCopyTo">The chosen mailbox cannot be found. Please make sure this mailbox exists and it appears in the server window.</string>
 	<string id="Alerts::Message::MessageRollover">Do you want to view the first recent message in the next mailbox which contains a recent message?</string>

@@ -27,6 +27,11 @@
 #include "CMessageWindow.h"
 #include "CMIMETypes.h"
 
+#include "cdmutexprotect.h"
+
+#include <atomic>
+#include <vector>
+
 // Constants
 
 // Panes
@@ -64,8 +69,12 @@ class CMessageList;
 struct SReplyElement
 {
 	EReplyTo	original_type;
+	unsigned long	original_types;		// Bits for every type that has the address
 	CAddress	reply_addr;
 	EReplyTo	reply_type;
+
+	bool HasType(EReplyTo type) const
+		{ return (original_types & (1UL << type)) != 0; }
 };
 
 typedef std::vector<SReplyElement> CReplyList;
@@ -120,6 +129,9 @@ class	CReplyChooseDialog : public LDialogBox {
 public:
 	enum { class_ID = 'REPL' };
 
+	typedef std::vector<CReplyChooseDialog*> CReplyChooseDialogList;
+	static cdmutexprotect<CReplyChooseDialogList> sReplyDialogs;	// List of open dialogs (protected for multi-thread access)
+
 					CReplyChooseDialog();
 					CReplyChooseDialog(LStream *inStream);
 	virtual 		~CReplyChooseDialog();
@@ -148,9 +160,13 @@ public:
 	virtual void	ListenToMessage(MessageT inMessage, void *ioParam);
 
 			void	SetMessage(CMessage* aMsg)				// Set message to reply to
-						{ mItsTable->SetMessage(aMsg); }
+						{ mItsMsg = aMsg; mItsTable->SetMessage(aMsg); }
 			void	SetMessageList(CMessageList* msgs)
-						{ mItsTable->SetMessageList(msgs); }
+						{ mMsgs = msgs; mItsTable->SetMessageList(msgs); }
+			const CMessage*	GetMessage() const;						// Get message being replied to
+			void	MessageRemoved(const CMessage* msg);		// Message removed
+			bool	IsMessageRemoved() const
+						{ return mMessageRemoved; }
 			void	SetReplyQuote(EReplyQuote& quote, bool has_selection);
 			void	GetReplyQuote(EReplyQuote& quote);
 						
@@ -175,6 +191,9 @@ private:
 		eAddTo_First
 	};
 
+	CMessage*			mItsMsg;
+	CMessageList*		mMsgs;
+	std::atomic<bool>	mMessageRemoved;
 	CReplyChooseTable*	mItsTable;
 	LRadioButton*		mQuoteSelection;
 	LRadioButton*		mQuoteAll;

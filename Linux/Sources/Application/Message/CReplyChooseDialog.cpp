@@ -22,6 +22,7 @@
 
 #include "CAddressList.h"
 #include "CEnvelope.h"
+#include "CErrorHandler.h"
 #include "CIconLoader.h"
 #include "CLetterWindow.h"
 #include "CMessage.h"
@@ -48,7 +49,10 @@
 
 #include <jXGlobals.h>
 
+#include <algorithm>
 #include <cassert>
+
+cdmutexprotect<CReplyChooseDialog::CReplyChooseDialogList> CReplyChooseDialog::sReplyDialogs;
 
 /////////////////////////////////////////////////////////////////////////////
 // CReplyChooseDialog dialog
@@ -60,6 +64,7 @@ CReplyChooseDialog::CReplyChooseDialog(JXDirector* supervisor, bool reply)
 	mItsMsg = NULL;
 	mMsgs = NULL;
 	mItsList = NULL;
+	mMessageRemoved = false;
 	mIsReply = reply;
 	mAddToDraft = NULL;
 
@@ -84,10 +89,17 @@ CReplyChooseDialog::CReplyChooseDialog(JXDirector* supervisor, bool reply)
 	mQuoteNone = NULL;
 	mTitles = NULL;
 	mItsTable = NULL;
+
+	cdmutexprotect<CReplyChooseDialogList>::lock _lock(sReplyDialogs);
+	sReplyDialogs->push_back(this);
 }
 
 CReplyChooseDialog::~CReplyChooseDialog()
 {
+	cdmutexprotect<CReplyChooseDialogList>::lock _lock(sReplyDialogs);
+	CReplyChooseDialogList::iterator found = std::find(sReplyDialogs->begin(), sReplyDialogs->end(), this);
+	if (found != sReplyDialogs->end())
+		sReplyDialogs->erase(found);
 }
 
 const int cTitleHeight = 16;
@@ -548,7 +560,10 @@ void CReplyChooseDialog::ProcessChoice(CMessageList* msgs, EReplyTo reply_to, bo
 	long dlog_result = 1;
 
 	if (use_dialog && !(dlog_result = CReplyChooseDialog::PoseDialog(msgs, &to_list, &cc_list, &bcc_list, quote)))
+	{
+		delete msgs;
 		return;
+	}
 
 	try
 	{
@@ -689,11 +704,14 @@ long CReplyChooseDialog::PoseDialog(CMessage* aMsg,
 	dlog->OnCreate();
 	dlog->mItsTable->InitTable(true);
 	dlog->mTitles->SyncTable(dlog->mItsTable, true);
+	dlog->SetMessage(aMsg);
 	dlog->mItsTable->SetMessage(aMsg);
 	dlog->SetReplyQuote(quote, has_selection);
 	
 	// Let DialogHandler process events
 	int result = dlog->DoModal(false);
+	if ((result != kDialogClosed_Cancel) && dlog->mMessageRemoved)
+		result = kDialogClosed_Btn4;
 	switch(result)
 	{
 	case kDialogClosed_OK:
@@ -704,6 +722,11 @@ long CReplyChooseDialog::PoseDialog(CMessage* aMsg,
 		dlog->Close();
 		return (result == kDialogClosed_OK) ? 1 : 2;
 	}
+	case kDialogClosed_Btn4:
+		// Message has gone
+		dlog->Close();
+		CErrorHandler::PutNoteAlertRsrc("Alerts::Message::ReplyMessageRemoved");
+		return 0;
 	default:
 		return 0;
 	}
@@ -720,11 +743,14 @@ long CReplyChooseDialog::PoseDialog(CMessageList* msgs,
 	dlog->OnCreate();
 	dlog->mItsTable->InitTable(true);
 	dlog->mTitles->SyncTable(dlog->mItsTable, true);
+	dlog->SetMessageList(msgs);
 	dlog->mItsTable->SetMessageList(msgs);
 	dlog->SetReplyQuote(quote, false);
 
 	// Let DialogHandler process events
 	int result = dlog->DoModal(false);
+	if ((result != kDialogClosed_Cancel) && dlog->mMessageRemoved)
+		result = kDialogClosed_Btn4;
 	switch(result)
 	{
 	case kDialogClosed_OK:
@@ -735,6 +761,11 @@ long CReplyChooseDialog::PoseDialog(CMessageList* msgs,
 		dlog->Close();
 		return (result == kDialogClosed_OK) ? 1 : 2;
 	}
+	case kDialogClosed_Btn4:
+		// Message has gone
+		dlog->Close();
+		CErrorHandler::PutNoteAlertRsrc("Alerts::Message::ReplyMessageRemoved");
+		return 0;
 	default:
 		return 0;
 	}
@@ -768,6 +799,44 @@ long CReplyChooseDialog::PoseDialog(CAddressList* aList,
 	default:
 		return 0;
 	}
+}
+
+// Get message being replied to
+const CMessage* CReplyChooseDialog::GetMessage() const
+{
+	// Iterate to find root owner
+	const CMessage* result = mItsMsg;
+	while(result && result->GetOwner())
+		result = result->GetOwner();
+
+	// All messages of a list are from the same mailbox
+	if (!result && mMsgs && mMsgs->size())
+		result = mMsgs->front();
+
+	return result;
+}
+
+// Make sure a message that is gone is not used
+void CReplyChooseDialog::MessageRemoved(const CMessage* msg)
+{
+	// Iterate to find root owner
+	const CMessage* test = mItsMsg;
+	while(test && test->GetOwner())
+		test = test->GetOwner();
+
+	if ((test == msg) || (mMsgs && (std::find(mMsgs->begin(), mMsgs->end(), msg) != mMsgs->end())))
+	{
+		mItsMsg = NULL;
+		mMsgs = NULL;
+		mMessageRemoved = true;
+	}
+}
+
+// Close when the message has gone
+void CReplyChooseDialog::Continue()
+{
+	if (mMessageRemoved && (mClosed == kDialogContinue))
+		EndDialog(kDialogClosed_Btn4);
 }
 
 void CReplyChooseDialog::OnCreateNewBtn()
@@ -1079,12 +1148,21 @@ void CReplyChooseTable::AddAddrList(CAddressList* aList,
 		include = true;
 
 		// Loop over all addresses in reply list
-		for(CReplyList::const_iterator iter2 = mStorage.begin(); iter2 != mStorage.end(); iter2++)
+		for(CReplyList::iterator iter2 = mStorage.begin(); iter2 != mStorage.end(); iter2++)
 		{
 			// Compare with existing
 			if (**iter1 == (*iter2).reply_addr)
 			{
 				include = false;
+				(*iter2).original_types |= 1UL << original_type;
+
+				// Another message may need the from address that was not used so far
+				if ((original_type == replyFrom) && mUseFromInsteadOfReplyto)
+				{
+					(*iter2).use_from = true;
+					if (((*iter2).reply_type == replyNone) && !CPreferences::TestSmartAddress(**iter1))
+						(*iter2).reply_type = replyTo;
+				}
 				break;
 			}
 		}
@@ -1095,6 +1173,8 @@ void CReplyChooseTable::AddAddrList(CAddressList* aList,
 			// Set reply info
 			SReplyElement elem;
 			elem.original_type = original_type;
+			elem.original_types = 1UL << original_type;
+			elem.use_from = mUseFromInsteadOfReplyto;
 			elem.reply_type = reply_type;
 
 			// Always force smart address into off state
@@ -1178,13 +1258,13 @@ void CReplyChooseTable::ChangeSelection(EReplyTo select)
 		switch(select)
 		{
 		case replyReplyTo:
-			elem.reply_type = (elem.original_type == (mUseFromInsteadOfReplyto ? replyFrom : replyReplyTo)) && !smart ? replyTo : replyNone;
+			elem.reply_type = elem.HasType(elem.use_from ? replyFrom : replyReplyTo) && !smart ? replyTo : replyNone;
 			break;
 		case replyAll:
 			switch(elem.original_type)
 			{
 			case replyFrom:
-				elem.reply_type = (smart || !mUseFromInsteadOfReplyto) ? replyNone : replyTo;
+				elem.reply_type = (smart || !elem.use_from) ? replyNone : replyTo;
 				break;
 			case replyReplyTo:
 				elem.reply_type = smart ? replyNone : replyTo;
@@ -1200,10 +1280,10 @@ void CReplyChooseTable::ChangeSelection(EReplyTo select)
 			}
 			break;
 		case replyFrom:
-			elem.reply_type = (elem.original_type == replyFrom) && !smart ? replyTo : replyNone;
+			elem.reply_type = elem.HasType(replyFrom) && !smart ? replyTo : replyNone;
 			break;
 		case replySender:
-			elem.reply_type = (elem.original_type == replySender) && !smart ? replyTo : replyNone;
+			elem.reply_type = elem.HasType(replySender) && !smart ? replyTo : replyNone;
 			break;
 		case replyNone:
 			elem.reply_type = replyNone;
