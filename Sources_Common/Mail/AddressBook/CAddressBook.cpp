@@ -1559,11 +1559,12 @@ void CAddressBook::SetACL(CAdbkACL* acl)
 	if (!mProtocol->IsACLAdbk() || mProtocol->IsDisconnected())
 		return;
 
+	// Save old ones
+	CAdbkACLList* save = (mACLs ? new CAdbkACLList(*mACLs) : NULL);
+
 	// Try to set on server
 	try
 	{
-		mProtocol->SetACL(this, acl);
-
 		// Create list if it does not exist
 		if (!mACLs)
 			mACLs = new CAdbkACLList;
@@ -1577,40 +1578,59 @@ void CAddressBook::SetACL(CAdbkACL* acl)
 		else
 			// Replace existing
 			*found = *acl;
+
+		// Now update on server
+		mProtocol->SetACL(this, acl);
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 
-		// Silent failure
+		// Silent failure but show what is still on the server
+		if (mACLs)
+			mACLs->clear();
+		if (save)
+			*mACLs = *save;
 	}
+
+	delete save;
 }
 
 // Set ACL on server
 void CAddressBook::DeleteACL(CAdbkACL* acl)
 {
 	// Check for valid protocol & state
-	if (!mProtocol->IsACLAdbk() || mProtocol->IsDisconnected())
+	if (!mACLs || !mProtocol->IsACLAdbk() || mProtocol->IsDisconnected())
 		return;
+
+	// Save old ones
+	CAdbkACLList* save = new CAdbkACLList(*mACLs);
 
 	// Try to delete on server
 	try
 	{
-		mProtocol->DeleteACL(this, acl);
-
 		// Search for existing ACL
 		CAdbkACLList::iterator found = std::find(mACLs->begin(), mACLs->end(), *acl);
 
 		// Remove it
 		if (found != mACLs->end())
 			mACLs->erase(found);
+
+		// Now update on server
+		mProtocol->DeleteACL(this, acl);
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 
-		// Silent failure
+		// Silent failure but show what is still on the server
+		if (mACLs)
+			mACLs->clear();
+		if (save)
+			*mACLs = *save;
 	}
+
+	delete save;
 }
 
 // Get ACLs from server

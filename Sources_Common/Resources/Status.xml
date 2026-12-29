@@ -118,5 +118,8 @@
 	<string id="Status::Calendar::Changing">Changing calendar...</string>
 	<string id="Status::Calendar::Removing">Removing from calendar...</string>
 	<string id="Status::Calendar::Scheduling">Scheduling...</string>
+	<string id="Status::Calendar::ChangingACL">Setting calendar access control list...</string>
+	<string id="Status::Calendar::GetACL">Getting calendar access control list...</string>
+	<string id="Status::Calendar::MyRights">Getting your calendar access rights...</string>
 
 </stringlist>

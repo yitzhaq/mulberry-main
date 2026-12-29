@@ -139,7 +139,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj6 =
         new JXStaticText("Freebusy", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,10), JXWidget::ScaleLayoutSpan(380,55),JXWidget::ScaleLayoutSpan(60,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,10), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(60,15));
     assert( obj6 != NULL );
     obj6->SetFontSize(10);
     const JFontStyle obj6_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -154,7 +154,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj7 =
         new JXStaticText("Read", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,30), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(80,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,30), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(80,15));
     assert( obj7 != NULL );
     obj7->SetFontSize(10);
     const JFontStyle obj7_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -169,7 +169,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj8 =
         new JXStaticText("Write", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,50), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(100,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,50), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(100,15));
     assert( obj8 != NULL );
     obj8->SetFontSize(10);
     const JFontStyle obj8_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -184,7 +184,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj9 =
         new JXStaticText("Schedule", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,70), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(120,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,70), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(120,15));
     assert( obj9 != NULL );
     obj9->SetFontSize(10);
     const JFontStyle obj9_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -199,7 +199,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj10 =
         new JXStaticText("Create", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,90), JXWidget::ScaleLayoutSpan(380,55),JXWidget::ScaleLayoutSpan(140,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,90), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(140,15));
     assert( obj10 != NULL );
     obj10->SetFontSize(10);
     const JFontStyle obj10_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -214,7 +214,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj11 =
         new JXStaticText("Delete", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,110), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(160,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,110), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(160,15));
     assert( obj11 != NULL );
     obj11->SetFontSize(10);
     const JFontStyle obj11_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -229,7 +229,7 @@ void CPropCalendarACL::OnCreate()
     JXStaticText* obj12 =
         new JXStaticText("Admin", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(345,35),JXWidget::ScaleLayoutSpan(50,130), JXWidget::ScaleLayoutSpan(380,49),JXWidget::ScaleLayoutSpan(180,15));
+                    JXWidget::ScaleLayoutSpan(345,30),JXWidget::ScaleLayoutSpan(50,130), JXWidget::ScaleLayoutSpan(375,65),JXWidget::ScaleLayoutSpan(180,15));
     assert( obj12 != NULL );
     obj12->SetFontSize(10);
     const JFontStyle obj12_style(kTrue, kFalse, 0, kFalse, (GetColormap())->GetBlackColor());
@@ -265,7 +265,7 @@ void CPropCalendarACL::OnCreate()
 	mACLTitleTable->SetDetails(false, false, true);
 
 	// Create popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 
 	mDeleteUserBtn->SetActive(kFalse);
 	mACLStylePopup->SetActive(kFalse);
@@ -423,7 +423,7 @@ void CPropCalendarACL::DoChangeACL(CCalendarACL::ECalACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CCalendarACL old_acl = mActionCal->GetACLs()->at(aCell.row - 2);
@@ -447,7 +447,7 @@ void CPropCalendarACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CCalendarACL old_acl = mActionCal->GetACLs()->at(aCell.row - 2);
@@ -493,7 +493,7 @@ void CPropCalendarACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 }
 
 // Delete user from list
@@ -508,7 +508,7 @@ void CPropCalendarACL::DoDeleteUser(void)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Delete the one at this index
 			indices.push_back(aCell.row - 2);
@@ -522,7 +522,7 @@ void CPropCalendarACL::DoDeleteUser(void)
 	mACLTable->SetList(mActionCal->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 }
 
 // Handle popup command
@@ -538,7 +538,7 @@ void CPropCalendarACL::DoStylePopup(long index)
 		STableCell aCell(0, 0);
 		while(mACLTable->GetNextSelectedCell(aCell))
 		{
-			if (aCell.col == 1)
+			if ((aCell.col == 1) && (aCell.row > 1))
 			{
 				// Copy existing ACL
 				rights = mActionCal->GetACLs()->at(aCell.row - 2).GetRights();
@@ -558,7 +558,7 @@ void CPropCalendarACL::DoStylePopup(long index)
 	default:
 		{
 			// Get rights for style and set buttons
-			SACLRight rights = CPreferences::sPrefs->mMboxACLStyles.GetValue()[index - 4].second;
+			SACLRight rights = CPreferences::sPrefs->mCalendarACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second;
 
 			// Fake button hit to force update of selection and Calendar
 			DoChangeRights(rights);
@@ -572,6 +572,8 @@ void CPropCalendarACL::DoChangeAll(void)
 {
 	// Get entire rights for this Calendar
 	CCalendarACLList* aList = mActionCal->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(calstore::CCalendarStoreNodeList::const_iterator iter = mCalList->begin(); iter != mCalList->end(); iter++)

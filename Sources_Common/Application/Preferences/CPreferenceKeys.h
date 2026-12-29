@@ -486,6 +486,7 @@ extern const char* cPrefsSection;
         extern const char* cAutomaticEDSTKey;			// New as of 4.0.8
         extern const char* cShowUIDKey;                 // New as of 4.1a3
 		extern const char* cDefaultCalendarKey;			// New as of 4.0d1
+		extern const char* cCalendarACLStyleListKey;	// New as of 4.2a1
 
 	extern const char* cAttachmentsSection;
 		extern const char* cDefaultModeKey;

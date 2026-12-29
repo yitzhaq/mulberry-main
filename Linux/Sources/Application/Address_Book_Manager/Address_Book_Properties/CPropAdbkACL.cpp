@@ -221,12 +221,13 @@ void CPropAdbkACL::OnCreate()
 										0,ScaleLayout(cTitleHeight), ScaleLayout(100), ScaleLayoutSpan(cTitleHeight, 100));
 	
 	mACLTable->OnCreate();
+	mACLTable->Add_Listener(this);
 	mACLTitleTable->OnCreate();
 
 	mACLTitleTable->SetDetails(false, true, false);
 
 	// Create popup
-	mACLStylePopup->Reset(false);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 
 	mDeleteUserBtn->SetActive(kFalse);
 	mACLStylePopup->SetActive(kFalse);
@@ -338,7 +339,7 @@ void CPropAdbkACL::DoChangeACL(CAdbkACL::EAdbkACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -367,7 +368,7 @@ void CPropAdbkACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -418,7 +419,7 @@ void CPropAdbkACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mACLStylePopup->Reset(false);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 }
 
 // Delete user from list
@@ -435,7 +436,7 @@ void CPropAdbkACL::DoDeleteUser(void)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetPreviousSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -450,7 +451,7 @@ void CPropAdbkACL::DoDeleteUser(void)
 	mACLTable->SetList(adbk->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mACLStylePopup->Reset(false);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 }
 
 // Handle popup command
@@ -469,7 +470,7 @@ void CPropAdbkACL::DoStylePopup(JIndex index)
 		STableCell aCell(0, 0);
 		while(mACLTable->GetNextSelectedCell(aCell))
 		{
-			if (aCell.col == 1)
+			if ((aCell.col == 1) && (aCell.row > 1))
 			{
 				// Copy existing ACL (adjust for my rights row)
 				rights = adbk->GetACLs()->at(aCell.row - 2).GetRights();
@@ -489,7 +490,7 @@ void CPropAdbkACL::DoStylePopup(JIndex index)
 	default:
 		{
 			// Get rights for style and set buttons
-			SACLRight rights = CPreferences::sPrefs->mAdbkACLStyles.GetValue()[index - 4].second;
+			SACLRight rights = CPreferences::sPrefs->mAdbkACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second;
 
 			// Fake button hit to force update of selection and mailbox
 			DoChangeRights(rights);

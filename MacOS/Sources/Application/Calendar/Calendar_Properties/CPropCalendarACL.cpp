@@ -83,7 +83,7 @@ void CPropCalendarACL::FinishCreateSelf(void)
 	// Create popup
 	mStylePopup = (CACLStylePopup*) FindPaneByID(paneid_CalendarACLStylePopup);
 	mStylePopup->Disable();
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 
 	// Link controls to this window
 	UReanimator::LinkListenerToBroadcasters(this, this, RidL_CPropCalendarACLBtns);
@@ -315,7 +315,7 @@ void CPropCalendarACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 }
 
 // Delete user from list
@@ -344,7 +344,7 @@ void CPropCalendarACL::DoDeleteUser(void)
 	mACLTable->SetList(mActionCal->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 }
 
 // Handle popup command
@@ -384,7 +384,7 @@ void CPropCalendarACL::DoStylePopup(long index)
 	default:
 		{
 			// Get rights for style and set buttons
-			SACLRight rights = CPreferences::sPrefs->mMboxACLStyles.GetValue()[index - 4].second;
+			SACLRight rights = CPreferences::sPrefs->mCalendarACLStyles.GetValue()[index - 4].second;
 
 			// Fake button hit to force update of selection and Calendar
 			DoChangeRights(rights);
@@ -398,6 +398,8 @@ void CPropCalendarACL::DoChangeAll(void)
 {
 	// Get entire rights for this Calendar
 	CCalendarACLList* aList = mActionCal->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(calstore::CCalendarStoreNodeList::const_iterator iter = mCalList->begin(); iter != mCalList->end(); iter++)

@@ -91,7 +91,7 @@ void CACLTitleTable::DrawCell(CDC* pDC, const STableCell& inCell, const CRect& i
 			}
 			else
 			{
-				if (col > 5) col += 2;
+				if (col > 4) col += 2;
 				else if (col > 3) col += 1;
 			}
 		}

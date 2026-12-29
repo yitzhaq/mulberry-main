@@ -85,7 +85,7 @@ BOOL CPropMailboxACL::OnInitDialog()
 
 	// Subclass buttons
 	mStylePopup.SubclassDlgItem(IDC_MAILBOXACL_STYLEPOPUP, this, IDI_POPUPBTN);
-	mStylePopup.Reset(true);
+	mStylePopup.Reset(&CPreferences::sPrefs->mMboxACLStyles);
 
 	mACLLookup.SubclassDlgItem(IDC_ACL_LOOKUP, this, IDI_ACL_LOOKUP);
 	mACLRead.SubclassDlgItem(IDC_ACL_READ, this, IDI_ACL_READ);
@@ -200,7 +200,7 @@ void CPropMailboxACL::DoChangeACL(CMboxACL::EMboxACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CMboxACL old_acl = mbox->GetACLs()->at(aCell.row - 2);
@@ -231,7 +231,7 @@ void CPropMailboxACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CMboxACL old_acl = mbox->GetACLs()->at(aCell.row - 2);
@@ -315,7 +315,7 @@ void CPropMailboxACL::OnDeleteUser(void)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetPreviousSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CMboxACL old_acl = mbox->GetACLs()->at(aCell.row - 2);
@@ -348,7 +348,7 @@ void CPropMailboxACL::OnSaveStyle(void)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			SACLRight rights = mActionMbox->GetACLs()->at(aCell.row - 2).GetRights();
@@ -364,6 +364,8 @@ void CPropMailboxACL::OnChangeAll(void)
 {
 	// Get entire rights for this mailbox
 	CMboxACLList* aList = mActionMbox->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(CMboxList::const_iterator iter = mMboxList->begin(); iter != mMboxList->end(); iter++)

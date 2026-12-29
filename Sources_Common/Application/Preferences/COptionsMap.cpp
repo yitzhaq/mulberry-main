@@ -21,6 +21,7 @@
 
 #include "CACL.h"
 #include "CAdbkACL.h"
+#include "CCalendarACL.h"
 #include "CAddressAccount.h"
 #include "char_stream.h"
 #include "CMboxACL.h"
@@ -1212,6 +1213,13 @@ bool COptionsMap::WriteValue(const cdstring& key, const SACLStyleList& value)
 			acl.SetRights((*iter).second);
 			all += acl.GetTextRights();
 		}
+		else if (key == cCalendarACLStyleListKey)
+		{
+			// Create dummy ACL and parse into string
+			CCalendarACL acl;
+			acl.SetRights((*iter).second);
+			all += acl.GetTextRights();
+		}
 		else
 		{
 			// Create dummy ACL and parse into string
@@ -1254,6 +1262,15 @@ bool COptionsMap::ReadValue(const cdstring& key, SACLStyleList& value, NumVersio
 			{
 				// Create dummy ACL for parse
 				CMboxACL acl;
+				acl.SetRights(txt_acl);
+
+				// Add to array
+				value.push_back(std::make_pair(aStr, acl.GetRights()));
+			}
+			else if (key == cCalendarACLStyleListKey)
+			{
+				// Create dummy ACL for parse
+				CCalendarACL acl;
 				acl.SetRights(txt_acl);
 
 				// Add to array

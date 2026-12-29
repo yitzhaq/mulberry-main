@@ -180,6 +180,12 @@
 	<string id="Error::Calendar::NoBadRemoveFromCalendar">Could not remove from calendar:</string>
 	<string id="Error::Calendar::OSErrScheduling">while scheduling.</string>
 	<string id="Error::Calendar::NoBadScheduling">Could not send scheduling request:</string>
+	<string id="Error::Calendar::OSErrChangingACL">while setting access control list for calendar.</string>
+	<string id="Error::Calendar::NoBadChangingACL">Could not set access control list for calendar:</string>
+	<string id="Error::Calendar::OSErrGetACL">while getting access control list for calendar.</string>
+	<string id="Error::Calendar::NoBadGetACL">Could not get access control list for calendar:</string>
+	<string id="Error::Calendar::OSErrMyRights">while getting your rights for calendar.</string>
+	<string id="Error::Calendar::NoBadMyRights">Could not get your rights for calendar:</string>
 
 	<string id="Error::SMTP::OSErrOpen">while opening the SMTP server.</string>
 	<string id="Error::SMTP::NoBadOpen">Could not connect to SMTP server:</string>

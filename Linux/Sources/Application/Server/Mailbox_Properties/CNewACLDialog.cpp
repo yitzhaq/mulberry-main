@@ -126,9 +126,9 @@ void CNewACLDialog::OnCreate()
     assert( mInsertBtn != NULL );
 
     mScheduleBtn =
-        new JXMultiImageCheckbox(mInsertBtn,
+        new JXMultiImageCheckbox(obj1,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(146,0),JXWidget::ScaleLayoutSpan(110,0), JXWidget::ScaleLayoutSpan(146,24),JXWidget::ScaleLayoutSpan(110,24));
+                    JXWidget::ScaleLayout(266),JXWidget::ScaleLayout(110), JXWidget::ScaleLayoutSpan(266,24),JXWidget::ScaleLayoutSpan(110,24));
     assert( mScheduleBtn != NULL );
 
     mPostBtn =
@@ -189,7 +189,7 @@ void CNewACLDialog::OnCreate()
 	mSeenBtn->SetImage(IDI_ACL_SEEN);
 	mWriteBtn->SetImage(IDI_ACL_WRITE);
 	mInsertBtn->SetImage(IDI_ACL_INSERT);
-	mScheduleBtn->SetImage(IDI_ACL_INSERT);
+	mScheduleBtn->SetImage(IDI_ACL_POST);
 	mPostBtn->SetImage(IDI_ACL_POST);
 	mCreateBtn->SetImage(IDI_ACL_CREATE);
 	mDeleteBtn->SetImage(IDI_ACL_DELETE);
@@ -232,14 +232,16 @@ void CNewACLDialog::SetDetails(bool mbox, bool adbk, bool cal)
 
 		// Move others
 		mWriteBtn->Move(-JXWidget::ScaleLayout(cAdbkStyleBtnMove), 0);
-		mScheduleBtn->Move(-JXWidget::ScaleLayout(cAdbkStyleBtnMove), 0);
+		mScheduleBtn->Move(-JXWidget::ScaleLayout(6*cAdbkStyleBtnMove), 0);
 		mCreateBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
 		mDeleteBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
 		mAdminBtn->Move(-JXWidget::ScaleLayout(2*cAdbkStyleBtnMove), 0);
 	}
 
 	// Force style popup to proper type
-	mStylePopup->Reset(mbox);
+	mStylePopup->Reset(mMbox ? &CPreferences::sPrefs->mMboxACLStyles :
+						(mAdbk ? &CPreferences::sPrefs->mAdbkACLStyles :
+								&CPreferences::sPrefs->mCalendarACLStyles));
 }
 
 // Handle OK button
@@ -466,7 +468,9 @@ void CNewACLDialog::DoStylePopup(JIndex index)
 	default:
 		{
 			// Get rights for style and set buttons
-			SACLRight rights = CPreferences::sPrefs->mMboxACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second;
+			SACLRight rights = (mMbox ? CPreferences::sPrefs->mMboxACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second :
+										(mAdbk ? CPreferences::sPrefs->mAdbkACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second :
+												CPreferences::sPrefs->mCalendarACLStyles.GetValue()[index - CACLStylePopup::eFirstStyle].second));
 
 			// Change the rights
 			SetACL(rights);

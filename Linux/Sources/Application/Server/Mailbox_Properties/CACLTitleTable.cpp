@@ -64,8 +64,16 @@ void CACLTitleTable::DrawItem(JPainter* p, SColumnInfo& col_info, const JRect &c
 		// Adjust for adbk/calendar ACLs
 		if (!mMbox)
 		{
-			if (col > 4) col += 3;
-			else if (col > 3) col += 1;
+			if (mAdbk)
+			{
+				if (col > 4) col += 3;
+				else if (col > 3) col += 1;
+			}
+			else
+			{
+				if (col > 4) col += 2;
+				else if (col > 3) col += 1;
+			}
 		}
 		DrawIcon(p, col_info, IDI_ACL_LOOKUP + col - 2, cellRect);
 	}

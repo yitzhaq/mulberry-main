@@ -437,6 +437,7 @@ public:
 	CPreferenceValueMap<bool>								mAutomaticEDST;			// Upgrade timezones automatically
 	CPreferenceValueMap<bool>								mShowUID;               // Show UID property
 	CPreferenceValueMap<cdstring>							mDefaultCalendar;		// Default calendar to add new events to
+	CPreferenceValueMap<SACLStyleList>						mCalendarACLStyles;		// List of calendar ACL styles
 
 	// Attachment Prefs
 	CPreferenceValueInt<ETransferMode>			mDefault_mode;						// Default attachment encoding mode

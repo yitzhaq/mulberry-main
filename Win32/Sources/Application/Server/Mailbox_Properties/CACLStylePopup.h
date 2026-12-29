@@ -40,13 +40,12 @@ public:
 
 	afx_msg	void OnLButtonDown(UINT nFlags, CPoint point);				// Clicked somewhere
 
-	virtual void	Reset(bool mbox);						// Reset items
+	virtual void	Reset(CPreferenceValueMap<SACLStyleList>* styles);	// Reset items
 	virtual void	DoNewStyle(SACLRight rights);			// Add new style
 	virtual void	DoDeleteStyle(void);					// Delete existing styles
 
 private:
 	UINT	mPopupID;
-	bool	mMbox;
 	CPreferenceValueMap<SACLStyleList>*	mList;
 
 protected:

@@ -39,12 +39,11 @@ public:
 					CACLStylePopup(LStream *inStream);
 	virtual 		~CACLStylePopup();
 
-	virtual void	Reset(bool mbox);						// Reset items
+	virtual void	Reset(CPreferenceValueMap<SACLStyleList>* styles);	// Reset items
 	virtual void	DoNewStyle(SACLRight rights);			// Add new style
 	virtual void	DoDeleteStyle();						// Delete existing styles
 
 protected:
-	bool								mMbox;
 	CPreferenceValueMap<SACLStyleList>*	mList;
 };
 

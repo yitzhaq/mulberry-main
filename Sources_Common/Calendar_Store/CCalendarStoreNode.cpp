@@ -862,6 +862,10 @@ void CCalendarStoreNode::DeleteACL(const ulvector& indices)
 // Reset all acls
 void CCalendarStoreNode::ResetACLs(const CCalendarACLList* acls)
 {
+	// Must have some
+	if (acls == NULL)
+		return;
+
 	// Check for valid protocol & state
 	if (!mProtocol->IsACLCalendar() || mProtocol->IsDisconnected())
 		return;

@@ -298,7 +298,7 @@ void CPropMailboxACL::OnCreate()
 	mACLTitleTable->SetDetails(true, false, false);
 
 	// Create popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 
 	mDeleteUserBtn->SetActive(kFalse);
 	mACLStylePopup->SetActive(kFalse);
@@ -454,7 +454,7 @@ void CPropMailboxACL::DoChangeACL(CMboxACL::EMboxACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CMboxACL old_acl = mActionMbox->GetACLs()->at(aCell.row - 2);
@@ -479,7 +479,7 @@ void CPropMailboxACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CMboxACL old_acl = mActionMbox->GetACLs()->at(aCell.row - 2);
@@ -527,7 +527,7 @@ void CPropMailboxACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 }
 
 // Delete user from list
@@ -541,7 +541,7 @@ void CPropMailboxACL::DoDeleteUser(void)
 	STableCell aCell(0, 0);
 	while(mACLTable->GetPreviousSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL (adjust for my rights row)
 			CMboxACL old_acl = mActionMbox->GetACLs()->at(aCell.row - 2);
@@ -556,7 +556,7 @@ void CPropMailboxACL::DoDeleteUser(void)
 	mACLTable->SetList(mActionMbox->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mACLStylePopup->Reset(true);
+	mACLStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 }
 
 // Handle popup command
@@ -572,7 +572,7 @@ void CPropMailboxACL::DoStylePopup(JIndex index)
 		STableCell aCell(0, 0);
 		while(mACLTable->GetNextSelectedCell(aCell))
 		{
-			if (aCell.col == 1)
+			if ((aCell.col == 1) && (aCell.row > 1))
 			{
 				// Copy existing ACL (adjust for my rights row)
 				rights = mActionMbox->GetACLs()->at(aCell.row - 2).GetRights();
@@ -606,6 +606,8 @@ void CPropMailboxACL::DoChangeAll(void)
 {
 	// Get entire rights for this mailbox
 	CMboxACLList* aList = mActionMbox->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(CMboxList::const_iterator iter = mMboxList->begin(); iter != mMboxList->end(); iter++)

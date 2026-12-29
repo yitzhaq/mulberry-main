@@ -130,7 +130,9 @@ void CNewACLDialog::SetDetails(bool mbox, bool adbk, bool cal)
 	}
 
 	// Force style popup to proper type
-	mStylePopup->Reset(mbox);
+	mStylePopup->Reset(mMbox ? &CPreferences::sPrefs->mMboxACLStyles :
+						(mAdbk ? &CPreferences::sPrefs->mAdbkACLStyles :
+								&CPreferences::sPrefs->mCalendarACLStyles));
 }
 
 // Handle OK button
@@ -363,7 +365,7 @@ void CNewACLDialog::DoStylePopup(long index)
 			// Get rights for style and set buttons
 			SACLRight rights = (mMbox ? CPreferences::sPrefs->mMboxACLStyles.GetValue()[index - 4].second :
 										(mAdbk ? CPreferences::sPrefs->mAdbkACLStyles.GetValue()[index - 4].second :
-											CPreferences::sPrefs->mAdbkACLStyles.GetValue()[index - 4].second));
+											CPreferences::sPrefs->mCalendarACLStyles.GetValue()[index - 4].second));
 			SetACL(rights);
 		}
 		break;

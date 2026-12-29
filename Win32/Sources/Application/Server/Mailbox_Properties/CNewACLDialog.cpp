@@ -100,7 +100,7 @@ BOOL CNewACLDialog::OnInitDialog()
 	mSeenBtn.SubclassDlgItem(IDC_NEWACL_BTN3, this, IDI_ACL_SEEN);
 	mWriteBtn.SubclassDlgItem(IDC_NEWACL_BTN4, this, IDI_ACL_WRITE);
 	mInsertBtn.SubclassDlgItem(IDC_NEWACL_BTN5, this, IDI_ACL_INSERT);
-	mScheduleBtn.SubclassDlgItem(IDC_NEWACL_BTNA, this, IDI_ACL_INSERT);
+	mScheduleBtn.SubclassDlgItem(IDC_NEWACL_BTNA, this, IDI_ACL_POST);
 	mPostBtn.SubclassDlgItem(IDC_NEWACL_BTN6, this, IDI_ACL_POST);
 	mCreateBtn.SubclassDlgItem(IDC_NEWACL_BTN7, this, IDI_ACL_CREATE);
 	mDeleteBtn.SubclassDlgItem(IDC_NEWACL_BTN8, this, IDI_ACL_DELETE);
@@ -178,7 +178,9 @@ BOOL CNewACLDialog::OnInitDialog()
 	}
 	
 	// Force style popup to proper type
-	mStylePopup.Reset(mMbox);
+	mStylePopup.Reset(mMbox ? &CPreferences::sPrefs->mMboxACLStyles :
+						(mAdbk ? &CPreferences::sPrefs->mAdbkACLStyles :
+								&CPreferences::sPrefs->mCalendarACLStyles));
 
 	return true;
 }
@@ -436,6 +438,6 @@ void CNewACLDialog::OnChangeStyle(UINT nID)
 	// Get rights for style and set buttons
 	SACLRight rights = (mMbox ? CPreferences::sPrefs->mMboxACLStyles.GetValue()[nID - IDM_ACLStyleStart].second :
 								(mAdbk ? CPreferences::sPrefs->mAdbkACLStyles.GetValue()[nID - IDM_ACLStyleStart].second :
-										CPreferences::sPrefs->mAdbkACLStyles.GetValue()[nID - IDM_ACLStyleStart].second));
+										CPreferences::sPrefs->mCalendarACLStyles.GetValue()[nID - IDM_ACLStyleStart].second));
 	SetACL(rights);
 }

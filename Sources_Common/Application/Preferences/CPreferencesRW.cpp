@@ -552,6 +552,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 			WRITETOMAP(mAutomaticEDST, cAutomaticEDSTKey)					// >= v4.0.8
 			WRITETOMAP(mShowUID, cShowUIDKey)                               // >= v4.1a3
 			WRITETOMAP(mDefaultCalendar, cDefaultCalendarKey)				// >= v4.0d1
+			WRITETOMAP(mCalendarACLStyles, cCalendarACLStyleListKey)		// >= v4.2a1
 		}
 	}
 
@@ -1777,6 +1778,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mAutomaticEDST, cAutomaticEDSTKey)
 		READFROMMAP(mShowUID, cShowUIDKey)
 		READFROMMAP(mDefaultCalendar, cDefaultCalendarKey)
+		READFROMMAP(mCalendarACLStyles, cCalendarACLStyleListKey)
 	}
 
 //--------------------Attachment Prefs

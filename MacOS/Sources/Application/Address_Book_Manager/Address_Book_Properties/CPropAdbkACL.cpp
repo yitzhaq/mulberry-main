@@ -87,7 +87,7 @@ void CPropAdbkACL::FinishCreateSelf(void)
 	// Create popup
 	mStylePopup = (CACLStylePopup*) FindPaneByID(paneid_AdbkACLStylePopup);
 	mStylePopup->Disable();
-	mStylePopup->Reset(false);
+	mStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 
 	// Link controls to this window
 	UReanimator::LinkListenerToBroadcasters(this, this, RidL_CPropAdbkACLBtns);
@@ -278,7 +278,7 @@ void CPropAdbkACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mStylePopup->Reset(false);
+	mStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 }
 
 // Delete user from list
@@ -310,7 +310,7 @@ void CPropAdbkACL::DoDeleteUser(void)
 	mACLTable->SetList(adbk->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mStylePopup->Reset(false);
+	mStylePopup->Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 }
 
 // Handle popup command

@@ -376,6 +376,7 @@ void CPreferences::_copy(const CPreferences &copy)
 	COPY(mAutomaticEDST)
 	COPY(mShowUID)
 	COPY(mDefaultCalendar)
+	COPY(mCalendarACLStyles)
 
 //--------------------Attachment Prefs
 	COPY(mDefault_mode)
@@ -974,6 +975,7 @@ int CPreferences::operator==(const CPreferences& other) const
 	NOTEQUAL(mAutomaticEDST)
 	NOTEQUAL(mShowUID)
 	NOTEQUAL(mDefaultCalendar)
+	NOTEQUAL(mCalendarACLStyles)
 
 	// Attachment Prefs
 	NOTEQUAL(mDefault_mode)
@@ -1484,6 +1486,7 @@ void CPreferences::DiffDirty()
 	SETDIRTY(mAutomaticEDST)
 	SETDIRTY(mShowUID)
 	SETDIRTY(mDefaultCalendar)
+	SETDIRTY(mCalendarACLStyles)
 
 	// Attachment Prefs
 	SETDIRTY(mDefault_mode)

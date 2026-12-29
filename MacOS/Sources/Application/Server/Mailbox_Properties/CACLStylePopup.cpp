@@ -47,11 +47,10 @@ CACLStylePopup::~CACLStylePopup()
 // O T H E R  M E T H O D S ____________________________________________________________________________
 
 // Reset items
-void CACLStylePopup::Reset(bool mbox)
+void CACLStylePopup::Reset(CPreferenceValueMap<SACLStyleList>* styles)
 {
 	// Cache appropriate list
-	mMbox = mbox;
-	mList = (mbox ? &CPreferences::sPrefs->mMboxACLStyles : &CPreferences::sPrefs->mAdbkACLStyles);
+	mList = styles;
 
 	// Delete previous items
 	MenuHandle menuH = GetMacMenuH();
@@ -113,6 +112,6 @@ void CACLStylePopup::DoDeleteStyle()
 		}
 
 		// Reset menu items
-		Reset(mMbox);
+		Reset(mList);
 	}
 }

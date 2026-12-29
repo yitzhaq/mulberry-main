@@ -20,6 +20,7 @@
 #include "CPreferences.h"
 
 #include "CAdbkACL.h"
+#include "CCalendarACL.h"
 #include "CAdminLock.h"
 #include "CFilterManager.h"
 #include "CIMAPCommon.h"
@@ -775,6 +776,10 @@ void CPreferences::InitCalendarPrefs()
 	mAutomaticIMIP.mValue = false;
 	mAutomaticEDST.mValue = true;
     mShowUID.mValue = false;
+
+	mCalendarACLStyles.mValue.push_back(std::make_pair(cdstring("All"), SACLRight(SACLRight::eACL_AllRights)));
+	mCalendarACLStyles.mValue.push_back(std::make_pair(cdstring("Shared"), SACLRight(CCalendarACL::eCalACL_ReadFreeBusy | CCalendarACL::eCalACL_Read | CCalendarACL::eCalACL_Write | CCalendarACL::eCalACL_Create | CCalendarACL::eCalACL_Delete)));
+	mCalendarACLStyles.mValue.push_back(std::make_pair(cdstring("Read-only"), SACLRight(CCalendarACL::eCalACL_ReadFreeBusy | CCalendarACL::eCalACL_Read)));
 }
 
 void CPreferences::InitAttachmentPrefs()

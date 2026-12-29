@@ -195,7 +195,7 @@ argument:
 --------------------
 class: FL_PIXMAPBUTTON
 type: TOUCH_BUTTON
-box: 146 110 24 24
+box: 266 110 24 24
 boxtype: FL_UP_BOX
 colors: FL_COL1 FL_YELLOW
 alignment: FL_ALIGN_BOTTOM

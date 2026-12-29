@@ -82,7 +82,7 @@ void CACLTable::SetList(CCalendarACLList* aList, bool read_write)
 		InsertCols(8, 1, NULL, 0, false);
 		
 		// Name column has variable width
-		SetColWidth(GetApertureWidth() - 5 * ScaleLayout(21), 1, 1);
+		SetColWidth(GetApertureWidth() - 7 * ScaleLayout(21), 1, 1);
 		
 		// Remaining columns have fixed width
 		SetColWidth(ScaleLayout(21), 2, 8);

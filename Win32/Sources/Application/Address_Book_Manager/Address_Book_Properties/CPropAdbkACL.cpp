@@ -72,7 +72,7 @@ BOOL CPropAdbkACL::OnInitDialog()
 
 	// Subclass buttons
 	mStylePopup.SubclassDlgItem(IDC_ADBKACL_STYLEPOPUP, this, IDI_POPUPBTN);
-	mStylePopup.Reset(false);
+	mStylePopup.Reset(&CPreferences::sPrefs->mAdbkACLStyles);
 
 	mACLLookup.SubclassDlgItem(IDC_ACL_LOOKUP, this, IDI_ACL_LOOKUP);
 	mACLRead.SubclassDlgItem(IDC_ACL_READ, this, IDI_ACL_READ);
@@ -157,7 +157,7 @@ void CPropAdbkACL::DoChangeACL(CAdbkACL::EAdbkACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -188,7 +188,7 @@ void CPropAdbkACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -264,7 +264,7 @@ void CPropAdbkACL::OnDeleteUser(void)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetPreviousSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CAdbkACL old_acl = adbk->GetACLs()->at(aCell.row - 2);
@@ -297,7 +297,7 @@ void CPropAdbkACL::OnSaveStyle(void)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			SACLRight rights = adbk->GetACLs()->at(aCell.row - 2).GetRights();

@@ -80,7 +80,7 @@ BOOL CPropCalendarACL::OnInitDialog()
 
 	// Subclass buttons
 	mStylePopup.SubclassDlgItem(IDC_CALENDARACL_STYLEPOPUP, this, IDI_POPUPBTN);
-	mStylePopup.Reset(false);
+	mStylePopup.Reset(&CPreferences::sPrefs->mCalendarACLStyles);
 
 	mACLFreebusy.SubclassDlgItem(IDC_ACL_LOOKUP, this, IDI_ACL_LOOKUP);
 	mACLRead.SubclassDlgItem(IDC_ACL_READ, this, IDI_ACL_READ);
@@ -188,7 +188,7 @@ void CPropCalendarACL::DoChangeACL(CCalendarACL::ECalACL acl, bool set)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CCalendarACL old_acl = mActionCal->GetACLs()->at(aCell.row - 2);
@@ -215,7 +215,7 @@ void CPropCalendarACL::DoChangeRights(SACLRight rights)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			CCalendarACL old_acl = mActionCal->GetACLs()->at(aCell.row - 2);
@@ -321,7 +321,7 @@ void CPropCalendarACL::OnSaveStyle(void)
 	STableCell aCell(0, 0);
 	while(mACLTable.GetNextSelectedCell(aCell))
 	{
-		if (aCell.col == 1)
+		if ((aCell.col == 1) && (aCell.row > 1))
 		{
 			// Copy existing ACL
 			SACLRight rights = mActionCal->GetACLs()->at(aCell.row - 2).GetRights();
@@ -343,6 +343,8 @@ void CPropCalendarACL::OnChangeAll(void)
 {
 	// Get entire rights for this calendar
 	CCalendarACLList* aList = mActionCal->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(calstore::CCalendarStoreNodeList::const_iterator iter = mCalList->begin(); iter != mCalList->end(); iter++)
@@ -366,7 +368,7 @@ void CPropCalendarACL::OnChangeAll(void)
 void CPropCalendarACL::OnChangeStyle(UINT nID)
 {
 	// Get rights for style and set buttons
-	SACLRight rights = CPreferences::sPrefs->mAdbkACLStyles.GetValue()[nID - IDM_ACLStyleStart].second;
+	SACLRight rights = CPreferences::sPrefs->mCalendarACLStyles.GetValue()[nID - IDM_ACLStyleStart].second;
 	
 	// Fake button hit to force update of selection and mailbox
 	DoChangeRights(rights);

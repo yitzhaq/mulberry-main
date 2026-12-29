@@ -22,6 +22,7 @@
 #define __CDELETEACLSTYLEDIALOG__MULBERRY__
 
 #include "CHelpDialog.h"
+#include "CACL.h"
 #include "CTextTable.h"
 #include "templs.h"
 
@@ -32,7 +33,7 @@ class CDeleteACLStyleDialog : public CHelpDialog
 {
 // Construction
 public:
-	CDeleteACLStyleDialog(CWnd* pParent = NULL);   // standard constructor
+	CDeleteACLStyleDialog(const SACLStyleList& styles, CWnd* pParent = NULL);   // standard constructor
 
 // Dialog Data
 	//{{AFX_DATA(CDeleteACLStyleDialog)
@@ -51,6 +52,7 @@ public:
 
 // Implementation
 protected:
+	const SACLStyleList&	mStyles;
 
 	// Generated message map functions
 	//{{AFX_MSG(CDeleteACLStyleDialog)

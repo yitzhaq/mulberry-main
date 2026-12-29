@@ -89,11 +89,10 @@ void CACLStylePopup::OnLButtonDown(UINT nFlags, CPoint point)
 }
 
 // Reset items
-void CACLStylePopup::Reset(bool mbox)
+void CACLStylePopup::Reset(CPreferenceValueMap<SACLStyleList>* styles)
 {
 	// Cache appropriate list
-	mMbox = mbox;
-	mList = (mbox ? &CPreferences::sPrefs->mMboxACLStyles : &CPreferences::sPrefs->mAdbkACLStyles);
+	mList = styles;
 }
 
 // Add new style
@@ -118,7 +117,7 @@ void CACLStylePopup::DoNewStyle(SACLRight rights)
 void CACLStylePopup::DoDeleteStyle(void)
 {
 	// Create the dialog
-	CDeleteACLStyleDialog dlog(CSDIFrame::GetAppTopWindow());
+	CDeleteACLStyleDialog dlog(mList->GetValue(), CSDIFrame::GetAppTopWindow());
 
 	// Let Dialog process events
 	if (dlog.DoModal() == IDOK)

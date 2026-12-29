@@ -49,14 +49,13 @@ public:
 					const JCoordinate	w,
 					const JCoordinate	h)
 		: HPopupMenu(title, enclosure, hSizing, vSizing, x, y, w, h), 
-		  mMbox(false), mList(NULL) {}
+		  mList(NULL) {}
 
-	virtual void	Reset(bool mbox);						// Reset items
+	virtual void	Reset(CPreferenceValueMap<SACLStyleList>* styles);	// Reset items
 	virtual void	DoNewStyle(SACLRight rights);			// Add new style
 	virtual void	DoDeleteStyle();						// Delete existing styles
 
 protected:
-	bool								mMbox;
 	CPreferenceValueMap<SACLStyleList>*	mList;
 };
 

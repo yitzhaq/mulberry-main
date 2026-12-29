@@ -99,7 +99,7 @@ void CPropMailboxACL::FinishCreateSelf(void)
 	// Create popup
 	mStylePopup = (CACLStylePopup*) FindPaneByID(paneid_MailboxACLStylePopup);
 	mStylePopup->Disable();
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 
 	// Link controls to this window
 	UReanimator::LinkListenerToBroadcasters(this, this, RidL_CPropMailboxACLBtns);
@@ -338,7 +338,7 @@ void CPropMailboxACL::DoNewUser(void)
 	}
 
 	// Force reset of popup
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 }
 
 // Delete user from list
@@ -367,7 +367,7 @@ void CPropMailboxACL::DoDeleteUser(void)
 	mACLTable->SetList(mActionMbox->GetACLs(), mCanChange);
 
 	// Force reset of popup
-	mStylePopup->Reset(true);
+	mStylePopup->Reset(&CPreferences::sPrefs->mMboxACLStyles);
 }
 
 // Handle popup command
@@ -421,6 +421,8 @@ void CPropMailboxACL::DoChangeAll(void)
 {
 	// Get entire rights for this mailbox
 	CMboxACLList* aList = mActionMbox->GetACLs();
+	if (aList == NULL)
+		return;
 	
 	// Do to each in list
 	for(CMboxList::const_iterator iter = mMboxList->begin(); iter != mMboxList->end(); iter++)

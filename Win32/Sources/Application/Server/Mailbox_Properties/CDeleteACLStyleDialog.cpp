@@ -20,15 +20,13 @@
 
 #include "CDeleteACLStyleDialog.h"
 
-#include "CACL.h"
-#include "CPreferences.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // CDeleteACLStyleDialog dialog
 
 
-CDeleteACLStyleDialog::CDeleteACLStyleDialog(CWnd* pParent /*=NULL*/)
-	: CHelpDialog(CDeleteACLStyleDialog::IDD, pParent)
+CDeleteACLStyleDialog::CDeleteACLStyleDialog(const SACLStyleList& styles, CWnd* pParent /*=NULL*/)
+	: CHelpDialog(CDeleteACLStyleDialog::IDD, pParent), mStyles(styles)
 {
 	//{{AFX_DATA_INIT(CDeleteACLStyleDialog)
 	//}}AFX_DATA_INIT
@@ -70,8 +68,7 @@ BOOL CDeleteACLStyleDialog::OnInitDialog()
 
 	// Fill table with items
 	cdstrvect items;
-	for(SACLStyleList::const_iterator iter = CPreferences::sPrefs->mMboxACLStyles.GetValue().begin();
-			iter != CPreferences::sPrefs->mMboxACLStyles.GetValue().end(); iter++)
+	for(SACLStyleList::const_iterator iter = mStyles.begin(); iter != mStyles.end(); iter++)
 		items.push_back((*iter).first);
 
 	// Fill table with items

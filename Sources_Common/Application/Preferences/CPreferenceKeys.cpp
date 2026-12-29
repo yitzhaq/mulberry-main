@@ -505,6 +505,7 @@ const char* cPrefsSection = "Preferences";
         const char* cAutomaticEDSTKey = "Automatic EDST";						// New as of 4.0.8
         const char* cShowUIDKey = "Show UID";                                   // New as of 4.1a3
 		const char* cDefaultCalendarKey = "Default Calendar";					// New as of 4.0d1
+		const char* cCalendarACLStyleListKey = "Calendar ACL Styles";			// New as of 4.2a1
 
 	const char* cAttachmentsSection = "Attachments";
 		const char* cDefaultModeKey = "Default Encoding";

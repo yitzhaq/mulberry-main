@@ -29,6 +29,7 @@ CACL::CACL(const CACL& copy)
 	mUID = copy.GetUID();
 	mCurrent = copy.GetRights();
 	mAllowed = copy.GetAllowedRights();
+	mRawRights = copy.mRawRights;
 }
 
 // Assignment with same type
@@ -39,6 +40,7 @@ CACL& CACL::operator=(const CACL& copy)
 		mUID = copy.GetUID();
 		mCurrent= copy.GetRights();
 		mAllowed = copy.GetAllowedRights();
+		mRawRights = copy.mRawRights;
 	}
 
 	return *this;
