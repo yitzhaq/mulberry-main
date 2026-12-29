@@ -95,6 +95,8 @@
 	<string id="Status::IMSP::DeleteACLAddressBook">Deleting address book access control item...</string>
 	<string id="Status::IMSP::GetACLAddressBook">Getting address book access control list...</string>
 	<string id="Status::IMSP::MyRightsAddressBook">Getting your address book access rights...</string>
+	<string id="Status::IMSP::Checking">Checking address book...</string>
+	<string id="Status::IMSP::Sizing">Checking address book size...</string>
 
 	<string id="Status::LDAP::Connecting">Connecting to LDAP server... press esc to cancel</string>
 	<string id="Status::LDAP::Lookup">Doing LDAP lookup...</string>

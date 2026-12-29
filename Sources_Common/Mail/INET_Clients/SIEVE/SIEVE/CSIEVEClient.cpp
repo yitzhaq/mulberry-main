@@ -193,7 +193,18 @@ void CSIEVEClient::_Capability(bool after_tls)
 	// Must set to capability state
 	StCommandState state(eCAPABILITY, this);
 
-	CINETClient::_Capability(after_tls);
+	// Server sends its capabilities by itself after STARTTLS (RFC 5804)
+	if (after_tls)
+	{
+		_InitCapability();
+		if (!_ProcessGreeting())
+		{
+			CLOG_LOGTHROW(CINETException, CINETException::err_BadResponse);
+			throw CINETException(CINETException::err_BadResponse);
+		}
+	}
+	else
+		CINETClient::_Capability(after_tls);
 }
 
 // Initialise capability flags to empty set
@@ -235,6 +246,8 @@ void CSIEVEClient::_ProcessCapability()
 				else if (::strcmpnocase(q, cANONYMOUS) == 0)
 					mAuthAnonAllowed = true;
 			}
+			else
+				p = NULL;
 		}
 	}
 	
@@ -271,6 +284,8 @@ void CSIEVEClient::_ProcessCapability()
 				else if (::strcmpnocase(q, cIMAP4FLAGS) == 0)
 					mExtensions = static_cast<CFilterProtocol::EExtension>(mExtensions | CFilterProtocol::eIMAP4Flags);
 			}
+			else
+				p = NULL;
 		}
 	}
 	
@@ -320,7 +335,7 @@ void CSIEVEClient::_HaveSpace(const cdstring& name, unsigned long size)
 	StCommandState state(eHASSPACE, this);
 
 	// Send HAVESPACE message to server
-	INETStartSend("Status::SIEVE::HaveSpace", "Error::IMSP::OSErrHaveSpace", "Error::IMSP::NoBadHaveSpace");
+	INETStartSend("Status::SIEVE::HaveSpace", "Error::SIEVE::OSErrHaveSpace", "Error::SIEVE::NoBadHaveSpace");
 	INETSendString(cHAVESPACE);
 	INETSendString(cSpace);
 	INETSendString(cdstring(size));
@@ -337,7 +352,7 @@ void CSIEVEClient::_PutScript(const cdstring& name, const cdstring& script)
 	temp.ConvertEndl(eEndl_CRLF);
 
 	// Send PUTSCRIPT message to server
-	INETStartSend("Status::SIEVE::PutScript", "Error::IMSP::OSErrPutScript", "Error::IMSP::NoBadPutScript");
+	INETStartSend("Status::SIEVE::PutScript", "Error::SIEVE::OSErrPutScript", "Error::SIEVE::NoBadPutScript");
 	INETSendString(cPUTSCRIPT);
 	INETSendString(cSpace);
 	INETSendString(name, eQueueProcess);
@@ -356,7 +371,7 @@ void CSIEVEClient::_ListScripts(cdstrvect& scripts, cdstring& active)
 	StValueChanger<cdstring*> _change2(mStringResult, &active);
 
 	// Send LISTSCRIPTS message to server
-	INETStartSend("Status::SIEVE::ListScripts", "Error::IMSP::OSErrListScripts", "Error::IMSP::NoBadListScripts");
+	INETStartSend("Status::SIEVE::ListScripts", "Error::SIEVE::OSErrListScripts", "Error::SIEVE::NoBadListScripts");
 	INETSendString(cLISTSCRIPTS);
 	INETFinishSend();
 }
@@ -367,7 +382,7 @@ void CSIEVEClient::_SetActive(const cdstring& script)
 	StCommandState state(eSETACTIVE, this);
 
 	// Send HAVESPACE message to server
-	INETStartSend("Status::SIEVE::SetActive", "Error::IMSP::OSErrSetActive", "Error::IMSP::NoBadSetActive");
+	INETStartSend("Status::SIEVE::SetActive", "Error::SIEVE::OSErrSetActive", "Error::SIEVE::NoBadSetActive");
 	INETSendString(cSETACTIVE);
 	INETSendString(cSpace);
 	INETSendString(script, eQueueProcess);
@@ -383,7 +398,7 @@ void CSIEVEClient::_GetScript(const cdstring& name, cdstring& script)
 	StValueChanger<cdstring*> _change1(mStringResult, &script);
 
 	// Send GETSCRIPT message to server
-	INETStartSend("Status::SIEVE::GetScript", "Error::IMSP::OSErrGetScript", "Error::IMSP::NoBadGetScript");
+	INETStartSend("Status::SIEVE::GetScript", "Error::SIEVE::OSErrGetScript", "Error::SIEVE::NoBadGetScript");
 	INETSendString(cGETSCRIPT);
 	INETSendString(cSpace);
 	INETSendString(name, eQueueProcess);
@@ -396,7 +411,7 @@ void CSIEVEClient::_DeleteScript(const cdstring& script)
 	StCommandState state(eDELETESCRIPT, this);
 
 	// Send DELETESCRIPT message to server
-	INETStartSend("Status::SIEVE::DeleteScript", "Error::IMSP::OSErrDeleteScript", "Error::IMSP::NoBadDeleteScript");
+	INETStartSend("Status::SIEVE::DeleteScript", "Error::SIEVE::OSErrDeleteScript", "Error::SIEVE::NoBadDeleteScript");
 	INETSendString(cDELETESCRIPT);
 	INETSendString(cSpace);
 	INETSendString(script, eQueueProcess);
@@ -596,7 +611,7 @@ void CSIEVEClient::SIEVEParseExtensionItem(char** txt)
 	}
 	else
 		// Ignore atom/string/number
-		delete INETParseString(&p);
+		delete[] INETParseListString(&p);
 	
 	// Update return pointer
 	*txt = p;

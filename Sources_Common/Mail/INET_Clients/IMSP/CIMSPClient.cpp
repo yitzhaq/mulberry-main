@@ -1376,7 +1376,7 @@ void CIMSPClient::IMSPParseOption(char** txt)
 	else
 	{
 		// Bump past pre-key
-		char* key = prekey + mPreKeySize;
+		char* key = prekey + std::min((size_t) mPreKeySize, ::strlen(prekey));
 
 		// Insert
 		std::pair<cdstrmap::iterator, bool> result = GetOptionsOwner()->GetMap()->insert(cdstrmap::value_type(key, value));

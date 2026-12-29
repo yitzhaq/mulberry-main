@@ -60,6 +60,7 @@
 #ifdef __VCPP__
 #define LDAP_UNICODE 0
 #include <winldap.h>
+#include <winber.h>
 #define LDAPS_PORT	LDAP_SSL_PORT
 #else
 #include <lber.h>
@@ -101,6 +102,25 @@ int CLDAPClient::BlockingHook()
 }
 
 // Methods
+
+// Escape characters that have a special meaning (RFC 4514 and RFC 4515)
+static cdstring EscapeText(const cdstring& text, const char* specials)
+{
+	cdstring result;
+	for(const char* p = text.c_str(); *p; p++)
+	{
+		if (::strchr(specials, *p))
+		{
+			char hex[4];
+			::snprintf(hex, 4, "\\%02x", (unsigned char) *p);
+			result += hex;
+		}
+		else
+			result += *p;
+	}
+
+	return result;
+}
 
 CLDAPClient::CLDAPClient()
 {
@@ -200,7 +220,7 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 				{
 					unsigned long num = ::strtoul(p, &p, 10);
 					if (num && (num <= items.size()))
-						temp += items.at(num - 1);
+						temp += EscapeText(items.at(num - 1), ",+\"\\<>;=");
 					else
 					{
 						// Punt this root item
@@ -234,6 +254,9 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 	cdstring mitem = item;
 	if (::strchr(mitem.c_str(), ';'))
 		*::strchr(mitem.c_str_mod(), ';') = 0;
+
+	// NB '*' is left for the user as a wildcard
+	mitem = EscapeText(mitem, "()\\");
 
 	// Get entry match
 	cdstring matchit = "(";
@@ -587,7 +610,7 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 									if ((*p == '$') && (p != start) && (*(p-1) == ' ') && (*(p+1) == ' '))
 									{
 										*(q-1) = lendl1;
-#if __line_end == __crlf
+#if OS_LINE_END == OS_CRLF
 										*q++ = lendl2;
 #endif
 										p += 2;
@@ -640,7 +663,11 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 				if (vals)
 					::ldap_value_free_len(vals);
 				vals = NULL;
+				::ldap_memfree(a);
 			}
+			if (ptr)
+				::ber_free((berelement*) ptr, 0);
+			ptr = NULL;
 
 			if (GetAccount()->GetLDAPNotes())
 				new_addr->SetNotes(notes);
@@ -713,7 +740,9 @@ void CLDAPClient::Lookup(const cdstring& item, CAdbkAddress::EAddressMatch match
 #elif __dest_os == __win32_os
 		CMulberryApp::sApp->EndWaitCursor();
 #elif __dest_os == __linux_os
-		//Busy cursor should turn itself off next time through event loop
+		// Only do in main thread
+		if (CTaskQueue::sTaskQueue.InMainThread())
+			CWaitCursor::StopBusyCursor();
 #else
 #error __dest_os
 #endif

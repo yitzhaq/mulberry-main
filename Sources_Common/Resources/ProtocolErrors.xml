@@ -140,6 +140,10 @@
 	<string id="Error::IMSP::NoBadGetACLAddressBook">Could not get access control list for address book:</string>
 	<string id="Error::IMSP::OSErrMyRightsAddressBook">while getting your rights for address book.</string>
 	<string id="Error::IMSP::NoBadMyRightsAddressBook">Could not get your rights for address book:</string>
+	<string id="Error::IMSP::OSErrCheck">while checking an address book.</string>
+	<string id="Error::IMSP::NoBadCheck">Could not check address book:</string>
+	<string id="Error::IMSP::OSErrSize">while checking the size of an address book.</string>
+	<string id="Error::IMSP::NoBadSize">Could not check the size of address book:</string>
 
 	<string id="Error::LDAP::LDAPOpenFail">Could not open LDAP server.</string>
 	<string id="Error::LDAP::LDAPLookupFail">LDAP Lookup failure: </string>

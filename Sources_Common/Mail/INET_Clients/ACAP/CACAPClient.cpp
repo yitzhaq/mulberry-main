@@ -307,7 +307,7 @@ void CACAPClient::_ProcessCapability()
 			cdstring mech;
 			while(*p && (*p != ')'))
 			{
-				mech.steal(INETParseString(&p));
+				mech.steal(INETParseListString(&p));
 				::strupper(mech.c_str_mod());
 				if (mech == cLOGIN)
 					mAuthLoginAllowed = true;
@@ -330,7 +330,7 @@ void CACAPClient::_ProcessCapability()
 		{
 			// Parse strings until ')'
 			while(*p && (*p != ')'))
-				delete INETParseString(&p);
+				delete[] INETParseListString(&p);
 		}
 
 		// Look for end of init-capability
@@ -759,6 +759,10 @@ void CACAPClient::_StoreAddress(CAddressBook* adbk, const CAddressList* addrs)
 		// Must have valid entry
 		ValidAddressEntry(adbk, addr);
 		cdstring dataset = GetAdbkDatasetEntry(adbk->GetName(), addr);
+
+		// Space between entries
+		if (iter != addrs->begin())
+			INETSendString(cSpace);
 
 		INETSendString("(");
 		INETSendString(dataset, eQueueProcess);
@@ -1449,8 +1453,8 @@ void CACAPClient::ACAPParseResponseCode(char** txt, CINETClientResponse* respons
 			while(*p && (*p != ')'))
 			{
 				// Ignore both strings
-				delete INETParseString(&p);
-				delete INETParseString(&p);
+				delete[] INETParseListString(&p);
+				delete[] INETParseListString(&p);
 				while(*p == ' ') p++;
 			}
 		}
@@ -1738,6 +1742,10 @@ void CACAPClient::ACAPParseAddressAttribute(char** txt, CAdbkAddress* addr)
 		attribute.steal(INETParseString(&p));
 		cdstrvect values;
 		INETParseMultiString(&p, values, true);
+
+		// Must have at least one value
+		if (values.empty())
+			values.push_back(cdstring::null_str);
 		for(cdstrvect::iterator iter = values.begin(); iter != values.end(); iter++)
 			(*iter).ConvertToOS();
 
@@ -1860,7 +1868,7 @@ void CACAPClient::ACAPParseExtensionItem(char** txt)
 	}
 	else
 		// Ignore atom/string/number
-		delete INETParseString(&p);
+		delete[] INETParseListString(&p);
 	
 	// Update return pointer
 	*txt = p;
