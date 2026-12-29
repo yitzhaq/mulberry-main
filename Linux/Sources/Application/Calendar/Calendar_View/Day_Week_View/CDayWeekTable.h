@@ -81,7 +81,7 @@ public:
 	bool				IsNowRow(const STableCell& cell) const
 		{ return cell.row == mNowCell.row; }
 
-	iCal::CICalendarDateTime	GetClickDateTime(const JPoint& localPt) const;
+	iCal::CICalendarDateTime	GetClickDateTime(const JPoint& imagePt) const;
 
 protected:
 	CDayWeekTitleTable*				mTitles;

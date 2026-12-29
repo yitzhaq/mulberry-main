@@ -329,6 +329,9 @@ void CCalendarView::OnCheckCalendar()
 	// If no selection, check all subscribed calendars
 	if (mSingleCalendar)
 	{
+		// Calendar may have been closed
+		if (GetCalendar() == NULL)
+			return;
 		calstore::CCalendarStoreNode* node = const_cast<calstore::CCalendarStoreNode*>(calstore::CCalendarStoreManager::sCalendarStoreManager->GetNode(GetCalendar()));
 		if (!node)
 			return;

@@ -16,6 +16,7 @@
 
 #include "CYearView.h"
 
+#include "CNewEventDialog.h"
 #include "CYearTable.h"
 
 #include "CCalendarStoreManager.h"
@@ -115,4 +116,29 @@ void CYearView::OnThisYear()
 
 void CYearView::OnNewEvent()
 {
+	if (mCalendarView == NULL)
+		return;
+
+	// Set it to the selected day
+	iCal::CICalendarDateTime dtstart;
+	iCal::CICalendarDateTime now = iCal::CICalendarDateTime::GetNow();
+	if (!static_cast<CYearTable*>(GetTable())->GetSelectedDate(dtstart) || dtstart.CompareDate(now))
+	{
+		// Just use today's date-time
+		dtstart = now;
+		dtstart.SetTimezone(mDate.GetTimezone());
+		
+		// Set to start at next hour after now
+		dtstart.SetMinutes(0);
+		dtstart.SetSeconds(0);
+		dtstart.OffsetHours(1);
+	}
+	else
+	{
+		dtstart.SetTimezone(mDate.GetTimezone());
+		dtstart.SetDateOnly(false);
+		dtstart.SetHHMMSS(12, 0, 0);
+	}
+
+	CNewEventDialog::StartNew(dtstart, IsSingleCalendar() ? GetCalendar() : NULL);
 }

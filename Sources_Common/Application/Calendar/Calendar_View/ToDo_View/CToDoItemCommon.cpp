@@ -84,6 +84,9 @@ void CToDoItem::OnDeleteToDo()
 	// Add to calendar and release auto-ptr
 	if (calendar)
 	{
+		// Clear it from the preview
+		Broadcast_Message(eBroadcast_SelectToDo, NULL);
+
 		calendar->RemoveVToDo(master);
 		mVToDo.reset();
 	}

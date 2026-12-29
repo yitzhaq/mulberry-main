@@ -408,6 +408,14 @@ bool CMonthIndicator::DrawCellSelection(CDC* pDC, const STableCell& inCell)
 	return false;
 }
 
+void CMonthIndicator::ResetToday()
+{
+	// Today cell has changed
+	std::pair<int32_t, int32_t> today_index;
+	iCal::CICalendarUtils::GetMonthTable(mDate.GetMonth(), mDate.GetYear(), CPreferences::sPrefs->mWeekStartDay.GetValue(), mData, today_index);
+	mTodayCell.SetCell(today_index.first + 2, today_index.second + 1);
+}
+
 void CMonthIndicator::ResetTable(const iCal::CICalendarDateTime date, uint32_t width, bool printing)
 {
 	// Only bother if date (YY/MM) is different or data table is empty

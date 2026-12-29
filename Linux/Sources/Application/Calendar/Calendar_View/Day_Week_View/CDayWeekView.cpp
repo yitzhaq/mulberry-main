@@ -341,6 +341,7 @@ void CDayWeekView::SetScale(uint32_t scale)
 {
 	mDayWeekScale = scale;
 	mScalePopup->SetValue(mDayWeekScale + 1);
+	mTable->ScaleRows(mDayWeekScale);
 }
 
 void CDayWeekView::OnScale()

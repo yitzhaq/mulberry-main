@@ -329,11 +329,11 @@ void CMonthTable::AddEvent(iCal::CICalendarComponentExpandedShared& vevent)
 			STableCell end_cell(row, col_end);
 
 			JRect start_cellFrame;
-			GetLocalCellRectAlways(start_cell, start_cellFrame);
+			GetImageCellBounds(start_cell, start_cellFrame);
 			JRect actual_cellFrame = start_cellFrame;
 
 			JRect end_cellFrame;
-			GetLocalCellRectAlways(end_cell, end_cellFrame);
+			GetImageCellBounds(end_cell, end_cellFrame);
 
 			start_cellFrame.right = end_cellFrame.right;
 
@@ -391,7 +391,7 @@ void CMonthTable::PositionEvent(CMonthEvent* event, const STableCell& cell, size
 		return;
 
 	JRect cellFrame;
-	GetLocalCellRectAlways(cell, cellFrame);
+	GetImageCellBounds(cell, cellFrame);
 	JRect eventFrame = cellFrame;
 
 	eventFrame.top += ScaleLayout(cEventOffset) + ScaleLayout(cEventHeight) * offset;

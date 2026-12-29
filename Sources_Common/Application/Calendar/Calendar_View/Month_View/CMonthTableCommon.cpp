@@ -45,7 +45,7 @@ void CMonthTable::ResetToday()
 	// Check start/end cells as shortcut
 	STableCell cell1(1, 1);
 	STableCell cell2(mRows, mCols);
-	if ((GetCellStartDate(cell1) > mLastIdleTime) || (GetCellStartDate(cell2) < mLastIdleTime))
+	if ((GetCellStartDate(cell1) > mLastIdleTime) || ((GetCellStartDate(cell2) < mLastIdleTime) && !GetCellStartDate(cell2).CompareDate(mLastIdleTime)))
 	{
 		mTodayCell.SetCell(0, 0);
 		return;

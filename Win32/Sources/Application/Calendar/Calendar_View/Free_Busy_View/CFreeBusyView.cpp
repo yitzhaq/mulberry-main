@@ -203,6 +203,7 @@ void CFreeBusyView::SetScale(uint32_t scale)
 {
 	mFreeBusyScale = scale;
 	mScalePopup.SetValue(mFreeBusyScale + IDM_DAYVIEW_SCALE_FIT);
+	mTable.ScaleColumns(mFreeBusyScale);
 }
 
 void CFreeBusyView::OnScale()

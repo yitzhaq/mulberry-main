@@ -41,6 +41,7 @@ public:
 	virtual				~CMonthIndicator();
 	
 	void				ResetTable(const iCal::CICalendarDateTime date, uint32_t width = 0, bool printing = false);
+	void				ResetToday();
 
 	iCal::CICalendarDateTime	GetCellDate(const STableCell& cell) const;
 	bool				IsTodayCell(const STableCell& cell) const

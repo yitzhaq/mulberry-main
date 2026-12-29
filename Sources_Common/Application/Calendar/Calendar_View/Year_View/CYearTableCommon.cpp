@@ -47,6 +47,8 @@ void CYearTable::Idle()
 	if (!now.CompareDate(mLastIdleTime))
 	{
 		mLastIdleTime = now;
+		for(uint32_t i = 0; i < 12; i++)
+			mMonths[i]->ResetToday();
 		FRAMEWORK_REFRESH_WINDOW(this)
 	}
 }

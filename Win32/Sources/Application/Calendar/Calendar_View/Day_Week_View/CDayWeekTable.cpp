@@ -804,8 +804,14 @@ void CDayWeekTable::ColumnateEvents()
 		uint32_t col = 0;
 		for(CDayEventList::const_iterator iter = list.begin(); iter != list.end(); iter++)
 		{
-			data.push_back(SEventInfo(*iter, true, col++, (*iter)->GetInstancePeriod().GetStart().GetPosixTime()));
-			data.push_back(SEventInfo(*iter, false, col++, (*iter)->GetInstancePeriod().GetEnd().GetPosixTime()));
+			int64_t start_secs = (*iter)->GetInstancePeriod().GetStart().GetPosixTime();
+			int64_t end_secs = (*iter)->GetInstancePeriod().GetEnd().GetPosixTime();
+
+			// The end must always sort after the start
+			if (end_secs <= start_secs)
+				end_secs = start_secs + 1;
+			data.push_back(SEventInfo(*iter, true, col++, start_secs));
+			data.push_back(SEventInfo(*iter, false, col++, end_secs));
 		}
 		
 		// Sort by posix time

@@ -127,8 +127,7 @@ void CDayWeekTable::Receive(JBroadcaster* sender, const Message& message)
 				if (cmd == CCommand::eCalendarNewEvent)
 				{
 					STableCell	hitCell;
-					JPoint		imagePt;
-					LocalToImagePoint(mContextPoint, imagePt);
+					JPoint		imagePt = mContextPoint;
 
 					if (GetCellHitBy(imagePt, hitCell))
 					{
@@ -171,10 +170,8 @@ void CDayWeekTable::HandleMouseDown(const JPoint& pt, const JXMouseButton button
 	CCalendarEventTableBase::HandleMouseDown(pt, button, clickCount, buttonStates, modifiers);
 }
 
-iCal::CICalendarDateTime CDayWeekTable::GetClickDateTime(const JPoint& localPt) const
+iCal::CICalendarDateTime CDayWeekTable::GetClickDateTime(const JPoint& imagePt) const
 {
-	JPoint imagePt;
-	LocalToImagePoint(localPt, imagePt);
 	STableCell hitCell;
 	if (GetCellHitBy(imagePt, hitCell))
 	{
@@ -558,11 +555,11 @@ void CDayWeekTable::AddAllDayEvent(iCal::CICalendarComponentExpandedShared& veve
 		STableCell end_cell(cell.row, col_end);
 
 		JRect start_cellFrame;
-		GetLocalCellRectAlways(start_cell, start_cellFrame);
+		GetImageCellBounds(start_cell, start_cellFrame);
 		JRect actual_cellFrame = start_cellFrame;
 
 		JRect end_cellFrame;
-		GetLocalCellRectAlways(end_cell, end_cellFrame);
+		GetImageCellBounds(end_cell, end_cellFrame);
 
 		start_cellFrame.right = end_cellFrame.right;
 
@@ -624,7 +621,7 @@ void CDayWeekTable::AddTimedEvent(iCal::CICalendarComponentExpandedShared& veven
 		ends_in_last_column = (vevent->GetInstanceEnd() <= cell_end);
 
 		JRect start_cellFrame;
-		GetLocalCellRectAlways(cell, start_cellFrame);
+		GetImageCellBounds(cell, start_cellFrame);
 
 		// Create new day event
 		CDayEvent* event = CDayEvent::Create(this, start_cellFrame);
@@ -672,7 +669,7 @@ void CDayWeekTable::PositionAllDayEvent(CDayEvent* event, const STableCell& cell
 		return;
 
 	JRect cellFrame;
-	GetLocalCellRectAlways(cell, cellFrame);
+	GetImageCellBounds(cell, cellFrame);
 	cellFrame.top += ScaleLayout(cEventOffset) * offset + ScaleLayout(cEventMargin);
 	cellFrame.bottom = cellFrame.top + ScaleLayout(cEventOffset);
 	cellFrame.right = cellFrame.left + cellFrame.width() * event->GetColumnSpan();
@@ -693,7 +690,7 @@ void CDayWeekTable::PositionTimedEvent(CDayEvent* event, const STableCell& cell,
 	int64_t bottom_secs = top_secs + hours_in_column * 60LL * 60LL;
 
 	JRect cellFrame;
-	GetLocalCellRectAlways(cell, cellFrame);
+	GetImageCellBounds(cell, cellFrame);
 	float columnHeight = GetRowHeight(cFirstTimedRow) * (mRows - 1);
 	
 	// Now set the top of the event's frame
@@ -773,8 +770,14 @@ void CDayWeekTable::ColumnateEvents()
 		uint32_t col2 = 0;
 		for(CDayEventList::const_iterator iter = list.begin(); iter != list.end(); iter++)
 		{
-			data.push_back(SEventInfo(*iter, true, col2++, (*iter)->GetInstancePeriod().GetStart().GetPosixTime()));
-			data.push_back(SEventInfo(*iter, false, col2++, (*iter)->GetInstancePeriod().GetEnd().GetPosixTime()));
+			int64_t start_secs = (*iter)->GetInstancePeriod().GetStart().GetPosixTime();
+			int64_t end_secs = (*iter)->GetInstancePeriod().GetEnd().GetPosixTime();
+
+			// The end must always sort after the start
+			if (end_secs <= start_secs)
+				end_secs = start_secs + 1;
+			data.push_back(SEventInfo(*iter, true, col2++, start_secs));
+			data.push_back(SEventInfo(*iter, false, col2++, end_secs));
 		}
 		
 		// Sort by posix time

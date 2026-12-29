@@ -18,6 +18,7 @@
 
 #include "CCalendarView.h"
 #include "CNewToDoDialog.h"
+#include "CPreferences.h"
 #include "CToDoItem.h"
 #include "CToDoTable.h"
 
@@ -90,7 +91,7 @@ void CToDoView::ResetDate()
 	case eShowDueThisWeek:
 		only_due = true;
 		all_dates = false;
-		dt.OffsetDay(6 - dt.GetDayOfWeek());
+		dt.OffsetDay((CPreferences::sPrefs->mWeekStartDay.GetValue() + 6 - dt.GetDayOfWeek()) % 7);
 		break;
 	case eShowOverdue:
 		only_due = true;

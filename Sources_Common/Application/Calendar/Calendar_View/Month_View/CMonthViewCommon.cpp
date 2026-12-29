@@ -28,6 +28,8 @@
 #include "CICalendarPeriod.h"
 #include "CICalendarUtils.h"
 
+#include <algorithm>
+
 void CMonthView::ListenTo_Message(long msg, void* param)
 {
 	switch(msg)
@@ -141,27 +143,36 @@ void CMonthView::ResetDate()
 	Broadcast_Message(eBroadcast_ViewChanged, this);
 }
 
+// Change month but stay on the last day if the new month is shorter
+static void OffsetViewMonth(iCal::CICalendarDateTime& date, int32_t offset)
+{
+	int32_t day = date.GetDay();
+	date.SetDay(1);
+	date.OffsetMonth(offset);
+	date.SetDay(std::min(day, iCal::CICalendarUtils::DaysInMonth(date.GetMonth(), date.GetYear())));
+}
+
 void CMonthView::OnPreviousMonth()
 {
-	mDate.OffsetMonth(-1);
+	OffsetViewMonth(mDate, -1);
 	ResetDate();
 }
 
 void CMonthView::OnNextMonth()
 {
-	mDate.OffsetMonth(1);
+	OffsetViewMonth(mDate, 1);
 	ResetDate();
 }
 
 void CMonthView::OnPreviousYear()
 {
-	mDate.OffsetYear(-1);
+	OffsetViewMonth(mDate, -12);
 	ResetDate();
 }
 
 void CMonthView::OnNextYear()
 {
-	mDate.OffsetYear(1);
+	OffsetViewMonth(mDate, 12);
 	ResetDate();
 }
 

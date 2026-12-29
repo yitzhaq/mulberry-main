@@ -271,6 +271,8 @@ void CFreeBusyView::SetScale(uint32_t scale)
 {
 	mFreeBusyScale = scale;
 	mScalePopup->SetValue(mFreeBusyScale + 1);
+	mTable->ScaleColumns(mFreeBusyScale);
+	mTitles->TableChanged();
 }
 
 void CFreeBusyView::OnScale()

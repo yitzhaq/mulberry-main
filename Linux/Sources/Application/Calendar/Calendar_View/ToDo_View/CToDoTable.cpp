@@ -82,7 +82,7 @@ void CToDoTable::AddToDo(iCal::CICalendarComponentExpandedShared& vtodo, TableIn
 	// Get cell frame
 	JRect cellFrame;
 	STableCell inCell(row, 1);
-	GetLocalCellRectAlways(inCell, cellFrame);
+	GetImageCellBounds(inCell, cellFrame);
 
 	// Create new month event
 	CToDoItem* todo = CToDoItem::Create(this, cellFrame);
@@ -98,7 +98,7 @@ void CToDoTable::AddToDo(iCal::CICalendarVToDo::ECompletedStatus& vtodo_state, T
 	// Get cell frame
 	JRect cellFrame;
 	STableCell inCell(row, 1);
-	GetLocalCellRectAlways(inCell, cellFrame);
+	GetImageCellBounds(inCell, cellFrame);
 
 	// Create new month event
 	CToDoItem* todo = CToDoItem::Create(this, cellFrame);
@@ -132,7 +132,7 @@ void CToDoTable::AddEmptyToDo()
 	// Get cell frame
 	JRect cellFrame;
 	STableCell inCell(1, 1);
-	GetLocalCellRectAlways(inCell, cellFrame);
+	GetImageCellBounds(inCell, cellFrame);
 
 	// Create new month event
 	CToDoItem* todo = CToDoItem::Create(this, cellFrame);

@@ -226,6 +226,7 @@ void CDayWeekView::SetScale(uint32_t scale)
 {
 	mDayWeekScale = scale;
 	mScalePopup.SetValue(mDayWeekScale + IDM_DAYVIEW_SCALE_FIT);
+	mTable.ScaleRows(mDayWeekScale);
 }
 
 void CDayWeekView::OnScale()
