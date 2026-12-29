@@ -33,6 +33,7 @@
 #include <JString16.h>
 
 #include <algorithm>
+#include <string>
 
 #include "CTextSubstitute.h"
 #include "CUnicodeFilter.h"
@@ -41,8 +42,9 @@
 
 cdstring FilterUTF8ForDisplay(const char* txt)
 {
-	cdstring result;
-	result.reserve(::strlen(txt) * 2);
+	// Subject can be very long and adding to a cdstring counts it each time
+	std::string result;
+	result.reserve(::strlen(txt));
 
 	i18n::CUTF8 utf8;
 	const unsigned char* p = reinterpret_cast<const unsigned char*>(txt);

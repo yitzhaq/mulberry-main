@@ -401,7 +401,7 @@ ExceptionCode C8bitFilter::PutBytes(const void* inBuffer, SInt32& inByteCount)
 		{
 			// Check for nearly full buffer before FlowProcess (which may write up to 2 bytes)
 			if (mBufferLength >= cMaxBuffer - 1)
-				CheckBuffer(false, total_out);
+				CheckBuffer(true, total_out);
 
 			// Process char - possibly flowed
 			FlowProcess(*p);
@@ -699,7 +699,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				{
 					// Check buffer before FlowProcess (may write up to 2 bytes)
 					if (mBufferLength >= cMaxBuffer - 1)
-						CheckBuffer(false, total_out);
+						CheckBuffer(true, total_out);
 
 					// Process char - possibly flowed
 					FlowProcess(*p);
@@ -736,7 +736,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 					{
 						// Check buffer before multiple FlowProcess calls (may write up to 4 bytes)
 						if (mBufferLength >= cMaxBuffer - 3)
-							CheckBuffer(false, total_out);
+							CheckBuffer(true, total_out);
 
 						// Write out the '=' followed by invalid QP character
 						FlowProcess('=');
@@ -771,7 +771,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				{
 					// Check buffer before multiple FlowProcess calls (may write up to 6 bytes)
 					if (mBufferLength >= cMaxBuffer - 5)
-						CheckBuffer(false, total_out);
+						CheckBuffer(true, total_out);
 
 					// Write out the '=' followed by invalid QP characters
 					FlowProcess('=');
@@ -801,7 +801,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 						{
 							// \n after dropped \r — this is an encoded CRLF, output one line ending
 							if (mBufferLength >= cMaxBuffer - 3)
-								CheckBuffer(false, total_out);
+								CheckBuffer(true, total_out);
 
 							FlowProcess(os_endl[0]);
 							if (os_endl_len == 2)
@@ -811,7 +811,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 						{
 							// Bare \n — output line ending
 							if (mBufferLength >= cMaxBuffer - 3)
-								CheckBuffer(false, total_out);
+								CheckBuffer(true, total_out);
 
 							FlowProcess(os_endl[0]);
 							if (os_endl_len == 2)
@@ -822,7 +822,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 					{
 						// Check buffer before FlowProcess (may write up to 2 bytes)
 						if (mBufferLength >= cMaxBuffer - 1)
-							CheckBuffer(false, total_out);
+							CheckBuffer(true, total_out);
 
 						// Process char - possibly flowed
 						FlowProcess(mQuotedChar);
@@ -1054,7 +1054,7 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 
 				// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
 				if (mBufferLength >= cMaxBuffer - 3)
-					CheckBuffer(false, total_out);
+					CheckBuffer(true, total_out);
 
 				// Now write it out to buffer
 #ifdef big_endian
@@ -1074,7 +1074,7 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				{
 					// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
 					if (mBufferLength >= cMaxBuffer - 3)
-						CheckBuffer(false, total_out);
+						CheckBuffer(true, total_out);
 
 #ifdef big_endian
 					PutChar(mAtom.base256[1]);
@@ -1094,7 +1094,7 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				{
 					// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
 					if (mBufferLength >= cMaxBuffer - 3)
-						CheckBuffer(false, total_out);
+						CheckBuffer(true, total_out);
 
 #ifdef big_endian
 					PutChar(mAtom.base256[2]);

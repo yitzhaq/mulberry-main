@@ -59,7 +59,7 @@ bool CFilter::Complete() const
 
 bool CFilter::CheckBuffer(bool force, SInt32& written)
 {
-	if ((mBufferLength == cMaxBuffer) || (force && mBufferLength))
+	if ((mBufferLength >= cMaxBuffer) || (force && mBufferLength))
 {
 		// Flush buffer to stream and reset to start
 		SInt32 write_len = mBufferLength;
