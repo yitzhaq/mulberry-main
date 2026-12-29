@@ -123,16 +123,6 @@ void CPluginManager::InitPluginDirs() const
 		CLOG_LOGCATCH(...);
 	}
 
-	// Try application directory next (do not create)
-	dir = cdstring::null_str;
-	dir.reserve(FILENAME_MAX);
-	if (::getcwd(dir, FILENAME_MAX) != NULL)
-	{
-		::addtopath(dir, cUserPluginDirName);
-		if (::direxists(dir))
-			mPluginDirs.push_back(dir);
-	}
-
 	// Then /usr/local/lib
 	dir = "/usr/local/lib/";
 	::addtopath(dir, cPluginDirName);
