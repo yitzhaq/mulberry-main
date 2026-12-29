@@ -334,11 +334,12 @@ void CMailAction::ReadUIDS(std::istream& in, unsigned long vers, ulvector& uids)
 {
 	uint32_t size = 0;
 	in.read(reinterpret_cast<char*>(&size), 4);
-	for(unsigned long i = 0; i < size; i++)
+	for(unsigned long i = 0; (i < size) && !in.fail(); i++)
 	{
 		uint32_t temp = 0;
 		in.read(reinterpret_cast<char*>(&temp), 4);
-		uids.push_back(temp);
+		if (!in.fail())
+			uids.push_back(temp);
 	}
 	in.ignore();
 }
@@ -371,13 +372,14 @@ void CMailAction::ReadUIDMap(std::istream& in, unsigned long vers, ulmap& uids)
 {
 	uint32_t size = 0;
 	in.read(reinterpret_cast<char*>(&size), 4);
-	for(unsigned long i = 0; i < size; i++)
+	for(unsigned long i = 0; (i < size) && !in.fail(); i++)
 	{
 		uint32_t temp1 = 0;
 		uint32_t temp2 = 0;
 		in.read(reinterpret_cast<char*>(&temp1), 4);
 		in.read(reinterpret_cast<char*>(&temp2), 4);
-		uids.insert(ulmap::value_type(temp1, temp2));
+		if (!in.fail())
+			uids.insert(ulmap::value_type(temp1, temp2));
 	}
 	in.ignore();
 }

@@ -20,6 +20,9 @@
 #include "CActionRecorder.h"
 
 #include "CLocalCommon.h"
+#include "CUnicodeStdLib.h"
+
+#include <cstring>
 
  
 CActionRecorder::CActionRecorder()
@@ -110,6 +113,76 @@ void CActionRecorder::Close()
 	mStream.close();
 }
 
+// Write out entire record again
+bool CActionRecorder::Rewrite()
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+#if __dest_os == __mac_os || __dest_os == __mac_os_x
+	StCreatorType file(cMulberryCreator, GetMacFileType());
+#endif
+
+	// Transactional write
+	cdstring temp(mDescriptor);
+	temp += ".tmp";
+	{
+		cdofstream os(temp, std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
+
+		// Add next id tag at start
+		os.write(reinterpret_cast<const char*>(&mNextID), sizeof(uint32_t));
+		WriteItemsToStream(os);
+
+		// Keep the existing file if this one could not be written
+		os.close();
+		if (os.fail())
+		{
+			::remove_utf8(temp);
+			return false;
+		}
+	}
+
+	// Remove old and rename the new
+	if (mStream.is_open())
+		mStream.close();
+	::remove_utf8(mDescriptor);
+	::rename_utf8(temp, mDescriptor);
+
+	// Use the new one from now on
+	mStream.clear();
+	mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::binary);
+	return !mStream.fail();
+}
+
+// Clear out the entire record
+void CActionRecorder::Discard()
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	clear();
+	mNextID = 1;
+
+	// Close and delete record file
+	mStream.close();
+	::remove_utf8(mDescriptor);
+}
+
+// See whether name is one of these, inside one of them, or contains one of them
+bool CActionRecorder::SharesName(const cdstrset& names, const cdstring& name, char dir_delim)
+{
+	for(cdstrset::const_iterator iter = names.begin(); iter != names.end(); iter++)
+	{
+		const cdstring& outer = ((*iter).length() < name.length()) ? *iter : name;
+		const cdstring& inner = ((*iter).length() < name.length()) ? name : *iter;
+		if (!outer.empty() && (::strncmp(outer.c_str(), inner.c_str(), outer.length()) == 0) &&
+			((outer.length() == inner.length()) || (outer[outer.length() - 1] == dir_delim) || (inner[outer.length()] == dir_delim)))
+			return true;
+	}
+
+	return false;
+}
+
 void CActionRecorder::StartRecording(unsigned long id)
 {
 	// Must lock at start of entire record operation
@@ -132,6 +205,10 @@ void CActionRecorder::StopRecording()
 			(*iter)->WriteToStream(mStream);
 
 		mStream << std::flush;
+
+		// Items are still in memory so try the entire record if the new ones could not be added
+		if (mStream.fail())
+			Rewrite();
 	}
 
 	mCurrentID = 0;

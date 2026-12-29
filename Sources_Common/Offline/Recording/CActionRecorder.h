@@ -58,6 +58,8 @@ public:
 		{ mDescriptor = fpath; }
 	void Open();
 	void Close();
+	bool Rewrite();
+	void Discard();
 
 	void StartRecording(unsigned long id);
 	void StopRecording();
@@ -85,6 +87,8 @@ protected:
 	virtual OSType	GetMacFileType() const = 0;
 #endif
 	virtual CRecordableAction* NewAction() const = 0;
+
+	static bool SharesName(const cdstrset& names, const cdstring& name, char dir_delim);
 };
 
 #endif

@@ -234,11 +234,7 @@ void CMailRecord::Flush(CMailAction::EMailAction actions)
 
 	// Now write out entire record to disk
 	bool was_open = mStream.is_open();
-	if (was_open)
-		mStream.close();
-	mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-	mStream.seekp(sizeof(uint32_t), std::ios_base::beg);
-	WriteItemsToStream(mStream);
+	Rewrite();
 	mStartRecord = size();
 	if (!was_open)
 		mStream.close();
@@ -377,42 +373,18 @@ bool CMailRecord::Playback(CMboxProtocol* remote, CMboxProtocol* local, CProgres
 	if (result)
 	{
 		// Clear it out
-		clear();
-		mNextID = 1;
-
-		// Close and delete record file
-		mStream.close();
-		::remove_utf8(mDescriptor);
+		Discard();
 
 		if (mLog)
 			*mLog << "Closed Playback log (cleared): " << mDescriptor << os_endl << std::flush;
 	}
 	else
 	{
-		// Close and delete existing
-		mStream.close();
-		::remove_utf8(mDescriptor);
-
-		// Create/open new one
-#if __dest_os == __mac_os || __dest_os == __mac_os_x
-		StCreatorType file(cMulberryCreator, cMailboxRecordType);
-#endif
-		mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-
-		// Add next id tag at start
-		mStream.seekp(0, std::ios_base::beg);
-		mStream.write(reinterpret_cast<const char*>(&mNextID), sizeof(uint32_t));
-
-		// Write out items
-		for(const_iterator iter = begin(); iter != end(); iter++)
-			(*iter)->WriteToStream(mStream);
-
-		mStream << std::flush;
-		
-		Close();
+		// Keep remaining items and leave the record open as more can be added while still disconnected
+		bool written = Rewrite();
 
 		if (mLog)
-			*mLog << "Closed Playback log (not cleared): " << mDescriptor << os_endl << std::flush;
+			*mLog << (written ? "Kept Playback log: " : "Could not write Playback log: ") << mDescriptor << os_endl << std::flush;
 	}
 
 	if (mLog)
@@ -1485,6 +1457,10 @@ void CMailRecord::Playback_RecoverNonfatal(CMailAction& action)
 			// Look for matching connection
 			CConnectionList::const_iterator conn = mConns.find(action.GetID());
 			
+			// Append does not need its mailbox open
+			if ((conn == mConns.end()) && (action.GetAction() == CMailAction::eAppend))
+				break;
+			
 			// Must fail hard if connection is missing
 			if (conn == mConns.end())
 			{
@@ -2266,19 +2242,24 @@ void CMailRecord::transfer_unique(ulvector& from, ulvector& to) const
 // Remove zero UIDs
 void CMailRecord::PurgeUIDs(ulvector& uids, ulvector& luids)
 {
-	// Point iterators to first non-zero server UID
-	ulvector::iterator iter1 = uids.begin();
-	ulvector::iterator iter2 = luids.begin();
-	while((iter1 != uids.end()) && !*iter1)
+	// Zero server UIDs can be anywhere in the list, so look at each pair
+	ulvector server_uids;
+	ulvector local_uids;
+	ulvector::const_iterator iter2 = luids.begin();
+	for(ulvector::const_iterator iter1 = uids.begin(); iter1 != uids.end(); iter1++)
 	{
-		/// Bump iters
-		iter1++;
-		iter2++;
+		if (*iter1)
+			server_uids.push_back(*iter1);
+		else if (iter2 != luids.end())
+			local_uids.push_back(*iter2);
+
+		if (iter2 != luids.end())
+			iter2++;
 	}
 	
-	// Erase unwanted items
-	uids.erase(uids.begin(), iter1);
-	luids.erase(iter2, luids.end());
+	// Keep wanted items
+	uids.swap(server_uids);
+	luids.swap(local_uids);
 }
 
 // Add any local uids after mapping to server UIDs
