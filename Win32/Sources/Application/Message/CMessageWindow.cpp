@@ -658,6 +658,8 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 			SetSecretPane(*mItsMsg->GetCryptoInfo());
 			ShowSecretPane(true);
 		}
+		else
+			ShowSecretPane(false);
 	}
 
 	// Now check for auto verify/decrypt
@@ -669,6 +671,14 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 		// NULL out current part as its used in VerifyDecrypt
 		mCurrentPart = NULL;
 		OnMessageVerifyDecrypt();
+
+		// Only do if message still exists
+		if (!mItsMsg)
+		{
+			if (locked)
+				GetParentFrame()->UnlockWindowUpdate();
+			return;
+		}
 	}
 
 	// Not verify/decrypt
@@ -1216,7 +1226,7 @@ void CMessageWindow::ResetFont(CFont* list_font, CFont* display_font)
 void CMessageWindow::AddPrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
 		(!mShowHeader && mHeaderState.mExpanded))
 	{
 		// Get summary from envelope
@@ -1238,7 +1248,7 @@ void CMessageWindow::AddPrintSummary()
 void CMessageWindow::RemovePrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
 		(!mShowHeader && mHeaderState.mExpanded))
 	{
 		// Get summary from envelope
@@ -1252,7 +1262,7 @@ void CMessageWindow::RemovePrintSummary()
 		::FilterOutLFs(header_insert.c_str_mod());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str, true);
 	}
 }

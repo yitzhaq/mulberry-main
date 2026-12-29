@@ -575,6 +575,8 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 			SetSecretPane(*mItsMsg->GetCryptoInfo());
 			ShowSecretPane(true);
 		}
+		else
+			ShowSecretPane(false);
 	}
 
 	// Now check for auto verify/decrypt
@@ -586,6 +588,10 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 		// NULL out current part as its used in VerifyDecrypt
 		mCurrentPart = NULL;
 		OnMessageVerifyDecrypt();
+
+		// Only do if message still exists
+		if (!mItsMsg)
+			return;
 	}
 
 	// Not verify/decrypt
@@ -1099,7 +1105,7 @@ void CMessageWindow::ResetFont(const SFontInfo& list_font, const SFontInfo& disp
 void CMessageWindow::AddPrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
 		(!mShowHeader && mHeaderState.mExpanded))
 	{
 		// Get summary from envelope
@@ -1120,7 +1126,7 @@ void CMessageWindow::AddPrintSummary()
 void CMessageWindow::RemovePrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
 		(!mShowHeader && mHeaderState.mExpanded))
 	{
 		// Get summary from envelope
@@ -1133,7 +1139,7 @@ void CMessageWindow::RemovePrintSummary()
 		header_insert.steal(hdr.str());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str);
 	}
 }
@@ -2034,6 +2040,8 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	case CCommand::eMessagesCopyTo:
 	case CCommand::eToolbarMessageCopyBtn:
 	case CCommand::eMessagesCopyNow:
+	case CCommand::eCommandMessageCopy:
+	case CCommand::eCommandMessageMove:
 		OnUpdateMessageCopy(cmdui);
 		return;
 
@@ -2342,7 +2350,7 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 			OnMessageFlagsDraft();
 			break;
 		default:
-			OnMessageFlagsLabel(menu->mIndex - 7);
+			OnMessageFlagsLabel(menu->mIndex - 6);
 			break;
 		}
 		break;

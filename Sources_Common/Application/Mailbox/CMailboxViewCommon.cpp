@@ -507,7 +507,7 @@ void CMailboxView::MoveSubstitute(unsigned long oldindex, unsigned long newindex
 				mSubsList.begin() + (std::max(oldindex, newindex) + 1));
 
 	// Now change the value if it moved
-	if ((mSubstituteIndex >= std::min(oldindex, newindex)) && (mSubstituteIndex <std::max(oldindex, newindex)))
+	if ((mSubstituteIndex >= std::min(oldindex, newindex)) && (mSubstituteIndex <= std::max(oldindex, newindex)))
 	{
 		if (mSubstituteIndex == oldindex)
 			mSubstituteIndex = newindex;

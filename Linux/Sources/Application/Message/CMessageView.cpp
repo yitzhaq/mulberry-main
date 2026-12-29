@@ -1308,8 +1308,8 @@ void CMessageView::ResetFont(const SFontInfo& list_font, const SFontInfo& displa
 void CMessageView::AddPrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
-		(!mShowHeader || !GetViewOptions().GetShowSummary()))
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
+		(!mShowHeader && !GetViewOptions().GetShowSummary()))
 	{
 		// Get summary from envelope
 		std::ostrstream hdr;
@@ -1329,8 +1329,8 @@ void CMessageView::AddPrintSummary()
 void CMessageView::RemovePrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
-		(!mShowHeader || !GetViewOptions().GetShowSummary()))
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
+		(!mShowHeader && !GetViewOptions().GetShowSummary()))
 	{
 		// Get summary from envelope
 		std::ostrstream hdr;
@@ -1342,7 +1342,7 @@ void CMessageView::RemovePrintSummary()
 		header_insert.steal(hdr.str());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str);
 	}
 }
@@ -2151,9 +2151,6 @@ void CMessageView::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	{
 	case CCommand::eFileNewMessage:
 	case CCommand::eToolbarNewLetter:
-	case CCommand::eFileSave:
-	case CCommand::eFileSaveAs:
-	case CCommand::eToolbarFileSaveBtn:
 	case CCommand::eFilePageSetup:
 	case CCommand::eFilePrint:
 	case CCommand::eToolbarMessagePrintBtn:
@@ -2503,7 +2500,7 @@ bool CMessageView::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 			OnMessageFlagsDraft();
 			break;
 		default:
-			OnMessageFlagsLabel(menu->mIndex - 7);
+			OnMessageFlagsLabel(menu->mIndex - 6);
 			break;
 		}
 		break;

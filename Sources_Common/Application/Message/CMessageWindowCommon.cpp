@@ -21,6 +21,7 @@
 
 #include "CActionManager.h"
 #include "CAddressList.h"
+#include "CAttachmentList.h"
 #include "CBinHexFilter.h"
 #include "CBodyTable.h"
 #include "CCharsetManager.h"
@@ -431,6 +432,9 @@ void CMessageWindow::ReadNextMessage(bool delete_it, bool copy_it, bool option_k
 			// Now do copy action
 			if (copy_it)
 			{
+				// Only once, even if the next message cannot be displayed
+				copy_it = false;
+
 				// Copy the message (make sure this window is not deleted as we're using it for the next message)
 				StValueChanger<bool> change(mRedisplayBlock, true);
 				if (!TryCopyMessage(option_key))
@@ -439,7 +443,7 @@ void CMessageWindow::ReadNextMessage(bool delete_it, bool copy_it, bool option_k
 			}
 			
 			// Now do delete action
-			if (delete_it)
+			if (delete_it && mItsMsg)
 			{
 				// Delete the message (make sure this window is not deleted as we're using it for the next message)
 				StValueChanger<bool> change(mRedisplayBlock, true);
@@ -533,6 +537,10 @@ bool CMessageWindow::RedisplayMessage(CMessage* theMsg)
 	{
 		return false;
 	}
+
+	// If its not cached, we cannot open it so keep the current one
+	if (!theMsg->IsFullyCached())
+		return true;
 
 	// Select it in its mailbox window and force refresh
 	CMailboxView* aView = theMsg->IsSubMessage() ? NULL : CMailboxView::FindView(theMsg->GetMbox());
@@ -818,9 +826,9 @@ bool CMessageWindow::CopyThisMessage(CMbox* mbox, bool option_key)
 		if (aView)
 			aView->ResetTable();
 
-		// Only do if message still exists
+		// Only do if message still exists (it does not after a move)
 		if (!mItsMsg)
-			return false;
+			return moved;
 
 		// Delete if copy path was used
 		if (!moved && want_delete &&
@@ -972,6 +980,7 @@ void CMessageWindow::OnMessageVerifyDecrypt()
 		if (CPluginManager::sPluginManager.HasSecurity())
 		{
 			CAttachment* old_body = mItsMsg->GetBody();
+			CAttachment* old_parent = mCurrentPart ? mCurrentPart->GetParent() : NULL;
 			mItsMsg->MakeCryptoInfo();
 			if (CSecurityPlugin::VerifyDecryptPart(mItsMsg, mCurrentPart, *mItsMsg->GetCryptoInfo()))
 			{
@@ -983,6 +992,13 @@ void CMessageWindow::OnMessageVerifyDecrypt()
 				if (mItsMsg->GetBody() != old_body)
 					// reset Entire message
 					SetMessage(mItsMsg);
+				else if (mCurrentPart && (mCurrentPart->GetParent() != old_parent))
+				{
+					// Decrypted text is in a new part next to the current one
+					CAttachment* decrypted = mCurrentPart->GetParent()->GetParts()->back();
+					SetMessage(mItsMsg);
+					ShowPart(decrypted);
+				}
 				else if (mCurrentPart)
 				{
 					// Reset text pointer
@@ -999,9 +1015,12 @@ void CMessageWindow::OnMessageVerifyDecrypt()
 					CPreferences::sPrefs->mVerifyOKNotification.GetValue().DoNotification("UI::Message::MessageVerifyOK");
 			}
 		
-			// Show the secure info pane
-			SetSecretPane(*mItsMsg->GetCryptoInfo());
-			ShowSecretPane(true);
+			if (mItsMsg)
+			{
+				// Show the secure info pane
+				SetSecretPane(*mItsMsg->GetCryptoInfo());
+				ShowSecretPane(true);
+			}
 		}
 	}
 	catch(CNetworkException& ex)

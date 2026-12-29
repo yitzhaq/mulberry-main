@@ -231,9 +231,8 @@ JCoordinate CSpacebarEditView::GetCaptionHeight(JPagePrinter& p, const cdstring&
 		txt++;
 	}
 
-	// Adjust for line without a trailing LF
-	if (*--txt != '\n')
-		ctr++;
+	// Adjust for last line, with or without a trailing LF
+	ctr++;
 
 	return ctr * line_height + cCaptionVertMargin;
 }
@@ -250,9 +249,7 @@ void CSpacebarEditView::DrawPrintHeader(JPagePrinter& p, const JCoordinate heade
 	drawable.bottom = drawable.top + headerHeight - cCaptionVertMargin + cBoxBottomMargin;
 
 	// Draw it
-	DrawCaption(p, drawable, headTxt, MessagePrint() ?
-										CPreferences::sPrefs->mHeaderBox.GetValue() :
-										CPreferences::sPrefs->mFooterBox.GetValue());
+	DrawCaption(p, drawable, headTxt, CPreferences::sPrefs->mHeaderBox.GetValue());
 }
 
 void CSpacebarEditView::DrawPrintFooter(JPagePrinter& p, const JCoordinate footerHeight)

@@ -80,6 +80,8 @@ CMailboxInfoView::CMailboxInfoView(JXContainer* enclosure,
 // Default destructor
 CMailboxInfoView::~CMailboxInfoView()
 {
+	if (mQuickSearchTimerPending)
+		CMulberryApp::sApp->RemovePermanentTask(this);
 }
 
 // O T H E R  M E T H O D S ____________________________________________________________________________
@@ -247,7 +249,12 @@ void CMailboxInfoView::OnCreate()
 
 	mQuickSearchCriteria->SetMenuItems("From %r | To %r | Recipient %r | Correspondent %r | Subject %r | Body %r %l | Saved Search %r");
 	mQuickSearchCriteria->SetUpdateAction(JXMenu::kDisableNone);
-	mQuickSearchCriteria->SetToPopupChoice(kTrue, eQuickSearchFrom);
+
+	// Older versions could leave a value outside of the menu
+	long quick_search = CPreferences::sPrefs->mQuickSearch.GetValue() + eQuickSearchFrom;
+	if ((quick_search < eQuickSearchFrom) || (quick_search > eQuickSearchSaved))
+		quick_search = eQuickSearchFrom;
+	mQuickSearchCriteria->SetToPopupChoice(kTrue, quick_search);
 
 	mQuickSearchText->Add_Listener(this);
 	mQuickSearchSaved->OnCreate();
@@ -279,7 +286,7 @@ void CMailboxInfoView::OnCreate()
 	
 	// Init quick search area
 	mQuickSearchProgress->SetVisible(kFalse);
-	DoQuickSearchPopup(CPreferences::sPrefs->mQuickSearch.GetValue());
+	DoQuickSearchPopup(quick_search);
 
 	// Hide quick search if user does not want it
 	if (!CPreferences::sPrefs->mQuickSearchVisible.GetValue())
@@ -551,7 +558,7 @@ void CMailboxInfoView::DoQuickSearchSavedPopup(long value)
 		mQuickSearchProgress->SetVisible(kTrue);
 
 		// Get search set
-		std::unique_ptr<CSearchItem> spec(new CSearchItem(CSearchItem::eNamedStyle, CPreferences::sPrefs->mSearchStyles.GetValue().at(value - IDM_SEARCH_STYLES_Start)->GetName()));
+		std::unique_ptr<CSearchItem> spec(new CSearchItem(CSearchItem::eNamedStyle, CPreferences::sPrefs->mSearchStyles.GetValue().at(value - CQuickSearchSavedPopup::eFirst)->GetName()));
 
 		// Make sure search failure does not prevent clean-up
 		try

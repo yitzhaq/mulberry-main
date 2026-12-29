@@ -679,7 +679,7 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eToolbarMailboxApplyRules:
 		OnApplyRuleMailboxToolbar(reinterpret_cast<const char*>(menu));
-		break;
+		return true;
 
 	case CCommand::eMessagesReply:
 		OnMessageReply();
@@ -800,7 +800,7 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 			DoFlagMailMessage(NMessage::eDraft);
 			break;
 		default:
-			DoFlagMailMessage(static_cast<NMessage::EFlags>(NMessage::eLabel1 << (menu->mIndex - 7)));
+			DoFlagMailMessage(static_cast<NMessage::EFlags>(NMessage::eLabel1 << (menu->mIndex - 6)));
 			break;
 		}
 		break;
@@ -1116,7 +1116,7 @@ void CMailboxInfoTable::OnFileNewDraft(void)
 void CMailboxInfoTable::OnApplyRuleMailbox(JIndex index)
 {
 	// Only if not locked out
-	if (CAdminLock::sAdminLock.mNoAttachments)
+	if (CAdminLock::sAdminLock.mNoRules)
 		return;
 
 	DoApplyRuleMailbox((index == CApplyRulesMenu::eApply_All) ? -1L : (long) index - CApplyRulesMenu::eApply_First);

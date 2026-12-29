@@ -1281,6 +1281,8 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 			SetSecretPane(*mItsMsg->GetCryptoInfo());
 			ShowSecretPane(true);
 		}
+		else
+			ShowSecretPane(false);
 	}
 
 	// Now check for auto verify/decrypt
@@ -1292,6 +1294,10 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 		// NULL out current part as its used in VerifyDecrypt
 		mCurrentPart = NULL;
 		OnMessageVerifyDecrypt();
+
+		// Only do if message still exists
+		if (!mItsMsg)
+			return;
 	}
 	
 	// Not verify/decrypt

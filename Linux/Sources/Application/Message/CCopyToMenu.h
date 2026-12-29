@@ -102,6 +102,7 @@ public:
 
 	static bool GetMbox(JXTextMenu* menu, bool copy_to, int item_num, CMbox*& found);
 
+	static void	SetItems(JXTextMenu* menu, const cdstring& items);		// Add items to menu
 	static cdstring  GetPopupMenu(bool copy_to)
 		{ return copy_to ? sCopyToPopupMenu : sAppendToPopupMenu; }
 	static bool	GetPopupMboxSend(JXTextMenu *theMenu,bool copy_to, short item_num, CMbox*& found, bool& set_as_default);
@@ -131,6 +132,7 @@ public:
 								const CMboxRefList& items, 
 								const CMboxRefList& mrus,
 								bool copy_to);
+	static cdstring	ItemName(const char* name);							// Get name for use in text for menu
 	static void AddProtocolToMenu(CMboxProtocol* proto, 
 									cdstring& menu, 
 									bool is_popup,

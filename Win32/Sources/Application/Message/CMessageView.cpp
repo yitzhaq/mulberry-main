@@ -1328,7 +1328,7 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 			}
 
 			// Change colour if n matching from address
-			if (!matched_from)
+			if (!matched_from || info.GetFromMismatch())
 			{
 				mSecureInfo.SetSelectionCharFormat(format_redplain);
 				
@@ -1339,6 +1339,7 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 			{
 				mSecureInfo.SetSelectionCharFormat(format_redplain);
 				
+				addr += " ";
 				addr += info.GetError();
 			}
 
@@ -1453,8 +1454,8 @@ void CMessageView::ResetFont(CFont* list_font, CFont* display_font)
 void CMessageView::AddPrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
-		(!mShowHeader || !GetViewOptions().GetShowSummary()))
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
+		(!mShowHeader && !GetViewOptions().GetShowSummary()))
 	{
 		// Get summary from envelope
 		std::ostrstream hdr;
@@ -1475,8 +1476,8 @@ void CMessageView::AddPrintSummary()
 void CMessageView::RemovePrintSummary()
 {
 	// Only if required
-	if (CPreferences::sPrefs->mPrintSummary.GetValue() &&
-		(!mShowHeader || !GetViewOptions().GetShowSummary()))
+	if (mItsMsg && CPreferences::sPrefs->mPrintSummary.GetValue() &&
+		(!mShowHeader && !GetViewOptions().GetShowSummary()))
 	{
 		// Get summary from envelope
 		std::ostrstream hdr;
@@ -1489,7 +1490,7 @@ void CMessageView::RemovePrintSummary()
 		::FilterOutLFs(header_insert.c_str_mod());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str);
 	}
 }

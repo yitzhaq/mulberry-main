@@ -21,6 +21,7 @@
 
 #include "CActionManager.h"
 #include "CAddressList.h"
+#include "CAttachmentList.h"
 #include "CBinHexFilter.h"
 #include "CBodyTable.h"
 #include "CCharsetManager.h"
@@ -444,6 +445,9 @@ void CMessageView::ReadNextMessage(bool delete_it, bool copy_it, bool option_key
 			// Now do copy action
 			if (copy_it)
 			{
+				// Only once, even if the next message cannot be displayed
+				copy_it = false;
+
 				// Copy the message (make sure this window is not deleted as we're using it for the next message)
 				StValueChanger<bool> change(mRedisplayBlock, true);
 				if (!TryCopyMessage(option_key))
@@ -452,7 +456,7 @@ void CMessageView::ReadNextMessage(bool delete_it, bool copy_it, bool option_key
 			}
 			
 			// Now do delete action
-			if (delete_it)
+			if (delete_it && mItsMsg)
 			{
 				// Delete the message (make sure this window is not deleted as we're using it for the next message)
 				StValueChanger<bool> change(mRedisplayBlock, true);
@@ -791,7 +795,7 @@ bool CMessageView::CopyThisMessage(CMbox* mbox, bool option_key)
 
 		// Only do if message still exists
 		if (!mItsMsg)
-			return false;
+			return true;
 
 		// Delete if required
 		if (!mItsMsg->IsSubMessage() &&
@@ -944,6 +948,7 @@ void CMessageView::OnMessageVerifyDecrypt()
 		if (CPluginManager::sPluginManager.HasSecurity())
 		{
 			CAttachment* old_body = mItsMsg->GetBody();
+			CAttachment* old_parent = mCurrentPart ? mCurrentPart->GetParent() : NULL;
 			mItsMsg->MakeCryptoInfo();
 			if (CSecurityPlugin::VerifyDecryptPart(mItsMsg, mCurrentPart, *mItsMsg->GetCryptoInfo()))
 			{
@@ -958,6 +963,15 @@ void CMessageView::OnMessageVerifyDecrypt()
 					CMessage* msg = mItsMsg;
 					mItsMsg = NULL;
 					SetMessage(msg);
+				}
+				else if (mCurrentPart && (mCurrentPart->GetParent() != old_parent))
+				{
+					// Decrypted text is in a new part next to the current one
+					CAttachment* decrypted = mCurrentPart->GetParent()->GetParts()->back();
+					CMessage* msg = mItsMsg;
+					mItsMsg = NULL;
+					SetMessage(msg);
+					ShowPart(decrypted);
 				}
 				else if (mCurrentPart)
 				{

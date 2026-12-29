@@ -62,6 +62,9 @@ void CMailboxTitleTable::OnCreate(void)
 		" Insert Column after | Insert Column before | Delete Column";
 
 	SetTitleInfo(true, true, "UI::Titles::Mailbox", eMboxColumnMax, menu);
+
+	// Turn on tooltips
+	EnableTooltips();
 }
 
 // Draw the titles

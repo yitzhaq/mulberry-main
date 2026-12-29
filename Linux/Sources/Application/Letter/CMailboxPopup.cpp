@@ -78,7 +78,7 @@ void CMailboxPopup::CommonConstruct(JXContainer* enclosure,
 
 	// Force reset of menus - will only be done if dirty
 	CCopyToMenu::ResetMenuList(NULL, NULL);
-	SetMenuItems(CCopyToMenu::GetPopupMenu(mCopyTo).c_str());
+	CCopyToMenu::SetItems(this, CCopyToMenu::GetPopupMenu(mCopyTo));
 	mNeedsSync = false;
 }
 
@@ -142,7 +142,7 @@ void CMailboxPopup::SyncMenu()
 		return;
 
 	// Update our menu items to match CCopyToMenu
-	SetMenuItems(CCopyToMenu::GetPopupMenu(mCopyTo).c_str());
+	CCopyToMenu::SetItems(this, CCopyToMenu::GetPopupMenu(mCopyTo));
 
 	// Only bother if there's a name
 	if (!mChosenName.empty())

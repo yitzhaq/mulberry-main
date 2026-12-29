@@ -156,7 +156,8 @@ void CWindowOptionsDialog::GetDetails(C3PaneOptions* options)
 						mUserActions[N3Pane::eView_Contacts][C3PaneOptions::C3PaneViewOptions::eItemsPreview],
 						mUserActions[N3Pane::eView_Contacts][C3PaneOptions::C3PaneViewOptions::eItemsFullView],
 						mAddressOptions);
-	mCalendar->GetData(mUserActions[N3Pane::eView_Calendar][C3PaneOptions::C3PaneViewOptions::eListPreview],
+	if (!CAdminLock::sAdminLock.mPreventCalendars)
+		mCalendar->GetData(mUserActions[N3Pane::eView_Calendar][C3PaneOptions::C3PaneViewOptions::eListPreview],
 						mUserActions[N3Pane::eView_Calendar][C3PaneOptions::C3PaneViewOptions::eListFullView],
 						mUserActions[N3Pane::eView_Calendar][C3PaneOptions::C3PaneViewOptions::eItemsPreview],
 						mUserActions[N3Pane::eView_Calendar][C3PaneOptions::C3PaneViewOptions::eItemsFullView],

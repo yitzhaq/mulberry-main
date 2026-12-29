@@ -156,8 +156,17 @@ bool C3PaneOptions::SetInfo(char_stream& txt, NumVersion vers_prefs)
 		// v3 only had up to contacts
 		num = N3Pane::eView_Contacts + 1;
 	
-	for(unsigned long i = 0; i < num; i++)
-		mViewOptions[i].SetInfo(txt, vers_prefs);
+	for(unsigned long i = 0; (i < num) && *txt; i++)
+	{
+		if (i < N3Pane::eView_Total)
+			mViewOptions[i].SetInfo(txt, vers_prefs);
+		else
+		{
+			// From a version with more views
+			C3PaneViewOptions ignore;
+			ignore.SetInfo(txt, vers_prefs);
+		}
+	}
 
 	txt.start_sexpression();
 	mMailViewOptions.SetInfo(txt, vers_prefs);

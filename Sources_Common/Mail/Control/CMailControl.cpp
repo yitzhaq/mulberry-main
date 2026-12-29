@@ -1464,7 +1464,7 @@ void CMailControl::NewMailAlertSpeakMbox(const CMbox* mbox, cdstring& speak)
 bool CMailControl::CheckSizeWarning(const CMessage* msg, bool all)
 {
 	// Check message size first
-	unsigned long size = msg->CheckSizeWarning();
+	unsigned long size = msg->CheckSizeWarning(all);
 	if (size != 0)
 	{
 		cdstring size_txt = ::GetNumericFormat(size);

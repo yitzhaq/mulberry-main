@@ -280,6 +280,56 @@ void CCopyToMenu::ResetMenuList(JXTextMenu* copyto, JXTextMenu* appendto)
 	sAppendToReset = false;
 }
 
+// These have a special meaning in the text for a menu so use others until the items have been added
+const char cMenuSeparator = '|';
+const char cMenuOption = '%';
+const char cMenuSeparatorChar = 1;
+const char cMenuOptionChar = 2;
+
+cdstring CCopyToMenu::ItemName(const char* name)
+{
+	cdstring result(name);
+	for(char* p = result.c_str_mod(); *p; p++)
+	{
+		if (*p == cMenuSeparator)
+			*p = cMenuSeparatorChar;
+		else if (*p == cMenuOption)
+			*p = cMenuOptionChar;
+	}
+
+	return result;
+}
+
+// Add items to menu
+void CCopyToMenu::SetItems(JXTextMenu* menu, const cdstring& items)
+{
+	menu->SetMenuItems(items);
+
+	// Put back original names
+	if (!::strchr(items, cMenuSeparatorChar) && !::strchr(items, cMenuOptionChar))
+		return;
+	for(JIndex i = 1; i <= menu->GetItemCount(); i++)
+	{
+		cdstring name(menu->GetItemText(i));
+		bool changed = false;
+		for(char* p = name.c_str_mod(); *p; p++)
+		{
+			if (*p == cMenuSeparatorChar)
+			{
+				*p = cMenuSeparator;
+				changed = true;
+			}
+			else if (*p == cMenuOptionChar)
+			{
+				*p = cMenuOption;
+				changed = true;
+			}
+		}
+		if (changed)
+			menu->SetItemText(i, name);
+	}
+}
+
 // Add entire protocol to menu
 void CCopyToMenu::AddProtocolToMenu(CMboxProtocol* proto, cdstring& menu, bool is_popup, int& pos, bool acct_name, bool single)
 {
@@ -293,7 +343,7 @@ void CCopyToMenu::AddProtocolToMenu(CMboxProtocol* proto, cdstring& menu, bool i
 		cdstring theName = (acct_name ? proto->GetINBOX()->GetAccountName() : proto->GetINBOX()->GetName());
 		if (!menu.empty())
 			menu += "| ";
-		menu += theName.c_str();
+		menu += ItemName(theName);
 		if (is_popup)
 			menu += " %r";
 		pos++;
@@ -356,9 +406,9 @@ void CCopyToMenu::AddProtocolToMenu(CMboxProtocol* proto, cdstring& menu, bool i
 
 					// Check whether account prefix is required and strip if not
 					if (acct_name)
-						menu += copyto;
+						menu += ItemName(copyto);
 					else
-						menu += &copyto[acctname.length()];
+						menu += ItemName(&copyto[acctname.length()]);
 					
 					if (is_popup)
 						menu += " %r";
@@ -399,9 +449,9 @@ void CCopyToMenu::AppendListToMenu(const CMboxList& list, cdstring& menu, bool i
 			if (!menu.empty())
 				menu +="| ";
 			if (offset_length && (::strncmp(noffset.c_str(), theName.c_str(), offset_length) == 0))
-				menu += theName.c_str() + offset_length;
+				menu += ItemName(theName.c_str() + offset_length);
 			else
-				menu += theName.c_str();
+				menu += ItemName(theName);
 			if (is_popup)
 				menu += " %r";
 			pos++;
@@ -435,9 +485,9 @@ void CCopyToMenu::AppendListToMenu(const CMboxRefList& list, bool dynamic, cdstr
 					if (!menu.empty())
 						menu += "| ";
 					if (offset_length && (::strncmp(noffset.c_str(), theName.c_str(), offset_length) == 0))
-						menu += theName.c_str() + offset_length;
+						menu += ItemName(theName.c_str() + offset_length);
 					else
-						menu += theName.c_str();
+						menu += ItemName(theName);
 					if (is_popup)
 						menu += " %r";
 				}
@@ -451,9 +501,9 @@ void CCopyToMenu::AppendListToMenu(const CMboxRefList& list, bool dynamic, cdstr
 			if (!menu.empty())
 				menu += "| ";
 			if (offset_length && (::strncmp(noffset.c_str(), theName.c_str(), offset_length) == 0))
-				menu += theName.c_str() + offset_length;
+				menu += ItemName(theName.c_str() + offset_length);
 			else
-				menu += theName.c_str();
+				menu += ItemName(theName);
 			if (is_popup)
 				menu += " %r";
 		}
@@ -486,11 +536,19 @@ bool CCopyToMenu::GetMbox(JXTextMenu* menu, bool copy_to, int item_num, CMbox*& 
 
 	// May need to add back in WD prefix
 	cdstring mbox_name;
-	if ((protos.size() == 1) && protos.front()->FlatWD())
+	if ((protos.size() == 1) && protos.front()->FlatWD() &&
+		(favourite ? sStripFavouritePrefix : sStripSubscribePrefix))
 		mbox_name = protos.front()->GetHierarchies().at(1)->GetRootName();
 
 	// Get name
-	mbox_name += menu->GetItemText(item_num);
+	cdstring theTxt;
+	theTxt = menu->GetItemText(item_num);
+
+	// Process any prefix - not for INBOX
+	if (theTxt == cINBOX)
+		mbox_name = theTxt;
+	else
+		mbox_name += theTxt;
 	
 	if (!multi)
 		mbox_name = server_title + cMailAccountSeparator + mbox_name;
@@ -623,7 +681,7 @@ void CCopyToMenu::ResetAll(JXTextMenu* main_menu, cdstring& popup_menu, bool cop
 	if (!CMailAccountManager::sMailAccountManager)
 	{
 		if (main_menu)
-			main_menu->SetMenuItems(main_menu_str);
+			SetItems(main_menu, main_menu_str);
 		return;
 	}
 
@@ -635,7 +693,7 @@ void CCopyToMenu::ResetAll(JXTextMenu* main_menu, cdstring& popup_menu, bool cop
 		if (main_menu)
 		{
 			AddProtocolToMenu(protos.front(), main_menu_str, false, pos_main, false, true);
-			main_menu->SetMenuItems(main_menu_str);
+			SetItems(main_menu, main_menu_str);
 		}
 		AddProtocolToMenu(protos.front(), popup_menu, true, pos_popup, false, true);
 	}
@@ -645,7 +703,7 @@ void CCopyToMenu::ResetAll(JXTextMenu* main_menu, cdstring& popup_menu, bool cop
 		int cmd_pos = pos_main;
 
 		if (main_menu)
-			main_menu->SetMenuItems(main_menu_str);	
+			SetItems(main_menu, main_menu_str);	
 
 		// Add each protocol to menu as sub-menu
 		for(CMboxProtocolList::const_iterator iter = protos.begin(); iter != protos.end(); iter++)
@@ -668,7 +726,7 @@ void CCopyToMenu::ResetAll(JXTextMenu* main_menu, cdstring& popup_menu, bool cop
 				// Add protocol to menu
 				cdstring sub_menu_str;
 				AddProtocolToMenu(*iter, sub_menu_str, false, cmd_pos, false);
-				submenu->SetMenuItems(sub_menu_str);
+				SetItems(submenu, sub_menu_str);
 			}
 
 			// Add this as sub-section to popup
@@ -706,7 +764,7 @@ void CCopyToMenu::ResetFavourite(JXTextMenu* main_menu, cdstring& popup_menu,
 	if (!CMailAccountManager::sMailAccountManager)
 	{
 		if (main_menu)
-			main_menu->SetMenuItems(main_menu_str);
+			SetItems(main_menu, main_menu_str);
 		return;
 	}
 
@@ -744,7 +802,7 @@ void CCopyToMenu::ResetFavourite(JXTextMenu* main_menu, cdstring& popup_menu,
 	if (main_menu)
 	{
 		AppendListToMenu(mrus, true, main_menu_str, false, pos_main, acct_name, name_offset, true);
-		main_menu->SetMenuItems(main_menu_str);		
+		SetItems(main_menu, main_menu_str);		
 	}
 	AppendListToMenu(mrus, false, popup_menu, true, pos_popup, acct_name, name_offset, true);
 }

@@ -106,18 +106,23 @@ void CMailboxInfoView::DoRemoveWD(const CMboxList* wd)
 		// Look for subtitutes
 		if (GetUseSubstitute())
 		{
-			// Find the appropriate mailbox
+			// Close each mailbox from this hierarchy
 			unsigned long index = GetSubstituteIndex(wd);
-			if (index < mSubsList.size())
+			while(index < mSubsList.size())
 			{
 				// Close this one
+				unsigned long old_size = mSubsList.size();
 				DoCloseOne(index);
+				if (mSubsList.size() == old_size)
+					break;
+
+				index = GetSubstituteIndex(wd);
 			}
 		}
-		else if (GetMbox()->GetMboxList() == wd)
+		else if (GetMbox() && (GetMbox()->GetMboxList() == wd))
 			ViewMbox(NULL);
 	}
-	else if (GetMbox()->GetMboxList() == wd)
+	else if (GetMbox() && (GetMbox()->GetMboxList() == wd))
 		// Just close this view to force window to close
 		DoClose();
 }

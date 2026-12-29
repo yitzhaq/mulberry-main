@@ -52,7 +52,7 @@ CMailboxToolbarPopup::CMailboxToolbarPopup(bool copy_to, const JCharacter* label
 
 	// Force reset of menus - will only be done if dirty
 	CCopyToMenu::ResetMenuList(NULL, NULL);
-	GetPopupMenu()->SetMenuItems(CCopyToMenu::GetPopupMenu(mCopyTo).c_str());
+	CCopyToMenu::SetItems(GetPopupMenu(), CCopyToMenu::GetPopupMenu(mCopyTo));
 	mNeedsSync = false;
 }
 
@@ -116,7 +116,7 @@ void CMailboxToolbarPopup::SyncMenu(void)
 		return;
 
 	// Update our menu items to match CCopyToMenu
-	GetPopupMenu()->SetMenuItems(CCopyToMenu::GetPopupMenu(mCopyTo).c_str());
+	CCopyToMenu::SetItems(GetPopupMenu(), CCopyToMenu::GetPopupMenu(mCopyTo));
 
 	// Only bother if there's a name
 	if (!mChosenName.empty())

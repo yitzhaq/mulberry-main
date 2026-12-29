@@ -49,6 +49,7 @@ void CUserAction::_copy(const CUserAction& copy)
 	mDoubleClickModifiers = copy.mDoubleClickModifiers;
 
 	mKey = copy.mKey;
+	mKeyModifiers = copy.mKeyModifiers;
 }
 
 cdstring CUserAction::GetKeyDescriptor(unsigned char key, const CKeyModifiers& mods)

@@ -674,7 +674,7 @@ void CMailboxInfoTable::OnNextSearchMailbox()
 void CMailboxInfoTable::OnApplyRuleMailboxToolbar(const char* name)
 {
 	// The name is actual the uid encoded as a string
-	unsigned long uid = ::strtoul(name, NULL, 10);
+	unsigned long uid = name ? ::strtoul(name, NULL, 10) : 0;
 	
 	// Now get the filter with the matching UID
 	if (uid == 0)
@@ -1392,6 +1392,9 @@ void CMailboxInfoTable::OnThreadSkip()
 		msgs->SetOwnership(false);
 		DoToSelection1((DoToSelection1PP) &CMailboxInfoTable::AddFullSelectionWithFakesToList, msgs.get());
 		
+		if (!msgs->size())
+			return;
+
 		// Do only for the last one in the list
 		const CMessage* skiper = msgs->back();
 		
@@ -1661,6 +1664,9 @@ void CMailboxInfoTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 		txt.FromResource("UI::MailboxTips::FAKE");
 		return;
 	}
+
+	// Body details are shown for every column
+	if (!theMsg->IsFullyCached()) return;
 	
 	// Determine which heading it is
 	SColumnInfo col_info = mTableView->GetColumnInfo()[cell.col - TABLE_START_INDEX];
