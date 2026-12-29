@@ -127,7 +127,8 @@ int PassphraseCallback(char* buf, int bufsiz, int verify, char* out)
 	if (result > bufsiz)
 		result = bufsiz;	
 	::memcpy(buf, passphrase.c_str(), result);
-	::strncpy(out, passphrase.c_str(), 1024);
+	if (out != NULL)
+		::strncpy(out, passphrase.c_str(), 1024);
 	
 	return result;
 }

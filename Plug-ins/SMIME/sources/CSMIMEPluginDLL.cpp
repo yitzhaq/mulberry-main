@@ -306,6 +306,7 @@ long CSMIMEPluginDLL::SignData(const char* in, const char* key, char** out, unsi
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -352,6 +353,7 @@ long CSMIMEPluginDLL::EncryptData(const char* in, const char** to, char** out, u
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -398,6 +400,7 @@ long CSMIMEPluginDLL::EncryptSignData(const char* in, const char** to, const cha
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -450,6 +453,7 @@ long CSMIMEPluginDLL::DecryptVerifyData(const char* in, const char* sig, const c
 	catch(...)
 	{
 		// Catch all and fall through to clean-up
+		result = 0;
 	}
 
 	return result;
@@ -634,10 +638,14 @@ long CSMIMEPluginDLL::SignFileX(fspec in, const char* key, fspec out, bool useMi
 		}
 
 #ifdef USE_CMS
-		B64write_CMS(out_bio, p7);
+		if (!B64write_CMS(out_bio, p7))
 #else
-		B64write_PKCS7(out_bio, p7);
+		if (!B64write_PKCS7(out_bio, p7))
 #endif
+		{
+			REPORTERROR(eSecurity_UnknownError, "Could not write output file");
+			throw -1L;
+		}
 	}
 	catch(...)
 	{
@@ -748,10 +756,14 @@ long CSMIMEPluginDLL::EncryptFileX(fspec in, const char** to, fspec out, bool us
 		}
 
 #ifdef USE_CMS
-		B64write_CMS(out_bio, p7);
+		if (!B64write_CMS(out_bio, p7))
 #else
-		B64write_PKCS7(out_bio, p7);
+		if (!B64write_PKCS7(out_bio, p7))
 #endif
+		{
+			REPORTERROR(eSecurity_UnknownError, "Could not write output file");
+			throw -1L;
+		}
 	}
 	catch(...)
 	{
@@ -805,6 +817,7 @@ long CSMIMEPluginDLL::VerifyFileX(fspec in, const char* sig, const char* in_from
 									bool* success, bool* did_sig, bool* sig_ok, bool binary, bool using_temp_files)
 {
 	long result = 0;
+	mData->mCertErrors.clear();
 	mData->mDidSig = true;
 	mData->mDecryptPassphrase = false;
 
@@ -1005,6 +1018,7 @@ long CSMIMEPluginDLL::VerifyFileX(fspec in, const char* sig, const char* in_from
 long CSMIMEPluginDLL::DecryptFileX(fspec in, const char* in_from, fspec out, char** out_signedby, char** out_encryptedto, bool* success, bool* did_sig, bool* sig_ok, bool binary, bool using_temp_files)
 {
 	long result = 1;
+	mData->mCertErrors.clear();
 	STACK_OF(X509)*	encrypted_to = NULL;
 	BIO* in_bio = NULL;
 	BIO* out_bio = NULL;
@@ -1067,7 +1081,7 @@ long CSMIMEPluginDLL::DecryptFileX(fspec in, const char* in_from, fspec out, cha
 #else
 			STACK_OF(PKCS7_RECIP_INFO)* recips = NULL;
 #endif
-			recips = p7->d.enveloped->recipientinfo;
+			recips = p7->d.enveloped ? p7->d.enveloped->recipientinfo : NULL;
 
 			cdstrvect signed_by_list;
 			cdstrvect encrypted_to_list;
@@ -1306,8 +1320,14 @@ const char* cMIMEMultipartType = "multipart";
 const char* cMIMEMultipartSigned = "signed";
 const char* cMIMEMultipartEncrypted = "encrypted";
 
+// NB Must match the default digest used when signing
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+#define cMIMEMicalg "sha-256"
+#else
+#define cMIMEMicalg "sha1"
+#endif
 const char* cMIMEMultipartSignedParams[] = 
-	{ "micalg", "sha1", "protocol", "application/pkcs7-signature", NULL };
+	{ "micalg", cMIMEMicalg, "protocol", "application/pkcs7-signature", NULL };
 const char* cMIMEMultipartEncryptedParams[] = 
 	{ "protocol", "application/pkcs7-mime", NULL };
 const char* cMIMEPKCS7MIMESignedParams[] = 
@@ -1456,16 +1476,17 @@ int CSMIMEPluginDLL::B64write_PKCS7(BIO* bio, PKCS7* p7)
 	bio = ::BIO_push(b64, bio);
 
 #ifdef USE_CMS
-	::i2d_CMS_bio(bio, p7);
+	int result = ::i2d_CMS_bio(bio, p7);
 #else
-	::i2d_PKCS7_bio(bio, p7);
+	int result = ::i2d_PKCS7_bio(bio, p7);
 #endif
 
-	(void)BIO_flush(bio);
+	if (BIO_flush(bio) <= 0)
+		result = 0;
 	bio = ::BIO_pop(bio);
 
 	::BIO_free(b64);
-	return 1;
+	return result;
 }
 
 // Convert base64 string into pkcs7 data 

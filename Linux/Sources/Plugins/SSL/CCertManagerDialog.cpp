@@ -486,9 +486,11 @@ void CCertManagerDialog::OnDeleteBtn()
 			while(mList->GetPreviousSelectedCell(aCell))
 			{
 				CCertificate* cert = mCerts.at(aCell.row - 1);
-				mList->RemoveRows(1, aCell.row, true);
 				if (cert->GetStore()->DeleteCertificate(*cert))
+				{
 					mCerts.erase(mCerts.begin() + (aCell.row - 1));
+					mList->RemoveRows(1, aCell.row, true);
+				}
 			}
 
 			// Reset item counter
