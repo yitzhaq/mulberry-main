@@ -96,58 +96,44 @@ const cdstring& CVCard::GetValue(const cdstring& name, const cdstring& param_nam
 	return cdstring::null_str;
 }
 
-unsigned long CVCard::CountItems(const cdstring& name, const cdstrmap& params)
+// Get phone of required type, fax numbers have their own item
+const cdstring& CVCard::GetPhone(const cdstring& type)
 {
-	unsigned long ctr = 0;
-
-	std::pair<CVCardItems::const_iterator, CVCardItems::const_iterator> iters1 = mItems.equal_range(name);
+	std::pair<CVCardItems::const_iterator, CVCardItems::const_iterator> iters1 = mItems.equal_range("TEL");
 	for(CVCardItems::const_iterator iter1 = iters1.first; iter1 != iters1.second; iter1++)
 	{
-		for(cdstrmap::const_iterator iter2 = params.begin(); iter2 != params.end(); iter2++)
+		bool found = false;
+		bool fax = false;
+		std::pair<cdstrmultimap::const_iterator, cdstrmultimap::const_iterator> iters2 = (*iter1).second.GetParams().equal_range("TYPE");
+		for(cdstrmultimap::const_iterator iter2 = iters2.first; iter2 != iters2.second; iter2++)
 		{
-			pair<cdstrmultimap::const_iterator, cdstrmultimap::const_iterator> iters3 = (*iter1).second.GetParams().equal_range((*iter2).first);
-			for(cdstrmultimap::const_iterator iter3 = iters3.first; iter3 != iters3.second; iter3++)
-			{
-				if (!::strcmpnocase((*iter2).second, (*iter3).second))
-					ctr++;
-			}
+			if (!::strcmpnocase(type, (*iter2).second))
+				found = true;
+			else if (!::strcmpnocase("FAX", (*iter2).second))
+				fax = true;
 		}
-	}
 
-	return ctr;
-}
-
-const cdstring& CVCard::GetValue(const cdstring& name, const cdstrmap& params)
-{
-	std::pair<CVCardItems::const_iterator, CVCardItems::const_iterator> iters1 = mItems.equal_range(name);
-	for(CVCardItems::const_iterator iter1 = iters1.first; iter1 != iters1.second; iter1++)
-	{
-		bool foundall = true;
-		for(cdstrmap::const_iterator iter2 = params.begin(); iter2 != params.end(); iter2++)
-		{
-			bool found_param = false;
-			pair<cdstrmultimap::const_iterator, cdstrmultimap::const_iterator> iters3 = (*iter1).second.GetParams().equal_range((*iter2).first);
-			for(cdstrmultimap::const_iterator iter3 = iters3.first; iter3 != iters3.second; iter3++)
-			{
-				if (!::strcmpnocase((*iter2).second, (*iter3).second))
-				{
-					found_param = true;
-					break;
-				}
-			}
-			
-			if (!found_param)
-			{
-				foundall = false;
-				break;
-			}
-		}
-		
-		if (foundall)
+		if (found && !fax)
 			return (*iter1).second.GetValue();
 	}
 
 	return cdstring::null_str;
+}
+
+// Does a quoted-printable item continue on the next line
+static bool IsSoftBreak(const cdstring& str)
+{
+	if (str.empty() || (str[str.length() - 1] != '='))
+		return false;
+
+	// Encoding is in the parameters
+	const char* value = ::strchr(str, ':');
+	if (!value)
+		return false;
+	cdstring params(str.c_str(), value - str.c_str());
+	::strupper(params.c_str_mod());
+
+	return ::strstr(params.c_str(), "QUOTED-PRINTABLE") != NULL;
 }
 
 // Read a single vCard address from the input stream
@@ -178,6 +164,17 @@ bool CVCard::Read(istream& in)
 				::getline(in, line, 0);
 				if (in.fail())
 					return false;
+
+				// Look for quoted-printable soft line break in old version
+				if (old_version && IsSoftBreak(unfoldedline) && ::strcmpnocase(line, "END:VCARD"))
+				{
+					// Remove the soft break and add to existing line
+					unfoldedline.erase(unfoldedline.length() - 1);
+					unfoldedline += line;
+
+					// Continue with loop
+					continue;
+				}
 				
 				// Look for fold
 				if (line.length() 
@@ -243,6 +240,19 @@ void CVCard::Write(std::ostream& out)
 	out << "END:VCARD" << os_endl;
 }
 
+// Does item have a parameter with the value (ignore case)
+static bool HasParam(const CVCardItem& item, const cdstring& param_name, const cdstring& param_value)
+{
+	std::pair<cdstrmultimap::const_iterator, cdstrmultimap::const_iterator> iters = item.GetParams().equal_range(param_name);
+	for(cdstrmultimap::const_iterator iter = iters.first; iter != iters.second; iter++)
+	{
+		if (!::strcmpnocase(param_value, (*iter).second))
+			return true;
+	}
+
+	return false;
+}
+
 // Read a single vCard item into an address
 void CVCard::ReadItem(cdstring& str, bool old_version)
 {
@@ -257,6 +267,12 @@ void CVCard::ReadItem(cdstring& str, bool old_version)
 	// Get the name
 	cdstring name(q, p - q);
 	name.trimspace();
+
+	// Remove the group and ignore case
+	const char* group = ::strrchr(name.c_str(), '.');
+	if (group)
+		name = cdstring(group + 1);
+	::strupper(name.c_str_mod());
 	
 	// See if parameters follow
 	CVCardItem item;
@@ -303,6 +319,9 @@ void CVCard::ReadItem(cdstring& str, bool old_version)
 				param_name.assign(q, p - q);
 			}
 
+			// Ignore case
+			::strupper(param_name.c_str_mod());
+
 			// Loop over values
 			while(true)
 			{
@@ -310,6 +329,7 @@ void CVCard::ReadItem(cdstring& str, bool old_version)
 				q = ++p;
 				if (*q == '"')
 				{
+					q = ++p;
 					while(*p && (*p != '"')) p++;
 					if (!*p)
 						return;
@@ -356,9 +376,7 @@ void CVCard::ReadItem(cdstring& str, bool old_version)
 		decoded = DecodeTextValue(value);
 	
 	// For v2.1 might have q-p encoding
-	if (old_version &&
-           (::count(item.GetParams().begin(), item.GetParams().end(), cdstrmultimap::value_type("TYPE", "QUOTED-PRINTABLE")) ||
-	        ::count(item.GetParams().begin(), item.GetParams().end(), cdstrmultimap::value_type("ENCODING", "QUOTED-PRINTABLE"))))
+	if (old_version && (HasParam(item, "TYPE", "QUOTED-PRINTABLE") || HasParam(item, "ENCODING", "QUOTED-PRINTABLE")))
 	{
 		::qp_decode(decoded.c_str_mod());
 		::FilterEndls(decoded.c_str_mod());
@@ -513,11 +531,9 @@ cdstring CVCard::EncodeTextValue(const cdstring& str)
 
 #pragma mark ____________________________addr-value
 
-cdstring CVCard::DecodeTextAddrValue(const cdstring& str)
+// Split into decoded items
+void CVCard::SplitTextValue(const cdstring& str, cdstrvect& items)
 {
-	// Escape it
-	cdstrvect items;
-	unsigned long items_with_content = 0;
 	const char* p = str.c_str();
 	const char* q = str.c_str();
 	while(*p)
@@ -527,10 +543,7 @@ cdstring CVCard::DecodeTextAddrValue(const cdstring& str)
 		// Look for item separator
 		case ';':
 			if (p - q)
-			{
 				items.push_back(DecodeTextValue(cdstring(q, p - q)));
-				items_with_content++;
-			}
 			else
 				items.push_back(cdstring::null_str);
 
@@ -564,6 +577,12 @@ cdstring CVCard::DecodeTextAddrValue(const cdstring& str)
 	
 	// Write out the remainder
 	items.push_back(DecodeTextValue(q));
+}
+
+cdstring CVCard::DecodeTextAddrValue(const cdstring& str)
+{
+	cdstrvect items;
+	SplitTextValue(str, items);
 
 	// Now convert to multiline item
 	cdstring result;
@@ -594,8 +613,24 @@ cdstring CVCard::EncodeTextAddrValue(const cdstring& str)
 
 cdstring CVCard::DecodeTextNValue(const cdstring& str)
 {
-	// We ignore this and use FN for now
-	return DecodeTextValue(str);
+	// Family; Given; Middle; Prefix; Suffix
+	cdstrvect items;
+	SplitTextValue(str, items);
+
+	// Now convert to full name
+	const unsigned long order[] = { 3, 1, 2, 0, 4 };
+	cdstring result;
+	for(unsigned long i = 0; i < 5; i++)
+	{
+		if ((order[i] < items.size()) && !items[order[i]].empty())
+		{
+			if (result.length())
+				result += " ";
+			result += items[order[i]];
+		}
+	}
+
+	return result;
 }
 
 cdstring CVCard::EncodeTextNValue(const cdstring& str)

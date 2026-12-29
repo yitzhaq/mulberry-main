@@ -53,15 +53,11 @@ bool CVCardEngine::ReadOne(std::istream& in, CAdbkIOPluginDLL::SAdbkIOPluginAddr
 		addr.mAddress = vCard.CountItems("ADR", "TYPE", "POSTAL") ? ::strdup(vCard.GetValue("ADR", "TYPE", "POSTAL")) :
 							(vCard.CountItems("ADR") ? ::strdup(vCard.GetValue("ADR")) : NULL);
 
-		cdstrmap phonework;
-		phonework.insert(cdstrmap::value_type("TYPE", "WORK"));
-		phonework.insert(cdstrmap::value_type("TYPE", "VOICE")); // TODO this is bogus because it is no multimap, the second is ignored
-		addr.mPhoneWork = vCard.CountItems("TEL", phonework) ? ::strdup(vCard.GetValue("TEL", phonework)) : NULL;
+		const cdstring& phonework = vCard.GetPhone("WORK");
+		addr.mPhoneWork = !phonework.empty() ? ::strdup(phonework) : NULL;
 
-		cdstrmap phonehome;
-		phonehome.insert(cdstrmap::value_type("TYPE", "HOME"));
-		phonehome.insert(cdstrmap::value_type("TYPE", "VOICE")); // TODO this is bogus because it is no multimap, the second is ignored
-		addr.mPhoneHome = vCard.CountItems("TEL", phonehome) ? ::strdup(vCard.GetValue("TEL", phonehome)) : NULL;
+		const cdstring& phonehome = vCard.GetPhone("HOME");
+		addr.mPhoneHome = !phonehome.empty() ? ::strdup(phonehome) : NULL;
 
 		addr.mFax = vCard.CountItems("TEL", "TYPE", "FAX") ? ::strdup(vCard.GetValue("TEL", "TYPE", "FAX")) : NULL;
 
@@ -92,7 +88,9 @@ bool CVCardEngine::ReadOne(std::istream& in, CAdbkIOPluginDLL::SAdbkIOPluginAddr
 		// Make full name valid by copying something
 		if (!addr.mName)
 		{
-			if (addr.mCompany)
+			if (!vCard.GetValue("N").empty())
+				addr.mName = ::strdup(vCard.GetValue("N"));
+			else if (addr.mCompany)
 				addr.mName = ::strdup(addr.mCompany);
 			else if (addr.mNickName)
 				addr.mName = ::strdup(addr.mNickName);

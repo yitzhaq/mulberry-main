@@ -173,7 +173,7 @@ long CEudoraAdbkIOPluginDLL::ImportAddresses(char* data)
 		if (::stradvtokcmp(&p, cEudoraAlias) == 0)
 		{
 			// Look for end of line and terminate
-			char* q = ::strchr(p, '\r');
+			char* q = ::strpbrk(p, "\r\n");
 			if (q)
 				*q++ = '\0';
 			else
@@ -183,11 +183,7 @@ long CEudoraAdbkIOPluginDLL::ImportAddresses(char* data)
 			while(*p == ' ') p++;
 			
 			// Set nick-name
-			adl = p;
-			
-			while(*p && (*p != ' ')) p++;
-			if (*p)
-				*p++ = '\0';
+			adl = ::strgetquotestr(&p);
 			
 			// Create address list from remaining text
 			SAdbkIOPluginAddress* list = AddressListParse(p);
@@ -212,7 +208,8 @@ long CEudoraAdbkIOPluginDLL::ImportAddresses(char* data)
 				while(plist->mNumFields)
 				{
 					// Add all address to group
-					grp.AddAddress(plist->mEmail);
+					if (plist->mEmail)
+						grp.AddAddress(plist->mEmail);
 					plist++;
 				}
 				
@@ -229,7 +226,7 @@ long CEudoraAdbkIOPluginDLL::ImportAddresses(char* data)
 		else if (::stradvtokcmp(&p, cEudoraNote) == 0)
 		{
 			// Look for end of line and terminate
-			char* q = ::strchr(p, '\r');
+			char* q = ::strpbrk(p, "\r\n");
 			if (q)
 				*q++ = '\0';
 			else
@@ -247,7 +244,7 @@ long CEudoraAdbkIOPluginDLL::ImportAddresses(char* data)
 		}
 		else
 			// Unrecognised token: go to end of line
-			while(*p && (*p != '\r')) p++;
+			while(*p && (*p != '\r') && (*p != '\n')) p++;
 		
 		// Bump past blank lines
 		while((*p == '\r') || (*p == '\n')) p++;
@@ -270,16 +267,22 @@ long CEudoraAdbkIOPluginDLL::ExportAddress(SAdbkIOPluginAddress* addr)
 		write = cEudoraAnon;
 	else
 		write = addr->mNickName;
-	::fwrite(write, 1, ::strlen(write), mExportFile);
+	AddressOut(write);
 	::fwrite(" ", 1, 1, mExportFile);
 
 	// Write user name
-	if (addr->mName && *addr->mName)
+	bool has_name = addr->mName && *addr->mName;
+	if (has_name)
+	{
 		AddressOut(addr->mName);
+		::fwrite(" <", 1, 2, mExportFile);
+	}
 	
 	// Write email address
 	write = addr->mEmail;
 	::fwrite(write, 1, ::strlen(write), mExportFile);
+	if (has_name)
+		::fwrite(">", 1, 1, mExportFile);
 
 	::fwrite(os_endl, 1, os_endl_len, mExportFile);
 	
@@ -300,7 +303,7 @@ long CEudoraAdbkIOPluginDLL::ExportGroup(SAdbkIOPluginGroup* grp)
 		write = cEudoraAnon;
 	else
 		write = grp->mNickName;
-	::fwrite(write, 1, ::strlen(write), mExportFile);
+	AddressOut(write);
 	::fwrite(" ", 1, 1, mExportFile);
 
 	// Loop over all addresses
@@ -617,8 +620,9 @@ void CEudoraAdbkIOPluginDLL::ParseAddress(SAdbkIOPluginAddress* addr, const char
 				// Was there anything before?
 				if (p != q)
 				{
-					// Tie off and get name
+					// Tie off without trailing space and get name
 					*q = '\0';
+					for(char* r = q; (r != p) && (*(r - 1) == ' '); ) *--r = '\0';
 					addr->mName = p;
 				}
 

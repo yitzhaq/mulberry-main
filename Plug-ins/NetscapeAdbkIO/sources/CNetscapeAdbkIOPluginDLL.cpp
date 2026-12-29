@@ -260,7 +260,7 @@ long CNetscapeAdbkIOPluginDLL::ImportNetscapeAddress(char*& data, CAdbkIOPluginA
 	while(*p)
 	{
 		// Is current char escape
-		if (*p == cURLEscape)
+		if ((*p == cURLEscape) && ::isxdigit((unsigned char) p[1]) && ::isxdigit((unsigned char) p[2]))
 		{
 			// Advance past escape
 			p++;
@@ -326,24 +326,30 @@ long CNetscapeAdbkIOPluginDLL::ImportNetscapeAddress(char*& data, CAdbkIOPluginA
 			*data++ = '\0';
 	}
 	
-	// Step over tag end
+	// Step over anything else in the tag and its end
+	while(*data && (*data != '>')) data++;
+	if (!*data)
+		return 0;
 	data++;
 	
 	// Got name
 	name = data;
 	
 	// Step to CR or end and back to tag
-	while(*data && (*data != '\r')) data++;
+	while(*data && (*data != '\r') && (*data != '\n')) data++;
 	if (!*data)
 		return 0;
 	char* end = data - ::strlen(html__Link);
-	*end = '\0';
+	if (end >= name)
+		*end = '\0';
 	if (*data == '\r')
 	{
 		*data++ = '\0';
 		if (*data == '\n')
 			data++;
 	}
+	else
+		*data++ = '\0';
 	
 	// Step over space
 	while(*data && (*data == ' ')) data++;
@@ -416,24 +422,30 @@ long CNetscapeAdbkIOPluginDLL::ImportNetscapeGroup(char*& data, CAdbkIOPluginGro
 			*data++ = '\0';
 	}
 	
-	// Step over tag end
+	// Step over anything else in the tag and its end
+	while(*data && (*data != '>')) data++;
+	if (!*data)
+		return 0;
 	data++;
 	
 	// Got name
 	name = data;
 	
 	// Step to CR or end and back to tag
-	while(*data && (*data != '\r')) data++;
+	while(*data && (*data != '\r') && (*data != '\n')) data++;
 	if (!*data)
 		return 0;
 	char* end = data - ::strlen(html__Heading3);
-	*end = '\0';
+	if (end >= name)
+		*end = '\0';
 	if (*data == '\r')
 	{
 		*data++ = '\0';
 		if (*data == '\n')
 			data++;
 	}
+	else
+		*data++ = '\0';
 	
 	// If no name use nick-name
 	if (!::strlen(name))
@@ -496,23 +508,28 @@ long CNetscapeAdbkIOPluginDLL::ImportNetscapeGroup(char*& data, CAdbkIOPluginGro
 				}
 				
 				// Bump over end tag
+				if (!*data)
+					return 0;
 				data++;
 				
 				// Got name
 				char* subgrp_name = data;
 
 				// Step to CR or end and back to tag
-				while(*data && (*data != '\r')) data++;
+				while(*data && (*data != '\r') && (*data != '\n')) data++;
 				if (!*data)
 					return 0;
 				char* end = data - ::strlen(html__Heading3);
-				*end = '\0';
+				if (end >= subgrp_name)
+					*end = '\0';
 				if (*data == '\r')
 				{
 					*data++ = '\0';
 					if (*data == '\n')
 						data++;
 				}
+				else
+					*data++ = '\0';
 
 				// Add to list
 				igrp.AddAddress(subgrp_name);
@@ -524,6 +541,14 @@ long CNetscapeAdbkIOPluginDLL::ImportNetscapeGroup(char*& data, CAdbkIOPluginGro
 				
 				// Look for notes - ignore
 				if (ImportNetscapeNotes(data, notes) == 0)
+					return 0;
+			}
+			else
+			{
+				// Ignore anything else up to the next line
+				while(*data && (*data != '\r') && (*data != '\n')) data++;
+				while(*data && ((*data == ' ') || (*data == '\r') || (*data == '\n'))) data++;
+				if (!*data)
 					return 0;
 			}
 		}
@@ -711,7 +736,7 @@ long CNetscapeAdbkIOPluginDLL::ExportGroup(SAdbkIOPluginGroup* grp)
 				else if ((*p >= 'A') && (*p <= 'Z'))
 				
 					// Switch to lower
-					*q = ::tolower(*p++);
+					*q++ = ::tolower(*p++);
 				
 				else
 				

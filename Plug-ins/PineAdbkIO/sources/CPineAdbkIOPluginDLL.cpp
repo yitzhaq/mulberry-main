@@ -34,6 +34,7 @@
 
 #include "CStringUtils.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #if __dest_os == __linux_os
@@ -153,7 +154,6 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 	char* p = data;
 	char* adl;
 	char* name;
-	char  whole_name[256];
 	char* eaddr;
 
 	while (*p)
@@ -169,7 +169,6 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 		// nil out pointers at start
 		adl = nil;
 		name = nil;
-		whole_name[0] = '\0';
 		eaddr = nil;
 
 		// ADL will be at start
@@ -211,7 +210,6 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 				switch(*r)
 				{
 				case '\"':
-				case '\'':
 				{
 					char c = *r++;
 					while(*r && (*r++ != c)) ;
@@ -253,6 +251,7 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 			// Process into first & last names
 			
 			// Look for comma
+			char* whole_name = nil;
 			char* comma = ::strchr(name, ',');
 
 			if (comma)
@@ -262,17 +261,17 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 				// Strip leading space
 				r += ::strspn(r, SPACE);
 
-				// Copy first names first with trailing space
-				::strcpy(whole_name, r);
-				::strcat(whole_name, SPACE);
-				
-				// Copy last name up to comma
-				::strncat(whole_name, name, comma - name);
+				whole_name = (char*) ::malloc(::strlen(name) + 2);
+				if (whole_name)
+				{
+					// Copy first names first with trailing space
+					::strcpy(whole_name, r);
+					::strcat(whole_name, SPACE);
+					
+					// Copy last name up to comma
+					::strncat(whole_name, name, comma - name);
+				}
 			}
-			
-			// Name in correct order - just copy
-			else
-				::strcpy(whole_name, name);
 
 			// Add address which may be inside (...)
 			char* r = eaddr;
@@ -289,7 +288,7 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 			addr.mAddress.mNickName = adl;
 			
 			// Add name if not already present
-			addr.mAddress.mName = whole_name;
+			addr.mAddress.mName = whole_name ? whole_name : name;
 
 			// Give address to application
 #if __dest_os == __mac_os && !TARGET_API_MAC_CARBON
@@ -297,6 +296,8 @@ long CPineAdbkIOPluginDLL::ImportAddresses(char* data)
 #else
 			(*mImportCallback)(addr.GetAddressData(), 0);
 #endif
+
+			::free(whole_name);
 		}
 
 		// Step till line end or string end
@@ -333,15 +334,14 @@ long CPineAdbkIOPluginDLL::ExportAddress(SAdbkIOPluginAddress* addr)
 		write = cPineAnon;
 	else
 		write = addr->mName;
-	char whole_name[256];
-	::strcpy(whole_name, write);
 	
 	// Find last name
-	char* last_name = ::strrchr(whole_name, ' ');
+	size_t first_len = ::strlen(write);
+	const char* last_name = ::strrchr(write, ' ');
 	if (last_name)
 	{
-		// Tie it off and advance to last name
-		*last_name = '\0';
+		// First name ends here - advance to last name
+		first_len = last_name - write;
 		last_name++;
 		if (::strlen(last_name) > 0)
 		{
@@ -351,7 +351,7 @@ long CPineAdbkIOPluginDLL::ExportAddress(SAdbkIOPluginAddress* addr)
 	}
 	
 	// Do first name
-	::fwrite(whole_name, 1, ::strlen(whole_name), mExportFile);
+	::fwrite(write, 1, first_len, mExportFile);
 	::fwrite(cPineTab, 1, cPineTabLen, mExportFile);
 
 	// Write email address mailbox@host

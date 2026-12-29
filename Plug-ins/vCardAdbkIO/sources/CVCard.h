@@ -51,8 +51,7 @@ public:
 	unsigned long CountItems(const cdstring& name, const cdstring& param_name, const cdstring& param_value);
 	const cdstring& GetValue(const cdstring& name, const cdstring& param_name, const cdstring& param_value);
 	
-	unsigned long CountItems(const cdstring& name, const cdstrmap& params);
-	const cdstring& GetValue(const cdstring& name, const cdstrmap& params);
+	const cdstring& GetPhone(const cdstring& type);
 	
 	bool Read(std::istream& in);
 	void Write(std::ostream& out);
@@ -66,6 +65,8 @@ private:
 
 	// Encode/decode vCard formal syntax
 	
+	void SplitTextValue(const cdstring& str, cdstrvect& items);
+
 	// text-value - utf8/escaped
 	cdstring DecodeTextValue(const cdstring& str);
 	cdstring EncodeTextValue(const cdstring& str);

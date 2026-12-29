@@ -169,8 +169,11 @@ long CQuickmailAdbkIOPluginDLL::ImportAddresses(char* data)
 		// Create whole name
 		::strncpy(whole_name, first_name, sizeof(whole_name) - 1);
 		whole_name[sizeof(whole_name) - 1] = 0;
-		::strncat(whole_name, " ", sizeof(whole_name) - ::strlen(whole_name) - 1);
-		::strncat(whole_name, last_name, sizeof(whole_name) - ::strlen(whole_name) - 1);
+		if (*last_name)
+		{
+			::strncat(whole_name, " ", sizeof(whole_name) - ::strlen(whole_name) - 1);
+			::strncat(whole_name, last_name, sizeof(whole_name) - ::strlen(whole_name) - 1);
+		}
 
 		// Gateway will be next - ignore
 		SkipTerm(&p);
@@ -195,9 +198,9 @@ long CQuickmailAdbkIOPluginDLL::ImportAddresses(char* data)
 		(*mImportCallback)(addr.GetAddressData(), 0);
 
 		// Step till line end or string end
-		if (q != '\r')
+		if ((q != '\r') && (q != '\n'))
 		{
-			while (*p && (*p != '\r')) p++;
+			while (*p && (*p != '\r') && (*p != '\n')) p++;
 			q = *p;
 		}
 
@@ -227,12 +230,11 @@ long CQuickmailAdbkIOPluginDLL::ExportAddress(SAdbkIOPluginAddress* addr)
 		// Tie it off and advance to last name
 		*last_name = '\0';
 		last_name++;
-		if (::strlen(last_name) > 0)
-		{
-			::fwrite(last_name, 1, ::strlen(last_name), mExportFile);
-			::fwrite(cQMTab, 1, cQMTabLen, mExportFile);
-		}
+		::fwrite(last_name, 1, ::strlen(last_name), mExportFile);
 	}
+
+	// Always do last name field
+	::fwrite(cQMTab, 1, cQMTabLen, mExportFile);
 	
 	// Do first name
 	::fwrite(whole_name, 1, ::strlen(whole_name), mExportFile);

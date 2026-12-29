@@ -160,12 +160,19 @@ long CAdbkIOPluginDLL::StartExport(const char* fname)
 // Stop export
 long CAdbkIOPluginDLL::StopExport(void)
 {
-	// Close
+	long result = 1;
+
+	// Close - look for write errors, some only show up now
 	if (mExportFile)
-		::fclose(mExportFile);
+	{
+		if (::ferror(mExportFile))
+			result = 0;
+		if (::fclose(mExportFile))
+			result = 0;
+	}
 	mExportFile = NULL;
 
-	return 1;
+	return result;
 }
 
 #pragma mark ____________________________CAdbkIOPluginAddress

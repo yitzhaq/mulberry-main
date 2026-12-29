@@ -237,10 +237,10 @@ long CCommAdbkIOPluginDLL::ImportAddresses(char* data)
 			break;
 #if (LDAP_VERSION == LDAP_VERSION2)
 		if ((line = ::ldif_getline(&data)) == NULL)
-			break;		
+			continue;
 #else
 		if ((line = ::str_getline(&data)) == NULL)
-			break;		
+			continue;
 #endif
 		char* type = 0;
 		char* value = 0;
@@ -249,17 +249,13 @@ long CCommAdbkIOPluginDLL::ImportAddresses(char* data)
 #if (LDAP_VERSION == LDAP_VERSION2) 
 		ber_len_t vlen = 0;
 		if (::ldif_parse_line(line, &type, &value, &vlen) != 0)
-		{
-			free(type);
-			break;
-		}
+			// Ignore a line that cannot be parsed
+			continue;
 #else
 		int vlen = 0;
 		if (::str_parse_line(line, &type, &value, &vlen) != 0)
-		{
-			free(type);
-			break;
-		}
+			// Ignore a line that cannot be parsed
+			continue;
 #endif		
 		// Look for start of new address or group
 		if (::strcmpnocase(type, cEntryType) == 0)
@@ -372,9 +368,14 @@ long CCommAdbkIOPluginDLL::ImportAddresses(char* data)
 				}
 				else
 				{
-					// punt to comma
-					const char* p = value;
-					while(*value && (*value != ',')) value++;
+					// punt to email address (the name can have a comma) or to comma
+					char* p = value;
+					value = ::strstr(p, ",mail=");
+					if (!value)
+					{
+						value = p;
+						while(*value && (*value != ',')) value++;
+					}
 					if (value - p)
 					{
 						item.assign(p, value - p);
@@ -382,7 +383,8 @@ long CCommAdbkIOPluginDLL::ImportAddresses(char* data)
 						angle_quote = true;
 					}
 				}
-				value++;
+				if (*value)
+					value++;
 			}
 			
 			// look for email address
@@ -400,7 +402,8 @@ long CCommAdbkIOPluginDLL::ImportAddresses(char* data)
 			}
 			
 			// add to list
-			members.push_back(item);
+			if (!item.empty())
+				members.push_back(item);
 		}
 
 		free(type);
@@ -540,7 +543,7 @@ long CCommAdbkIOPluginDLL::ExportGroup(SAdbkIOPluginGroup* grp)
 	
 	// Write each address as a member
 	const char** p = grp->mAddresses;
-	while(*p)
+	while(p && *p)
 	{
 		// split into email and name
 		const char *q = ::strrchr(*p, ' ');

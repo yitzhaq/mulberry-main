@@ -184,7 +184,7 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 		if (::stradvtokcmp(&p, cEudoraAlias) == 0)
 		{
 			// Look for end of line and terminate
-			char* q = ::strchr(p, '\r');
+			char* q = ::strpbrk(p, "\r\n");
 			if (q)
 				*q++ = '\0';
 			else
@@ -202,7 +202,7 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 		else if (::stradvtokcmp(&p, cEudoraNote) == 0)
 		{
 			// Look for end of line and terminate
-			char* q = ::strchr(p, '\r');
+			char* q = ::strpbrk(p, "\r\n");
 			if (q)
 				*q++ = '\0';
 			else
@@ -222,7 +222,7 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 		}
 		else
 			// Unrecognised token: go to end of line
-			while(*p && (*p != '\r')) p++;
+			while(*p && (*p != '\r') && (*p != '\n')) p++;
 		
 		// Bump past blank lines
 		while((*p == '\r') || (*p == '\n')) p++;
@@ -259,12 +259,21 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 			CAdbkIOPluginGroup grp;
 			grp.mGroup.mNickName = adl;
 			grp.mGroup.mName = adl;
+
+			// Look for matching notes
+			CAdbkIOPluginAddress grp_notes;
+			cdstrmap::iterator found = notes.find(adl);
+			if (found != notes.end())
+				ParseNotes(&grp_notes.mAddress, (*found).second);
+			if (grp_notes.mAddress.mName && *grp_notes.mAddress.mName)
+				grp.mGroup.mName = grp_notes.mAddress.mName;
 			
 			SAdbkIOPluginAddress* plist = list;
 			while(plist->mNumFields)
 			{
 				// Add all address to group
-				grp.AddAddress(plist->mEmail);
+				if (plist->mEmail)
+					grp.AddAddress(plist->mEmail);
 				plist++;
 			}
 			
@@ -843,8 +852,9 @@ void CEudora4AdbkIOPluginDLL::ParseAddress(SAdbkIOPluginAddress* addr, const cha
 			// Was there anything before?
 			if (p != q)
 			{
-				// Tie off and get name
+				// Tie off without trailing space and get name
 				*q = '\0';
+				for(char* r = q; (r != p) && (*(r - 1) == ' '); ) *--r = '\0';
 				addr->mName = p;
 			}
 
