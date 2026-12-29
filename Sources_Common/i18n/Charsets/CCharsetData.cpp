@@ -164,6 +164,8 @@ const SNameCode namecodes[] =
 	
 	{"windows-936", eWindowsSimpChinese},
 	{"cp936", eWindowsSimpChinese},
+	{"gbk", eWindowsSimpChinese},
+	{"gb18030", eWindowsSimpChinese},
 	
 	{"windows-950", eWindowsTradChinese},
 	{"cp950", eWindowsTradChinese},
@@ -202,6 +204,7 @@ const SNameCode namecodes[] =
 	{"euc-cn", eEUC_CN},
 
 	{"euc-jp", eEUC_JP},
+	{"cseucpkdfmtjapanese", eEUC_JP},
 
 	{"euc-kr", eEUC_KR},
 	{"cseuckr", eEUC_KR},

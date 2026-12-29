@@ -2093,8 +2093,8 @@ uint32_t CMacTradChinese::c_2_w(const unsigned char*& c)
 	unsigned char c1 = *c++;
 
 	// Look for ascii map
-	if (*c <= 0x7F)
-		return *c++;
+	if (c1 <= 0x7F)
+		return c1;
 		
 	// Look for two-byte lead byte
 	else if (c1 >= cTableOffset1 && c1 < cTableMax1)

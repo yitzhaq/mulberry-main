@@ -34,6 +34,7 @@ using namespace i18n;
 #include "CJIS_0201.h"
 #include "CJIS_0208.h"
 #include "CSJIS.h"
+#include "CEUC_JP.h"
 #include "CKSC_5601_1987.h"
 #include "CISO2022_CN.h"
 #include "CISO2022_JP.h"
@@ -233,6 +234,12 @@ CConverterBase* CCharsetManager::GetConverter(ECharsetCode code) const
 #ifdef __MULBERRY
 	case eWindowsJapanese:
 		return new CSJIS;
+	case eWindowsSimpChinese:
+		return new CGB2312;
+	case eWindowsTradChinese:
+		return new CBig5;
+	case eWindowsKorean:
+		return new CKSC_5601_1987;
 #endif
 
 	// Other one-bytes
@@ -262,11 +269,11 @@ CConverterBase* CCharsetManager::GetConverter(ECharsetCode code) const
 	case eEUC_CN:
 		return new CGB2312;
 	case eEUC_JP:
-		return NULL;
+		return new CEUC_JP;
 	case eEUC_KR:
 		return new CKSC_5601_1987;
 	case eEUC_TW:
-		return NULL;
+		return new CASCII;
 
 	// ISO-2022
 	case eISO2022_CN:
@@ -1019,6 +1026,7 @@ ECharsetCode CCharsetManager::CharsetForText(const char* txt, bool always_unicod
 	{
 		bool non_ascii = false;
 		bool have_euro = false;
+		bool have_latin1 = false;
 		const unsigned char* p = reinterpret_cast<const unsigned char*>(txt);
 		const unsigned char* q = p + ::strlen(txt);
 		unsigned long charlen = 0;
@@ -1074,6 +1082,12 @@ ECharsetCode CCharsetManager::CharsetForText(const char* txt, bool always_unicod
 					non_ascii = true;
 					if (wc == 0x20AC)
 						have_euro = true;
+
+					// These are not in ISO-8859-15
+					if ((wc == 0xA4) || (wc == 0xA6) || (wc == 0xA8) || (wc == 0xB4) || (wc == 0xB8) || ((wc >= 0xBC) && (wc <= 0xBE)))
+						have_latin1 = true;
+					if (have_euro && have_latin1)
+						return eUTF8;
 				}
 			}
 		}

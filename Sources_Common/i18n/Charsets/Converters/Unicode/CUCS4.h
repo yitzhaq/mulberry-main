@@ -34,6 +34,14 @@ public:
 	}
 	virtual ~CUCS4() {}
 
+	// Ignore an incomplete last character
+	virtual void ToUnicode(const char* str, size_t len, std::ostream& out)
+		{ CConverterBase::ToUnicode(str, len - len % 4, out); }
+	virtual void ToUTF16(const char* str, size_t len, std::ostream& out)
+		{ CConverterBase::ToUTF16(str, len - len % 4, out); }
+	virtual void ToUTF8(const char* str, size_t len, std::ostream& out)
+		{ CConverterBase::ToUTF8(str, len - len % 4, out); }
+
 	virtual uint32_t c_2_w(const unsigned char*& c);
 	virtual int w_2_c(uint32_t wc, char* out);
 

@@ -664,6 +664,7 @@ OBJS = \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CJIS_0201$O \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CJIS_0208$O \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CSJIS$O \
+	../Sources_Common/i18n/Charsets/Converters/TwoByte/CEUC_JP$O \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CKSC_5601_1987$O \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CMacJapanese$O \
 	../Sources_Common/i18n/Charsets/Converters/TwoByte/CMacKorean$O \

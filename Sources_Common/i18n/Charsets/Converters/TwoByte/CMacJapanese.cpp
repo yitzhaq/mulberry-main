@@ -1100,7 +1100,7 @@ wchar_t CMacJapanese::tabledata(size_t i, size_t j) const
 	if (i < cTableSize11)
 		return cTableData1[i][j];
 	else if (i >= cTableOffset12 - cTableOffset11)
-		return cTableData2[i - cTableOffset12][j];
+		return cTableData2[i - (cTableOffset12 - cTableOffset11)][j];
 	else
 		return 0x0000;
 }

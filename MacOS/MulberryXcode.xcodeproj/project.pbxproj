@@ -1152,6 +1152,7 @@
 		AFCDE44F0AE176E500E30447 /* CMacKorean.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE1090AE176DF00E30447 /* CMacKorean.cpp */; };
 		AFCDE4500AE176E500E30447 /* CMacSimpChinese.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE10B0AE176DF00E30447 /* CMacSimpChinese.cpp */; };
 		AFCDE4510AE176E500E30447 /* CMacTradChinese.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE10D0AE176DF00E30447 /* CMacTradChinese.cpp */; };
+		AFCDE4520AE176E500E30448 /* CEUC_JP.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE10F0AE176DF00E30448 /* CEUC_JP.cpp */; };
 		AFCDE4520AE176E500E30447 /* CSJIS.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE10F0AE176DF00E30447 /* CSJIS.cpp */; };
 		AFCDE4530AE176E500E30447 /* CISO2022_CN.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE1120AE176E000E30447 /* CISO2022_CN.cpp */; };
 		AFCDE4540AE176E500E30447 /* CISO2022_JP.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDE1140AE176E000E30447 /* CISO2022_JP.cpp */; };
@@ -3815,7 +3816,9 @@
 		AFCDE10B0AE176DF00E30447 /* CMacSimpChinese.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CMacSimpChinese.cpp; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CMacSimpChinese.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE10C0AE176DF00E30447 /* CMacTradChinese.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CMacTradChinese.h; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CMacTradChinese.h; sourceTree = SOURCE_ROOT; };
 		AFCDE10D0AE176DF00E30447 /* CMacTradChinese.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CMacTradChinese.cpp; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CMacTradChinese.cpp; sourceTree = SOURCE_ROOT; };
+		AFCDE10E0AE176DF00E30448 /* CEUC_JP.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CEUC_JP.h; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CEUC_JP.h; sourceTree = SOURCE_ROOT; };
 		AFCDE10E0AE176DF00E30447 /* CSJIS.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CSJIS.h; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CSJIS.h; sourceTree = SOURCE_ROOT; };
+		AFCDE10F0AE176DF00E30448 /* CEUC_JP.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CEUC_JP.cpp; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CEUC_JP.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE10F0AE176DF00E30447 /* CSJIS.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CSJIS.cpp; path = ../Sources_Common/i18n/Charsets/Converters/TwoByte/CSJIS.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDE1110AE176E000E30447 /* CISO2022_CN.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CISO2022_CN.h; path = ../Sources_Common/i18n/Charsets/Converters/ISO2022/CISO2022_CN.h; sourceTree = SOURCE_ROOT; };
 		AFCDE1120AE176E000E30447 /* CISO2022_CN.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CISO2022_CN.cpp; path = ../Sources_Common/i18n/Charsets/Converters/ISO2022/CISO2022_CN.cpp; sourceTree = SOURCE_ROOT; };
@@ -7827,7 +7830,9 @@
 				AFCDE10B0AE176DF00E30447 /* CMacSimpChinese.cpp */,
 				AFCDE10C0AE176DF00E30447 /* CMacTradChinese.h */,
 				AFCDE10D0AE176DF00E30447 /* CMacTradChinese.cpp */,
+				AFCDE10E0AE176DF00E30448 /* CEUC_JP.h */,
 				AFCDE10E0AE176DF00E30447 /* CSJIS.h */,
+				AFCDE10F0AE176DF00E30448 /* CEUC_JP.cpp */,
 				AFCDE10F0AE176DF00E30447 /* CSJIS.cpp */,
 			);
 			name = TwoByte;
@@ -9291,6 +9296,7 @@
 				AFCDE44F0AE176E500E30447 /* CMacKorean.cpp in Sources */,
 				AFCDE4500AE176E500E30447 /* CMacSimpChinese.cpp in Sources */,
 				AFCDE4510AE176E500E30447 /* CMacTradChinese.cpp in Sources */,
+				AFCDE4520AE176E500E30448 /* CEUC_JP.cpp in Sources */,
 				AFCDE4520AE176E500E30447 /* CSJIS.cpp in Sources */,
 				AFCDE4530AE176E500E30447 /* CISO2022_CN.cpp in Sources */,
 				AFCDE4540AE176E500E30447 /* CISO2022_JP.cpp in Sources */,

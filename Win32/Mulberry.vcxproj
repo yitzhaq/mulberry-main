@@ -453,6 +453,7 @@
     <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CMacKorean.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CMacSimpChinese.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CMacTradChinese.h" />
+    <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CSJIS.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\unicode\CUCS2.h" />
     <ClInclude Include="..\sources_common\i18n\charsets\converters\unicode\CUCS4.h" />
@@ -1637,6 +1638,7 @@
     <None Include="..\sources_common\i18n\charsets\converters\twobyte\CMacKorean.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\twobyte\CMacSimpChinese.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\twobyte\CMacTradChinese.cpp" />
+    <None Include="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\twobyte\CSJIS.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\unicode\CUCS2.cpp" />
     <None Include="..\sources_common\i18n\charsets\converters\unicode\CUCS4.cpp" />

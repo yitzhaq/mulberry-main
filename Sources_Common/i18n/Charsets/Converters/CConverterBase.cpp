@@ -65,6 +65,15 @@ void CConverterBase::ToUnicode(const char* str, size_t len, std::ostream& wout)
 				continue;
 		}
 
+		// Don't allow NULL's
+		if (!wc)
+		{
+			// Went past the end if last characters were only a change of charset
+			if (p > q)
+				break;
+			wc = undefined_wcharmap;
+		}
+
 #ifdef big_endian
 		wout.put(wc >> 8);
 		wout.put(wc & 0x00FF);
@@ -111,6 +120,16 @@ void CConverterBase::ToUTF16(const char* str, size_t len, std::ostream& wout)
 	while(p < q)
 	{
 		uint32_t wc = c_2_w(p);
+
+		// Don't allow NULL's
+		if (!wc)
+		{
+			// Went past the end if last characters were only a change of charset
+			if (p > q)
+				break;
+			wc = undefined_wcharmap;
+		}
+
 		if (wc < 0x10000)
 		{
 #ifdef big_endian

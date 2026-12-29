@@ -1106,7 +1106,7 @@ uint32_t CMacSimpChinese::c_2_w(const unsigned char*& c)
 		return *c++;
 		
 	// Look for two-byte lead byte
-	else if (*c >= mOffset1 && *c <= mMax1)
+	else if (*c >= mOffset1 && *c < mMax1)
 		return CCJKBase::c_2_w(c);
 	
 	// Look for other one-byte characters

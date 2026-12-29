@@ -2067,6 +2067,9 @@
     <ClInclude Include="sources\formatting\CSizeMenu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\sources_common\i18n\charsets\converters\twobyte\CSJIS.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -5367,6 +5370,9 @@
       <Filter>Source Files</Filter>
     </None>
     <None Include="sources\formatting\CSizeMenu.cpp">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.cpp">
       <Filter>Source Files</Filter>
     </None>
     <None Include="..\sources_common\i18n\charsets\converters\twobyte\CSJIS.cpp">

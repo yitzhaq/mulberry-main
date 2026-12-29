@@ -3495,6 +3495,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.h"
+				>
+			</File>
+			<File
 				RelativePath="..\sources_common\i18n\charsets\converters\twobyte\CSJIS.h"
 				>
 			</File>
@@ -8960,6 +8964,10 @@
 			</File>
 			<File
 				RelativePath=".\sources\formatting\CSizeMenu.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\sources_common\i18n\charsets\converters\twobyte\CEUC_JP.cpp"
 				>
 			</File>
 			<File
