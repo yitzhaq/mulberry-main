@@ -172,11 +172,11 @@ public:
 	bool	HasBurlImap() const { return mBurlImap; }
 	bool	HasChunking() const { return mChunking; }
 
-	void	SetBurlUrl(const cdstring& url) { mBurlUrl = url; }
-	void	ClearBurlUrl() { mBurlUrl = cdstring::null_str; }
-
 	void SMTPSend(CMessage* theMsg, bool async,
 				  CMbox* fcc_mbox = NULL, bool* fcc_done = NULL);	// Send message
+
+	static bool SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid);	// Store the copy that queued message is sent from
+	static void SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sent);
 
 	bool SMTPVerifyAddress(const cdstring& addr, cdstring& result);
 
@@ -189,8 +189,10 @@ private:
 
 	void SMTPBegin();
 	void SMTPSendMessage(CMessage* theMsg);
+	void SMTPSendMessage(CMessage* theMsg, bool& retry);
 	void SMTPEnd();
-	bool SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid);
+	static bool SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid, cdstring& burl_url);
+	static bool SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid, cdstring& burl_url);
 
 	void SMTPSetStatus(const char* rsrc);
 	void SMTPHandleGeneralException(CGeneralException& ex);

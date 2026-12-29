@@ -140,6 +140,10 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 	// Do offline store
 	if (mbox)
 	{
+		// Store the sent copy first so that the queue can send it from there (RFC 4468)
+		unsigned long fcc_uid = 0;
+		bool fcc_stored = fcc_done && CSMTPSender::SMTPAppendQueueFcc(msg, fcc_mbox, fcc_uid);
+
 		// Must append with draft flag set, but remove draft after
 		SBitFlags& msg_flags = msg->GetFlags();
 		msg_flags.Set(NMessage::eDraft, true);
@@ -150,10 +154,27 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 
 		// Append but don't do files and don't do MRUs
 		unsigned long new_uid = 0;
-		mbox->AppendMessage(msg, new_uid, false, false);
+		try
+		{
+			mbox->AppendMessage(msg, new_uid, false, false);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Copy must not stay when the message is not in the queue
+			if (fcc_stored)
+				CSMTPSender::SMTPFinishFcc(fcc_mbox, fcc_uid, false);
+
+			CLOG_LOGRETHROW;
+			throw;
+		}
 
 		// Now reset flags
 		msg_flags.Set(NMessage::eDraft | NMessage::eMDNSent, false);
+
+		if (fcc_done)
+			*fcc_done = fcc_stored;
 
 		// Reset any open window
 		CMailboxWindow* aWindow = CMailboxWindow::FindWindow(mbox);

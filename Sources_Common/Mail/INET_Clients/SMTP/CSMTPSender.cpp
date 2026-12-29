@@ -185,65 +185,14 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 		if (found)
 		{
 			bool sent = false;
-			bool tried_burl = false;
-			unsigned long drain_fcc_uid = 0;
-			CMbox* drain_fcc_mbox = NULL;
 			try
 			{
 				found->ChangeFlags(NMessage::eSendingNow, true);
 
-				// Check for BURL optimization: fcc APPEND + BURL at drain time
-				ClearBurlUrl();
-				if (mBurl && mBurlImap)
-				{
-					char* hdr = found->GetHeader();
-					if (hdr)
-					{
-						const char* copyto = ::strstr(hdr, cHDR_XMULBERRY_COPYTO);
-						if (copyto)
-						{
-							copyto += sizeof(cHDR_XMULBERRY_COPYTO) - 1;
-							const char* end = copyto;
-							while (*end && *end != '\r' && *end != '\n') end++;
-							cdstring fcc_name(copyto, end - copyto);
-
-							if (!fcc_name.empty() && CMailAccountManager::sMailAccountManager)
-							{
-								drain_fcc_mbox = CMailAccountManager::sMailAccountManager->FindMboxAccount(fcc_name);
-								if (drain_fcc_mbox && drain_fcc_mbox != (CMbox*) -1 &&
-									drain_fcc_mbox->GetProtocol()->IsLoggedOn() &&
-									drain_fcc_mbox->GetProtocol()->HasUrlAuth())
-								{
-									try
-									{
-										found->GetFlags().Set(NMessage::eSubmitPending, true);
-										drain_fcc_mbox->AppendMessage(found, drain_fcc_uid);
-										found->GetFlags().Set(NMessage::eSubmitPending, false);
-
-										if (drain_fcc_uid != 0)
-											SMTPGenBurlUrl(drain_fcc_mbox, drain_fcc_uid);
-									}
-									catch (...)
-									{
-										CLOG_LOGCATCH(...);
-										ClearBurlUrl();
-										drain_fcc_uid = 0;
-										drain_fcc_mbox = NULL;
-									}
-								}
-								else
-									drain_fcc_mbox = NULL;
-							}
-						}
-					}
-				}
-
-				tried_burl = !mBurlUrl.empty();
-
 				// Must recreate send header - don't use the one in the message
-				CRFC822::SendHeader(found, mMsgDSN, true);
+				CRFC822::SendHeader(found, mMsgDSN, true, &mBurlUrl);
 
-				// Send it (uses BURL if mBurlUrl was set above)
+				// Send it
 				SMTPSendMessage(found);
 				sent = true;
 			}
@@ -251,33 +200,10 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 			{
 				CLOG_LOGCATCH(CSMTPException&);
 
-				if (tried_burl)
-				{
-					// BURL failed or SMTP connection died — reconnect and retry with DATA
-					ClearBurlUrl();
-					try
-					{
-						try { SMTPClose(); } catch (...) { CLOG_LOGCATCH(...); }
-						CRFC822::SendHeader(found, mMsgDSN, true);
-						SMTPBegin();
-						SMTPSendMessage(found);
-						sent = true;
-					}
-					catch (...)
-					{
-						CLOG_LOGCATCH(...);
-						found->ChangeFlags(NMessage::eSendingNow, false);
-						found->ChangeFlags(NMessage::eSendError, true);
-						found->ChangeFlags(NMessage::eHold, true);
-					}
-				}
-				else
-				{
-					found->ChangeFlags(NMessage::eSendingNow, false);
-					found->ChangeFlags(NMessage::eSendError, true);
-					if (smtp_ex.IsPermanent())
-						found->ChangeFlags(NMessage::eHold, true);
-				}
+				found->ChangeFlags(NMessage::eSendingNow, false);
+				found->ChangeFlags(NMessage::eSendError, true);
+				if (smtp_ex.IsPermanent())
+					found->ChangeFlags(NMessage::eHold, true);
 			}
 			catch (...)
 			{
@@ -288,24 +214,11 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 				found->ChangeFlags(NMessage::eSendingNow, false);
 			}
 
-			// Message was sent (via BURL, plain DATA, or DATA after a failed
-			// BURL attempt) - remove it from the queue. This must run for every
-			// path that set sent, including the BURL-failure retry; otherwise a
-			// retried message stays queued and is sent again on the next drain.
+			// Message was sent so remove it from the queue
 			if (sent)
 			{
 				try
 				{
-					if (drain_fcc_uid != 0 && drain_fcc_mbox)
-					{
-						ulvector uids;
-						uids.push_back(drain_fcc_uid);
-						try {
-							drain_fcc_mbox->SetFlagMessage(
-								uids, true, NMessage::eSubmitPending, false);
-						} catch (...) { CLOG_LOGCATCH(...); }
-					}
-
 					// UID expunge it
 					ulvector nums;
 					nums.push_back(found->GetMessageNumber());
@@ -363,13 +276,14 @@ CMessage* CSMTPSender::SMTPAsyncMessage()
 	// Policy:
 	// deleted messages  : permanently removed from queue - ignore
 	// hold/ mdnsent messages  : temporarily paused - ignore
+	// send error messages  : already tried this time - ignore
 	// priority/flagged messages  : high priority - send before anything else
 	// send now/answered messages : set once processing starts
 
 	// Look for first undeleted/draft message (try important ones first then the rest)
-	CMessage* found = mQueueMbox->GetNextFlagMessage(NULL, NMessage::ePriority, static_cast<NMessage::EFlags>(NMessage::eDeleted | NMessage::eHold));
+	CMessage* found = mQueueMbox->GetNextFlagMessage(NULL, NMessage::ePriority, static_cast<NMessage::EFlags>(NMessage::eDeleted | NMessage::eHold | NMessage::eSendError));
 	if (!found)
-		found = mQueueMbox->GetNextFlagMessage(NULL, NMessage::eNone, static_cast<NMessage::EFlags>(NMessage::eDeleted | NMessage::eHold));
+		found = mQueueMbox->GetNextFlagMessage(NULL, NMessage::eNone, static_cast<NMessage::EFlags>(NMessage::eDeleted | NMessage::eHold | NMessage::eSendError));
 	
 	return found;
 }
@@ -377,7 +291,7 @@ CMessage* CSMTPSender::SMTPAsyncMessage()
 // Send mail with specified information
 void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* fcc_done)
 {
-	ClearBurlUrl();
+	mBurlUrl = cdstring::null_str;
 	if (fcc_done)
 		*fcc_done = false;
 
@@ -390,31 +304,22 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 	// fcc mailbox supports URLAUTH, APPEND to fcc first, then submit
 	// via BURL URL reference — one upload instead of two.
 	bool fcc_appended = false;
-	bool burl_ready = false;
 	unsigned long fcc_uid = 0;
-	bool has_bcc = theMsg->GetEnvelope()->GetBcc()->size() > 0;
 
-	if (mBurl && mBurlImap && !has_bcc &&
-		fcc_mbox && fcc_mbox != (CMbox*) -1 &&
-		fcc_mbox->GetProtocol()->IsLoggedOn() &&
-		fcc_mbox->GetProtocol()->HasUrlAuth())
+	if (mBurl && mBurlImap)
 	{
-		try
-		{
-			theMsg->GetFlags().Set(NMessage::eSubmitPending, true);
-			fcc_mbox->AppendMessage(theMsg, fcc_uid);
-			theMsg->GetFlags().Set(NMessage::eSubmitPending, false);
-			if (fcc_uid != 0)
-				fcc_appended = true;
-		}
-		catch (...)
-		{
-			CLOG_LOGCATCH(...);
-			fcc_uid = 0;
-		}
+		theMsg->GetFlags().Set(NMessage::eSubmitPending, true);
+		fcc_appended = SMTPAppendFcc(theMsg, fcc_mbox, fcc_uid, mBurlUrl);
+		theMsg->GetFlags().Set(NMessage::eSubmitPending, false);
 
-		if (fcc_appended)
-			burl_ready = SMTPGenBurlUrl(fcc_mbox, fcc_uid);
+		if (!mBurlUrl.empty())
+		{
+			ulvector uids;
+			uids.push_back(fcc_uid);
+			try {
+				fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
+			} catch (...) { CLOG_LOGCATCH(...); }
+		}
 	}
 
 	try
@@ -425,49 +330,119 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 	{
 		CLOG_LOGCATCH(...);
 
-		if (burl_ready)
-		{
-			// BURL failed or SMTP connection died during IMAP work.
-			// Reconnect and retry with DATA/BDAT.
-			ClearBurlUrl();
-			try
-			{
-				try { SMTPClose(); } catch (...) { CLOG_LOGCATCH(...); }
-				CRFC822::SendHeader(theMsg, mMsgDSN, false);
-				SMTPBegin();
-				SMTPSendMessage(theMsg);
-			}
-			catch (...)
-			{
-				CLOG_LOGCATCH(...);
-				try { SMTPClose(); } catch (...) { CLOG_LOGCATCH(...); }
-				throw;
-			}
-		}
-		else
-		{
-			try { SMTPEnd(); } catch (...) { CLOG_LOGCATCH(...); }
-			throw;
-		}
+		try { SMTPEnd(); } catch (...) { CLOG_LOGCATCH(...); }
+		if (fcc_appended)
+			SMTPFinishFcc(fcc_mbox, fcc_uid, false);
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 
-	if (fcc_appended && fcc_uid != 0 && fcc_mbox)
-	{
-		ulvector uids;
-		uids.push_back(fcc_uid);
-		try {
-			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitPending, false);
-		} catch (...) { CLOG_LOGCATCH(...); }
-	}
+	if (fcc_appended)
+		SMTPFinishFcc(fcc_mbox, fcc_uid, true);
 
 	if (fcc_done)
 		*fcc_done = fcc_appended;
 
-	SMTPEnd();
+	// Message has been accepted so errors on closing do not matter
+	SMTPQuitClose();
+	mMailState = cSMTPNotOpen;
+	SMTPSetStatus("Status::IDLE");
+}
+
+// Store the copy of a message and get a URL so that it can be sent from there
+bool CSMTPSender::SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid, cdstring& burl_url)
+{
+	fcc_uid = 0;
+	burl_url = cdstring::null_str;
+
+	// The copy is what everybody gets, so it must not be used with Bcc
+	if (!fcc_mbox || (fcc_mbox == (CMbox*) -1) ||
+		theMsg->GetEnvelope()->GetBcc()->size() ||
+		!fcc_mbox->GetProtocol()->IsLoggedOn() ||
+		!fcc_mbox->GetProtocol()->HasUrlAuth())
+		return false;
+
+	try
+	{
+		fcc_mbox->AppendMessage(theMsg, fcc_uid);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// There is a copy if it has a UID, as the mailbox is also checked after that
+	}
+
+	if (fcc_uid == 0)
+		return false;
+
+	SMTPGenBurlUrl(fcc_mbox, fcc_uid, burl_url);
+	return true;
+}
+
+// Store the copy of a message that is put in the queue. The URL goes into its header so that the
+// queue can send it from there: whether the SMTP server has BURL is only known at that time.
+bool CSMTPSender::SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid)
+{
+	cdstring queue_header = theMsg->GetHeader();
+
+	// Must recreate send header - don't use the one in the message
+	CDSN dsn;
+	CRFC822::SendHeader(theMsg, dsn, false);
+
+	cdstring burl_url;
+	bool result = SMTPAppendFcc(theMsg, fcc_mbox, fcc_uid, burl_url);
+
+	cdstring header;
+	if (!burl_url.empty())
+	{
+		header += cHDR_XMULBERRY_SUBMIT_URL;
+		header += burl_url;
+		header += os_endl;
+	}
+	header += queue_header;
+	theMsg->SetHeader(header.grab_c_str());
+
+	return result;
+}
+
+// Remove the copy of a message that was not sent, or mark it as no longer pending
+void CSMTPSender::SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sent)
+{
+	// Check open status
+	bool was_open = fcc_mbox->IsOpen();
+
+	try
+	{
+		// Open it silently if not already (do not open fully)
+		if (!was_open)
+			fcc_mbox->Open(NULL, false, false, false);
+
+		ulvector uids;
+		uids.push_back(fcc_uid);
+		if (sent)
+			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitPending, false);
+		else
+		{
+			fcc_mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
+			fcc_mbox->ExpungeMessage(uids, true);
+		}
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Do not report error on changing the copy
+	}
+
+	// Must close if opened here
+	if (!was_open && fcc_mbox->IsOpen())
+		fcc_mbox->CloseNoPunt();
 }
 
 // Get a BURL submit URL for a message already appended to the fcc mailbox
-bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid)
+bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid, cdstring& burl_url)
 {
 	CMboxProtocol* proto = fcc_mbox->GetProtocol();
 
@@ -478,6 +453,16 @@ bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid)
 
 	try
 	{
+		// A queued message may be sent much later so make sure the URL
+		// can never refer to a message in a new mailbox of the same name
+		if (!fcc_mbox->GetUIDValidity())
+			fcc_mbox->Check(true, true);
+		if (!fcc_mbox->GetUIDValidity())
+		{
+			proto->SetNoErrorAlert(old_error_alert);
+			return false;
+		}
+
 		const CINETAccount* acct = proto->GetAccount();
 		CIMAPUrl url;
 		url.SetServer(acct->GetServerIP());
@@ -497,21 +482,14 @@ bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid)
 		if (auth_results.empty())
 			return false;
 
-		SetBurlUrl(auth_results[0]);
+		burl_url = auth_results[0];
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 		proto->SetNoErrorAlert(old_error_alert);
-		ClearBurlUrl();
 		return false;
 	}
-
-	ulvector uids;
-	uids.push_back(fcc_uid);
-	try {
-		fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
-	} catch (...) { CLOG_LOGCATCH(...); }
 
 	return true;
 }
@@ -787,8 +765,37 @@ void CSMTPSender::SMTPBegin()
 	}
 }
 
-// Send mail with specified information
+// Send mail, using the ordinary way if the server does not take it from the stored copy
 void CSMTPSender::SMTPSendMessage(CMessage* theMsg)
+{
+	bool retry = !mBurlUrl.empty() && mBurl && mBurlImap;
+	try
+	{
+		SMTPSendMessage(theMsg, retry);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		if (!retry)
+		{
+			CLOG_LOGRETHROW;
+			throw;
+		}
+
+		// BURL failed or SMTP connection died during IMAP work.
+		// Reconnect and retry with DATA/BDAT.
+		mBurlUrl = cdstring::null_str;
+		try { SMTPClose(); } catch (...) { CLOG_LOGCATCH(...); }
+		mMailState = cSMTPNotOpen;
+		SMTPBegin();
+		retry = false;
+		SMTPSendMessage(theMsg, retry);
+	}
+}
+
+// Send mail with specified information
+void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 {
 	// Cache message
 	mMessage = theMsg;

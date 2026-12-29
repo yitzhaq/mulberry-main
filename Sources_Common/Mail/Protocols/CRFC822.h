@@ -79,12 +79,12 @@ const char cHDR_XMULBERRY_MAIL_FROM[] = "X-Mulberry-Mail-From: ";
 const char cHDR_XMULBERRY_RCPT_TO[] = "X-Mulberry-Rcpt-To: ";
 const char cHDR_XMULBERRY_RCPT_CC[] = "X-Mulberry-Rcpt-cc: ";
 const char cHDR_XMULBERRY_RCPT_BCC[] = "X-Mulberry-Rcpt-Bcc: ";
-const char cHDR_XMULBERRY_COPYTO[] = "X-Mulberry-CopyTo: ";
 
 const char cHDR_FILES[] = "Files: ";
 const char cHDR_COPYTO[] = "CopyTo: ";
 const char cHDR_XMULBERRY_SIGN[] = "X-Mulberry-Sign: ";
 const char cHDR_XMULBERRY_ENCRYPT[] = "X-Mulberry-Encrypt: ";
+const char cHDR_XMULBERRY_SUBMIT_URL[] = "X-Mulberry-Submit-URL: ";
 const char cHDR_XMULBERRY_DRAFTUID[] = "X-Mulberry-Draft-UID: ";
 const char cHDR_XMULBERRY_DRAFTMBOX[] = "X-Mulberry-Draft-Mailbox: ";
 const char cHDR_AUTHENTICATION_RESULTS[] = "Authentication-Results";
@@ -143,7 +143,8 @@ public:
 									bool original = false);		// Create RFC822 mail header from envelope
 	static void		SendHeader(CMessage* theMsg,				// Strip unwanted headers
 								CDSN& dsn,
-								bool allow_content);
+								bool allow_content,
+								cdstring* submit_url = NULL);
 
 	static bool		HeaderSearch(const char* hdr,				// Search and retreive header text
 									const cdstring& field,
