@@ -157,7 +157,7 @@ void CCalendarAddress::ParseAddress(const char* txt)
 		{
 			if (pos > 0)
 			{
-				mName.assign(temp, 0, pos - 1);
+				mName.assign(temp, 0, pos);
 				mName.trimspace();
 			}
 			else
@@ -165,6 +165,14 @@ void CCalendarAddress::ParseAddress(const char* txt)
 			mCalendar.assign(temp, pos + 1, temp.length() - pos - 2);
 			return;
 		}
+	}
+	
+	// Look for uri or email address on its own
+	if (((temp.find(':') != cdstring::npos) || (temp.find('@') != cdstring::npos)) && (temp.find(' ') == cdstring::npos))
+	{
+		mName = cdstring::null_str;
+		mCalendar = temp;
+		return;
 	}
 	
 	mName = temp;

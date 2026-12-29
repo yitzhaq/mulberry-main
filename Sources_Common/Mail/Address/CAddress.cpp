@@ -157,6 +157,7 @@ void CAddress::ParseAddress(const char* txt)
 	char* p = s;
 	while(*p == ' ') p++;
 	char* q = p;
+	bool quotes = true;
 
 	while (true)
 	{
@@ -177,6 +178,13 @@ void CAddress::ParseAddress(const char* txt)
 			case '\"':
 			//case '\'':
 			  {
+				// There are no pairs left once one had no match
+				if (!quotes)
+				{
+					p = q++;
+					break;
+				}
+
 				// Step until term (remember escape chars)
 				p = q++;
 				while (*q)
@@ -192,9 +200,10 @@ void CAddress::ParseAddress(const char* txt)
 				}
 				if (!*q)
 				{
-					delete[] s;
-					s = NULL;
-					return;
+					// No matching quote so its just part of the text
+					quotes = false;
+					q = p + 1;
+					break;
 				}
 
 				// Need to check for following domain
@@ -226,6 +235,14 @@ void CAddress::ParseAddress(const char* txt)
 			  }
 			case '@':
 			  {	
+				// Its part of the name if the real address follows
+				char* bra = q + ::strcspn(q, "<(\"\r\n");
+				if ((*bra == '<') && ::strchr(bra, '>'))
+				{
+					q = bra;
+					break;
+				}
+
 				// Goto end of address and terminate
 				q += ::strcspn(q, WHITE_SPACE);
 				bool more = false;
@@ -331,12 +348,12 @@ void CAddress::CopyName(const char* copy, bool prefix)
 	if (copy && *copy)
 	{
 		const char* copy_start = copy;
-		short copy_length = ::strlen(copy);
+		size_t copy_length = ::strlen(copy);
 
 		// Strip leading bracket if its a trailing phrase
 		if (!prefix && (*copy == '('))
 		{
-			copy_length -= 2;
+			copy_length -= (copy_length > 1) ? 2 : 1;
 			copy_start++;
 		}
 

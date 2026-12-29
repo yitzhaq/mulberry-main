@@ -27,6 +27,7 @@
 #include "CMailControl.h"
 #endif
 #include "CStringUtils.h"
+#include "CURL.h"
 
 #include <string.h>
 #include <algorithm>
@@ -94,6 +95,9 @@ CAddressList::CAddressList(const CAddressList& copy, unsigned long capacity)
 
 } // CAddressList::CAddressList
 
+// More than any real address has
+const long cMaxBracketLevel = 100;
+
 // Constructor from delimited text list
 CAddressList::CAddressList(const char* txt, long txt_length, unsigned long capacity, bool resolve)
 {
@@ -113,12 +117,20 @@ CAddressList::CAddressList(const char* txt, long txt_length, unsigned long capac
 	char* q = s;
 	char* adl = NULL;
 	bool more = true;
+	bool quotes = true;
 
 	// Check each character - need to balance "..." & (...)
 	while(more) {
 		switch (*p) {
 
 			case '"':
+				// There are no pairs left once one had no match
+				if (!quotes)
+				{
+					p++;
+					break;
+				}
+
 				// Cache for adl
 				adl = p++;
 
@@ -136,14 +148,19 @@ CAddressList::CAddressList(const char* txt, long txt_length, unsigned long capac
 				if (*p)
 					p++;
 				else
-					more = false;
+				{
+					// No matching quote so its just part of the text
+					quotes = false;
+					p = adl + 1;
+				}
 				break;
 
 			case '(':
+				adl = p;
 				long level;
 				level = 0;
 				// Find match and step over
-				while(*p && ((*p != ')') || (level > 1))) {
+				while(*p && ((*p != ')') || (level > 1)) && (level <= cMaxBracketLevel)) {
 					// Balance nested brackets
 					switch (*p) {
 
@@ -159,10 +176,11 @@ CAddressList::CAddressList(const char* txt, long txt_length, unsigned long capac
 					}
 					p++;
 				}
-				if (*p)
+				if (*p && (level <= cMaxBracketLevel))
 					p++;
 				else
-					more = false;
+					// No matching bracket so its just part of the text
+					p = adl + 1;
 				break;
 
 			case '\0':
@@ -205,7 +223,7 @@ CAddressList::CAddressList(const char* txt, long txt_length, unsigned long capac
 				}
 
 				// Strip leading space, CR's, LF's & ','s and point to next bit
-				while((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ',')) p++;
+				while(more && ((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ','))) p++;
 				q = p;
 
 				// Wipe name
@@ -582,7 +600,9 @@ void CAddressList::AddCalendarAddressToList(cdstrvect& list, bool full) const
 			}
 			else
 			{
-				CCalendarAddress caddr((*iter)->GetMailAddress(), (*iter)->GetName());
+				cdstring mailto(cMailtoURLScheme);
+				mailto += (*iter)->GetMailAddress();
+				CCalendarAddress caddr(mailto, (*iter)->GetName());
 				if (full)
 					list.push_back(caddr.GetFullAddress());
 				else
