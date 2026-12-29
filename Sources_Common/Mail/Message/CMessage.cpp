@@ -140,7 +140,8 @@ void CMessageCryptoInfo::GetCryptoSummary(cdstring& summary, cdstring& detail, E
 	bool cautious = mWeakHash || mWeakCipher || mExpiredSignature ||
 					mExpiredKey || mRevokedKey || mFromMismatch ||
 					(mTrustLevel == eTrustUndefined) ||
-					(mTrustLevel == eTrustNever);
+					(mTrustLevel == eTrustNever) ||
+					!mError.empty();
 
 	// Encrypted and signed
 	if (mDidDecrypt && mDidSignature && mSignatureOK)

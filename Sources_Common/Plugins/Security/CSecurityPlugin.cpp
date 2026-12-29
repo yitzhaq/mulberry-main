@@ -81,6 +81,9 @@
 #include <strstream>
 #include <typeinfo>
 
+#define CHECK_STREAM(x) \
+	{ if ((x).fail()) { int err_no = os_errno; CLOG_LOGTHROW(CGeneralException, err_no); throw CGeneralException(err_no); } }
+
 CSecurityPlugin::SSecurityPluginHandlers CSecurityPlugin::sSecurityPlugins;
 cdstring CSecurityPlugin::sPreferredPlugin;
 cdstrmap CSecurityPlugin::sCanVerify;
@@ -310,51 +313,32 @@ void CSecurityPlugin::StripTrailingWhitespace(cdstring& data)
 	if (data.empty())
 		return;
 
+	// Text only gets shorter so do it in place
 	const char* src = data.c_str();
-	size_t len = data.length();
-	cdstring result;
-	result.reserve(len);
-
-	const char* line_start = src;
-	const char* end = src + len;
+	const char* end = src + data.length();
+	char* start = data.c_str_mod();
+	char* dest = start;
+	char* line_start = start;
 
 	while (src < end)
 	{
-		if (*src == '\r' && src + 1 < end && *(src + 1) == '\n')
+		if ((*src == '\n') || ((*src == '\r') && (src + 1 < end) && (*(src + 1) == '\n')))
 		{
-			const char* p = src;
-			while (p > line_start && (*(p - 1) == ' ' || *(p - 1) == '\t'))
-				p--;
-			result += cdstring(line_start, p - line_start);
-			result += "\r\n";
-			src += 2;
-			line_start = src;
-		}
-		else if (*src == '\n')
-		{
-			const char* p = src;
-			while (p > line_start && (*(p - 1) == ' ' || *(p - 1) == '\t'))
-				p--;
-			result += cdstring(line_start, p - line_start);
-			result += "\n";
-			src++;
-			line_start = src;
+			while ((dest > line_start) && ((*(dest - 1) == ' ') || (*(dest - 1) == '\t')))
+				dest--;
+			if (*src == '\r')
+				*dest++ = *src++;
+			*dest++ = *src++;
+			line_start = dest;
 		}
 		else
-		{
-			src++;
-		}
+			*dest++ = *src++;
 	}
 
-	if (src > line_start)
-	{
-		const char* p = src;
-		while (p > line_start && (*(p - 1) == ' ' || *(p - 1) == '\t'))
-			p--;
-		result += cdstring(line_start, p - line_start);
-	}
+	while ((dest > line_start) && ((*(dest - 1) == ' ') || (*(dest - 1) == '\t')))
+		dest--;
 
-	data = result;
+	data.erase(dest - start);
 }
 
 void CSecurityPlugin::StripTrailingWhitespaceFile(const cdstring& path)
@@ -362,8 +346,7 @@ void CSecurityPlugin::StripTrailingWhitespaceFile(const cdstring& path)
 	cdstring data;
 	{
 		cdifstream in(path, std::ios_base::in | std::ios_base::binary);
-		if (!in.is_open())
-			return;
+		CHECK_STREAM(in)
 		std::ostrstream buf;
 		buf << in.rdbuf();
 		buf << std::ends;
@@ -375,6 +358,8 @@ void CSecurityPlugin::StripTrailingWhitespaceFile(const cdstring& path)
 	{
 		cdofstream out(path, std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
 		out.write(data.c_str(), data.length());
+		out.close();
+		CHECK_STREAM(out)
 	}
 }
 
@@ -506,8 +491,7 @@ void CSecurityPlugin::InsertProtectedHeadersFile(const cdstring& path, const cds
 	cdstring data;
 	{
 		cdifstream in(path, std::ios_base::in | std::ios_base::binary);
-		if (!in.is_open())
-			return;
+		CHECK_STREAM(in)
 		std::ostrstream buf;
 		buf << in.rdbuf();
 		buf << std::ends;
@@ -519,11 +503,13 @@ void CSecurityPlugin::InsertProtectedHeadersFile(const cdstring& path, const cds
 	{
 		cdofstream out(path, std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
 		out.write(data.c_str(), data.length());
+		out.close();
+		CHECK_STREAM(out)
 	}
 }
 
 // Extract a header value from raw MIME text (before the blank line)
-static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name)
+static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name, bool decode = true)
 {
 	if (!data || !header_name)
 		return cdstring::null_str;
@@ -534,9 +520,7 @@ static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name)
 	while (*p)
 	{
 		// Check for blank line (end of headers)
-		if (*p == '\r' && *(p + 1) == '\n' && *(p + 2) == '\r' && *(p + 3) == '\n')
-			break;
-		if (*p == '\n' && *(p + 1) == '\n')
+		if ((*p == '\r') || (*p == '\n'))
 			break;
 
 		// Check for matching header name (case-insensitive)
@@ -568,7 +552,14 @@ static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name)
 					end++;
 			}
 
-			return cdstring(val, end - val);
+			cdstring result(val, end - val);
+			if (!result.empty())
+			{
+				CRFC822::UnfoldLines(result.c_str_mod());
+				if (decode)
+					CRFC822::TextFrom1522(result);
+			}
+			return result;
 		}
 
 		// Skip to next line
@@ -579,6 +570,40 @@ static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name)
 	}
 
 	return cdstring::null_str;
+}
+
+// Read the headers at the start of a file
+static cdstring ReadRawHeaders(const cdstring& path)
+{
+	cdifstream in(path, std::ios_base::in | std::ios_base::binary);
+	cdstring result;
+	cdstring line;
+	while (getline(in, line, '\n') && !line.empty() && (line[0UL] != '\r'))
+	{
+		result += line;
+		result += "\n";
+	}
+
+	return result;
+}
+
+// See whether addresses in protected header differ from the ones in the message
+static bool AddressMismatch(cdstring& inner, const CAddressList* outer)
+{
+	cdstrvect inner_addrs;
+	CAddressList(inner, inner.length(), 0, false).AddMailAddressToList(inner_addrs, false);
+	cdstrvect outer_addrs;
+	if (outer)
+		outer->AddMailAddressToList(outer_addrs, false);
+
+	bool mismatch = (inner_addrs.size() != outer_addrs.size());
+	for (unsigned long i = 0; !mismatch && (i < inner_addrs.size()); i++)
+		mismatch = (::strcmpnocase(inner_addrs[i], outer_addrs[i]) != 0);
+
+	// Names can only be decoded after the addresses have been separated
+	CRFC822::TextFrom1522(inner);
+
+	return mismatch;
 }
 
 // Extract protected headers from Cryptographic Payload on receive side
@@ -605,60 +630,39 @@ void CSecurityPlugin::ExtractProtectedHeaders(const CAttachment* payload, const 
 		const CEnvelope* env = msg->GetEnvelope();
 
 		cdstring inner_subject = ExtractHeaderFromRaw(raw_data, "Subject");
-		cdstring inner_from = ExtractHeaderFromRaw(raw_data, "From");
-		cdstring inner_to = ExtractHeaderFromRaw(raw_data, "To");
-		cdstring inner_cc = ExtractHeaderFromRaw(raw_data, "Cc");
+		cdstring inner_from = ExtractHeaderFromRaw(raw_data, "From", false);
+		cdstring inner_to = ExtractHeaderFromRaw(raw_data, "To", false);
+		cdstring inner_cc = ExtractHeaderFromRaw(raw_data, "Cc", false);
 		cdstring inner_date = ExtractHeaderFromRaw(raw_data, "Date");
-		cdstring inner_replyto = ExtractHeaderFromRaw(raw_data, "Reply-To");
+		cdstring inner_replyto = ExtractHeaderFromRaw(raw_data, "Reply-To", false);
 
 		// Compare each with outer headers
 		if (!inner_subject.empty() && env->GetSubject() != inner_subject)
 			info.GetHeaderMismatches().insert(cdstrmap::value_type("Subject", inner_subject));
 
-		if (!inner_from.empty())
+		if (!inner_from.empty() && AddressMismatch(inner_from, env->GetFrom()))
 		{
-			CAddress inner_addr(inner_from);
-			CAddress outer_addr(env->GetFrom()->size() ? env->GetFrom()->front()->GetMailAddress() : cdstring::null_str);
-			if (::strcmpnocase(inner_addr.GetMailAddress(), outer_addr.GetMailAddress()) != 0)
-			{
-				info.SetFromMismatch(true);
-				info.GetHeaderMismatches().insert(cdstrmap::value_type("From", inner_from));
-			}
+			info.SetFromMismatch(true);
+			info.GetHeaderMismatches().insert(cdstrmap::value_type("From", inner_from));
 		}
 
-		if (!inner_to.empty())
-		{
-			cdstring outer_to;
-			if (env->GetTo() && env->GetTo()->size())
-				outer_to = env->GetTo()->front()->GetMailAddress();
-			if (::strcmpnocase(inner_to, outer_to) != 0)
-				info.GetHeaderMismatches().insert(cdstrmap::value_type("To", inner_to));
-		}
+		if (!inner_to.empty() && AddressMismatch(inner_to, env->GetTo()))
+			info.GetHeaderMismatches().insert(cdstrmap::value_type("To", inner_to));
 
-		if (!inner_cc.empty())
-		{
-			cdstring outer_cc;
-			if (env->GetCC() && env->GetCC()->size())
-				outer_cc = env->GetCC()->front()->GetMailAddress();
-			if (::strcmpnocase(inner_cc, outer_cc) != 0)
-				info.GetHeaderMismatches().insert(cdstrmap::value_type("Cc", inner_cc));
-		}
+		if (!inner_cc.empty() && AddressMismatch(inner_cc, env->GetCC()))
+			info.GetHeaderMismatches().insert(cdstrmap::value_type("Cc", inner_cc));
 
 		if (!inner_date.empty())
 		{
-			cdstring outer_date = env->GetTextDate(true, false);
-			if (::strcmpnocase(inner_date, outer_date) != 0)
+			CEnvelope inner_env;
+			cdstring temp(inner_date);
+			inner_env.SetDate(temp.c_str_mod());
+			if (inner_env.GetUTCDate() != env->GetUTCDate())
 				info.GetHeaderMismatches().insert(cdstrmap::value_type("Date", inner_date));
 		}
 
-		if (!inner_replyto.empty())
-		{
-			cdstring outer_replyto;
-			if (env->GetReplyTo() && env->GetReplyTo()->size())
-				outer_replyto = env->GetReplyTo()->front()->GetMailAddress();
-			if (::strcmpnocase(inner_replyto, outer_replyto) != 0)
-				info.GetHeaderMismatches().insert(cdstrmap::value_type("Reply-To", inner_replyto));
-		}
+		if (!inner_replyto.empty() && AddressMismatch(inner_replyto, env->GetReplyTo()))
+			info.GetHeaderMismatches().insert(cdstrmap::value_type("Reply-To", inner_replyto));
 	}
 }
 
@@ -743,7 +747,8 @@ void CSecurityPlugin::ProcessBody(CMessage* msg, ESecureMessage mode, const char
 				if (main_part->IsMultipart() && main_part->GetParts())
 					main_part = main_part->GetParts()->front();
 
-				if (main_part && main_part->IsText() && main_part->GetData())
+				if (main_part && main_part->IsText() && main_part->GetData() &&
+					main_part->GetContent().GetContentParameter(cMIMEParameter[eHPLegacyDisplay]).empty())
 				{
 					EContentSubType sub = main_part->GetContent().GetContentSubtype();
 					if (sub == eContentSubPlain)
@@ -842,6 +847,8 @@ void CSecurityPlugin::ProcessBody(CMessage* msg, ESecureMessage mode, const char
 			EEndl sign_endl = (mode == eSign || mode == eEncryptSign) ? eEndl_CRLF : lendl;
 			costream stream_out(&outs, sign_endl);
 			part->WriteToStream(stream_out, level, false, nil);
+			outs.close();
+			CHECK_STREAM(outs)
 		}
 
 		// For encryption: insert protected headers and strip whitespace
@@ -966,10 +973,10 @@ void CSecurityPlugin::ProcessBody(CMessage* msg, ESecureMessage mode, const char
 			multi_part->AddPart(generated_part);
 
 			// Interop: help MUAs that lack PGP/MIME-aware rendering
-			generated_part->GetContent().SetContentParameter("name", "OpenPGP_signature.asc");
-			generated_part->GetContent().SetContentDescription("OpenPGP digital signature");
+			generated_part->GetContent().SetContentParameter("name", (GetName() == cSMIMEName) ? "smime.p7s" : "OpenPGP_signature.asc");
+			generated_part->GetContent().SetContentDescription((GetName() == cSMIMEName) ? "S/MIME digital signature" : "OpenPGP digital signature");
 			generated_part->GetContent().SetContentDisposition(eContentDispositionAttachment);
-			generated_part->GetContent().SetMappedName("OpenPGP_signature.asc");
+			generated_part->GetContent().SetMappedName((GetName() == cSMIMEName) ? "smime.p7s" : "OpenPGP_signature.asc");
 			break;
 		case eEncrypt:
 		case eEncryptSign:
@@ -1038,7 +1045,8 @@ bool CSecurityPlugin::FileBody(const CAttachment* part, unsigned long& size) con
 		
 		return false;
 	}
-	else if (part->IsMessage())
+	// NB An attached file can also be of this type
+	else if (part->IsMessage() && (part->GetMessage() != NULL))
 		return FileBody(part->GetMessage()->GetBody(), size);
 	else
 	{
@@ -1080,7 +1088,8 @@ void CSecurityPlugin::ProcessAttachment(CMessage* msg, CAttachment* part, ESecur
 		for(CAttachmentList::iterator iter = part->GetParts()->begin(); iter != part->GetParts()->end(); iter++)
 			ProcessAttachment(msg, *iter, mode, key);
 	}
-	else if (part->IsMessage())
+	// NB An attached file can also be of this type
+	else if (part->IsMessage() && (part->GetMessage() != NULL))
 		ProcessAttachment(part->GetMessage(), part->GetMessage()->GetBody(), mode, key);
 	else
 	{
@@ -1448,7 +1457,8 @@ bool CSecurityPlugin::VerifyDecryptPart(CMessage* msg, CAttachment* part, CMessa
 			if (!protocol.empty() && msg->GetBody()->GetParts()->at(1))
 			{
 				cdstring sig_type = CMIMESupport::GenerateContentHeader(msg->GetBody()->GetParts()->at(1), false, lendl, false);
-				if (!sig_type.empty() && ::strcmpnocase(sig_type, protocol) != 0)
+				if (!sig_type.empty() && (::strcmpnocase(sig_type, protocol) != 0) &&
+					(GetVerifyPlugin(sig_type) != GetVerifyPlugin(protocol)))
 				{
 					cdstring errstr;
 					errstr.FromResource("Alerts::Message::SignaturePartTypeMismatch");
@@ -1675,6 +1685,29 @@ CSecurityPlugin* CSecurityPlugin::GetDecryptPlugin(const cdstring& type)
 
 #pragma mark ____________________________Verify/decrypt local apis
 
+// See whether any signer is the one the message is from
+static void MatchSigner(const CMessage* msg, CMessageCryptoInfo& info)
+{
+	if (!info.GetDidSignature() || !info.GetSignatureOK())
+		return;
+
+	const CAddressList* from = msg->GetEnvelope() ? msg->GetEnvelope()->GetFrom() : NULL;
+	if (from && (from->size() != 0))
+	{
+		for(cdstrvect::iterator iter = info.GetSignedBy().begin(); iter != info.GetSignedBy().end(); iter++)
+		{
+			if (from->front()->StrictCompareEmail(CAddress(*iter)))
+			{
+				// Put it first as only that one is shown
+				std::rotate(info.GetSignedBy().begin(), iter, iter + 1);
+				return;
+			}
+		}
+	}
+
+	info.SetFromMismatch(true);
+}
+
 // Only called for inline parts
 bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part, CMessageCryptoInfo& info)
 {
@@ -1833,21 +1866,17 @@ bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part
 		result = false;
 	}
 
-	// RFC 9788: extract and check protected headers if present
-	if (result && msg->GetBody())
+	// Keep any warning about the key
+	if (info.GetDidSignature() && info.GetError().empty())
 	{
-		// For multipart/signed, the Cryptographic Payload is the first subpart
-		const CAttachment* payload = msg->GetBody();
-		if (payload->GetContent().GetContentType() == eContentMultipart &&
-			payload->GetContent().GetContentSubtype() == eContentSubSigned &&
-			payload->GetParts() && payload->GetParts()->size() >= 1)
-		{
-			payload = payload->GetParts()->at(0);
-		}
-		// Get raw data from payload for header extraction
-		const char* payload_data = payload->GetData();
-		ExtractProtectedHeaders(payload, msg, info, payload_data);
+		long err = eSecurity_NoErr;
+		char* error = NULL;
+		GetLastError(&err, &error);
+		if (err == eSecurity_DubiousKey)
+			info.SetError(error);
 	}
+
+	MatchSigner(msg, info);
 
 	return result;
 }
@@ -1984,6 +2013,10 @@ bool CSecurityPlugin::VerifyMessage(CMessage* msg, CMessageCryptoInfo& info)
 			info.SetDidDecrypt(true);
 			cdstring::FromArray((const char**) encrypted_to, info.GetEncryptedTo());
 		}
+
+		// RFC 9788: extract and check protected headers if present
+		if (result)
+			ExtractProtectedHeaders(msg->GetBody()->GetParts()->at(0), msg, info, ReadRawHeaders(fin_d_path));
 	}
 	else
 	{
@@ -2042,15 +2075,6 @@ bool CSecurityPlugin::VerifyMessage(CMessage* msg, CMessageCryptoInfo& info)
 			CLOG_LOGTHROW(CGeneralException, -1);
 			throw CGeneralException(-1);
 		}
-		{
-			long err = eSecurity_NoErr;
-			char* error = NULL;
-			GetLastError(&err, &error);
-			if (err == eSecurity_DubiousKey)
-			{
-				info.SetError(error);
-			}
-		}
 		info.SetSuccess(result);
 		info.SetDidSignature(did_signature);
 		info.SetSignatureOK(signature_ok);
@@ -2066,6 +2090,10 @@ bool CSecurityPlugin::VerifyMessage(CMessage* msg, CMessageCryptoInfo& info)
 			info.SetDidDecrypt(true);
 			cdstring::FromArray((const char**) encrypted_to, info.GetEncryptedTo());
 		}
+
+		// RFC 9788: extract and check protected headers if present
+		if (result)
+			ExtractProtectedHeaders(msg->GetBody()->GetParts()->at(0), msg, info, data);
 	}
 
 	return result;
@@ -2179,21 +2207,18 @@ bool CSecurityPlugin::DecryptMessage(CMessage* msg, CMessageCryptoInfo& info, bo
 			cdstring::FromArray((const char**) encrypted_to, info.GetEncryptedTo());
 		}
 
+		// Tell user why the signature could not be checked
+		if (result && did_signature && !signature_ok)
+			HandleError(&info);
+
 		// Add data to part, remove any old cached data
 		if (result)
 		{
 			// RFC 9788: restore inner Subject before replacing body
-			{
-				cdifstream raw_in(fin_d_path, std::ios_base::in | std::ios_base::binary);
-				std::ostrstream raw_buf;
-				raw_buf << raw_in.rdbuf();
-				raw_buf << std::ends;
-				cdstring raw_data;
-				raw_data.steal(raw_buf.str());
-				cdstring inner_subject = ExtractHeaderFromRaw(raw_data, "Subject");
-				if (!inner_subject.empty())
-					const_cast<CMessage*>(msg)->GetEnvelope()->SetSubject(inner_subject);
-			}
+			cdstring raw_headers = ReadRawHeaders(fin_d_path);
+			cdstring inner_subject = ExtractHeaderFromRaw(raw_headers, "Subject");
+			if (!inner_subject.empty())
+				msg->GetEnvelope()->SetSubject(inner_subject);
 
 			// Replace existing part data with output
 			// Create fstream data
@@ -2208,6 +2233,8 @@ bool CSecurityPlugin::DecryptMessage(CMessage* msg, CMessageCryptoInfo& info, bo
 			// Stream & temp file are now owned by attachment
 			_remove_fin_d.release();
 			stream.release();
+
+			ExtractProtectedHeaders(new_body, msg, info, raw_headers);
 		}
 		else
 			HandleError(&info);
@@ -2263,6 +2290,10 @@ bool CSecurityPlugin::DecryptMessage(CMessage* msg, CMessageCryptoInfo& info, bo
 			cdstring::FromArray((const char**) encrypted_to, info.GetEncryptedTo());
 		}
 
+		// Tell user why the signature could not be checked
+		if (result && did_signature && !signature_ok)
+			HandleError(&info);
+
 		// Add data to part, remove any old cached data
 		if (result)
 		{
@@ -2286,6 +2317,8 @@ bool CSecurityPlugin::DecryptMessage(CMessage* msg, CMessageCryptoInfo& info, bo
 
 				// Stream is now owned by attachment
 				stream.release();
+
+				ExtractProtectedHeaders(new_body, msg, info, out);
 			}
 		}
 		else
@@ -2316,6 +2349,20 @@ bool CSecurityPlugin::DecryptMessage(CMessage* msg, CMessageCryptoInfo& info, bo
 			info.SetDidSignature(info2.GetDidSignature());
 			info.SetSignatureOK(info2.GetSignatureOK());
 			info.GetSignedBy() = info2.GetSignedBy();
+			if (info2.GetHeadersProtected())
+			{
+				// RFC 9788: restore inner Subject
+				cdstrmap::iterator subject = info2.GetHeaderMismatches().find("Subject");
+				if (subject != info2.GetHeaderMismatches().end())
+				{
+					msg->GetEnvelope()->SetSubject((*subject).second);
+					info2.GetHeaderMismatches().erase(subject);
+				}
+
+				info.SetHeadersProtected(true);
+				info.SetFromMismatch(info2.GetFromMismatch());
+				info.GetHeaderMismatches() = info2.GetHeaderMismatches();
+			}
 			if (info.GetError().empty())
 				info.SetError(info2.GetError());
 		}

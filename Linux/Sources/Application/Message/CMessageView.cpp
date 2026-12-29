@@ -1181,12 +1181,21 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 				}
 				
 				// Change colour if n matching from address
-				if (!matched_from)
+				if (!matched_from || info.GetFromMismatch())
 				{
 					JRGB red(0xDDDD, 0x0000, 0x0000);
 					mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
 					
 					addr += " WARNING: Does not match From address";
+				}
+
+				if (!info.GetError().empty())
+				{
+					JRGB red(0xDDDD, 0x0000, 0x0000);
+					mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
+					
+					addr += " ";
+					addr += info.GetError();
 				}
 
 				// Insert address data
