@@ -101,6 +101,7 @@
 #include <JSimpleProcess.h>
 
 #include <algorithm>
+#include <cerrno>
 
 //const int cWindowWidth = 575;
 const int cWindowWidth = 875;
@@ -173,8 +174,8 @@ CLetterWindow::CLetterWindow(JXDirector* owner) :
 	mSendAgain = false;
 	mOriginalEncrypted = false;
 	mMarkSaved = false;
-	mLastDraftUID = 0;
-	mLastServerSaveTime = 0;
+	mLastServerSaveTime = ::time(NULL);
+	mNoAutoDraft = false;
 	mExternalEdit = false;
 	mExternalEditProcess = NULL;
 	mBounceHeader = NULL;
@@ -397,6 +398,12 @@ void CLetterWindow::OnCreate()
 	ListenTo(mHeader->mSubjectField);
 	ListenTo(mText);
 
+	// Need every change as typing may carry on after the draft has been saved
+	mHeader->mToField->ShouldBroadcastAllTextChanged(kTrue);
+	mHeader->mCCField->ShouldBroadcastAllTextChanged(kTrue);
+	mHeader->mBCCField->ShouldBroadcastAllTextChanged(kTrue);
+	mText->ShouldBroadcastAllTextChanged(kTrue);
+
 	// Tooltips
 	mHeader->mToTwister->SetHint(stringFromResource(IDC_LETTERTOTWISTER));
 	mHeader->mToField->SetHint(stringFromResource(IDC_LETTERTOFIELD));
@@ -476,6 +483,17 @@ void CLetterWindow::Activate()
 	
 }
 
+JBoolean CLetterWindow::Close()
+{
+	// Auto-saved copy goes with the window as the temporary file does
+	SServerDraft draft = mAutoDraft;
+
+	JBoolean result = CFileDocument::Close();
+	if (result)
+		RemoveServerDraft(draft);
+	return result;
+}
+
 void CLetterWindow::WindowFocussed(JBoolean focussed)
 {
 	if (focussed)
@@ -485,7 +503,10 @@ void CLetterWindow::WindowFocussed(JBoolean focussed)
 	else
 	{
 		SaveTemporary();
-		PauseAutoSaveTimer(true);
+
+		// Timer carries on if there are changes to save on the server
+		if (!IsDirty())
+			PauseAutoSaveTimer(true);
 	}
 }
 
@@ -524,18 +545,20 @@ void CLetterWindow::SaveTemporary()
 				break;
 		}
 
-		// Auto-save to server first so mLastDraftUID is set
-		// before the local file captures it
-		AutoSaveToServer();
-
 		// Create new file (includes draft UID for crash recovery)
-		WriteFile(newTemporary, kTrue);
+		JError err = WriteFile(newTemporary, kTrue);
 
-		// Delete the existing file here
-		DeleteTemporary();
+		// Keep the existing file if the new one failed
+		if (err.OK())
+		{
+			// Delete the existing file here
+			DeleteTemporary();
 
-		// Assign temporary file
-		mTemporary = newTemporary;
+			// Assign temporary file
+			mTemporary = newTemporary;
+		}
+		else if (::fileexists(newTemporary))
+			::remove_utf8(newTemporary);
 
 		// Reset timer
 		ResetAutoSaveTimer();
@@ -643,6 +666,9 @@ void CLetterWindow::MakeTemporary(const cdstring& path, unsigned long ctr)
 			cdstring tempname(cRecoveredDraftName);
 			tempname += cdstring(ctr);
 			wnd->FileChanged(tempname.c_str(), kFalse);
+
+			// Not saved anywhere else
+			wnd->DataModified();
 		}
 	}
 	catch(...)
@@ -681,8 +707,13 @@ void CLetterWindow::Perform(const Time delta, Time* maxSleepTime)
 	// See if we are equal or greater than trigger
 	if (::time(NULL) >= mAutoSaveTime + CPreferences::sPrefs->mAutoSaveDraftsInterval.GetValue())
 	{
-		// Do auto save
-		SaveTemporary();
+		ResetAutoSaveTimer();
+
+		// Do auto save and keep what the user types whilst waiting for a server
+		bool allow_keys = CMailControl::GetAllowBusyKeys();
+		CMailControl::AllowBusyKeys(true);
+		AutoSave();
+		CMailControl::AllowBusyKeys(allow_keys);
 	}
 }
 
@@ -1762,7 +1793,7 @@ void CLetterWindow::SetIdentity(const CIdentity* identity, bool custom, bool add
 
 		// Replace signature
 		JSize textLen = mText->GetTextLength();
-		mText->SetSelectionRange(textLen - mSignatureLength, textLen);
+		mText->SetSelectionRange(std::max(textLen, (JSize) mSignatureLength) - mSignatureLength, textLen);
 
 		if (add_signature)
 		{
@@ -1838,12 +1869,12 @@ void CLetterWindow::InsertSignature(const cdstring& signature)
 	bool char2 = false;
 	if (keepChecking)
 	{
-		if (selStart > 2)
+		if (selStart >= 2)
 		{
 			char1 = (sel_text[1UL] == '\n');
 			char2 = (sel_text[0UL] == '\n');
 		}
-		else if (selStart > 1)
+		else if (selStart >= 1)
 			char1 = (sel_text[0UL] == '\n');
 	}
 
@@ -1888,8 +1919,18 @@ void CLetterWindow::OnExternalEdit()
 	// Write current text data to file
 	int tlength = mText->GetTextLength();
 	cdstring txt = mText->GetText();
-	::fwrite(txt.c_str(), 1, txt.length(), fp);
-	::fclose(fp);
+	bool written = (::fwrite(txt.c_str(), 1, txt.length(), fp) == txt.length());
+	if (::fclose(fp) != 0)
+		written = false;
+	if (!written)
+	{
+		// Must not edit a partial copy as that would replace the original
+		int err = errno;
+		::remove_utf8(mExternalEditFile);
+		mExternalEditFile = cdstring::null_str;
+		CErrorHandler::PutOSErrAlertRsrc("Alerts::Letter::NoTempLetterSave", err);
+		return;
+	}
 
 	// Get editor string
 	cdstring editor = CPreferences::sPrefs->mExternalEditor.GetValue();
@@ -1935,28 +1976,23 @@ void CLetterWindow::OnExternalEditEnd()
 {
 	// Read in temp file
 	FILE* fp = ::fopen_utf8(mExternalEditFile, "r");
-	if (!fp)
-		return;
-	
-	cdstring buf;
-	buf.reserve(4096);
-	size_t read = 0;
-	bool added = false;
-	while((read = ::fread(buf.c_str_mod(), 1, 4095, fp)) != 0)
+	if (fp)
 	{
-		buf[read] = 0;
-		if (!added)
+		cdstring buf;
+		buf.reserve(4096);
+		size_t read = 0;
+		cdstring txt;
+		while((read = ::fread(buf.c_str_mod(), 1, 4095, fp)) != 0)
 		{
-			mText->SetText(buf);
-			JSize textLen = mText->GetTextLength();
-			mText->SetSelectionRange(textLen, textLen);
-			added = true;
+			// Only convert once it is complete as a character may be split between reads
+			buf[read] = 0;
+			txt += buf;
 		}
-		else
-			mText->InsertUTF8(buf);
+		if (!txt.empty())
+			mText->SetText(txt);
+		::fclose(fp);
+		::remove_utf8(mExternalEditFile);
 	}
-	::fclose(fp);
-	::remove_utf8(mExternalEditFile);
 	mExternalEditFile = cdstring::null_str;
 	
 	mExternalEditProcess = NULL;
@@ -2021,7 +2057,7 @@ void CLetterWindow::RemovePrintSummary(const CMessage* msg)
 		header_insert.steal(hdr.str());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str);
 	}
 }
@@ -2060,16 +2096,23 @@ void CLetterWindow::SetDirty(bool dirty)
 	}
 }
 
+// Get text of a header line - empty if it is not the expected one, e.g. because the file is damaged
+static const char* GetHeaderText(const cdstring& line, const char* hdr)
+{
+	size_t length = ::strlen(hdr);
+	return (::strncmp(line, hdr, length) == 0) ? line.c_str() + length : "";
+}
+
 void CLetterWindow::ReadTextFile(std::istream& input)
 {
 	// Get tos
 	cdstring txt;
 	::getline(input, txt);
-	mHeader->mToField->SetText(txt.c_str() + ::strlen(cHDR_TO));
+	mHeader->mToField->SetText(GetHeaderText(txt, cHDR_TO));
 
 	// Get ccs
 	::getline(input, txt);
-	mHeader->mCCField->SetText(txt.c_str() + ::strlen(cHDR_CC));
+	mHeader->mCCField->SetText(GetHeaderText(txt, cHDR_CC));
 	
 	// Make sure Cc is visible
 	if (!txt.empty() && !mHeaderState.mCcVisible)
@@ -2077,7 +2120,7 @@ void CLetterWindow::ReadTextFile(std::istream& input)
 
 	// Get bccs
 	::getline(input, txt);
-	mHeader->mBCCField->SetText(txt.c_str() + ::strlen(cHDR_BCC));
+	mHeader->mBCCField->SetText(GetHeaderText(txt, cHDR_BCC));
 
 	// Make sure Bcc is visible
 	if (!txt.empty() && !mHeaderState.mBccVisible)
@@ -2085,7 +2128,7 @@ void CLetterWindow::ReadTextFile(std::istream& input)
 
 	// Get subject
 	::getline(input, txt);
-	mHeader->mSubjectField->SetText(txt.c_str() + ::strlen(cHDR_SUBJECT));
+	mHeader->mSubjectField->SetText(GetHeaderText(txt, cHDR_SUBJECT));
 
 	// Check for files or content
 	::getline(input, txt);
@@ -2128,11 +2171,18 @@ void CLetterWindow::ReadTextFile(std::istream& input)
 	// Read draft UID for REPLACE (RFC 8508)
 	if (::strncmp(txt, cHDR_XMULBERRY_DRAFTUID, sizeof(cHDR_XMULBERRY_DRAFTUID) - 1) == 0)
 	{
-		mLastDraftUID = ::strtoul(txt.c_str() + sizeof(cHDR_XMULBERRY_DRAFTUID) - 1, NULL, 10);
+		mAutoDraft.mUID = ::strtoul(txt.c_str() + sizeof(cHDR_XMULBERRY_DRAFTUID) - 1, NULL, 10);
 		::getline(input, txt);
 		if (::strncmp(txt, cHDR_XMULBERRY_DRAFTMBOX, sizeof(cHDR_XMULBERRY_DRAFTMBOX) - 1) == 0)
-			mLastDraftMbox = txt.c_str() + sizeof(cHDR_XMULBERRY_DRAFTMBOX) - 1;
-		::getline(input, txt);
+		{
+			mAutoDraft.mMbox = txt.c_str() + sizeof(cHDR_XMULBERRY_DRAFTMBOX) - 1;
+			::getline(input, txt);
+		}
+		if (::strncmp(txt, cHDR_XMULBERRY_DRAFTUIDVALIDITY, sizeof(cHDR_XMULBERRY_DRAFTUIDVALIDITY) - 1) == 0)
+		{
+			mAutoDraft.mUIDValidity = ::strtoul(txt.c_str() + sizeof(cHDR_XMULBERRY_DRAFTUIDVALIDITY) - 1, NULL, 10);
+			::getline(input, txt);
+		}
 	}
 
 	if (::strncmp(txt, cHDR_MIME_TYPE, sizeof(cHDR_MIME_TYPE) - 1) == 0)
@@ -2279,13 +2329,17 @@ void CLetterWindow::WriteTextFile(std::ostream& output, const JBoolean safetySav
 		}
 
 		// Get draft UID for REPLACE (RFC 8508)
-		if (mLastDraftUID != 0)
+		// Attachments are not in this file so must not replace a copy that has them
+		if (safetySave && (mAutoDraft.mUID != 0) && !(mBody && mBody->IsMultipart()))
 		{
 			output << cHDR_XMULBERRY_DRAFTUID;
-			output << mLastDraftUID;
+			output << mAutoDraft.mUID;
 			output << os_endl;
 			output << cHDR_XMULBERRY_DRAFTMBOX;
-			output << mLastDraftMbox;
+			output << mAutoDraft.mMbox;
+			output << os_endl;
+			output << cHDR_XMULBERRY_DRAFTUIDVALIDITY;
+			output << mAutoDraft.mUIDValidity;
 			output << os_endl;
 		}
 
@@ -3219,7 +3273,10 @@ void CLetterWindow::OnChangeSubject()
 		// Set the file name to use when saving
 		// Make it sage for unix
 		::strreplace(subjectText.c_str_mod(), "/", '_');
+		bool modified = NeedsSave();
 		FileChanged(subjectText.c_str(), kFalse);
+		if (modified)
+			DataModified();
 
 		// Update window menu state to ensure it is refreshed
 		CWindowsMenu::RenamedWindow();

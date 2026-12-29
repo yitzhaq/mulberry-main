@@ -1065,6 +1065,12 @@ void CFileTable::ServerReset(const CMboxProtocol* proto)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::ServerReset(mBody, proto))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1075,6 +1081,12 @@ void CFileTable::MailboxReset(const CMbox* mbox)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MailboxReset(mBody, mbox))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1085,6 +1097,12 @@ void CFileTable::MessageRemoved(const CMessage* msg)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MessageRemoved(mBody, msg))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1665,6 +1683,8 @@ bool CFileTable::DropDataIntoCell(unsigned int theFlavor, char* drag_data,
 		for(int i = 0; i < count; i++)
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
+			if (!theMsg->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
 			AddPart(new_attach, parent, woRow, -1, false);
 			added = true;
@@ -1739,6 +1759,8 @@ bool CFileTable::DropDataAtCell(unsigned int theFlavor, char* drag_data,
 		for(int i = 0; i < count; i++)
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
+			if (!theMsg->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
 			AddPart(new_attach, parent, parent_row, pos, false);
 			added = true;
@@ -1805,6 +1827,8 @@ bool CFileTable::DropData(unsigned int inFlavor, char* drag_data, unsigned long 
 		for(int i = 0; i < count; i++)
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
+			if (!theMsg->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
 			AddPart(new_attach, parent, parent_row, pos, false);
 			added = true;

@@ -370,14 +370,7 @@ void CLetterWindowMessageRemovedTask::Work()
 {
 	// Check that window still exists and update it
 	if (CLetterWindow::WindowExists(mWindow))
-	{
-		// Resolve to a real message
-		CMessage* msg = mMsg.ResolveMessage();
-		
-		// Tell view about it if it still exists
-		if (msg)
-			mWindow->MessageRemoved(msg);
-	}
+		mWindow->MessageRemoved(mMsg);
 }
 
 #pragma mark ____________________________CSearchWindowStartSearchTask

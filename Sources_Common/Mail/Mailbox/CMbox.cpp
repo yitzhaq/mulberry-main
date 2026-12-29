@@ -742,7 +742,7 @@ void CMbox::Create()
 } // CMbox::Create
 
 // Open mailbox
-void CMbox::Open(CMboxProtocol* proto, bool update, bool examine, bool full)
+void CMbox::Open(CMboxProtocol* proto, bool update, bool examine, bool full, bool silent)
 {
 	mbox_lock _lock(CMboxOpen::_mutex, this);
 
@@ -782,6 +782,10 @@ void CMbox::Open(CMboxProtocol* proto, bool update, bool examine, bool full)
 				throw CGeneralException(-1);
 			}
 			
+			// Connection reports errors again when it is next used
+			if (silent)
+				mOpenInfo->mMsgMailer->SetNoErrorAlert(true);
+
 			mOpenInfo->mMsgMailer->Open();
 			mOpenInfo->mMsgMailer->Logon();
 
@@ -2446,6 +2450,7 @@ long CMbox::Check(bool fast, bool silent)
 
 		// Have now grabbed a ref count on open state
 		long result = 0;
+		bool old_error_alert = mOpenInfo->mMsgMailer->GetNoErrorAlert();
 
 		try
 		{
@@ -2453,7 +2458,7 @@ long CMbox::Check(bool fast, bool silent)
 				mOpenInfo->mMsgMailer->SetNoErrorAlert(true);
 			result = mOpenInfo->mMsgMailer->CheckMbox(this, fast);
 			if (silent)
-				mOpenInfo->mMsgMailer->SetNoErrorAlert(false);
+				mOpenInfo->mMsgMailer->SetNoErrorAlert(old_error_alert);
 
 			// Close to set ref count back
 			Close();
@@ -2463,7 +2468,7 @@ long CMbox::Check(bool fast, bool silent)
 			CLOG_LOGCATCH(...);
 
 			if (silent)
-				mOpenInfo->mMsgMailer->SetNoErrorAlert(false);
+				mOpenInfo->mMsgMailer->SetNoErrorAlert(old_error_alert);
 
 			// Close to set ref count back
 			Close();
@@ -2480,6 +2485,7 @@ long CMbox::Check(bool fast, bool silent)
 	else
 	{
 		long result = 0;
+		bool old_error_alert = mMailer->GetNoErrorAlert();
 		
 		try
 		{
@@ -2487,14 +2493,14 @@ long CMbox::Check(bool fast, bool silent)
 				mMailer->SetNoErrorAlert(true);
 			result = mMailer->CheckMbox(this, fast);
 			if (silent)
-				mMailer->SetNoErrorAlert(false);
+				mMailer->SetNoErrorAlert(old_error_alert);
 		}
 		catch (...)
 		{
 			CLOG_LOGCATCH(...);
 
 			if (silent)
-				mMailer->SetNoErrorAlert(false);
+				mMailer->SetNoErrorAlert(old_error_alert);
 
 			// Can now clear local lock after doing check
 			if (IsLocalMbox())
@@ -4383,6 +4389,12 @@ void CMbox::CopyMessage(CMessage* msg, costream* aStream)
 		if (msg_num)
 			CopyMessage(msg_num, false, aStream);
 	}
+}
+
+// Can server expunge specific messages
+bool CMbox::DoesExpungeMessage() const
+{
+	return mMailer->DoesExpungeMessage();
 }
 
 // Expunge the specified message

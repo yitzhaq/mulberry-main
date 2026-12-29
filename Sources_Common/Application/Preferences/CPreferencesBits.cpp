@@ -303,6 +303,7 @@ void CPreferences::_copy(const CPreferences &copy)
 	COPY(mDisplayIdentityFrom)
 	COPY(mAutoSaveDrafts)
 	COPY(mAutoSaveDraftsInterval)
+	COPY(mAutoSaveServerInterval)
 
 //--------------------Security
 	COPY(mPreferredPlugin)
@@ -818,6 +819,7 @@ int CPreferences::operator==(const CPreferences& other) const
 	NOTEQUAL(mDisplayIdentityFrom)
 	NOTEQUAL(mAutoSaveDrafts)
 	NOTEQUAL(mAutoSaveDraftsInterval)
+	NOTEQUAL(mAutoSaveServerInterval)
 
 	// Test Formatting Prefs
 	NOTEQUAL(mURLStyle)
@@ -1332,6 +1334,7 @@ void CPreferences::DiffDirty()
 	SETDIRTY(mDisplayIdentityFrom)
 	SETDIRTY(mAutoSaveDrafts)
 	SETDIRTY(mAutoSaveDraftsInterval)
+	SETDIRTY(mAutoSaveServerInterval)
 
 	// Test Formatting Prefs
 	SETDIRTY(mURLStyle)

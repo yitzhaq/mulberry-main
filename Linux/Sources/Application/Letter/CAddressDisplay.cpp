@@ -31,6 +31,7 @@
 #include "CStringUtils.h"
 #include "CTextListChoice.h"
 #include "CTwister.h"
+#include "CUStringUtils.h"
 
 #include "StValueChanger.h"
 
@@ -113,7 +114,7 @@ void CAddressDisplay::ResolveAddressList(bool qualify)
 {
 	// Resolve addresses
 	cdstring str = GetText();
-	short text_length = str.length();
+	size_t text_length = str.length();
 	if (text_length && sResolve)
 	{
 		// See if resolution or expand required
@@ -200,8 +201,9 @@ void CAddressDisplay::OnExpandAddress()
 	GetSel(selStart, selEnd);
 	if (selStart == selEnd)
 	{
-		cdstring str = GetText();
-		expand.assign(str, selStart);
+		// Get text before the cursor
+		SetSel(0, selStart);
+		GetSelectedText(expand);
 		const char* p1 = ::strrchr(expand.c_str(), ',');
 		const char* p2 = ::strrchr(expand.c_str(), '\n');
 		if (p1 || p2)
@@ -209,7 +211,7 @@ void CAddressDisplay::OnExpandAddress()
 			const char* p = (p1 > p2) ? p1 : p2;
 			p++;
 			while(*p == ' ') p++;
-			SetSel(p - expand.c_str(), selStart);
+			SetSel(UTF8OffsetToUTF16Offset(expand, p - expand.c_str()), selStart);
 		}
 		else
 			SetSel(0, selStart);

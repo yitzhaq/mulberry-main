@@ -368,6 +368,7 @@ public:
 	CPreferenceValueMap<bool>					mDisplayIdentityFrom;				// Display From address in identity popup
 	CPreferenceValueMap<bool>					mAutoSaveDrafts;					// Auto-save drafts for recovery
 	CPreferenceValueMap<long>					mAutoSaveDraftsInterval;			// Auto-save drafts for recovery at seconds interval
+	CPreferenceValueMap<long>					mAutoSaveServerInterval;			// Auto-save drafts to server at seconds interval
 	
 	// Security Prefs
 	CPreferenceValueMap<cdstring>				mPreferredPlugin;					// Which plugin to use if more than one

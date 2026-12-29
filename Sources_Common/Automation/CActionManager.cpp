@@ -1185,7 +1185,7 @@ bool CActionManager::ReplyMessages(CMessageList& msgs, bool quote, NMessage::ERe
 			// Add Reply-To first (or From if no Reply-to)
 			if (!theEnv->GetReplyTo()->empty())
 				to_list->AddUnique(theEnv->GetReplyTo()->front());
-			else
+			else if (!theEnv->GetFrom()->empty())
 				to_list->AddUnique(theEnv->GetFrom()->front());
 
 			// Add all recipients except me
@@ -1340,7 +1340,7 @@ bool CActionManager::CreateReplyMessages(CMessageList& msgs, bool quote, NMessag
 			// Add Reply-To first (or From if no Reply-to)
 			if (!theEnv->GetReplyTo()->empty())
 				to_list->AddUnique(theEnv->GetReplyTo()->front());
-			else
+			else if (!theEnv->GetFrom()->empty())
 				to_list->AddUnique(theEnv->GetFrom()->front());
 
 			// Add all recipients except me

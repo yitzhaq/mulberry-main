@@ -131,7 +131,7 @@ void CAddressDisplay::ResolveAddressList(CWnd* pNewWnd, bool qualify)
 	// Resolve addresses
 	cdstring str;
 	GetText(str);
-	short text_length = str.length();
+	size_t text_length = str.length();
 	if (text_length && sResolve)
 	{
 		// See if resolution or expand required

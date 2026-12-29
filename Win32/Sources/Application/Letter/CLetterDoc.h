@@ -54,6 +54,7 @@ public:
 	virtual BOOL IsModified();				// Override to check window IsDirty
 
 	virtual BOOL SaveModified();			// Put up warning on close
+	virtual void OnCloseDocument();			// Remove auto-saved copy on close
 	virtual BOOL DoSave(LPCTSTR lpszPathName, BOOL bReplace = TRUE);	// Handle illegal file name
 	virtual void Serialize(CArchive& ar);	// Save data to file
 

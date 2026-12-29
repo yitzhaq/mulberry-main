@@ -1652,6 +1652,12 @@ void CFileTable::ServerReset(const CMboxProtocol* proto)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::ServerReset(mBody, proto))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1662,6 +1668,12 @@ void CFileTable::MailboxReset(const CMbox* mbox)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MailboxReset(mBody, mbox))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1672,6 +1684,12 @@ void CFileTable::MessageRemoved(const CMessage* msg)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MessageRemoved(mBody, msg))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1792,9 +1810,12 @@ void CFileTable::DropData(FlavorType theFlavor,
 	if (theFlavor == cDragMsgType)
 	{
 		CMessage* theMsg = *((CMessage**) drag_data);
-		CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
-		AddPart(new_attach, parent, parent_row, pos, false);
-		added = true;
+		if (theMsg->IsFullyCached())
+		{
+			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
+			AddPart(new_attach, parent, parent_row, pos, false);
+			added = true;
+		}
 	}
 	else if (theFlavor == cDragAtchType)
 	{
@@ -1857,9 +1878,12 @@ void CFileTable::DropDataIntoCell(FlavorType theFlavor,
 	if (theFlavor == cDragMsgType)
 	{
 		CMessage* theMsg = *((CMessage**) drag_data);
-		CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
-		AddPart(new_attach, parent, woRow, -1, false);
-		added = true;
+		if (theMsg->IsFullyCached())
+		{
+			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
+			AddPart(new_attach, parent, woRow, -1, false);
+			added = true;
+		}
 	}
 	else if (theFlavor == cDragAtchType)
 	{
@@ -1927,9 +1951,12 @@ void CFileTable::DropDataAtCell(FlavorType theFlavor,
 	if (theFlavor == cDragMsgType)
 	{
 		CMessage* theMsg = *((CMessage**) drag_data);
-		CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
-		AddPart(new_attach, parent, parent_row, pos, false);
-		added = true;
+		if (theMsg->IsFullyCached())
+		{
+			CMessageAttachment* new_attach = new CMessageAttachment(theMsg, theMsg);
+			AddPart(new_attach, parent, parent_row, pos, false);
+			added = true;
+		}
 	}
 	else if (theFlavor == cDragAtchType)
 	{

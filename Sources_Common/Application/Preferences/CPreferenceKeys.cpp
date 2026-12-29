@@ -427,6 +427,7 @@ const char* cPrefsSection = "Preferences";
 		const char* cDisplayIdentityFrom = "Display Identity From";			// New as of v4.0b2
 		const char* cAutoSaveDraftsKey = "Auto Save Drafts";				// New as of v4.0.3
 		const char* cAutoSaveDraftsIntervalKey = "Auto Save Interval";		// New as of v4.0.3
+		const char* cAutoSaveServerIntervalKey = "Auto Save Server Interval";	// New as of v4.2a1
 
 	const char* cSecuritySection = "Security";								// This section new as of v2.0
 		const char* cPreferredPluginKey = "Preferred Plugin";				// New as of v3.1b3

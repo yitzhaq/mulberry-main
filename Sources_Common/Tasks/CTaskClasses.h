@@ -348,7 +348,7 @@ public:
 
 protected:
 	CLetterWindow*		mWindow;
-	const CMessageRef	mMsg;
+	const CMessage*		mMsg;		// Only for comparison: message is already deleted when this runs
 
 	virtual void Work();
 };

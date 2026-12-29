@@ -66,6 +66,7 @@ public:
 	virtual Boolean		IsModified();
 
 	virtual void		AttemptClose(Boolean inRecordIt);		
+	virtual void		Close();
 	virtual Boolean		AttemptQuitSelf(SInt32 inSaveOption);		
 
 	virtual Boolean		AskSaveAs(
@@ -105,7 +106,7 @@ public:
 
 
 private:
-	virtual void		SaveEnvelope();
+	virtual void		SaveEnvelope(bool auto_save);
 	virtual void		SaveAttachments();
 	virtual void		SaveTraits();
 

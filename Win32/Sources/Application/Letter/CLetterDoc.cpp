@@ -98,18 +98,18 @@ void CLetterDoc::SaveTemporary()
 				break;
 		}
 
-		// Auto-save to server first so mLastDraftUID is set
-		// before the local file captures it
-		mLtrWnd->AutoSaveToServer();
-
 		// Create new file (includes draft UID for crash recovery)
-		mLtrWnd->SafetySave(newTemporary);
+		// Keep the existing file if the new one failed
+		if (mLtrWnd->SafetySave(newTemporary))
+		{
+			// Delete the existing file here
+			DeleteTemporary();
 
-		// Delete the existing file here
-		DeleteTemporary();
-
-		// Assign temporary file
-		mTemporary = newTemporary;
+			// Assign temporary file
+			mTemporary = newTemporary;
+		}
+		else if (::fileexists(newTemporary))
+			::remove_utf8(newTemporary);
 
 		// Reset timer
 		mLtrWnd->ResetAutoSaveTimer();
@@ -213,6 +213,10 @@ void CLetterDoc::MakeTemporary(const cdstring& path, unsigned long ctr)
 			cdstring tempname(cRecoveredDraftName);
 			tempname += cdstring(ctr);
 			doc->SetTitle(tempname.win_str());
+
+			// Not saved anywhere else
+			if (doc->mLtrWnd != NULL)
+				doc->mLtrWnd->SetDirty(true);
 		}
 	}
 	catch(...)
@@ -286,6 +290,18 @@ void CLetterDoc::OnFileSaveAs()
 	}
 }
 
+void CLetterDoc::OnCloseDocument()
+{
+	// Auto-saved copy goes with the document as the temporary file does
+	CLetterWindow::SServerDraft draft;
+	if (mLtrWnd)
+		draft = mLtrWnd->GetAutoDraft();
+
+	CSDIDoc::OnCloseDocument();
+
+	CLetterWindow::RemoveServerDraft(draft);
+}
+
 BOOL CLetterDoc::DoFileSave()
 {
 	// Look at preference option
@@ -300,7 +316,7 @@ BOOL CLetterDoc::DoFileSave()
 		// Save to specified mailbox
 		mMailboxSave = CPreferences::sPrefs->mSaveMailbox.GetValue();
 		DoMailboxSave();
-		return true;
+		return !IsModified();
 
 	case eSaveDraftChoose:
 		// Check whether choice has already been done on this document
@@ -323,7 +339,7 @@ BOOL CLetterDoc::DoFileSave()
 		if (mSaveToMailbox)
 		{
 			DoMailboxSave();
-			return true;
+			return !IsModified();
 		}
 		else
 			return CSDIDoc::DoFileSave();

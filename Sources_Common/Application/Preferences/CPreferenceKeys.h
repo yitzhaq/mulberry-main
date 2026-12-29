@@ -408,6 +408,7 @@ extern const char* cPrefsSection;
 		extern const char* cDisplayIdentityFrom;		// New as of v4.0b2
 		extern const char* cAutoSaveDraftsKey;			// New as of v4.0.3
 		extern const char* cAutoSaveDraftsIntervalKey;	// New as of v4.0.3
+		extern const char* cAutoSaveServerIntervalKey;	// New as of v4.2a1
 		
 	extern const char* cSecuritySection;				// This section new as of v2.0
 		extern const char* cPreferredPluginKey;			// New as of v3.1b3

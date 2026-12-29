@@ -55,8 +55,10 @@
 #include "CUnicodeUtils.h"
 #include "CEnrichedTransformer.h"
 #include "CHTMLTransformer.h"
+#include "StValueChanger.h"
 
 #include <afxrich.h>
+#include <algorithm>
 
 const int cWindowWidth = 500;
 const int cToolbarHeight = 56;
@@ -304,8 +306,9 @@ CLetterWindow::CLetterWindow()
 	mSendAgain = false;
 	mOriginalEncrypted = false;
 	mMarkSaved = false;
-	mLastDraftUID = 0;
-	mLastServerSaveTime = 0;
+	mLastServerSaveTime = ::time(NULL);
+	mNoAutoDraft = false;
+	mSafetySave = false;
 	mBounceHeader = NULL;
 	mPartsTableAlign = NULL;
 	
@@ -569,11 +572,17 @@ void CLetterWindow::OnTimer(UINT_PTR nIDEvent)
 	// Do periodic chore
 	if (nIDEvent == mTimerID)
 	{
+		// Not whilst a dialog is on screen
+		if (!GetTopLevelFrame()->IsWindowEnabled())
+			return;
+
 		// See if we are equal or greater than trigger
 		if (::time(NULL) >= mAutoSaveTime + CPreferences::sPrefs->mAutoSaveDraftsInterval.GetValue())
 		{
+			ResetAutoSaveTimer();
+
 			// Do auto save
-			static_cast<CLetterDoc*>(GetDocument())->SaveTemporary();
+			AutoSave();
 		}
 	}
 }
@@ -640,7 +649,10 @@ bool CLetterWindow::SafetySave(const cdstring& path)
 		saveArchive.m_bForceFlat = FALSE;
 		
 		// Do the save
-		Serialize(saveArchive);
+		{
+			StValueChanger<bool> _change(mSafetySave, true);
+			Serialize(saveArchive);
+		}
 		
 		// Close the archive and file
 		saveArchive.Close();
@@ -1761,7 +1773,7 @@ void CLetterWindow::SetIdentity(const CIdentity* identity, bool custom, bool add
 		new_sig.ConvertEndl(eEndl_CR);
 
 		// Replace signature
-		mText->SetSelectionRange(mText->GetTextLengthEx() - mSignatureLength, mText->GetTextLengthEx());
+		mText->SetSelectionRange(std::max(mText->GetTextLengthEx() - mSignatureLength, 0L), mText->GetTextLengthEx());
 		if (add_signature)
 		{
 			ReplaceSignature(old_sig, new_sig);
@@ -1926,7 +1938,7 @@ void CLetterWindow::RemovePrintSummary(const CMessage* msg)
 		::FilterOutLFs(header_insert.c_str_mod());
 
 		// Parse as header
-		mText->SetSelectionRange(0, header_insert.length());
+		mText->SetSelectionRange(0, cdustring(header_insert).length());
 		mText->InsertUTF8(cdstring::null_str);
 	}
 }
@@ -1957,6 +1969,13 @@ void CLetterWindow::SetDirty(bool dirty)
 	mText->GetRichEditCtrl().SetModify(dirty);
 }
 
+// Get text of a header line - empty if it is not the expected one, e.g. because the file is damaged
+static const char* GetHeaderText(const cdstring& line, const char* hdr)
+{
+	size_t length = ::strlen(hdr);
+	return (::strncmp(line, hdr, length) == 0) ? line.c_str() + length : "";
+}
+
 // Save data to file
 void CLetterWindow::Serialize(CArchive& ar)
 {
@@ -1967,26 +1986,26 @@ void CLetterWindow::Serialize(CArchive& ar)
 		CString temp;
 		ar.ReadString(temp);
 		cdstring field(temp);
-		mHeader->mToField.SetText(field.c_str() + ::strlen(cHDR_TO));
+		mHeader->mToField.SetText(GetHeaderText(field, cHDR_TO));
 
 		// Get ccs
 		ar.ReadString(temp);
 		field = temp;
-		mHeader->mCCField.SetText(field.c_str() + ::strlen(cHDR_CC));
+		mHeader->mCCField.SetText(GetHeaderText(field, cHDR_CC));
 		if ((field.length() > ::strlen(cHDR_CC)) && !mHeaderState.mCcVisible)
 			OnDraftAddCc();
 
 		// Get bccs
 		ar.ReadString(temp);
 		field = temp;
-		mHeader->mBCCField.SetText(field.c_str() + ::strlen(cHDR_BCC));
+		mHeader->mBCCField.SetText(GetHeaderText(field, cHDR_BCC));
 		if ((field.length() > ::strlen(cHDR_BCC)) && !mHeaderState.mBccVisible)
 			OnDraftAddBcc();
 
 		// Get subject
 		ar.ReadString(temp);
 		field = temp;
-		mHeader->mSubjectField.SetText(field.c_str() + ::strlen(cHDR_SUBJECT));
+		mHeader->mSubjectField.SetText(GetHeaderText(field, cHDR_SUBJECT));
 
 		// Check for files or content
 		ar.ReadString(temp);
@@ -2034,13 +2053,21 @@ void CLetterWindow::Serialize(CArchive& ar)
 		// Read draft UID for REPLACE (RFC 8508)
 		if (field.compare_start(cHDR_XMULBERRY_DRAFTUID))
 		{
-			mLastDraftUID = ::strtoul(&field[sizeof(cHDR_XMULBERRY_DRAFTUID) - 1], NULL, 10);
+			mAutoDraft.mUID = ::strtoul(&field[sizeof(cHDR_XMULBERRY_DRAFTUID) - 1], NULL, 10);
 			ar.ReadString(temp);
 			field = temp;
 			if (field.compare_start(cHDR_XMULBERRY_DRAFTMBOX))
-				mLastDraftMbox = &field[sizeof(cHDR_XMULBERRY_DRAFTMBOX) - 1];
-			ar.ReadString(temp);
-			field = temp;
+			{
+				mAutoDraft.mMbox = &field[sizeof(cHDR_XMULBERRY_DRAFTMBOX) - 1];
+				ar.ReadString(temp);
+				field = temp;
+			}
+			if (field.compare_start(cHDR_XMULBERRY_DRAFTUIDVALIDITY))
+			{
+				mAutoDraft.mUIDValidity = ::strtoul(&field[sizeof(cHDR_XMULBERRY_DRAFTUIDVALIDITY) - 1], NULL, 10);
+				ar.ReadString(temp);
+				field = temp;
+			}
 		}
 
 		if (field.compare_start(cHDR_MIME_TYPE))
@@ -2178,13 +2205,17 @@ void CLetterWindow::Serialize(CArchive& ar)
 			}
 
 			// Get draft UID for REPLACE (RFC 8508)
-			if (mLastDraftUID != 0)
+			// Attachments are not in this file so must not replace a copy that has them
+			if (mSafetySave && (mAutoDraft.mUID != 0) && !(mBody && mBody->IsMultipart()))
 			{
 				ar.WriteString(cdstring(cHDR_XMULBERRY_DRAFTUID).win_str());
-				ar.WriteString(cdstring(mLastDraftUID).win_str());
+				ar.WriteString(cdstring(mAutoDraft.mUID).win_str());
 				ar.WriteString(_T("\r\n"));
 				ar.WriteString(cdstring(cHDR_XMULBERRY_DRAFTMBOX).win_str());
-				ar.WriteString(mLastDraftMbox.win_str());
+				ar.WriteString(mAutoDraft.mMbox.win_str());
+				ar.WriteString(_T("\r\n"));
+				ar.WriteString(cdstring(cHDR_XMULBERRY_DRAFTUIDVALIDITY).win_str());
+				ar.WriteString(cdstring(mAutoDraft.mUIDValidity).win_str());
 				ar.WriteString(_T("\r\n"));
 			}
 

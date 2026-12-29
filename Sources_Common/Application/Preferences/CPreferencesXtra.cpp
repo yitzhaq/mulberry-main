@@ -666,6 +666,7 @@ void CPreferences::InitLetterPrefs()
 	mDisplayIdentityFrom.mValue = true;
 	mAutoSaveDrafts.mValue = true;
 	mAutoSaveDraftsInterval.mValue = 60;
+	mAutoSaveServerInterval.mValue = 5 * 60;
 }
 
 void CPreferences::InitSecurityPrefs()

@@ -1027,6 +1027,12 @@ void CFileTable::ServerReset(const CMboxProtocol* proto)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::ServerReset(mBody, proto))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1037,6 +1043,12 @@ void CFileTable::MailboxReset(const CMbox* mbox)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MailboxReset(mBody, mbox))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1047,6 +1059,12 @@ void CFileTable::MessageRemoved(const CMessage* msg)
 	// Find any parts dependent on this message and remove them
 	if (mBody && CAttachment::MessageRemoved(mBody, msg))
 	{
+		// Body itself may have been removed
+		if (!mBody)
+		{
+			mWindow->mCurrentPart = NULL;
+			mWindow->SetBody(NULL);
+		}
 		ResetTable();
 	}
 }
@@ -1594,6 +1612,8 @@ bool CFileTable::DropDataIntoCell(Atom theFlavor, unsigned char* drag_data,
 		CMessageList* msgs = reinterpret_cast<CMessageList*>(drag_data);
 		for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 		{
+			if (!(*iter)->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(*iter, *iter);
 			AddPart(new_attach, parent, woRow, -1, false);
 			added = true;
@@ -1651,6 +1671,7 @@ bool CFileTable::DropDataIntoCell(Atom theFlavor, unsigned char* drag_data,
 				// Create new file attachment and add to list
 				CFileAttachment* theAtch = new CFileAttachment(fname->GetCString());
 				AddPart(theAtch, parent, woRow, -1, false);
+				added = true;
 			}
 		}
 
@@ -1664,15 +1685,26 @@ bool CFileTable::DropDataIntoCell(Atom theFlavor, unsigned char* drag_data,
 			if (!::strncmp(p, "file:", 5))
 			{
 				p += 5;
-				if ((*p == '/') && (*(p+1) != '/'))
+
+				// Step over this host
+				if ((*p == '/') && (*(p+1) == '/'))
 				{
-					if (JFileReadable(p))
+					p += 2;
+					if (!::strncmp(p, "localhost", 9))
+						p += 9;
+				}
+				if (*p == '/')
+				{
+					cdstring fpath(p);
+					fpath.DecodeURL();
+					if (JFileReadable(fpath))
 					{
 						// Add file as attachment
 
 						// Create new file attachment and add to list
-						CFileAttachment* theAtch = new CFileAttachment(p);
+						CFileAttachment* theAtch = new CFileAttachment(fpath);
 						AddPart(theAtch, parent, woRow, -1, false);
+						added = true;
 					}
 				}
 			}
@@ -1714,6 +1746,8 @@ bool CFileTable::DropDataAtCell(Atom theFlavor, unsigned char* drag_data,
 		CMessageList* msgs = reinterpret_cast<CMessageList*>(drag_data);
 		for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 		{
+			if (!(*iter)->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(*iter, *iter);
 			AddPart(new_attach, parent, parent_row, pos, false);
 			added = true;
@@ -1771,6 +1805,7 @@ bool CFileTable::DropDataAtCell(Atom theFlavor, unsigned char* drag_data,
 				// Create new file attachment and add to list
 				CFileAttachment* theAtch = new CFileAttachment(fname->GetCString());
 				AddPart(theAtch, parent, parent_row, pos, false);
+				added = true;
 			}
 		}
 
@@ -1784,15 +1819,26 @@ bool CFileTable::DropDataAtCell(Atom theFlavor, unsigned char* drag_data,
 			if (!::strncmp(p, "file:", 5))
 			{
 				p += 5;
-				if ((*p == '/') && (*(p+1) != '/'))
+
+				// Step over this host
+				if ((*p == '/') && (*(p+1) == '/'))
 				{
-					if (JFileReadable(p))
+					p += 2;
+					if (!::strncmp(p, "localhost", 9))
+						p += 9;
+				}
+				if (*p == '/')
+				{
+					cdstring fpath(p);
+					fpath.DecodeURL();
+					if (JFileReadable(fpath))
 					{
 						// Add file as attachment
 
 						// Create new file attachment and add to list
-						CFileAttachment* theAtch = new CFileAttachment(p);
+						CFileAttachment* theAtch = new CFileAttachment(fpath);
 						AddPart(theAtch, parent, parent_row, pos, false);
+						added = true;
 					}
 				}
 			}
@@ -1826,6 +1872,8 @@ bool CFileTable::DropData(Atom theFlavor, unsigned char* drag_data, unsigned lon
 		CMessageList* msgs = reinterpret_cast<CMessageList*>(drag_data);
 		for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 		{
+			if (!(*iter)->IsFullyCached())
+				continue;
 			CMessageAttachment* new_attach = new CMessageAttachment(*iter, *iter);
 			AddPart(new_attach, parent, parent_row, pos, false);
 			added = true;
@@ -1883,6 +1931,7 @@ bool CFileTable::DropData(Atom theFlavor, unsigned char* drag_data, unsigned lon
 				// Create new file attachment and add to list
 				CFileAttachment* theAtch = new CFileAttachment(fname->GetCString());
 				AddPart(theAtch, parent, parent_row, pos, false);
+				added = true;
 			}
 		}
 
@@ -1896,15 +1945,26 @@ bool CFileTable::DropData(Atom theFlavor, unsigned char* drag_data, unsigned lon
 			if (!::strncmp(p, "file:", 5))
 			{
 				p += 5;
-				if ((*p == '/') && (*(p+1) != '/'))
+
+				// Step over this host
+				if ((*p == '/') && (*(p+1) == '/'))
 				{
-					if (JFileReadable(p))
+					p += 2;
+					if (!::strncmp(p, "localhost", 9))
+						p += 9;
+				}
+				if (*p == '/')
+				{
+					cdstring fpath(p);
+					fpath.DecodeURL();
+					if (JFileReadable(fpath))
 					{
 						// Add file as attachment
 
 						// Create new file attachment and add to list
-						CFileAttachment* theAtch = new CFileAttachment(p);
+						CFileAttachment* theAtch = new CFileAttachment(fpath);
 						AddPart(theAtch, parent, parent_row, pos, false);
+						added = true;
 					}
 				}
 			}

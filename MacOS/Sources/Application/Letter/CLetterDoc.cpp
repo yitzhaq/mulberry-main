@@ -29,6 +29,7 @@
 #include "CErrorDialog.h"
 #include "CErrorHandler.h"
 #include "CFileAttachment.h"
+#include "CGeneralException.h"
 #include "CHeadAndFoot.h"
 #include "CLetterWindow.h"
 #include "CMailAccountManager.h"
@@ -226,6 +227,16 @@ void CLetterDoc::AttemptClose(Boolean inRecordIt)
 	CNavSafeDoc::AttemptClose(inRecordIt);
 }
 
+void CLetterDoc::Close()
+{
+	// Auto-saved copy goes with the document as the temporary file does
+	CLetterWindow::SServerDraft draft = static_cast<CLetterWindow*>(mWindow)->GetAutoDraft();
+
+	CNavSafeDoc::Close();
+
+	CLetterWindow::RemoveServerDraft(draft);
+}
+
 Boolean CLetterDoc::AttemptQuitSelf(SInt32 inSaveOption)
 {
 	// Check if save locked out
@@ -245,8 +256,14 @@ Boolean CLetterDoc::AttemptQuitSelf(SInt32 inSaveOption)
 			return false;
 	}
 
+	// Auto-saved copy goes with the document as the temporary file does
+	CLetterWindow::SServerDraft draft = static_cast<CLetterWindow*>(mWindow)->GetAutoDraft();
+
 	// Do default action
-	return CNavSafeDoc::AttemptQuitSelf(inSaveOption);
+	Boolean result = CNavSafeDoc::AttemptQuitSelf(inSaveOption);
+	if (result)
+		CLetterWindow::RemoveServerDraft(draft);
+	return result;
 }
 
 PPx::CFString CLetterDoc::GetDescriptor() const
@@ -484,7 +501,7 @@ Boolean CLetterDoc::AskSaveAs(PPx::FSObject& outFSSpec, Boolean inRecordIt)
 	case eSaveDraftToMailbox:
 		mMailboxSave = CPreferences::sPrefs->mSaveMailbox.GetValue();
 		DoMailboxSave();
-		return true;
+		return !IsModified();
 
 	case eSaveDraftChoose:
 		{
@@ -496,7 +513,7 @@ Boolean CLetterDoc::AskSaveAs(PPx::FSObject& outFSSpec, Boolean inRecordIt)
 				if (mSaveToMailbox)
 				{
 					DoMailboxSave();
-					return true;
+					return !IsModified();
 				}
 				else
 					return AskFileSaveAs(outFSSpec, inRecordIt);
@@ -697,6 +714,13 @@ void CLetterDoc::DoSave()
 			DoFileSave();
 		break;
 	}
+
+	// Must throw up to signal failure to others
+	if (IsModified())
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 }
 
 // Save to a mailbox
@@ -760,7 +784,7 @@ void CLetterDoc::DoFileSave(bool auto_save)
 		}
 
 		mFile->OpenResourceFork(fsRdWrPerm);
-		SaveEnvelope();
+		SaveEnvelope(auto_save);
 		SaveAttachments();
 
 		SaveTraits();
@@ -806,12 +830,12 @@ void CLetterDoc::DoFileSave(bool auto_save)
 }
 
 // Save envelope in the file
-void CLetterDoc::SaveEnvelope()
+void CLetterDoc::SaveEnvelope(bool auto_save)
 {
 	// Get traits
 	Handle env;
 	long length;
-	static_cast<CLetterWindow*>(mWindow)->GetEnvelope(env, length);
+	static_cast<CLetterWindow*>(mWindow)->GetEnvelope(env, length, auto_save);
 
 	try
 	{
@@ -1000,11 +1024,15 @@ void CLetterDoc::DoRevert()
 // Called during idle
 void CLetterDoc::SpendTime(const EventRecord &inMacEvent)
 {
+	// Not whilst a dialog is on screen
+	if (UDesktop::FrontWindowIsModal())
+		return;
+
 	// See if we are equal or greater than trigger
 	if (::time(NULL) >= mAutoSaveTime + CPreferences::sPrefs->mAutoSaveDraftsInterval.GetValue())
 	{
 		// Do auto save
-		SaveTemporary();
+		static_cast<CLetterWindow*>(mWindow)->AutoSave();
 	}
 }
 
@@ -1043,10 +1071,6 @@ void CLetterDoc::SaveTemporary()
 		mFile = temp;
 		mFile->CreateNewFile(kApplID, kLetterDocType, 0);
 		newTemporary.Update();
-
-		// Auto-save to server first so mLastDraftUID is set
-		// before the local file captures it
-		static_cast<CLetterWindow*>(mWindow)->AutoSaveToServer();
 
 		DoFileSave(true);							// Write out data
 

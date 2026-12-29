@@ -155,7 +155,9 @@ void CLetterFrameSDI::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
 	
 	if (nState == WA_ACTIVE)
 		mLetterWindow.PauseAutoSaveTimer(false);
-	else
+
+	// Timer carries on if there are changes to save on the server
+	else if (!mLetterWindow.IsOpen() || !mLetterWindow.IsDirty())
 		mLetterWindow.PauseAutoSaveTimer(true);
 }
 

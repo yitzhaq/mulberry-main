@@ -87,6 +87,7 @@ const char cHDR_XMULBERRY_ENCRYPT[] = "X-Mulberry-Encrypt: ";
 const char cHDR_XMULBERRY_SUBMIT_URL[] = "X-Mulberry-Submit-URL: ";
 const char cHDR_XMULBERRY_DRAFTUID[] = "X-Mulberry-Draft-UID: ";
 const char cHDR_XMULBERRY_DRAFTMBOX[] = "X-Mulberry-Draft-Mailbox: ";
+const char cHDR_XMULBERRY_DRAFTUIDVALIDITY[] = "X-Mulberry-Draft-UIDValidity: ";
 const char cHDR_AUTHENTICATION_RESULTS[] = "Authentication-Results";
 
 const char cHDR_HP_OUTER[] = "HP-Outer: ";

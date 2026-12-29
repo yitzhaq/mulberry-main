@@ -339,7 +339,7 @@ void CLetterWindow::SetReplyMessages(CMessageList* msgs,
 			// Add Reply-To first
 			if (!theEnv->GetReplyTo()->empty())
 				to_addrs.push_back(theEnv->GetReplyTo()->front());
-			else
+			else if (!theEnv->GetFrom()->empty())
 				to_addrs.push_back(theEnv->GetFrom()->front());
 
 			// Add all recipients except me
@@ -655,17 +655,6 @@ void CLetterWindow::SetSendAgainMessages(CMessageList* msgs)
 	// Set send again flag
 	mSendAgain = true;
 
-	// Seed draft UID for REPLACE (RFC 8508)
-	if (mMsgs->size() == 1)
-	{
-		CMessage* msg = mMsgs->front();
-		if (msg->IsDraft() && msg->GetMbox())
-		{
-			mLastDraftUID = msg->GetUID();
-			mLastDraftMbox = msg->GetMbox()->GetAccountName();
-		}
-	}
-
 	// Add whole message
 	GetPartsTable()->SendAgainMessages(mMsgs);
 	UpdatePartsCaption();
@@ -959,29 +948,6 @@ void CLetterWindow::OnDraftSendMail()
 		// Delete temporary
 		static_cast<CLetterDoc*>(GetDocument())->DeleteTemporary();
 
-		// Clean up server-side draft after send
-		if (mLastDraftUID != 0)
-		{
-			try
-			{
-				CMbox* drafts_mbox = CMailAccountManager::sMailAccountManager ?
-					CMailAccountManager::sMailAccountManager->FindMboxAccount(mLastDraftMbox) : NULL;
-				if (drafts_mbox)
-				{
-					ulvector uids;
-					uids.push_back(mLastDraftUID);
-					drafts_mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
-					drafts_mbox->ExpungeMessage(uids, true);
-				}
-			}
-			catch (...)
-			{
-				CLOG_LOGCATCH(...);
-			}
-			mLastDraftUID = 0;
-			mLastDraftMbox = cdstring::null_str;
-		}
-
 		// Flag as successful send
 		sent_now = true;
 		mSentOnce = true;
@@ -1156,6 +1122,10 @@ void CLetterWindow::OnDraftSendMail()
 			// Mark as saved
 			DraftSaved();
 
+			// Draft the user saved from here is finished with, auto-saved one goes with the window
+			if (CPreferences::sPrefs->mDeleteOriginalDraft.GetValue())
+				RemoveServerDraft(mSavedDraft);
+
 			// Undirty it so that close happens without save dialog
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 			SetDirty(false);
@@ -1223,7 +1193,7 @@ CMessage* CLetterWindow::CreateMessage(bool send, bool bcc_only)
 
 		// Check for unqualified To address
 		to_list->QualifyAddresses(CPreferences::sPrefs->mMailDomain.GetValue());
-		if (!ValidAddressList(to_list, "Alerts::Letter::UnqualifiedToAddr", "Alerts::Letter::IllegalToAddr") && send && !bcc_only)
+		if (send && !bcc_only && !ValidAddressList(to_list, "Alerts::Letter::UnqualifiedToAddr", "Alerts::Letter::IllegalToAddr"))
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -1231,7 +1201,7 @@ CMessage* CLetterWindow::CreateMessage(bool send, bool bcc_only)
 
 		// Check for unqualified CC address
 		cc_list->QualifyAddresses(CPreferences::sPrefs->mMailDomain.GetValue());
-		if (!ValidAddressList(cc_list, "Alerts::Letter::UnqualifiedCcAddr", "Alerts::Letter::IllegalCcAddr") && send && !bcc_only)
+		if (send && !bcc_only && !ValidAddressList(cc_list, "Alerts::Letter::UnqualifiedCcAddr", "Alerts::Letter::IllegalCcAddr"))
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -1239,7 +1209,7 @@ CMessage* CLetterWindow::CreateMessage(bool send, bool bcc_only)
 
 		// Check for unqualified Bcc address
 		bcc_list->QualifyAddresses(CPreferences::sPrefs->mMailDomain.GetValue());
-		if (!ValidAddressList(bcc_list, "Alerts::Letter::UnqualifiedBccAddr", "Alerts::Letter::IllegalBccAddr") && send && !bcc_only)
+		if (send && !bcc_only && !ValidAddressList(bcc_list, "Alerts::Letter::UnqualifiedBccAddr", "Alerts::Letter::IllegalBccAddr"))
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -1496,49 +1466,18 @@ void CLetterWindow::CopyNow(CMbox* mbox, bool option_key)
 			CRFC822::CreateHeader(mail_msg, flags, GetIdentity(), &mDSN, mBounceHeader);
 
 			// Do append or replace (does not acquire message)
-			unsigned long new_uid = 0;
-			unsigned long old_uid = mLastDraftUID;
-
-			if (old_uid != 0 &&
-				mLastDraftMbox == mbox->GetAccountName())
+			// Must keep a copy that is not a draft
+			if (as_draft)
 			{
-				bool replaced = false;
-				if (mbox->GetProtocol()->HasReplace())
-				{
-					try
-					{
-						mbox->ReplaceMessage(old_uid, mail_msg, new_uid);
-						replaced = true;
-					}
-					catch (...)
-					{
-						CLOG_LOGCATCH(...);
-						old_uid = 0;
-					}
-				}
+				SaveServerDraft(mbox, mail_msg, mSavedDraft, true);
 
-				if (!replaced && (!old_uid || !new_uid))
-				{
-					new_uid = 0;
-					mbox->AppendMessage(mail_msg, new_uid);
-					if (new_uid != 0 && mLastDraftUID != 0)
-					{
-						ulvector uids;
-						uids.push_back(mLastDraftUID);
-						mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
-						mbox->ExpungeMessage(uids, true);
-					}
-				}
+				// Auto-saved one is no longer needed
+				RemoveAutoDraft();
 			}
 			else
 			{
+				unsigned long new_uid = 0;
 				mbox->AppendMessage(mail_msg, new_uid);
-			}
-
-			if (new_uid != 0)
-			{
-				mLastDraftUID = new_uid;
-				mLastDraftMbox = mbox->GetAccountName();
 			}
 
 			// Update corresponding window if it exists
@@ -1561,6 +1500,142 @@ void CLetterWindow::CopyNow(CMbox* mbox, bool option_key)
 
 	// Always remove any message
 	delete mail_msg;
+}
+
+// Save draft on server replacing the last one
+void CLetterWindow::SaveServerDraft(CMbox* mbox, CMessage* mail_msg, SServerDraft& draft, bool do_mru)
+{
+	SServerDraft old_draft = draft;
+	bool same_mbox = old_draft.mUID && (old_draft.mMbox == mbox->GetAccountName());
+	unsigned long new_uid = 0;
+	bool replaced = false;
+
+	if (same_mbox && mbox->IsOpen() && mbox->GetProtocol()->HasReplace() &&
+		(mbox->GetUIDValidity() == old_draft.mUIDValidity))
+	{
+		try
+		{
+			mbox->ReplaceMessage(old_draft.mUID, mail_msg, new_uid);
+			replaced = true;
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// It is stored if it has a UID and only the check after that failed
+			replaced = (new_uid != 0);
+		}
+	}
+
+	if (!replaced)
+	{
+		try
+		{
+			mbox->AppendMessage(mail_msg, new_uid, false, do_mru);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// It is stored if it has a UID and only the check after that failed
+			if (!new_uid)
+			{
+				CLOG_LOGRETHROW;
+				throw;
+			}
+		}
+	}
+
+	// Only has a local UID when disconnected
+	draft = SServerDraft();
+	if (mbox->GetProtocol()->IsDisconnected())
+		return;
+
+	if (new_uid)
+	{
+		// Must know when the UID stops being valid
+		if (!mbox->GetUIDValidity())
+			mbox->Check(true, true);
+
+		draft.mMbox = mbox->GetAccountName();
+		draft.mUID = new_uid;
+		draft.mUIDValidity = mbox->GetUIDValidity();
+	}
+
+	if (same_mbox && !replaced)
+		RemoveServerDraft(old_draft);
+}
+
+// Remove draft auto-saved on a server
+void CLetterWindow::RemoveAutoDraft()
+{
+	// Try again later if it is still there
+	if (RemoveServerDraft(mAutoDraft))
+	{
+		mAutoDraft = SServerDraft();
+		mAutoDraftContents = cdstring::null_str;
+	}
+}
+
+// Remove draft saved on a server
+bool CLetterWindow::RemoveServerDraft(const SServerDraft& draft)
+{
+	if (!draft.mUID)
+		return true;
+	CMbox* mbox = CMailAccountManager::sMailAccountManager->FindMboxAccount(draft.mMbox);
+	if (!mbox)
+		return false;
+
+	// Not worth a logon or waiting for the connection
+	CMboxProtocol* proto = mbox->GetProtocol();
+	if (!proto->IsLoggedOn() || proto->NeedsReconnect())
+		return false;
+
+	// Open it silently if not already (do not open fully)
+	bool was_open = mbox->IsOpen();
+
+	// May not have a copy of it when disconnected
+	if (!was_open && proto->IsDisconnected())
+		return false;
+
+	// Do not report error on removing the old draft
+	CMboxProtocol* msg_proto = mbox->GetMsgProtocol();
+	bool old_error_alert = msg_proto && msg_proto->GetNoErrorAlert();
+	if (msg_proto)
+		msg_proto->SetNoErrorAlert(true);
+
+	bool result = false;
+	try
+	{
+		if (!was_open)
+			mbox->Open(NULL, false, false, false, true);
+
+		// UID is for another message if the mailbox was recreated
+		if (draft.mUIDValidity && (mbox->GetUIDValidity() == draft.mUIDValidity))
+		{
+			ulvector uids;
+			uids.push_back(draft.mUID);
+			mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
+			mbox->ExpungeMessage(uids, true);
+		}
+
+		// Nothing was done without a connection
+		result = mbox->IsOpen() && !mbox->GetMsgProtocol()->NeedsReconnect();
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+	}
+
+	// Mailbox may have been closed meanwhile
+	if (msg_proto && (msg_proto == mbox->GetMsgProtocol()))
+		msg_proto->SetNoErrorAlert(old_error_alert);
+
+	// Must close if opened here
+	if (!was_open && mbox->IsOpen())
+		mbox->CloseNoPunt();
+
+	return result;
 }
 
 // Draft was saved in some fashion
@@ -1592,126 +1667,186 @@ void CLetterWindow::DraftSaved()
 	}
 }
 
-// Auto-save draft to server via REPLACE or APPEND+delete
-void CLetterWindow::AutoSaveToServer()
+// Save for recovery on disk and on server
+void CLetterWindow::AutoSave()
 {
-	if (!CPreferences::sPrefs->mAutoSaveDrafts.GetValue())
-		return;
+	// On disk first as that is quick and always possible
+	CLetterDoc* doc = static_cast<CLetterDoc*>(GetDocument());
+	doc->SaveTemporary();
 
-	// Throttle server saves — minimum 5 minutes between saves
-	// Local disk saves are frequent (crash protection), but
-	// server saves are expensive (network round-trip, blocks UI)
-	time_t now = ::time(NULL);
-	if (mLastServerSaveTime != 0 &&
-		::difftime(now, mLastServerSaveTime) < 300)
-		return;
+	// Temporary file must also know the copy on the server
+	if (AutoSaveToServer())
+		doc->SaveTemporary();
+}
 
-	// Find drafts mailbox for the compose identity's account
+// Get drafts mailbox for the identity
+CMbox* CLetterWindow::GetServerDraftsMbox() const
+{
 	const CIdentity* id = GetIdentity();
 	if (!id)
-		return;
+		return NULL;
 
 	// Find the mail account tied to this identity
-	CMailAccountManager* mgr = CMailAccountManager::sMailAccountManager;
-	if (!mgr)
-		return;
-
-	// Look through mail accounts for one tied to this identity
-	cdstring drafts_name;
-	for(CMailAccountList::const_iterator iter = CPreferences::sPrefs->mMailAccounts.GetValue().begin();
-		iter != CPreferences::sPrefs->mMailAccounts.GetValue().end(); iter++)
+	const CMailAccount* acct = NULL;
+	const CMailAccount* only_acct = NULL;
+	unsigned long servers = 0;
+	const CMailAccountList& accts = CPreferences::sPrefs->mMailAccounts.GetValue();
+	for(CMailAccountList::const_iterator iter = accts.begin(); !acct && (iter != accts.end()); iter++)
 	{
-		if ((*iter)->GetTieIdentity() &&
-			(*iter)->GetTiedIdentity() == id->GetIdentity() &&
-			!(*iter)->GetDraftsMailbox().empty())
+		if ((*iter)->GetTieIdentity() && ((*iter)->GetTiedIdentity() == id->GetIdentity()))
+			acct = *iter;
+		if (!(*iter)->IsLocal())
 		{
-			drafts_name = (*iter)->GetDraftsMailbox();
-			break;
+			only_acct = *iter;
+			servers++;
 		}
 	}
 
-	// If no tied account with drafts, try the first account with a drafts mailbox
-	if (drafts_name.empty())
+	// If not tied use the account that gets the sent copies, or the only one there is
+	if (!acct)
 	{
-		for(CMailAccountList::const_iterator iter = CPreferences::sPrefs->mMailAccounts.GetValue().begin();
-			iter != CPreferences::sPrefs->mMailAccounts.GetValue().end(); iter++)
-		{
-			if (!(*iter)->GetDraftsMailbox().empty())
-			{
-				drafts_name = (*iter)->GetDraftsMailbox();
-				break;
-			}
-		}
+		CMbox* copy_to = CMailAccountManager::sMailAccountManager->FindMboxAccount(id->GetCopyTo(true));
+		if (copy_to)
+			acct = copy_to->GetProtocol()->GetMailAccount();
+		else if (servers == 1)
+			acct = only_acct;
 	}
 
-	if (drafts_name.empty())
-		return;
+	// Never use the server of some other account
+	if (!acct || acct->GetDraftsMailbox().empty())
+		return NULL;
+	return CMailAccountManager::sMailAccountManager->FindMboxAccount(acct->GetDraftsMailbox());
+}
 
-	CMbox* drafts_mbox = mgr->FindMboxAccount(drafts_name);
+// Add addresses to text used to look for changes
+static void AddContents(const CAddressList* addrs, cdstring& contents)
+{
+	for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
+	{
+		contents += (*iter)->GetFullAddress();
+		contents += os_endl;
+	}
+	contents += os_endl;
+}
+
+// Add part to text used to look for changes
+static void AddContents(const CAttachment* part, cdstring& contents)
+{
+	contents += part->GetName();
+	contents += os_endl;
+	if (part->GetParts())
+	{
+		for(CAttachmentList::const_iterator iter = part->GetParts()->begin(); iter != part->GetParts()->end(); iter++)
+			AddContents(*iter, contents);
+	}
+	else if (part->GetData())
+		contents += part->GetData();
+}
+
+// Auto-save draft to server via REPLACE or APPEND+delete
+bool CLetterWindow::AutoSaveToServer()
+{
+	if (!CPreferences::sPrefs->mAutoSaveDrafts.GetValue())
+		return false;
+
+	// Draft is not encrypted so only keep it on disk if the message will be
+	if (IsEncrypted())
+	{
+		// Copy may be from before encryption was turned on
+		if (!mAutoDraft.mUID)
+			return false;
+		RemoveAutoDraft();
+		return !mAutoDraft.mUID;
+	}
+
+	// Server does not tell which message to remove
+	if (mNoAutoDraft)
+		return false;
+
+	// Local disk saves are frequent (crash protection), but
+	// server saves are expensive (network round-trip, blocks UI)
+	if (::time(NULL) < mLastServerSaveTime + CPreferences::sPrefs->mAutoSaveServerInterval.GetValue())
+		return false;
+
+	if (!IsDirty())
+		return false;
+
+	CMbox* drafts_mbox = GetServerDraftsMbox();
 	if (!drafts_mbox)
-		return;
+		return false;
 
+	// Try again later if not connected, and never save what cannot be removed again
+	CMboxProtocol* proto = drafts_mbox->GetProtocol();
+	if (!proto->IsLoggedOn() || proto->IsDisconnected() || proto->NeedsReconnect() || !drafts_mbox->DoesExpungeMessage())
+		return false;
+
+	CMboxProtocol* msg_proto = drafts_mbox->GetMsgProtocol();
+	if (msg_proto && msg_proto->NeedsReconnect())
+		return false;
+
+	// Wait before trying again whatever happens
+	mLastServerSaveTime = ::time(NULL);
+
+	// Must know when the UID stops being valid
+	if (!drafts_mbox->GetUIDValidity())
+	{
+		drafts_mbox->Check(true, true);
+		if (!drafts_mbox->GetUIDValidity())
+			return false;
+	}
+
+	// User did not ask for this so do not alert them
+	bool old_error_alert = proto->GetNoErrorAlert();
+	bool old_msg_error_alert = msg_proto && msg_proto->GetNoErrorAlert();
+	proto->SetNoErrorAlert(true);
+	if (msg_proto)
+		msg_proto->SetNoErrorAlert(true);
+
+	bool result = false;
+	CMessage* mail_msg = NULL;
 	try
 	{
-		CMessage* mail_msg = CreateMessage(false);
+		mail_msg = CreateMessage(false);
 
-		SBitFlags draft_flags(NMessage::eSeen | NMessage::eDraft);
-		mail_msg->SetFlags(draft_flags);
+		// Only if something changed since the last one
+		cdstring contents = mail_msg->GetEnvelope()->GetSubject();
+		contents += os_endl;
+		AddContents(mail_msg->GetEnvelope()->GetTo(), contents);
+		AddContents(mail_msg->GetEnvelope()->GetCC(), contents);
+		AddContents(mail_msg->GetEnvelope()->GetBcc(), contents);
+		if (mBody)
+			AddContents(mBody, contents);
 
-		CRFC822::CreateHeader(mail_msg, static_cast<CRFC822::ECreateHeaderFlags>(CRFC822::eAddBcc | CRFC822::eAddXIdentity), id, NULL, NULL);
-
-		unsigned long new_uid = 0;
-		unsigned long old_uid = mLastDraftUID;
-
-		if (old_uid != 0 &&
-			mLastDraftMbox == drafts_mbox->GetAccountName())
+		if (contents != mAutoDraftContents)
 		{
-			bool replaced = false;
-			if (drafts_mbox->GetProtocol()->HasReplace())
-			{
-				try
-				{
-					drafts_mbox->ReplaceMessage(old_uid, mail_msg, new_uid);
-					replaced = true;
-				}
-				catch (...)
-				{
-					CLOG_LOGCATCH(...);
-					old_uid = 0;
-				}
-			}
+			SBitFlags draft_flags(NMessage::eSeen | NMessage::eDraft);
+			mail_msg->SetFlags(draft_flags);
 
-			if (!replaced && (!old_uid || !new_uid))
-			{
-				new_uid = 0;
-				drafts_mbox->AppendMessage(mail_msg, new_uid);
-				if (new_uid != 0 && mLastDraftUID != 0)
-				{
-					ulvector uids;
-					uids.push_back(mLastDraftUID);
-					drafts_mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
-					drafts_mbox->ExpungeMessage(uids, true);
-				}
-			}
-		}
-		else
-		{
-			drafts_mbox->AppendMessage(mail_msg, new_uid);
-		}
+			CRFC822::CreateHeader(mail_msg, static_cast<CRFC822::ECreateHeaderFlags>(CRFC822::eAddBcc | CRFC822::eAddXIdentity), GetIdentity(), NULL, NULL);
 
-		if (new_uid != 0)
-		{
-			mLastDraftUID = new_uid;
-			mLastDraftMbox = drafts_mbox->GetAccountName();
-			mLastServerSaveTime = ::time(NULL);
-		}
+			SServerDraft old_draft = mAutoDraft;
+			SaveServerDraft(drafts_mbox, mail_msg, mAutoDraft, false);
+			mAutoDraftContents = contents;
+			mNoAutoDraft = !mAutoDraft.mUID;
+			result = true;
 
-		delete mail_msg;
+			// May have been for another identity
+			if (old_draft.mMbox != drafts_mbox->GetAccountName())
+				RemoveServerDraft(old_draft);
+		}
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 	}
+
+	// Mailbox may have been closed meanwhile
+	if (msg_proto && (msg_proto == drafts_mbox->GetMsgProtocol()))
+		msg_proto->SetNoErrorAlert(old_msg_error_alert);
+	proto->SetNoErrorAlert(old_error_alert);
+	delete mail_msg;
+
+	return result;
 }
 
 #pragma mark ____________________________Message actions
@@ -2030,6 +2165,10 @@ void CLetterWindow::ReplaceSignature(const cdstring& old_sig, const cdstring& ne
 	// If no previous signature check that text at end isn't the same as new sig
 	if (!mSignatureLength)
 	{
+		// Nothing to replace and nothing to add
+		if (newsig.empty())
+			return;
+
 		start_sel = text_len - new_sig.length() - 10;
 		if (start_sel < 0)
 			start_sel = 0;
@@ -2045,7 +2184,7 @@ void CLetterWindow::ReplaceSignature(const cdstring& old_sig, const cdstring& ne
 		if (p)
 		{
 			// Reset length to the current one
-			mSignatureLength = ::strlen(p);
+			mSignatureLength = cdustring(p).length();
 			return;
 		}
 		// Set selection to old sig
@@ -2056,7 +2195,7 @@ void CLetterWindow::ReplaceSignature(const cdstring& old_sig, const cdstring& ne
 	// Do standard insert
 	InsertSignature(new_sig);
 	mSignature = new_sig;
-	mSignatureLength = new_sig.length();
+	mSignatureLength = cdustring(new_sig).length();
 }
 
 // Normalise signature

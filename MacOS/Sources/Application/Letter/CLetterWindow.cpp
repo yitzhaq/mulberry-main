@@ -83,6 +83,7 @@
 
 //#include <UProfiler.h>
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 
@@ -227,8 +228,8 @@ void CLetterWindow::InitLetterWindow(void)
 	mSendAgain = false;
 	mOriginalEncrypted = false;
 	mMarkSaved = false;
-	mLastDraftUID = 0;
-	mLastServerSaveTime = 0;
+	mLastServerSaveTime = ::time(NULL);
+	mNoAutoDraft = false;
 	mBounceHeader = NULL;
 
 	// Add to list
@@ -929,7 +930,10 @@ void CLetterWindow::Deactivate()
 {
 	// Do temporary save at this time
 	static_cast<CLetterDoc*>(GetDocument())->SaveTemporary();
-	static_cast<CLetterDoc*>(GetDocument())->StopRepeating();
+
+	// Timer carries on if there are changes to save on the server
+	if (!IsDirty())
+		static_cast<CLetterDoc*>(GetDocument())->StopRepeating();
 
 	LWindow::Deactivate();
 }
@@ -1308,23 +1312,25 @@ void CLetterWindow::SetEnvelope(Handle theText, long length)
 	// Get draft UID for REPLACE (RFC 8508)
 	if(!(data.AtEnd()))
 	{
-		data.ReadBlock(&mLastDraftUID, sizeof(unsigned long));
+		data.ReadBlock(&mAutoDraft.mUID, sizeof(unsigned long));
 		data.ReadBlock(&copy_length, sizeof(long));
 		if (copy_length)
 		{
 			std::auto_ptr<char> txt(new char[copy_length + 1]);
 			data.ReadBlock(txt.get(), copy_length);
 			txt.get()[copy_length] = '\0';
-			mLastDraftMbox = txt.get();
+			mAutoDraft.mMbox = txt.get();
 		}
 	}
+	if(!(data.AtEnd()))
+		data.ReadBlock(&mAutoDraft.mUIDValidity, sizeof(unsigned long));
 
 	// Detach handle
 	data.DetachDataHandle();
 }
 
 // Get envelope
-void CLetterWindow::GetEnvelope(Handle& theText, long& length)
+void CLetterWindow::GetEnvelope(Handle& theText, long& length, bool auto_save)
 {
 	LHandleStream data;
 
@@ -1386,10 +1392,15 @@ void CLetterWindow::GetEnvelope(Handle& theText, long& length)
 	data.WriteBlock(&encrypt, sizeof(bool));
 
 	// Draft UID for REPLACE (RFC 8508)
-	data.WriteBlock(&mLastDraftUID, sizeof(unsigned long));
-	copy_length = mLastDraftMbox.length();
+	// Attachments are not in this file so must not replace a copy that has them
+	SServerDraft draft;
+	if (auto_save && !(mBody && mBody->IsMultipart()))
+		draft = mAutoDraft;
+	data.WriteBlock(&draft.mUID, sizeof(unsigned long));
+	copy_length = draft.mMbox.length();
 	data.WriteBlock(&copy_length, sizeof(long));
-	data.WriteBlock(mLastDraftMbox.c_str(), copy_length);
+	data.WriteBlock(draft.mMbox.c_str(), copy_length);
+	data.WriteBlock(&draft.mUIDValidity, sizeof(unsigned long));
 
 	// Detach handle
 	length = data.GetLength();
@@ -2350,7 +2361,7 @@ void CLetterWindow::SetIdentity(const CIdentity* identity, bool custom, bool add
 		CTextDisplay::StPreserveSelection _selection(mText);
 
 		// Replace signature
-		mText->SetSelectionRange(mText->GetTextLength() - mSignatureLength, mText->GetTextLength());
+		mText->SetSelectionRange(std::max(mText->GetTextLength() - mSignatureLength, 0L), mText->GetTextLength());
 		if (add_signature)
 		{
 			cdstring newsig = identity->GetSignature(true);

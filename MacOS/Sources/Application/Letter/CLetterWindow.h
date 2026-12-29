@@ -149,6 +149,16 @@ class	CLetterWindow : public LWindow,
 	friend class CIncludeReplyAction;
 	friend class CFileTable;
 
+	struct SServerDraft
+	{
+		cdstring		mMbox;									// Mailbox holding the draft
+		unsigned long	mUID;									// UID of the draft - zero if there is none
+		unsigned long	mUIDValidity;							// UID is only valid with this
+
+		SServerDraft()
+			{ mUID = 0; mUIDValidity = 0; }
+	};
+
 	struct SHeaderState
 	{
 		bool	mExpanded;
@@ -228,9 +238,11 @@ private:
 	bool				mSendAgain;							// Message is being sent again
 	bool				mOriginalEncrypted;					// Original content was encrypted
 	bool				mMarkSaved;							// Has been saved at least once
-	unsigned long		mLastDraftUID;						// UID of last saved server draft
-	cdstring			mLastDraftMbox;						// Mailbox of last saved server draft
+	SServerDraft		mSavedDraft;						// Draft the user saved on a server
+	SServerDraft		mAutoDraft;							// Draft auto-saved on a server
+	cdstring			mAutoDraftContents;					// What was last auto-saved on a server
 	time_t				mLastServerSaveTime;				// Time of last server draft save
+	bool				mNoAutoDraft;						// Server does not tell which message was auto-saved
 	char*				mBounceHeader;						// Bouncing message's header
 	cdstring			mSavedAppendMbox;					// Name of append mailbox while server logged out
 	cdstring			mSignature;							// Last signature inserted
@@ -275,6 +287,11 @@ public:
 	virtual void	Deactivate();
 
 	virtual void	SetDirty(bool dirty);					// Set dirty state
+
+			void	AutoSave();									// Save for recovery on disk and on server
+	static	bool	RemoveServerDraft(const SServerDraft& draft);	// Remove draft saved on a server
+			const SServerDraft&	GetAutoDraft() const
+				{ return mAutoDraft; }
 	virtual bool	IsDirty(void);								// Get dirty state
 
 	CLetterDoc*		GetDocument()
@@ -398,7 +415,11 @@ private:
 			void	CopyNow(CMbox* mbox, bool option_key);		// Copy it to mailbox now
 
 			void	DraftSaved();								// Draft was saved in some fashion
-		void	AutoSaveToServer();							// Auto-save draft to server (RFC 8508)
+		void	SaveServerDraft(CMbox* mbox, CMessage* mail_msg,
+								SServerDraft& draft, bool do_mru);	// Save draft on server replacing the last one
+		bool	AutoSaveToServer();							// Auto-save draft to server (RFC 8508)
+		void	RemoveAutoDraft();							// Remove draft auto-saved on a server
+		CMbox*	GetServerDraftsMbox() const;				// Get drafts mailbox for the identity
 			
 			bool	MissingAttachments();						// Check for missing attachments
 			bool	UnencryptedSend();							// Check for unencrypted send of originally encrypted content
@@ -414,7 +435,7 @@ public:
 						{ return mText; }						// Get text display
 
 			void	SetEnvelope(Handle theText, long length);	// Copy envelope
-			void	GetEnvelope(Handle& theText, long& length);	// Get envelope
+			void	GetEnvelope(Handle& theText, long& length, bool auto_save);	// Get envelope
 
 			void	SetTraits(SLetterTraits& traits);			// Set display traits
 			void	GetTraits(SLetterTraits& traits);			// Get display traits

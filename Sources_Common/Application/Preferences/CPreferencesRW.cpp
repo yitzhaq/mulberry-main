@@ -434,6 +434,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mDisplayIdentityFrom, cDisplayIdentityFrom)		// >= v4.0b2
 		WRITETOMAP(mAutoSaveDrafts, cAutoSaveDraftsKey)				// >= v4.0.3
 		WRITETOMAP(mAutoSaveDraftsInterval, cAutoSaveDraftsIntervalKey)				// >= v4.0.3
+		WRITETOMAP(mAutoSaveServerInterval, cAutoSaveServerIntervalKey)				// v4.2a1
 	}
 
 //--------------------Security Prefs
@@ -1551,6 +1552,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mDisplayIdentityFrom, cDisplayIdentityFrom)
 		READFROMMAP(mAutoSaveDrafts, cAutoSaveDraftsKey)
 		READFROMMAP(mAutoSaveDraftsInterval, cAutoSaveDraftsIntervalKey)
+		READFROMMAP(mAutoSaveServerInterval, cAutoSaveServerIntervalKey)
 
 		// < v1.4 - convert old fields into new default identity
 		if (VersionTest(vers_prefs, VERS_1_4_0) < 0)

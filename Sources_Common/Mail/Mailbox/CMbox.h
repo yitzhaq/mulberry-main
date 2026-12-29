@@ -495,7 +495,8 @@ public:
 	void	Open(CMboxProtocol* proto = NULL,
 					bool update = true,
 					bool examine = false,
-					bool full = true);						// Open it
+					bool full = true,
+					bool silent = false);						// Open it
 	void	Reopen();										// Open it with existing connection
 	void	Recover();										// Recover from closed connection
 	bool	OpenIfOpen();									// Open it if already open!
@@ -684,6 +685,7 @@ public:
 						bool sorted = false);					// Get the specified message
 	void	CopyMessage(CMessage* msg, costream* aStream);		// Get the specified message
 
+	bool	DoesExpungeMessage() const;									// Can server expunge specific messages
 	void	ExpungeMessage(unsigned long msg_num,
 							bool uids);							// Expunge the specified message
 	void	ExpungeMessage(const ulvector& nums,

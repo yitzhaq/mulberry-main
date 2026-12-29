@@ -1108,7 +1108,7 @@ void CIMAPClient::_CheckMbox(CMbox* mbox, bool fast)
 			// Skip if LIST-STATUS already provided status data;
 			// only for subscribed mailboxes since the batch
 			// uses LIST (SUBSCRIBED)
-			if (mListStatusDone && mbox->HasStatus() && mbox->IsSubscribed())
+			if (mListStatusDone && mbox->HasStatus() && mbox->IsSubscribed() && mbox->GetUIDValidity())
 				break;
 			try
 			{
@@ -2414,10 +2414,12 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 			SendAppendMessage(theMsg, flags, internaldate);
 			INETFinishSend();
 
-			// Parse APPENDUID from OK response (same as APPEND)
-			if (mLastResponse.FindTagged(cAPPENDUID))
+			// Parse APPENDUID from OK response - may be an untagged one sent before the
+			// old message is expunged (RFC 8508)
+			bool tagged = mLastResponse.FindTagged(cAPPENDUID);
+			if (tagged || mLastResponse.CheckUntagged(cAPPENDUID))
 			{
-				cdstring temp = mLastResponse.GetTagged();
+				cdstring temp = tagged ? mLastResponse.GetTagged() : mLastResponse.GetUntagged(cAPPENDUID);
 				char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
 				if (p)
 				{
@@ -3600,6 +3602,10 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 bool CIMAPClient::HandleTryCreate(CMbox* mbox_to)
 {
 	if (!mLastResponse.FindTagged(cTRYCREATE))
+		return false;
+
+	// Do not ask if the user did not start this
+	if (GetMboxOwner()->GetNoErrorAlert())
 		return false;
 
 	cdstring mbox_name = mbox_to->GetName();
