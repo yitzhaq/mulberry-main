@@ -3200,6 +3200,12 @@ void CMbox::StopAppend()
 		mMailer->StopAppend(this);
 }
 
+// Multiple append still in progress
+bool CMbox::IsAppending() const
+{
+	return IsOpen() ? mOpenInfo->mMsgMailer->IsAppending() : mMailer->IsAppending();
+}
+
 // Append the specified message on the server
 void CMbox::AppendMessage(CMessage* msg, unsigned long& new_uid, bool dummy_files, bool doMRU)
 {
@@ -4130,6 +4136,7 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 				{
 					// Start multiple append operation
 					mbox_to->StartAppend();
+					bool appending = mbox_to->IsAppending();
 
 					// For all messages
 					size_t total = actual_nums.size();
@@ -4184,6 +4191,13 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 							CLOG_LOGRETHROW;
 							throw;
 						}
+					}
+
+					// Messages sent before a multiple append was cut short are lost
+					if (appending && !mbox_to->IsAppending())
+					{
+						CLOG_LOGTHROW(CGeneralException, -1L);
+						throw CGeneralException(-1L);
 					}
 
 					// Stop multiple append

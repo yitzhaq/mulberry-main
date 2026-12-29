@@ -828,7 +828,8 @@ void CMailboxTable::DrawRow(TableIndexT row, TableIndexT start_col, TableIndexT 
 	if (!theMsg->IsFullyCached())
 	{
 		// do not allow caching while processing another network command
-		if (GetMbox()->GetMsgProtocol() && !GetMbox()->GetMsgProtocol()->_get_mutex().is_locked())
+		if (GetMbox()->GetMsgProtocol() && !GetMbox()->GetMsgProtocol()->_get_mutex().is_locked() &&
+			!GetMbox()->IsAppending())
 		{
 			// This will cause caching
 

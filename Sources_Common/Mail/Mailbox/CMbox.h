@@ -553,6 +553,7 @@ public:
 
 	void	StartAppend();
 	void	StopAppend();
+	bool	IsAppending() const;
 	void	AppendMessage(CMessage* msg,
 							unsigned long& new_uid,
 							bool dummy_files = false,

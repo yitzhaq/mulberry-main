@@ -241,6 +241,7 @@ public:
 		{ return mFlags.IsSet(eNeedsReconnect); }
 			bool	IsLogonIntended() const					// Logged on or waiting to reconnect
 		{ return IsLoggedOn() || NeedsReconnect(); }
+			void	RequireLogon(const CMbox* mbox, bool current, bool alert) const;	// Throw if messages cannot be read or stored now
 
 			bool UsingACLs() const							// Indicates that client can use ACLs
 		{ return GetHasACL() && !GetACLDisabled(); }

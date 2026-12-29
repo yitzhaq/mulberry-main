@@ -306,7 +306,8 @@ void CMailboxTable::DrawRow(JPainter* pDC, TableIndexT row, TableIndexT start_co
 	if (!theMsg->IsFullyCached())
 	{
 		// do not allow caching while processing another network command
-		if (GetMbox()->GetMsgProtocol() && !GetMbox()->GetMsgProtocol()->_get_mutex().is_locked())
+		if (GetMbox()->GetMsgProtocol() && !GetMbox()->GetMsgProtocol()->_get_mutex().is_locked() &&
+			!GetMbox()->IsAppending())
 		{
 			StValueChanger<bool> _change(mListChanging, true);
 

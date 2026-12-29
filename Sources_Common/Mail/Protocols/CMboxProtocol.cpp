@@ -460,7 +460,7 @@ void CMboxProtocol::CreateClient()
 
 	if (GetMailAccount()->IsIMAP())
 	{
-		if (CConnectionManager::sConnectionManager.IsConnected() || !CanDisconnect())
+		if ((CConnectionManager::sConnectionManager.IsConnected() && !IsForceDisconnect()) || !CanDisconnect())
 		{
 			SetFlags(eIsOffline, false);
 			SetFlags(eDisconnected, false);
@@ -620,7 +620,9 @@ void CMboxProtocol::ClearCache()
 			if (iter != mHierarchies.begin())
 			{
 				Broadcast_Message(eBroadcast_RemoveList, *iter);
+				CMboxList* list = *iter;
 				iter = mHierarchies.erase(iter);
+				delete list;
 				continue;
 			}
 			
@@ -798,6 +800,10 @@ void CMboxProtocol::Forceoff()
 // Called during idle
 void CMboxProtocol::SpendTime(bool force_tickle)
 {
+	// Nothing else may be sent until the last message of a multiple append is
+	if (IsLoggedOn() && IsAppending())
+		return;
+
 	if (NeedsReconnect())
 	{
 		// Waking from sleep - retry straight away
@@ -2288,10 +2294,10 @@ void CMboxProtocol::ForgetMbox(CMbox* mbox)
 			CLOG_LOGCATCH(...);
 
 			mCurrent_mbox = NULL;
-
-			// Reset recovery
-			SetNoRecovery(recovery);
 		}
+
+		// Reset recovery
+		SetNoRecovery(recovery);
 		SetNoErrorAlert(old_error_alert);
 	}
 }
@@ -2318,7 +2324,8 @@ void CMboxProtocol::BatchStatusCheck()
 {
 	cdmutex::lock_cdmutex _lock(_mutex);
 
-	if (!IsLoggedOn())
+	// Mail check thread must not send anything until the last message of a multiple append is
+	if (!IsLoggedOn() || IsAppending())
 		return;
 
 	try
@@ -2338,7 +2345,8 @@ long CMboxProtocol::CheckMbox(CMbox* mbox, bool fast)
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn())
+	// Mail check thread must not send anything until the last message of a multiple append is
+	if (!IsLoggedOn() || IsAppending())
 		return 0;
 
 	long num_new = 0;
@@ -2733,6 +2741,24 @@ void CMboxProtocol::FindAllMbox(CMboxList* mboxes)
 
 } // CMboxProtocol::FindAllMbox
 
+// Messages would be lost if an action on them did nothing without the caller knowing
+void CMboxProtocol::RequireLogon(const CMbox* mbox, bool current, bool alert) const
+{
+	if (IsLoggedOn() && (!current || (GetCurrentMbox() == mbox)))
+		return;
+
+	// May be in another thread
+	if (alert && !GetNoErrorAlert())
+	{
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Mailbox::NotConnected", mbox->GetAccountName());
+		task->Go();
+	}
+
+	// Must throw so that any additional actions are cancelled
+	CLOG_LOGTHROW(CGeneralException, -1L);
+	throw CGeneralException(-1L);
+}
+
 // Append to mbox
 void CMboxProtocol::StartAppend(CMbox* mbox)
 {
@@ -2775,8 +2801,7 @@ void CMboxProtocol::AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn())
-		return;
+	RequireLogon(mbox, false, true);
 
 	// If mbox is currently selected make sure it has read-write access
 	if ((mbox == mCurrent_mbox) && mbox->IsReadOnly())
@@ -2868,8 +2893,7 @@ void CMboxProtocol::ReadAttachment(CMbox* mbox, unsigned long msg_num, CAttachme
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn() || (GetCurrentMbox() != mbox))
-		return;
+	RequireLogon(mbox, true, aStream != NULL);
 
 	// Make it current (causes an update)
 	//SetCurrentMbox(mbox, true, mbox->IsExamine());
@@ -2886,8 +2910,7 @@ void CMboxProtocol::CopyAttachment(CMbox* mbox, unsigned long msg_num, CAttachme
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn() || (GetCurrentMbox() != mbox))
-		return;
+	RequireLogon(mbox, true, true);
 
 	// Make it current (causes an update)
 	//SetCurrentMbox(mbox, true, mbox->IsExamine());
@@ -2951,8 +2974,7 @@ void CMboxProtocol::CopyMessage(CMbox* mbox_from, const ulvector& nums, bool uid
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn() || (GetCurrentMbox() != mbox_from))
-		return;
+	RequireLogon(mbox_from, true, true);
 
 	// Make it current (causes an update)
 	//SetCurrentMbox(mbox_from, true, mbox_from->IsExamine());
@@ -2977,8 +2999,7 @@ void CMboxProtocol::CopyMessage(CMbox* mbox, unsigned long msg_num, bool uids, c
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn() || (GetCurrentMbox() != mbox))
-		return;
+	RequireLogon(mbox, true, true);
 
 	// Make it current (causes an update)
 	//SetCurrentMbox(mbox, true, mbox->IsExamine());
@@ -3002,8 +3023,7 @@ void CMboxProtocol::MoveMessage(CMbox* mbox_from, const ulvector& nums, bool uid
 	cdmutex::lock_cdmutex _lock(_mutex);
 
 	// Verify its still active because mutex wait could have resulted in closure
-	if (!IsLoggedOn() || (GetCurrentMbox() != mbox_from))
-		return;
+	RequireLogon(mbox_from, true, true);
 
 	// Destination must exist in disconnected mode
 	if (IsDisconnected())
@@ -3145,8 +3165,7 @@ void CMboxProtocol::ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage*
 {
 	cdmutex::lock_cdmutex _lock(_mutex);
 
-	if (!IsLoggedOn())
-		return;
+	RequireLogon(mbox, false, false);
 
 	if ((mbox == mCurrent_mbox) && mbox->IsReadOnly())
 		SetCurrentMbox(mbox, false, mbox->IsExamine());
@@ -3690,8 +3709,14 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 		bool got_remote_flags = false;
 		ulvector remote_uids;
 		if (uids.size())
-			// Use specified remote uids
+		{
+			// Use specified remote uids - in order for comparison with local ones
 			remote_uids = uids;
+			std::sort(remote_uids.begin(), remote_uids.end());
+
+			// Nothing else is read before local messages are removed so see whether the connection is still there
+			remote->Check(true);
+		}
 		else
 		{
 			// Get last local uid
@@ -3727,6 +3752,9 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 				}
 			}
 		}
+
+		// Nothing has been read if connection has gone and local messages must not be removed because of that
+		remote->GetMsgProtocol()->RequireLogon(remote, true, true);
 
 		// Reduce set of remote uids to those not in local
 
@@ -3828,7 +3856,8 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 				for(ulvector::const_iterator iter = make_partial.begin(); iter != make_partial.end(); iter++)
 				{
 					CMessage* msg = remote->GetMessageUID(*iter);
-					msg->GetFlags().Set(NMessage::ePartial);
+					if (msg)
+						msg->GetFlags().Set(NMessage::ePartial);
 				}
 
 				ulmap temp;
@@ -3862,7 +3891,7 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 					for(ulvector::const_iterator iter = copy.begin(); iter != copy.end(); iter++)
 					{
 						CMessage* msg = remote->GetMessageUID(*iter);
-						if (!msg->IsPartial())
+						if (msg && !msg->IsPartial())
 							msg->GetFlags().Set(NMessage::eFullLocal);
 					}
 
@@ -3872,8 +3901,11 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 						for(ulvector::const_iterator iter = make_partial.begin(); iter != make_partial.end(); iter++)
 						{
 							CMessage* msg = remote->GetMessageUID(*iter);
-							msg->GetFlags().Set(NMessage::ePartial, false);
-							msg->GetFlags().Set(NMessage::ePartialLocal);
+							if (msg)
+							{
+								msg->GetFlags().Set(NMessage::ePartial, false);
+								msg->GetFlags().Set(NMessage::ePartialLocal);
+							}
 						}
 					}
 				}
@@ -4235,6 +4267,14 @@ void CMboxProtocol::DumpMailboxes(bool full_sync)
 			
 			// Now write to stream
 			(*iter)->DumpHierarchy(dump);
+		}
+
+		// Make sure all of it was written
+		dump.close();
+		if (dump.fail())
+		{
+			CLOG_LOGTHROW(CGeneralException, os_errno);
+			throw CGeneralException(os_errno);
 		}
 	}
 	catch (...)
