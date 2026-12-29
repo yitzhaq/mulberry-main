@@ -558,6 +558,9 @@ void CLocalClient::_CreateMbox(CMbox* mbox)
 			cdstring index_name;
 			GetNames(mbox, mbox_name, cache_name, index_name);
 
+			// Never remove one that is already there
+			bool exists = ::fileexists(mbox_name);
+
 			FILE* file;
 			try
 			{
@@ -609,7 +612,8 @@ void CLocalClient::_CreateMbox(CMbox* mbox)
 				CLOG_LOGCATCH(...);
 
 				// If anyone fails then delete the lot
-				_DeleteMbox(mbox);
+				if (!exists)
+					_DeleteMbox(mbox);
 
 				// throw up
 				CLOG_LOGRETHROW;
@@ -696,16 +700,16 @@ void CLocalClient::_CloseMbox(CMbox* mbox)
 	// Do not allow close to fail
 	try
 	{
-		// Force recent flag off on all messages if read-write
-		if (!mbox->IsReadOnly())
-			ClearRecent();
-
 		// Clear error states on streams first
 		// We may get here as the result of a stream error but want to
 		// be able to close down without errors
 		mMailbox.clear();
 		mCache.clear();
 		mIndex.clear();
+
+		// Force recent flag off on all messages if read-write
+		if (!mbox->IsReadOnly())
+			ClearRecent();
 
 		// Close the mailbox and cache files
 		mMailbox.close();
@@ -1472,6 +1476,8 @@ void CLocalClient::_StopAppend(CMbox* mbox)
 		// Handle error
 		INETHandleError(ex, mErrorID, mNoBadID);
 
+		ClearAppend(mbox);
+
 		CLOG_LOGRETHROW;
 		throw;
 	}
@@ -1483,9 +1489,27 @@ void CLocalClient::_StopAppend(CMbox* mbox)
 		CGeneralException gex(-1);
 		INETHandleError(gex, mErrorID, mNoBadID);
 
+		ClearAppend(mbox);
+
 		CLOG_LOGRETHROW;
 		throw;
 	}
+}
+
+// Forget the append streams after an error
+void CLocalClient::ClearAppend(CMbox* mbox)
+{
+	// Those of the current mailbox are not ours to delete
+	if (GetCurrentMbox() != mbox)
+	{
+		delete mAppendMailbox;
+		delete mAppendCache;
+		delete mAppendIndex;
+	}
+
+	mAppendMailbox = NULL;
+	mAppendCache = NULL;
+	mAppendIndex = NULL;
 }
 
 // Append to mbox
@@ -2801,7 +2825,7 @@ void CLocalClient::ValidateCache(CMbox* mbox, cdfstream& mailbox, cdfstream& cac
 			case CErrorDialog::eBtn2:
 				{
 					// Rewrite header info then continue
-					SyncIndexHeader(mbox, mIndex);
+					SyncIndexHeader(mbox, index);
 					break;
 				}
 			case CErrorDialog::eBtn3:
@@ -2846,6 +2870,9 @@ void CLocalClient::ValidateCache(CMbox* mbox, cdfstream& mailbox, cdfstream& cac
 				index.clear();
 				index.open(index_name, static_cast<std::ios_base::openmode>(std::ios_base::in | std::ios_base::out | std::ios_base::binary));
 				CHECK_STREAM(index)
+
+				// Index has just been written
+				mMboxReadWrite = true;
 			}
 			catch (...)
 			{
@@ -2908,6 +2935,9 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 	cdstring index_name;
 	GetNames(mbox, mbox_name, cache_name, index_name);
 
+	cdstring cache_temp = cache_name + ".1";
+	cdstring index_temp = index_name + ".1";
+
 	CRFC822Parser* parser = NULL;
 	CMessageList* list = NULL;
 	bool saved_uids = false;
@@ -2945,7 +2975,8 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 			StCreatorType file(cMulberryCreator, cMailboxCacheType);
 #endif
-			cdfstream fout(cache_name, std::ios_base::out | std::ios_base::binary | std::ios_base::trunc);
+			cdfstream fout(cache_temp, std::ios_base::out | std::ios_base::binary | std::ios_base::trunc);
+			CHECK_STREAM(fout)
 			unsigned long uid = 1;
 			for(CMessageList::const_iterator iter = list->begin(); iter != list->end(); iter++, uid++)
 			{
@@ -2977,6 +3008,9 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 
 				indices.push_back(index_item);
 			}
+
+			fout.close();
+			CHECK_STREAM(fout)
 		}
 
 		// Write index file
@@ -2985,7 +3019,8 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 			StCreatorType file(cMulberryCreator, cMailboxIndexType);
 #endif
-			cdfstream fout(index_name, std::ios_base::in | std::ios_base::out | std::ios_base::binary | std::ios_base::trunc);
+			cdfstream fout(index_temp, std::ios_base::in | std::ios_base::out | std::ios_base::binary | std::ios_base::trunc);
+			CHECK_STREAM(fout)
 
 			// Write out new header
 			SIndexHeader header;
@@ -3013,13 +3048,24 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 			header.SetHighestModSeq(recovered ? recovered_index.GetHighestModSeq() : 0);
 			header.write(fout);
 
-			// Sync header modtimes
-			SyncIndexHeader(mbox, fout);
-
 			// Add each index entry
 			for(SIndexList::const_iterator iter = indices.begin(); iter != indices.end(); iter++)
 				(*iter).write(fout);
+
+			fout.close();
+			CHECK_STREAM(fout)
 		}
+
+		// Now both are complete replace the old ones
+		::remove_utf8(cache_name);
+		::rename_utf8(cache_temp, cache_name);
+		::remove_utf8(index_name);
+		::rename_utf8(index_temp, index_name);
+
+		// Sync header modtimes
+		cdfstream index(index_name, std::ios_base::in | std::ios_base::out | std::ios_base::binary);
+		CHECK_STREAM(index)
+		SyncIndexHeader(mbox, index);
 
 		delete parser;
 		delete list;
@@ -3031,9 +3077,9 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 		delete parser;
 		delete list;
 
-		// Failure must result in cache and index deletion
-		::remove_utf8(cache_name);
-		::remove_utf8(index_name);
+		// Remove temp files
+		::remove_utf8(cache_temp);
+		::remove_utf8(index_temp);
 
 		// Throw up
 		CLOG_LOGRETHROW;
@@ -3764,6 +3810,9 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 		ulvector seq;	// Used for mailbox removal
 		seq.reserve(indices.size());	// Optimisation for large mailbox
 
+		std::vector<std::pair<CLocalMessage*, unsigned long> > starts;	// Used for start changes
+		starts.reserve(mIndexList.size());	// Optimisation for large mailbox
+
 		unsigned long pos = 0;
 		for(SIndexList::const_iterator iter = mIndexList.begin(); iter != mIndexList.end(); iter++, pos++)
 		{
@@ -3806,7 +3855,7 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 				// Must update start in local message (NB may not be cached so might come back as NULL)
 				CLocalMessage* lmsg = static_cast<CLocalMessage*>(GetCurrentMbox()->GetMessage((*iter).Sequence()));
 				if (lmsg)
-					lmsg->SetIndexStart(new_record.MessageStart());
+					starts.push_back(std::make_pair(lmsg, new_record.MessageStart()));
 
 				// Copy cache entry intact
 				unsigned long length_cache = static_cast<unsigned long>(-1);
@@ -3835,6 +3884,18 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 			}
 		}
 
+		// Make sure the new files are complete before anything is changed
+		temp_mbox.close();
+		CHECK_STREAM(temp_mbox)
+		temp_cache.close();
+		CHECK_STREAM(temp_cache)
+		temp_index.close();
+		CHECK_STREAM(temp_index)
+
+		// Now update starts
+		for(std::vector<std::pair<CLocalMessage*, unsigned long> >::const_iterator iter = starts.begin(); iter != starts.end(); iter++)
+			(*iter).first->SetIndexStart((*iter).second);
+
 		// Now do mailbox removal
 		if (mMboxReset)
 		{
@@ -3859,9 +3920,6 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 		::rename_utf8(index_name, index_old);
 
 		// Rename new ones
-		temp_mbox.close();
-		temp_cache.close();
-		temp_index.close();
 		::rename_utf8(mbox_temp, mbox_name);
 		::rename_utf8(cache_temp, cache_name);
 		::rename_utf8(index_temp, index_name);
@@ -3905,6 +3963,10 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 		::remove_utf8(mbox_temp);
 		::remove_utf8(cache_temp);
 		::remove_utf8(index_temp);
+
+		// Throw up
+		CLOG_LOGRETHROW;
+		throw;
 	}
 }
 
@@ -4055,6 +4117,7 @@ unsigned long CLocalClient::AppendMessage(CMbox* mbox, CMessage* msg, bool add,
 		}
 		from_stuff.flush();
 		mAppendMailbox->flush();
+		CHECK_STREAM(*mAppendMailbox)
 	}
 	catch (...)
 	{
@@ -4079,8 +4142,6 @@ unsigned long CLocalClient::AppendMessage(CMbox* mbox, CMessage* msg, bool add,
 		CLOG_LOGRETHROW;
 		throw;
 	}
-
-	CHECK_STREAM(*mAppendMailbox)
 
 	CLocalMessage* lmsg = NULL;
 	CLocalMessage* temp = NULL;
@@ -4206,7 +4267,8 @@ unsigned long CLocalClient::AppendMessage(CMbox* mbox, CMessage* msg, bool add,
 	// Write new indices at end
 	mAppendIndex->seekp(0, std::ios_base::end);
 	index_item.write(*mAppendIndex);
-	CHECK_STREAM(*mAppendCache)
+	mAppendIndex->flush();
+	CHECK_STREAM(*mAppendIndex)
 
 	// Return local uid if recording uids
 	return mSeparateUIDs ? new_local_uid : new_uid;
@@ -4214,21 +4276,21 @@ unsigned long CLocalClient::AppendMessage(CMbox* mbox, CMessage* msg, bool add,
 
 void CLocalClient::RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::pos_type old_start)
 {
+	// Get names of temp files
+	cdstring mbox_name;
+	cdstring cache_name;
+	cdstring index_name;
+	GetNames(mbox, mbox_name, cache_name, index_name);
+
+	cdstring mbox_temp = mbox_name + ".1";
+	cdstring mbox_old = mbox_name + ".2";
+
 	// Rollback append mailbox
 	try
 	{
 		// The OS independent way to do this is to rewrite the file as
 		// there is no stdio function to set the EOF marker on a file
 		
-		// Get names of temp files
-		cdstring mbox_name;
-		cdstring cache_name;
-		cdstring index_name;
-		GetNames(mbox, mbox_name, cache_name, index_name);
-
-		cdstring mbox_temp = mbox_name + ".1";
-		cdstring mbox_old = mbox_name + ".2";
-	
 		// Create temp file streams (for Mac OS must adjust file creator/type as these files will be created)
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 		StCreatorType file1(cMulberryCreator, cMailboxType);
@@ -4248,6 +4310,7 @@ void CLocalClient::RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::
 		// Close both streams
 		stream->close();
 		temp_mbox.close();
+		CHECK_STREAM(temp_mbox)
 		
 		// Rename
 		::rename_utf8(mbox_name, mbox_old);
@@ -4263,6 +4326,11 @@ void CLocalClient::RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::
 	{
 		CLOG_LOGCATCH(...);
 
+		// Leave the original as it is
+		::remove_utf8(mbox_temp);
+		stream->close();
+		stream->clear();
+		stream->open(mbox_name, std::ios_base::in | std::ios_base::out | std::ios_base::binary);
 	}
 }
 
@@ -4715,15 +4783,21 @@ bool CLocalClient::DateCompare(time_t date1, time_t date2, int comp) const
 {
 	// Convert each date to 12.00am
 	struct tm* date_spec1 = ::localtime(&date1);
+	if (date_spec1 == NULL)
+		return false;
 	date_spec1->tm_sec = 0;
 	date_spec1->tm_min = 0;
 	date_spec1->tm_hour = 0;
+	date_spec1->tm_isdst = -1;
 	date1 = ::mktime(date_spec1);
 
 	struct tm* date_spec2 = ::localtime(&date2);
+	if (date_spec2 == NULL)
+		return false;
 	date_spec2->tm_sec = 0;
 	date_spec2->tm_min = 0;
 	date_spec2->tm_hour = 0;
+	date_spec2->tm_isdst = -1;
 	date2 = ::mktime(date_spec2);
 
 	if (comp == 0)

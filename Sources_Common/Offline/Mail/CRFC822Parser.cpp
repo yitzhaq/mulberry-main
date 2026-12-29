@@ -37,6 +37,10 @@
 #include "CStringUtils.h"
 #include "CXStringResources.h"
 
+#if __framework != __powerplant
+#include "StValueChanger.h"
+#endif
+
 #include "cdstring.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -69,6 +73,11 @@ const char *wspecials = " ()<>@,;:\\\"[]";
 				/* parse-token specials for parsing */
 const char *ptspecials = " ()<>@,;:\\\"[]/?=";
 
+// Limits on nesting as that is chosen by the sender
+const unsigned long cMaxPartDepth = 100;
+const unsigned long cMaxPartFailures = 100;
+const unsigned long cMaxGroupDepth = 50;
+
 CRFC822Parser::CRFC822Parser(bool stream, CMessage* owner)
 {
 	mMsgList = NULL;
@@ -81,6 +90,9 @@ CRFC822Parser::CRFC822Parser(bool stream, CMessage* owner)
 	mStreamAttachment = stream;
 	mValidMIMEVersion = false;
 	mLastEndl2 = false;
+	mPartDepth = 0;
+	mPartFailures = 0;
+	mGroupDepth = 0;
 }
 
 CRFC822Parser::~CRFC822Parser()
@@ -170,7 +182,11 @@ CLocalMessage* CRFC822Parser::MessageFromStream(std::istream& in, CProgress* pro
 
 		// Clear boundary stack if top level message
 		if (!owner)
+		{
 			mBoundaries.clear();
+			mPartFailures = 0;
+			mValidMIMEVersion = false;
+		}
 
 		// Cache starting position
 		bool has_eof = false;
@@ -264,7 +280,8 @@ CLocalMessage* CRFC822Parser::MessageFromStream(std::istream& in, CProgress* pro
 		}
 
 		// Adjust back to previous CRLF if some content exists
-		else if (tellg > (long) mMsg->GetIndexStart() + (long) mMsg->GetIndexBodyStart())
+		// NB Already done if parsing stopped at a boundary
+		else if (mBoundaries.empty() && (tellg > (long) mMsg->GetIndexStart() + (long) mMsg->GetIndexBodyStart()))
 			tellg -= (mLastEndl2 ? 2 : 1);
 
 		// Cache remaining lengths
@@ -381,8 +398,8 @@ CAttachment* CRFC822Parser::AttachmentFromStream(std::istream& in, CLocalAttachm
 		}
 		
 		// Cannot have a negative size
-		else if (tellg < (long) attach->GetIndexBodyStart())
-			tellg = attach->GetIndexBodyStart();
+		else if (tellg < (long) (msg_index_start + attach->GetIndexBodyStart()))
+			tellg = msg_index_start + attach->GetIndexBodyStart();
 
 		// Cache remaining lengths
 		ilen = tellg - msg_index_start - attach->GetIndexBodyStart();
@@ -576,7 +593,9 @@ std::istream::pos_type CRFC822Parser::MessageStart(std::istream& in, bool do_pro
 
 bool CRFC822Parser::ValidMessageStart(const cdstring& start)
 {
-	const char* s = start.c_str() - 5;		// Points to where 'From ' would be but its not actually in this string
+	cdstring from("From ");					// This is not in the string passed in
+	from += start;
+	const char* s = from.c_str();
 	const char* x;
 	int ti = 0;
 	int zn;
@@ -781,6 +800,9 @@ void CRFC822Parser::ParseHeader(CLocalMessage* msg, char* str)
 				*q++ = *p++;
 		}
 
+		// Always terminate the last one
+		*q = 0;
+
 		// Find header field
 		if ((q = ::strchr(line, ':')) != NULL)
 		{
@@ -788,7 +810,7 @@ void CRFC822Parser::ParseHeader(CLocalMessage* msg, char* str)
 			char* r = q++;
 			*r = 0;
 			while(*q == ' ') q++;
-			while(*--r == ' ') *r = 0;
+			while((r != line) && (*--r == ' ')) *r = 0;
 
 			switch(toupper(*line))
 			{
@@ -930,6 +952,9 @@ void CRFC822Parser::ParseHeader(CLocalAttachment* attach, char* str)
 				*q++ = *p++;
 		}
 
+		// Always terminate the last one
+		*q = 0;
+
 		// Find header field
 		if ((q = ::strchr(line, ':')) != NULL)
 		{
@@ -937,7 +962,7 @@ void CRFC822Parser::ParseHeader(CLocalAttachment* attach, char* str)
 			char* r = q++;
 			*r = 0;
 			while(*q == ' ') q++;
-			while(*--r == ' ') *r = 0;
+			while((r != line) && (*--r == ' ')) *r = 0;
 
 			// Only interested in Content-xxx headers
 			switch(toupper(*line))
@@ -975,6 +1000,11 @@ void CRFC822Parser::ParseContent(CLocalAttachment* body, std::istream& in)
 {
 	// Assume attachment already has content, but default subtype just in case
 	DefaultSubtype(body);
+
+	StValueChanger<unsigned long> _change(mPartDepth, mPartDepth + 1);
+	if (((mPartDepth > cMaxPartDepth) || (mPartFailures > cMaxPartFailures)) && (body->IsMultipart() || body->IsMessage()))
+		// Too deep, or parsed again too often - convert this part to text/plain
+		body->GetContent().SetContent(eContentText, eContentSubPlain);
 
 	// Look at each type in turn
 	if (body->IsMultipart())
@@ -1066,6 +1096,7 @@ void CRFC822Parser::ParseMultipart(CLocalAttachment* body, std::istream& in)
 		// Ughh! This is a disaster - we have a multipart which is not terminated
 
 		// Try rewind and convert this part to text/plain
+		mPartFailures++;
 		in.clear();
 		in.seekg(start_multi);
 
@@ -1180,7 +1211,7 @@ bool CRFC822Parser::ParseToBoundary(std::istream& in, const cdstring& boundary, 
 					if (!*r)
 					{
 						// Read next character into from buffer
-						*q++ = sb->sbumpc();
+						*q++ = c = sb->sbumpc();
 						posn++;
 						progress++;
 						*q = 0;
@@ -1200,6 +1231,15 @@ bool CRFC822Parser::ParseToBoundary(std::istream& in, const cdstring& boundary, 
 						cdstring remaining_line;
 						GetLine(in, remaining_line);
 						line += remaining_line;
+
+						// Go back to its line end as the boundary may follow
+						posn = in.tellg();
+						c = '\n';
+						if (mLastEndl2)
+						{
+							sb->pubseekpos(--posn, std::ios_base::in);
+							c = '\r';
+						}
 					}
 					else
 						// Remove the trailing endl
@@ -1387,6 +1427,16 @@ CAddressList* CRFC822Parser::ParseAddressList(char* string)
 		// Loop over entire string
 		while(string)
 		{
+			// Skip over empty items
+			Skipws(&string);
+			while(*string == ',')
+			{
+				string++;
+				Skipws(&string);
+			}
+			if (!*string)
+				break;
+
 			CAddress* addr = ParseAddress(&string);
 			if (addr)
 			{
@@ -1458,6 +1508,7 @@ CAddress* CRFC822Parser::ParseGroup(char** string)
 	char* s;
 	CAddress* adr;
 
+	if (mGroupDepth >= cMaxGroupDepth) return NULL;	/* too many groups in groups */
 	if (!*string) return NULL;	/* no string */
 	Skipws(string);	/* skip leading WS */
 
@@ -1483,6 +1534,7 @@ CAddress* CRFC822Parser::ParseGroup(char** string)
 	mAddrList->push_back(adr);
 
 	*string = p;			/* continue after this point */
+	StValueChanger<unsigned long> _change(mGroupDepth, mGroupDepth + 1);
 	while (*string && **string && (**string != ';'))
 	{
 		if ((adr = ParseAddress(string)) != NULL)
@@ -1657,7 +1709,9 @@ CAddress* CRFC822Parser::ParseAddrSpec(char *string, char **ret)
 			string = end;		/* start of domain literal */
 			if ((end = ParseWord(string + 1, "]\\")) != NULL)
 			{
-				size_t len = ++end - string;
+				if (*end)
+					++end;
+				size_t len = end - string;
 				cdstring dup(string, len);
 				adr->SetHost(dup);
 			}
@@ -1715,12 +1769,18 @@ char* CRFC822Parser::ParsePhrase(char *s)
 	/* find first word of phrase */
 	curpos = ParseWord(s, NULL);
 	if (!curpos) return NULL;	/* no words means no phrase */
-	if (!*curpos) return curpos;	/* check if string ends with word */
-	s = curpos;			/* sniff past the end of this word and WS */
-	Skipws(&s);		/* skip whitespace */
 
-	/* recurse to see if any more */
-	return (s = ParsePhrase(s)) ? s : curpos;
+	while (*curpos)		/* check if string ends with word */
+	{
+		s = curpos;			/* sniff past the end of this word and WS */
+		Skipws(&s);		/* skip whitespace */
+
+		/* see if any more */
+		if (!(s = ParseWord(s, NULL)))
+			break;
+		curpos = s;
+	}
+	return curpos;
 }
 
 char* CRFC822Parser::ParseWord(char *s, const char *delimiters)
@@ -1815,6 +1875,7 @@ char* CRFC822Parser::SkipComment(char** s, long trim)
 	char *ret;
 	char *s1 = *s;
 	char *t = NULL;
+	unsigned long depth = 0;
 
 		/* skip past whitespace */
 	for (ret = ++s1; *ret == ' '; ret++) {}
@@ -1824,12 +1885,17 @@ char* CRFC822Parser::SkipComment(char** s, long trim)
 		switch (*s1)
 		{
 		case '(':			/* nested comment? */
-			if (!SkipComment(&s1, 0L))
-				return NULL;
-			t = --s1;			/* last significant char at end of comment */
+			depth++;
+			t = s1;			/* update last significant character pointer */
 			break;
 
 		case ')':			/* end of comment? */
+			if (depth)			/* end of nested comment? */
+			{
+				depth--;
+				t = s1;			/* last significant char at end of comment */
+				break;
+			}
 			*s = ++s1;			/* skip past end of comment */
 			if (trim)			/* if level 0, must trim */
 			{

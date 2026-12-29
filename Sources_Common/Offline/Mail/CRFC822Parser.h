@@ -68,6 +68,9 @@ protected:
 	bool				mValidMIMEVersion;
 	
 	bool				mLastEndl2;
+	unsigned long		mPartDepth;
+	unsigned long		mPartFailures;
+	unsigned long		mGroupDepth;
 	
 	void			DefaultSubtype(CLocalAttachment* body);
 

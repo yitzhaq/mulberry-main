@@ -837,7 +837,7 @@ void CPOP3Client::PopMessages(CMbox* mbox, const ulvector& msgs, const ulvector&
 
 		// Start progress
 		progress.Reset();
-		progress.SetTotal(sizes[*iter - 1]);
+		progress.SetTotal((*iter <= sizes.size()) ? sizes[*iter - 1] : 0);
 
 		// Seek to end of mailbox stream
 		mMailbox.seekp(0, std::ios_base::end);
@@ -868,6 +868,7 @@ void CPOP3Client::PopMessages(CMbox* mbox, const ulvector& msgs, const ulvector&
 			DoRETR(*iter);
 			from_stuff.flush();
 			mMailbox.flush();
+			CHECK_STREAM(mMailbox)
 		}
 		catch (...)
 		{
@@ -893,9 +894,6 @@ void CPOP3Client::PopMessages(CMbox* mbox, const ulvector& msgs, const ulvector&
 			throw;
 		}
 		
-		// Check that stream is safe
-		CHECK_STREAM(mMailbox)
-
 		// Reposition
 		mMailbox.seekp(start);
 
@@ -1076,7 +1074,8 @@ void CPOP3Client::DoUIDL(ulvector& uidls)
 				uidl.length(), NULL, 0);
 			unsigned long hash;
 			::memcpy(&hash, hash_bytes, sizeof hash);
-			uidls.push_back(hash);
+			// The local index only holds 32 bits
+			uidls.push_back(static_cast<uint32_t>(hash));
 		}
 	}
 	catch (CINETException& /*ex*/)
@@ -1168,7 +1167,7 @@ void CPOP3Client::GetResponseLines(CINETClientResponse* response)
 		// Clean up any long lines
 		if (mLongLine)
 		{
-			delete mLongLine;
+			delete[] mLongLine;
 			mLongLine = NULL;
 		}
 	}
@@ -1231,7 +1230,7 @@ void CPOP3Client::GetResponseStream()
 		// Clean up any long lines
 		if (mLongLine)
 		{
-			delete mLongLine;
+			delete[] mLongLine;
 			mLongLine = NULL;
 		}
 	}

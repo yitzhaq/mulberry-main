@@ -543,6 +543,7 @@ protected:
 									CLocalClient* copier,
 									bool dummy_files = false);
 			void	RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::pos_type old_start);
+			void	ClearAppend(CMbox* mbox);
 
 			bool	SearchMessage(const CLocalMessage* lmsg, const CSearchItem* spec);
 			bool	AddressSearch(const CLocalMessage* lmsg, const CSearchItem* spec);

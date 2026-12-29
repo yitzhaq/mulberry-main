@@ -187,6 +187,8 @@ void CStreamAttachment::WriteDataToStream(costream& stream, bool dummy_files, CP
 
 		// Tell mbox to read this part
 		ReadAttachment(owner, &stream, true, count, start);
+
+		return;
 	}
 
 	// Read from stream into internal buffer
