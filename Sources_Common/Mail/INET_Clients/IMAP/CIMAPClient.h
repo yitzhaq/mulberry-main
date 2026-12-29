@@ -124,6 +124,7 @@ private:
 	unsigned long	mSearchMin;						// ESEARCH MIN result
 	unsigned long	mSearchMax;						// ESEARCH MAX result
 	bool			mListStatusDone;				// LIST-STATUS data obtained this cycle
+	unsigned long	mBodyDepth;						// Nesting of BODYSTRUCTURE being parsed
 
 	// MULTIAPPEND state (RFC 3502)
 	bool			mMultiAppending;				// Currently in MULTIAPPEND command
@@ -358,13 +359,13 @@ protected:
 	virtual bool	_HasQResync() const							// Does server support QRESYNC?
 		{ return mHasQResync; }
 	virtual bool	_CanUseSavedSearch(const ulvector& expected) const
-		{ return mSearchSaved && !mSortDollarBroken && MatchesSavedSearch(expected); }
+		{ return mSearchSaved && !mSortDollarBroken && MatchesSavedSearch(expected, false); }
 	virtual void	_SetSortDollarBroken()
 		{ mSortDollarBroken = true; }
 	virtual void	_FetchChangedFlags(uint64_t modseq);		// Fetch flags changed since modseq
 	virtual void	_ExpungeMessage(const ulvector& nums, bool uids,
 									bool use_saved = false);	// Expunge uids
-			bool	MatchesSavedSearch(const ulvector& nums) const;
+			bool	MatchesSavedSearch(const ulvector& nums, bool uids) const;
 	virtual bool	_DoesExpungeMessage() const					// Does server handle copy?
 		{ return mHasUIDPlus; }
 

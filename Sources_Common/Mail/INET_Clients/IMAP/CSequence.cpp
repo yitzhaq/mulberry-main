@@ -19,6 +19,9 @@
 
 #include "CSequence.h"
 
+#include "CINETClient.h"
+#include "CLog.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -144,6 +147,9 @@ const char* CSequence::GetSequenceText()
 
 } // CSequence::GetSequenceText
 
+// More than any mailbox has
+const unsigned long cMaxSequence = 1UL << 24;
+
 // Parse sequence text
 void CSequence::ParseSequence(const char** txt, unsigned long size_estimate)
 {
@@ -164,10 +170,16 @@ void CSequence::ParseSequence(const char** txt, unsigned long size_estimate)
 		{
 			p++;
 			unsigned long temp2 = ::strtoul(p, const_cast<char**>(&p), 10);
+			unsigned long count = (temp2 >= temp1) ? temp2 - temp1 : temp1 - temp2;
+			if ((count > cMaxSequence) || (size() + count > cMaxSequence))
+			{
+				CLOG_LOGTHROW(CINETClient::CINETException, CINETClient::CINETException::err_BadParse);
+				throw CINETClient::CINETException(CINETClient::CINETException::err_BadParse);
+			}
 			if (temp2 >= temp1)
 			{
-				for (unsigned long i = temp1 + 1; i <= temp2; i++)
-					push_back(i);
+				for (unsigned long i = temp1; i != temp2; )
+					push_back(++i);
 			}
 			else
 			{

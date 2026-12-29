@@ -597,6 +597,10 @@ void CMbox::DeleteACL(CMboxACL* acl)
 // Reset all acls
 void CMbox::ResetACLs(const CMboxACLList* acls)
 {
+	// Must have some
+	if (acls == NULL)
+		return;
+
 	// If its local then it must be cached, and must have logged in protocol
 	if ((IsLocalMbox() && !IsCachedMbox()) || !mMailer->IsLoggedOn())
 		return;
@@ -1080,6 +1084,10 @@ void CMbox::Recover()
 // Drop all cached messages before they are reloaded from the server
 void CMbox::DiscardMessages()
 {
+	// There are none if it was only opened for a quick action
+	if (!IsFullOpen())
+		return;
+
 	// Remove all references to the messages first
 	CMailControl::CleanUpServerDisconnect(mOpenInfo->mMsgMailer, true);
 
@@ -1634,7 +1642,8 @@ void CMbox::DoInitialSearchUsingSearch()
 
 		// Poke into messages
 		for(ulvector::const_iterator iter = results.begin(); iter != results.end(); iter++)
-			GetMessage(*iter)->GetFlags().Set(NMessage::eSeen, false);
+			if (CMessage* msg = GetMessage(*iter))
+				msg->GetFlags().Set(NMessage::eSeen, false);
 
 		// Update internal counter
 		SetNumberUnseen(results.size());
@@ -1644,6 +1653,7 @@ void CMbox::DoInitialSearchUsingSearch()
 		if (CPreferences::sPrefs->mUnseenNew.GetValue() && CPreferences::sPrefs->mRecentNew.GetValue())
 		{
 			// Scan for recent AND unseen
+			unsigned long recent = 0;
 			for(ulvector::const_iterator iter = results.begin(); iter != results.end(); iter++)
 			{
 				CMessage* aMsg = GetMessage(*iter);
@@ -1652,12 +1662,13 @@ void CMbox::DoInitialSearchUsingSearch()
 					if (!mOpenInfo->mFirstNew)
 						mOpenInfo->mFirstNew = *iter;
 					aMsg->GetFlags().Set(NMessage::eCheckRecent | NMessage::eMboxRecent);
+					recent++;
 				}
 			}
 
 			// Set counters to initial values
-			SetCheckRecent(results.size());
-			SetMboxRecent(results.size());
+			SetCheckRecent(recent);
+			SetMboxRecent(recent);
 		}
 		else
 		{
@@ -1667,7 +1678,8 @@ void CMbox::DoInitialSearchUsingSearch()
 			for(unsigned long num = start; num <= stop; num++)
 			{
 				CMessage* aMsg = GetMessage(num);
-				aMsg->GetFlags().Set(NMessage::eCheckRecent | NMessage::eMboxRecent);
+				if (aMsg)
+					aMsg->GetFlags().Set(NMessage::eCheckRecent | NMessage::eMboxRecent);
 			}
 
 			// Set counters to initial values
@@ -1690,7 +1702,8 @@ void CMbox::DoInitialSearchUsingSearch()
 
 		// Poke into messages
 		for(ulvector::const_iterator iter = results.begin(); iter != results.end(); iter++)
-			GetMessage(*iter)->GetFlags().Set(NMessage::eDeleted, true);
+			if (CMessage* msg = GetMessage(*iter))
+				msg->GetFlags().Set(NMessage::eDeleted, true);
 	}
 }
 
@@ -2527,6 +2540,7 @@ void CMbox::CheckSize()
 		if (!was_open)
 			Open(NULL, false, true);
 
+		try
 		// Ensure that temp message list is deleted BEFORE the mailbox is closed
 		{
 			// Cache any uncached messages
@@ -2557,6 +2571,17 @@ void CMbox::CheckSize()
 			// Uncache any cached messages
 			for(CMessageList::iterator iter = cached.begin(); iter != cached.end(); iter++)
 				(*iter)->UncacheMessage();
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Must close if opened here
+			if (!was_open)
+				CloseSilent();
+
+			CLOG_LOGRETHROW;
+			throw;
 		}
 
 		// Close if previously open - don't bother punting again
@@ -2758,7 +2783,7 @@ void CMbox::CacheMessage(unsigned long msg_num,	unsigned long count)
 	if (!backward_adjust && !count && (fetch_nums.size() == 1))
 	{
 		// Look backwards
-		for(unsigned long num = start_msg - 1; (num > start_msg - num_to_cache) && (num > 0); num--)
+		for(unsigned long num = start_msg - 1; (num + num_to_cache > start_msg) && (num > 0); num--)
 		{
 			// Check if message already cached and add to list if not
 			CMessage* aMsg = GetMessage(num, true);
@@ -2900,7 +2925,7 @@ void CMbox::CacheMessage(const ulvector& nums, bool uids)
 			// Recover from failure to cache
 			for(ulvector::const_iterator iter = actual_nums.begin(); iter != actual_nums.end(); iter++)
 			{
-				CMessage* msg = GetMessage(*iter);
+				CMessage* msg = uids ? GetMessageUID(*iter) : GetMessage(*iter);
 				if (msg)
 					msg->ValidateCache();
 			}
@@ -3003,7 +3028,7 @@ void CMbox::LoadMessages()
 		{
 			CMessage* aMsg = CreateMessage();
 			aMsg->SetMessageNumber(index);
-			new_nums.push_back(index);
+			new_nums.push_back(index++);
 			mOpenInfo->mMessages->push_back(aMsg);
 
 			// If new arrival mark with flags
@@ -3113,7 +3138,8 @@ void CMbox::SearchCount(unsigned long start, unsigned long ctr)
 
 		// Poke into messages
 		for(ulvector::const_iterator iter = results.begin(); iter != results.end(); iter++)
-			GetMessage(*iter)->GetFlags().Set(NMessage::eSeen, false);
+			if (CMessage* msg = GetMessage(*iter))
+				msg->GetFlags().Set(NMessage::eSeen, false);
 
 		// Update internal counter
 		SetNumberUnseen(results.size());
@@ -3127,7 +3153,8 @@ void CMbox::SearchCount(unsigned long start, unsigned long ctr)
 
 		// Poke into messages
 		for(ulvector::const_iterator iter = results.begin(); iter != results.end(); iter++)
-			GetMessage(*iter)->GetFlags().Set(NMessage::eDeleted, true);
+			if (CMessage* msg = GetMessage(*iter))
+				msg->GetFlags().Set(NMessage::eDeleted, true);
 	}
 }
 
@@ -3213,8 +3240,9 @@ void CMbox::AppendMessage(CMessage* msg, unsigned long& new_uid, bool dummy_file
 	// Grab open lock on mailbox
 	bool did_open = OpenIfOpen();
 
-	// Check to see if open connection should be used
-	bool append_open = did_open && (mMailer->IsOffline() || !msg->GetBody()->TestOwnership(this));
+	// Check to see if open connection should be used - not while it waits to reconnect
+	bool append_open = did_open && (mMailer->IsOffline() ||
+									(!msg->GetBody()->TestOwnership(this) && mOpenInfo->mMsgMailer->IsLoggedOn()));
 
 	// Append message on appropriate server
 	try
@@ -3233,7 +3261,7 @@ void CMbox::AppendMessage(CMessage* msg, unsigned long& new_uid, bool dummy_file
 		{
 			// Check that it is logged in before doing this
 			// Logon to server - must be successful
-			if (!mMailer->IsLoggedOn())
+			if (!did_open && !mMailer->IsLoggedOn())
 			{
 				CMailAccountManager::sMailAccountManager->StartProtocol(mMailer);
 
@@ -3980,18 +4008,32 @@ void CMbox::PuntUnseen()
 	if (!was_open)
 		Open(NULL, false, false, false);
 
-	// Determine unseen messages
-
-	// Do search for unseen
-	CSearchItem search_spec(CSearchItem::eUnseen);
-	ulvector unseens;
-	Search(&search_spec, &unseens, false, true);
-
-	// Set seen flag on all these
-	if (unseens.size())
+	try
 	{
-		SetFlagMessage(unseens, false, NMessage::eSeen, true);
-		SetNumberUnseen(0);
+		// Determine unseen messages
+
+		// Do search for unseen
+		CSearchItem search_spec(CSearchItem::eUnseen);
+		ulvector unseens;
+		Search(&search_spec, &unseens, false, true);
+
+		// Set seen flag on all these
+		if (unseens.size())
+		{
+			SetFlagMessage(unseens, false, NMessage::eSeen, true);
+			SetNumberUnseen(0);
+		}
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Must close if opened here
+		if (!was_open)
+			CloseSilent();
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 
 	// Close if previously open - don't bother punting again
@@ -4091,6 +4133,9 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 	}
 	else
 	{
+		// Must be able to read the messages
+		mOpenInfo->mMsgMailer->RequireLogon(this, true, true);
+
 		// Must do visual progress
 		CStatusWindow::StStatusLock lock_status;
 
@@ -4180,8 +4225,8 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 						{
 							CLOG_LOGCATCH(...);
 
-							// Clean up and throw up
-							if (clear_cache)
+							// Clean up and throw up - recovery may have deleted the message
+							if (clear_cache && GetMessageIndex(copy_from))
 								copy_from->UncacheMessage();
 							CLOG_LOGRETHROW;
 							throw;

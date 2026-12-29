@@ -48,6 +48,7 @@
 	<string id="Error::IMAP::OSErrAppend">while appending a message to a mailbox.</string>
 	<string id="Error::IMAP::NoBadAppend">Could not append message to mailbox:\n</string>
 	<string id="Error::IMAP::MessageTooBig">Message exceeds server size limit (APPENDLIMIT).\nMessage size: </string>
+	<string id="Error::IMAP::NoAppend">The server does not accept new messages in this mailbox (APPENDLIMIT).</string>
 	<string id="Error::IMAP::OSErrCompress">while enabling compression.</string>
 	<string id="Error::IMAP::NoBadCompress">Could not enable compression:\n</string>
 	<string id="Error::IMAP::OSErrGenUrlAuth">while generating authorized URL.</string>

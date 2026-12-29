@@ -35,6 +35,7 @@
 #include "CMailControl.h"
 #include "CMbox.h"
 #include "CMessage.h"
+#include "CMIMESupport.h"
 #include "CMulberryApp.h"
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include "CMulberryCommon.h"
@@ -71,6 +72,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <strstream>
 
 #pragma mark -
@@ -180,6 +182,7 @@ void CIMAPClient::InitIMAPClient()
 	mHasUrlPartial = false;
 	mHasCatenate = false;
 	mMultiAppending = false;
+	mBodyDepth = 0;
 	mMultiAppendCount = 0;
 	mMultiAppendMbox = NULL;
 	mThreadResults = NULL;
@@ -911,6 +914,15 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 
 			if (attempt == 0 && HandleSelectCreate(mbox))
 				continue;
+
+			INETHandleError(ex, "Error::IMAP::OSErrSelect", "Error::IMAP::NoBadSelect");
+			mbox->SetFlags(NMbox::eError);
+			CLOG_LOGRETHROW;
+			throw;
+		}
+		catch (std::exception& ex)
+		{
+			CLOG_LOGCATCH(std::exception&);
 
 			INETHandleError(ex, "Error::IMAP::OSErrSelect", "Error::IMAP::NoBadSelect");
 			mbox->SetFlags(NMbox::eError);
@@ -1746,7 +1758,7 @@ void CIMAPClient::_FindAllSubsMbox(CMboxList* mboxes)
 {
 	// Set flag to add subscribed flag to mailboxes found
 	mFindingSubs = true;
-	mCurrentWD = mboxes;
+	StValueChanger<CMboxList*> _wd(mCurrentWD, mboxes);
 	InitItemCtr();
 
 	// Depends on server version
@@ -1809,7 +1821,7 @@ void CIMAPClient::_FindAllMbox(CMboxList* mboxes)
 	InitItemCtr();
 
 	// Get the WD (NULL => do hierarchy character descovery)
-	mCurrentWD = mboxes;
+	StValueChanger<CMboxList*> _wd(mCurrentWD, mboxes);
 	cdstring wd = (mboxes ? mboxes->GetRoot() : cdstring::null_str);
 	EncodeMailboxName(wd);
 
@@ -1889,7 +1901,7 @@ void CIMAPClient::_FindSpecialUseMbox(CMboxList* mboxes)
 		return;
 
 	mFindingSubs = false;
-	mCurrentWD = mboxes;
+	StValueChanger<CMboxList*> _wd(mCurrentWD, mboxes);
 	InitItemCtr();
 
 	INETStartSend("Status::IMAP::FindingAll", "Error::IMAP::OSErrFindAll", "Error::IMAP::NoBadFindAll");
@@ -1923,7 +1935,8 @@ void CIMAPClient::_StopAppend(CMbox* mbox)
 	CMbox* append_mbox = mMultiAppendMbox;
 	mMultiAppendMbox = NULL;
 
-	if (mMultiAppendCount == 0)
+	unsigned long append_count = mMultiAppendCount;
+	if (append_count == 0)
 		return;
 
 	mMultiAppendCount = 0;
@@ -1980,7 +1993,7 @@ void CIMAPClient::_StopAppend(CMbox* mbox)
 					{
 						p++;
 						unsigned long uid2 = ::strtoul(p, &p, 10);
-						for (unsigned long u = uid1; u <= uid2; u++)
+						for (unsigned long u = uid1; (u <= uid2) && (mMultiAppendUIDs.size() < append_count); u++)
 							mMultiAppendUIDs.push_back(u);
 					}
 					else
@@ -2116,22 +2129,19 @@ void CIMAPClient::CheckAppendLimit(CMbox* mbox)
 		append_limit = GetMboxOwner()->GetAppendLimit();
 	if (append_limit != UINT64_MAX)
 	{
-		if (append_limit == 0)
-		{
-			cdstring error = rsrc::GetString("Error::IMAP::MessageTooBig");
-			error += "0 (server does not accept APPEND)";
-			::strcpy(mLineData, error.c_str());
-			CLOG_LOGTHROW(CINETException, CINETException::err_NoResponse);
-			throw CINETException(CINETException::err_NoResponse);
-		}
 		unsigned long msg_size = GetManualLiteralLength();
-		if ((uint64_t)msg_size > append_limit)
+		if ((append_limit == 0) || ((uint64_t)msg_size > append_limit))
 		{
-			cdstring error = rsrc::GetString("Error::IMAP::MessageTooBig");
-			error += cdstring(msg_size);
-			::strcpy(mLineData, error.c_str());
+			mProcessMessage = NULL;
+
+			// Tell user as if server had refused it
+			mLastResponse.tag_msg = rsrc::GetString((append_limit == 0) ? "Error::IMAP::NoAppend" : "Error::IMAP::MessageTooBig");
+			if (append_limit != 0)
+				mLastResponse.tag_msg += cdstring(msg_size);
+			CINETException ex(CINETException::err_NoResponse);
+			INETDisplayError(ex, "Error::IMAP::OSErrAppend", "Error::IMAP::NoBadAppend");
 			CLOG_LOGTHROW(CINETException, CINETException::err_NoResponse);
-			throw CINETException(CINETException::err_NoResponse);
+			throw ex;
 		}
 	}
 }
@@ -2159,6 +2169,9 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 {
 	new_uid = 0;
 	mDummyFiles = dummy_files;
+
+	// Mailbox the message is copied from
+	const CMbox* from = theMsg->GetMbox();
 
 	// Build flags and date strings
 	cdstring flags;
@@ -2251,7 +2264,8 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 
 				// If it didn't recover the connection or no more loops throw out of here
 				// otherwise we will go through the loop one more time
-				if (!ex.reconnected() || !repeat)
+				// Recovery of the mailbox the message is in may have deleted it
+				if (!ex.reconnected() || !repeat || (from && !from->GetMessageIndex(theMsg)))
 				{
 					CLOG_LOGRETHROW;
 					throw;
@@ -2683,6 +2697,10 @@ void CIMAPClient::AddSearchItem(const CSearchItem* spec, bool force_charset)
 	{
 		for(cdstrboolvect::iterator iter = items.begin(); iter != items.end(); iter++)
 		{
+			// Leave the user's own text alone
+			if ((*iter).second)
+				continue;
+
 			if ((*iter).first == cSEARCH_RECENT || (*iter).first == cSEARCH_OLD)
 				(*iter).first = cSEARCH_ALL;
 			else if ((*iter).first == cSEARCH_NEW)
@@ -2764,7 +2782,7 @@ void CIMAPClient::_FetchItems(const ulvector& nums, bool uids, CMboxProtocol::EF
 	// Fetch info for new messages in cache
 	CSequence sequence;
 	const char* msgnum_txt;
-	if (use_saved && mSearchSaved && MatchesSavedSearch(nums))
+	if (use_saved && mSearchSaved && MatchesSavedSearch(nums, uids))
 		msgnum_txt = "$";
 	else
 	{
@@ -3011,7 +3029,29 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, CAttachment* attach,
 	attach->GetPartNumber(attach_spec);
 
 	// Read in from section description
-	_ReadAttachment(msg_num, attach_spec, aStream, peek, count, start);
+	try
+	{
+		_ReadAttachment(msg_num, attach_spec, aStream, peek, count, start);
+	}
+	catch (CINETException& ex)
+	{
+		CLOG_LOGCATCH(CINETException&);
+
+		if (!mHasBinary || (ex.error() != CINETException::err_NoResponse))
+		{
+			CLOG_LOGRETHROW;
+			throw;
+		}
+
+		// BINARY may fail with NO [PARSE] on malformed MIME parts.
+		// Retry with BODY[] and decode the CTE here as the stream expects decoded data.
+		std::unique_ptr<CFilter> filter(CMIMESupport::GetFilter(attach, true, false, true));
+		filter->SetStream(aStream);
+		filter->SetForNetwork(lendl);
+
+		StValueChanger<bool> _binary(mHasBinary, false);
+		_ReadAttachment(msg_num, attach_spec, filter.get(), peek, count, start);
+	}
 }
 
 // Get attachment data into stream
@@ -3041,6 +3081,9 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, const char* attach_spec
 		}
 	}
 
+	// BINARY can only be used with part numbers (RFC 3516 §4.2)
+	bool use_binary = mHasBinary && !modified_spec.empty() && ::isdigit((unsigned char) modified_spec[modified_spec.length() - 1]);
+
 	// Set up streams
 	mRcvStream = aStream;
 	mRcvOStream = NULL;
@@ -3069,7 +3112,7 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, const char* attach_spec
 		default:
 		{
 			const char* fmt;
-			if (mHasBinary)
+			if (use_binary)
 				fmt = peek ? cBINARYSECTIONPEEK_OUT : cBINARYSECTION_OUT;
 			else
 				fmt = peek ? cBODYSECTIONPEEK_OUT : cBODYSECTION_OUT;
@@ -3110,7 +3153,7 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, const char* attach_spec
 		case eIMAP4rev1:
 			// <> syntax - PEEK
 			cmd = cFETCH;
-			if (mHasBinary)
+			if (use_binary)
 				templ = peek ? "%d BINARY.PEEK[%s]<%d.%d>" : "%d BINARY[%s]<%d.%d>";
 			else
 				templ = peek ? "%d BODY.PEEK[%s]<%d.%d>" : "%d BODY[%s]<%d.%d>";
@@ -3128,43 +3171,7 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, const char* attach_spec
 		INETSendString(msg);
 	}
 
-	try
-	{
-		INETFinishSend();
-	}
-	catch (CINETException& ex)
-	{
-		CLOG_LOGCATCH(CINETException&);
-
-		// BINARY may fail with NO [PARSE] on malformed MIME parts.
-		// Retry with BODY[] to let the client decode the CTE.
-		if (mHasBinary && ex.error() == CINETException::err_NoResponse)
-		{
-			mRcvStream = aStream;
-			mRcvOStream = NULL;
-
-			INETStartSend("Status::IMAP::FetchingOne", "Error::IMAP::OSErrReadMsg", "Error::IMAP::NoBadReadMsg", GetCurrentMbox()->GetName());
-			char msg[32];
-			::snprintf(msg, 32, "%ld", msg_num);
-			const char* fmt = peek ? cBODYSECTIONPEEK_OUT : cBODYSECTION_OUT;
-			cdstring body;
-			size_t body_reserve = ::strlen(fmt) + modified_spec.length() + 1;
-			body.reserve(body_reserve);
-			::snprintf(body.c_str_mod(), body_reserve, fmt, modified_spec.c_str());
-
-			INETSendString(cFETCH);
-			INETSendString(cSpace);
-			INETSendString(msg);
-			INETSendString(cSpace);
-			INETSendString(body);
-			INETFinishSend();
-		}
-		else
-		{
-			CLOG_LOGRETHROW;
-			throw;
-		}
-	}
+	INETFinishSend();
 
 } // CIMAPClient::_ReadAttachment
 
@@ -3304,7 +3311,7 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	// Send xFLAGS /DELETED message to server
 	CSequence sequence;
 	const char* msgnum_txt;
-	if (use_saved && mSearchSaved && MatchesSavedSearch(nums))
+	if (use_saved && mSearchSaved && MatchesSavedSearch(nums, uids))
 		msgnum_txt = "$";
 	else
 	{
@@ -3490,10 +3497,9 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	INETSendString(msgnum_txt, eQueueNoFlags, false);
 
 	// UNCHANGEDSINCE modifier goes between seqset and flags (RFC 7162 §3.1.3)
-	uint64_t minModSeq = 0;
+	uint64_t maxModSeq = 0;
 	if (mHasCondstore && uids && GetCurrentMbox() && GetCurrentMbox()->IsFullOpen())
 	{
-		minModSeq = UINT64_MAX;
 		for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
 		{
 			CMessage* msg = NULL;
@@ -3502,24 +3508,22 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 
 			if (msg && msg->GetModSeq() > 0)
 			{
-				if (msg->GetModSeq() < minModSeq)
-					minModSeq = msg->GetModSeq();
+				if (msg->GetModSeq() > maxModSeq)
+					maxModSeq = msg->GetModSeq();
 			}
 			else
 			{
-				minModSeq = 0;
+				maxModSeq = 0;
 				break;
 			}
 		}
-		if (minModSeq > 0 && minModSeq != UINT64_MAX)
+		if (maxModSeq > 0)
 		{
 			char buf[64];
 			::snprintf(buf, sizeof(buf), " (UNCHANGEDSINCE %llu)",
-				(unsigned long long)minModSeq);
+				(unsigned long long)maxModSeq);
 			INETSendString(buf, eQueueNoFlags, false);
 		}
-		else
-			minModSeq = 0;
 	}
 
 	INETSendString(cSpace, eQueueNoFlags, false);
@@ -3529,7 +3533,7 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	// MODIFIED: conditional STORE failed for some UIDs (RFC 7162 §3.1.3).
 	// Server sends updated flags via unsolicited FETCH. Re-read the new
 	// MODSEQ values and retry once for the failed UIDs.
-	if (minModSeq > 0 && mLastResponse.FindTagged(cMODIFIED))
+	if (maxModSeq > 0 && mLastResponse.FindTagged(cMODIFIED))
 	{
 		// Parse failed uid-set from [MODIFIED <uid-set>]
 		const char* mod_p = ::strstrnocase(mLastResponse.GetTagged(), cMODIFIED);
@@ -3553,8 +3557,8 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 				INETSendString(cSpace, eQueueNoFlags, false);
 				INETSendString(retry_txt, eQueueNoFlags, false);
 
-				// Get updated minimum MODSEQ for retry
-				uint64_t retryModSeq = UINT64_MAX;
+				// Get updated maximum MODSEQ for retry
+				uint64_t retryModSeq = 0;
 				for(ulvector::const_iterator iter = retry_nums.begin(); iter != retry_nums.end(); iter++)
 				{
 					CMessage* msg = NULL;
@@ -3563,7 +3567,7 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 
 					if (msg && msg->GetModSeq() > 0)
 					{
-						if (msg->GetModSeq() < retryModSeq)
+						if (msg->GetModSeq() > retryModSeq)
 							retryModSeq = msg->GetModSeq();
 					}
 					else
@@ -3573,7 +3577,7 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 					}
 				}
 
-				if (retryModSeq > 0 && retryModSeq != UINT64_MAX)
+				if (retryModSeq > 0)
 				{
 					char buf[64];
 					::snprintf(buf, sizeof(buf), " (UNCHANGEDSINCE %llu)",
@@ -3629,6 +3633,10 @@ bool CIMAPClient::HandleSelectCreate(CMbox* mbox)
 	if (mLastResponse.code != cTagNO)
 		return false;
 
+	// Do not ask if the user did not start this
+	if (GetMboxOwner()->GetNoErrorAlert())
+		return false;
+
 	cdstring mbox_name = mbox->GetName();
 	bool is_dir = mbox->IsDirectory();
 	char dir_delim = mbox->GetDirDelim();
@@ -3677,7 +3685,7 @@ void CIMAPClient::_CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, 
 			// Send COPY message to server
 			CSequence sequence;
 			const char* msgnum_txt;
-			if (use_saved && mSearchSaved && MatchesSavedSearch(nums))
+			if (use_saved && mSearchSaved && MatchesSavedSearch(nums, uids))
 				msgnum_txt = "$";
 			else
 			{
@@ -3752,7 +3760,7 @@ void CIMAPClient::_MoveMessage(const ulvector& nums, bool uids, CMbox* mbox_to, 
 			// Send MOVE message to server
 			CSequence sequence;
 			const char* msgnum_txt;
-			if (use_saved && mSearchSaved && MatchesSavedSearch(nums))
+			if (use_saved && mSearchSaved && MatchesSavedSearch(nums, uids))
 				msgnum_txt = "$";
 			else
 			{
@@ -3881,7 +3889,7 @@ void CIMAPClient::_ExpungeMessage(const ulvector& nums, bool uids, bool use_save
 
 	CSequence sequence;
 	const char* msgnum_txt;
-	if (use_saved && mSearchSaved && MatchesSavedSearch(actual_uids))
+	if (use_saved && mSearchSaved && MatchesSavedSearch(nums, uids))
 		msgnum_txt = "$";
 	else
 	{
@@ -4242,8 +4250,22 @@ void CIMAPClient::SendManualLiteral()
 	// Make sure right line endings are used
 	costream stream_out(mStream, eEndl_CRLF);
 
-	// Write message to stream (indicate we want a copy of the original message)
-	mProcessMessage->WriteToStream(stream_out, mDummyFiles, &progress, true);
+	try
+	{
+		// Write message to stream (indicate we want a copy of the original message)
+		mProcessMessage->WriteToStream(stream_out, mDummyFiles, &progress, true);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Literal only partly sent so connection is out of step with the server - force it closed
+		if (mStream)
+			mStream->TCPAbort();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 }
 
 #pragma mark ____________________________Handle Errors
@@ -4282,9 +4304,10 @@ const char*	CIMAPClient::INETGetErrorDescriptor() const
 	return "Mailbox: ";
 }
 
-bool CIMAPClient::MatchesSavedSearch(const ulvector& nums) const
+bool CIMAPClient::MatchesSavedSearch(const ulvector& nums, bool uids) const
 {
-	if (mSavedSearchResults.empty())
+	// Saved results are message numbers
+	if (uids || mSavedSearchResults.empty())
 		return false;
 	if (nums.size() != mSavedSearchResults.size())
 		return false;
@@ -4444,6 +4467,8 @@ void CIMAPClient::_CheckIdleResponses()
 					mIdleState = eIdleOff;
 				}
 			}
+
+			INETProcessAlerts();
 
 			_PostProcess();
 		}
@@ -4885,8 +4910,13 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 			{
 				while (**txt == ' ') (*txt)++;
 
+				// Tag may be a quoted string
+				cdstring tag;
+				if (**txt != '(')
+					tag.steal(INETParseListString(txt));
+
 				// RFC 9051 §6.3.9.7: OLDNAME ("old-name")
-				if (::stradvtokcmp(txt, "OLDNAME") == 0)
+				if (::strcmpnocase(tag, "OLDNAME") == 0)
 				{
 					while (**txt == ' ') (*txt)++;
 					if (**txt == '(')
@@ -4935,11 +4965,6 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 							(*txt)++;
 						}
 					}
-					else
-					{
-						// Skip atom or string value
-						delete INETParseString(txt);
-					}
 				}
 			}
 
@@ -4974,10 +4999,19 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 	}
 	else
 	{
-		// Look for CR and terminate
-		while(**txt && (**txt != '\r'))
+		// Look for CR or extended data and terminate
+		while(**txt && (**txt != '\r') &&
+				!((mVersion >= eIMAP4rev1) && (**txt == ' ') && (*(*txt + 1) == '(')))
 			(*txt)++;
-		*(*txt)++ = 0;
+		if (**txt)
+			*(*txt)++ = 0;
+	}
+
+	// Must have a name
+	if (!mbox_name)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
 	}
 
 	// Check for actual name and not doing delimiter descovery
@@ -5189,11 +5223,19 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				{
 					while(*p == ' ') p++;
 					if (*p == ')') break;
+					char* p_orig = p;
 					unsigned long position = ::strtoul(p, &p, 10);
 					(void)position;
 					while(*p == ' ') p++;
 					CSequence seq;
 					seq.ParseSequence(const_cast<const char**>(&p));
+
+					// If p has not moved we are in trouble and must break out of the loop with an exception
+					if (p == p_orig)
+					{
+						CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+						throw CINETException(CINETException::err_BadParse);
+					}
 					if (GetCurrentMbox())
 					{
 						GetCurrentMbox()->AddToSearchResults(seq);
@@ -5215,11 +5257,19 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				{
 					while(*p == ' ') p++;
 					if (*p == ')') break;
+					char* p_orig = p;
 					unsigned long position = ::strtoul(p, &p, 10);
 					(void)position;
 					while(*p == ' ') p++;
 					CSequence seq;
 					seq.ParseSequence(const_cast<const char**>(&p));
+
+					// If p has not moved we are in trouble and must break out of the loop with an exception
+					if (p == p_orig)
+					{
+						CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+						throw CINETException(CINETException::err_BadParse);
+					}
 					if (GetCurrentMbox())
 					{
 						GetCurrentMbox()->RemoveFromSearchResults(seq);
@@ -5324,6 +5374,9 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 	{
 		bool changed = false;
 
+		// Counts of an open mailbox come only from its own connection
+		bool counts = !update->IsFullOpen();
+
 		// Loop while q is not empty
 		while(*q)
 		{
@@ -5331,7 +5384,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_num = ::strtoul(q, &q, 10);
-				if (update->GetNumberFound() != msg_num)
+				if (counts && (update->GetNumberFound() != msg_num))
 				{
 					update->SetNumberFound(msg_num);
 					changed = true;
@@ -5341,7 +5394,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_recent = ::strtoul(q, &q, 10);
-				if (update->GetNumberRecent() != msg_recent)
+				if (counts && (update->GetNumberRecent() != msg_recent))
 				{
 					update->SetNumberRecent(msg_recent);
 					changed = true;
@@ -5351,7 +5404,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long uid_next = ::strtoul(q, &q, 10);
-				if (update->GetUIDNext() != uid_next)
+				if (counts && (update->GetUIDNext() != uid_next))
 				{
 					update->SetUIDNext(uid_next);
 					changed = true;
@@ -5361,7 +5414,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long uid_valid = ::strtoul(q, &q, 10);
-				if (update->GetUIDValidity() != uid_valid)
+				if (counts && (update->GetUIDValidity() != uid_valid))
 				{
 					update->SetUIDValidity(uid_valid);
 					changed = true;
@@ -5371,7 +5424,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_unseen = ::strtoul(q, &q, 10);
-				if (update->GetNumberUnseen() != msg_unseen)
+				if (counts && (update->GetNumberUnseen() != msg_unseen))
 				{
 					update->SetNumberUnseen(msg_unseen);
 					changed = true;
@@ -5409,7 +5462,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			else if (::CheckStrAdv(&q, cSTATUS_HIGHESTMODSEQ))
 			{
 				uint64_t hm = ::strtoull(q, &q, 10);
-				if (update->GetHighestModSeq() != hm)
+				if (counts && (update->GetHighestModSeq() != hm))
 				{
 					update->SetHighestModSeq(hm);
 					changed = true;
@@ -5915,9 +5968,19 @@ void CIMAPClient::IMAPParseBody(char** txt)
 	}
 }
 
+// Limit on nesting as that is chosen by the sender or server
+const unsigned long cMaxBodyDepth = 100;
+
 // Parse IMAP BODY/BODYSTRUCTURE item
 CAttachment* CIMAPClient::IMAPParseBodyItem(char** txt, CAttachment* parent)
 {
+	StValueChanger<unsigned long> _change(mBodyDepth, mBodyDepth + 1);
+	if (mBodyDepth > cMaxBodyDepth)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
 	char* p = *txt;
 
 	// Step over white space
@@ -6092,8 +6155,10 @@ CAttachment* CIMAPClient::IMAPParseBodyContent(char** txt)
 #define ASIP_FIX
 #ifdef ASIP_FIX
 				// Look for terminating bracket (missing ENVELOPE & BODY)
-				while(*p == ' ') p++;
-				if (*p != ')')
+				// NB Servers may treat message/global as an ordinary part that does not have these
+				const char* q = p;
+				while(*q == ' ') q++;
+				if ((*q != ')') && ((content.GetContentSubtype() == eContentSubRFC822) || (*q == '(')))
 				{
 #endif
 
@@ -6234,7 +6299,7 @@ void CIMAPClient::IMAPParseBodyParameter(char** txt, CMIMEContent& content, bool
 			}
 		}
 
-		p++;	// End )
+		if (*p) p++;	// End )
 	}
 	else
 
@@ -6264,7 +6329,7 @@ void CIMAPClient::IMAPParseBodyDisposition(char** txt, CMIMEContent& content)
 		// Get parameter - will ignore for now
 		IMAPParseBodyParameter(&p, content, false, true);
 
-		p++;	// End )
+		if (*p) p++;	// End )
 	}
 	else
 		// Must have NIL string
@@ -6301,7 +6366,7 @@ void CIMAPClient::IMAPParseBodyLanguage(char** txt, CMIMEContent& content)
 				throw CINETException(CINETException::err_BadParse);
 			}
 		}
-		p++;	// End )
+		if (*p) p++;	// End )
 	}
 	else
 		// Must have nstring
@@ -6314,6 +6379,13 @@ void CIMAPClient::IMAPParseBodyLanguage(char** txt, CMIMEContent& content)
 // Parse IMAP body_fld_extension
 void CIMAPClient::IMAPParseBodyExtension(char** txt, CMIMEContent& content)
 {
+	StValueChanger<unsigned long> _change(mBodyDepth, mBodyDepth + 1);
+	if (mBodyDepth > cMaxBodyDepth)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
 	char* p = *txt;
 
 	// Punt space, look for end
@@ -6334,7 +6406,7 @@ void CIMAPClient::IMAPParseBodyExtension(char** txt, CMIMEContent& content)
 				throw CINETException(CINETException::err_BadParse);
 			}
 		}
-		p++;	// End )
+		if (*p) p++;	// End )
 	}
 	else
 		// Must have nstring / number
@@ -6832,7 +6904,8 @@ void CIMAPClient::IMAPParseACL(char** txt)
 		acl.SetRights(rights);
 
 		// Give it to mailbox
-		mTargetMbox->AddACL(&acl);
+		if (mTargetMbox)
+			mTargetMbox->AddACL(&acl);
 
 		delete uid;
 		delete rights;
@@ -6852,10 +6925,11 @@ void CIMAPClient::IMAPParseListRights(char** txt)
 
 	// Parse remainder of line
 	char* allowed = *txt;
-	mACL->SetAllowedRights(allowed);
+	if (mACL)
+		mACL->SetAllowedRights(allowed);
 
 	// Bump to end of line
-	while(**txt) txt++;
+	while(**txt) (*txt)++;
 
 } // CIMAPClient::IMAPParseQuota
 
@@ -6874,7 +6948,8 @@ void CIMAPClient::IMAPParseMyRights(char** txt)
 	delete rights;
 
 	// Copy parsed rights into mailbox
-	mTargetMbox->SetMyRights(temp.GetRights());
+	if (mTargetMbox)
+		mTargetMbox->SetMyRights(temp.GetRights());
 
 } // CIMAPClient::IMAPParseQuota
 
@@ -6913,15 +6988,15 @@ void CIMAPClient::IMAPParseQuotaRoot(char** txt)
 	}
 
 	// Must match mailbox names to be safe
-	bool matched = (mTargetMbox->GetName() == mbox_name);
+	bool matched = mTargetMbox && (mTargetMbox->GetName() == mbox_name);
 	delete mbox_name;
 
 	// Add each root to target mailbox if matched
 	char* root = NULL;
-	while(*txt && **txt)
+	while(*txt && **txt && (**txt != ')'))
 	{
 		// NB Root may be empty string
-		root = INETParseString(txt);
+		root = INETParseListString(txt);
 		if (matched)
 			mTargetMbox->AddQuotaRoot(root ? root : "<<QUOTA>>");
 		delete root;
@@ -7064,7 +7139,7 @@ void CIMAPClient::IMAPParseLanguage(char** txt)
 		if (**txt == ')')
 			break;
 
-		char* tag = INETParseString(txt);
+		char* tag = INETParseListString(txt);
 		if (tag)
 		{
 			if (count == 0)
@@ -7108,7 +7183,7 @@ void CIMAPClient::IMAPParseComparator(char** txt)
 			if (**txt == ')')
 				break;
 
-			char* avail = INETParseString(txt);
+			char* avail = INETParseListString(txt);
 			delete avail;
 
 			while (**txt == ' ') (*txt)++;
@@ -7326,9 +7401,9 @@ void CIMAPClient::IMAPParseGenUrlAuth(char** txt)
 
 	while (**txt == ' ') (*txt)++;
 
-	while (**txt)
+	while (**txt && (**txt != ')'))
 	{
-		char* url = INETParseString(txt);
+		char* url = INETParseListString(txt);
 		if (url)
 		{
 			mGenUrlAuthResults->push_back(url);
@@ -7348,10 +7423,10 @@ void CIMAPClient::IMAPParseUrlFetch(char** txt)
 
 	while (**txt == ' ') (*txt)++;
 
-	while (**txt)
+	while (**txt && (**txt != ')'))
 	{
 		// Get URL
-		char* url = INETParseString(txt);
+		char* url = INETParseListString(txt);
 		if (!url)
 			break;
 
