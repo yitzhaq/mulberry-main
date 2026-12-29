@@ -19,6 +19,8 @@
 
 #include "filterbuf.h"
 
+#include "CLog.h"
+
 #if __dest_os == __win32_os
 #include <WIN_LStream.h>
 #elif __dest_os == __linux_os
@@ -42,7 +44,15 @@ filterbuf::filterbuf(bool encodeit, CProgress* progress)
 
 filterbuf::~filterbuf()
 {
-	sync();
+	try
+	{
+		sync();
+	}
+	catch(...)
+	{
+		// The output stream keeps the error and reports it on its next use
+		CLOG_LOGCATCH(...);
+	}
 
 	mOut = NULL;
 	mLOut = NULL;

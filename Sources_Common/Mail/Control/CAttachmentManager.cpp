@@ -729,7 +729,8 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 	else
 	{
 		// Concat path and name
-		cdstring fpath = CPreferences::sPrefs->mDefaultDownload.GetValue() + fname;
+		cdstring fpath = CPreferences::sPrefs->mDefaultDownload.GetValue();
+		::addtopath(fpath, fname);
 
 		// Make sure its unique
 		MyCFString cfstr(fpath, kCFStringEncodingUTF8);
@@ -741,7 +742,8 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 		{
 			// Add number to name
 			nname = fname + cdstring((long) ctr++);
-			fpath = CPreferences::sPrefs->mDefaultDownload.GetValue() + nname;
+			fpath = CPreferences::sPrefs->mDefaultDownload.GetValue();
+			::addtopath(fpath, nname);
 			MyCFString cfstr2(fpath, kCFStringEncodingUTF8);
 			fspec = PPx::FSObject(cfstr2);
 		}
@@ -817,7 +819,8 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 	else
 	{
 		// Concat path and name
-		file = CPreferences::sPrefs->mDefaultDownload.GetValue() + fname;
+		file = CPreferences::sPrefs->mDefaultDownload.GetValue();
+		::addtopath(file, fname);
 
 		// Make sure its unique
 		cdstring nname = fname;
@@ -826,10 +829,13 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 		{
 			// Add number to name
 			const char* p = ::strrchr(fname.c_str(), '.');
+			if (p == NULL)
+				p = fname.c_str() + fname.length();
 			nname = cdstring(fname, 0, p - fname.c_str());
 			nname += cdstring((long) ctr++);
 			nname += p;
-			file = CPreferences::sPrefs->mDefaultDownload.GetValue() + nname;
+			file = CPreferences::sPrefs->mDefaultDownload.GetValue();
+			::addtopath(file, nname);
 		}
 
 		// Alert if directory not found
@@ -874,7 +880,8 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 	else
 	{
 		// Concat path and name
-		file = CPreferences::sPrefs->mDefaultDownload.GetValue() + fname;
+		file = CPreferences::sPrefs->mDefaultDownload.GetValue();
+		::addtopath(file, fname);
 		
 		// Make sure its unique
 		cdstring nname = fname;
@@ -883,6 +890,8 @@ bool CAttachmentManager::MapToFile(const cdstring& name, fspectype& file, bool v
 		{
 			// Add number to name
 			const char* p = ::strrchr(fname.c_str(), '.');
+			if (p == NULL)
+				p = fname.c_str() + fname.length();
 			nname = cdstring(fname, 0, p - fname.c_str());
 			nname += cdstring((long) ctr++);
 			nname += p;

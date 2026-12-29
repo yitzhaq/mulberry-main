@@ -256,7 +256,7 @@ ExceptionCode CUUFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 	}
 
 	// Update progress
-	if (mProgress)
+	if (mProgress && (mStream->GetLength() > 0))
 		mProgress->SetPercentage((GetMarker()*100)/mStream->GetLength());
 
 	inByteCount = total;
@@ -275,6 +275,7 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 
 	// Starting position for decode
 	unsigned char* p = (unsigned char*) inBuffer;
+	const unsigned char* end = p + inByteCount;
 
 	while((total < inByteCount) && (mDecodeStatus != eDecodeEnd))
 	{
@@ -285,10 +286,10 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			// Look for start
 			while(true)
 			{
-				while (::strncmp((char*) p, cUUDBegin, ::strlen(cUUDBegin)) != 0)
+				while ((static_cast<size_t>(end - p) < ::strlen(cUUDBegin)) || (::strncmp((char*) p, cUUDBegin, ::strlen(cUUDBegin)) != 0))
 				{
 					p++;
-					p = (unsigned char*) ::memchr(p, cUUDBegin[0], inByteCount - total);
+					p = (p < end) ? (unsigned char*) ::memchr(p, cUUDBegin[0], end - p) : NULL;
 					if (!p)
 						return mDecodedOne ? (ExceptionCode)noErr : (ExceptionCode)writErr;
 					total = p - reinterpret_cast<const unsigned char*>(inBuffer);
@@ -298,7 +299,7 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 
 				// Step over first bit and look for base64
 				p += ::strlen(cUUDBegin);
-				if (::strncmp((char*) p, cUUDBase64, ::strlen(cUUDBase64)) == 0)
+				if ((static_cast<size_t>(end - p) >= ::strlen(cUUDBase64)) && (::strncmp((char*) p, cUUDBase64, ::strlen(cUUDBase64)) == 0))
 				{
 					mUUBase64 = true;
 					mDecodeLookup = cdeUUbase64;
@@ -306,7 +307,8 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				}
 
 				// Must have a space, three digits, space
-				if ((*p++ == ' ') &&
+				if ((end - p > 5) &&
+					(*p++ == ' ') &&
 					isdigit(*p++) &&
 					isdigit(*p++) &&
 					isdigit(*p++) &&
@@ -315,10 +317,12 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			}
 
 			char* fname = (char*) p;
-			while((*p != '\r') && (*p != '\n'))
+			while((p < end) && (*p != '\r') && (*p != '\n'))
 				p++;
+			if (p == end)
+				return mDecodedOne ? (ExceptionCode)noErr : (ExceptionCode)writErr;
 			*p++ = 0;
-			while((*p == '\r') || (*p == '\n'))
+			while((p < end) && ((*p == '\r') || (*p == '\n')))
 				p++;
 			total = p - reinterpret_cast<const unsigned char*>(inBuffer);
 
@@ -444,11 +448,14 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			if (mBufferLength)
 			{
 				SInt32 write_len = mBufferLength;
-				OSErr err = mFileStream->PutBytes(mBuffer, write_len);
-				if (err)
+				if (mFileCreated)
 				{
-					CLOG_LOGTHROW(CGeneralException, err);
-					throw CGeneralException(err);
+					OSErr err = mFileStream->PutBytes(mBuffer, write_len);
+					if (err)
+					{
+						CLOG_LOGTHROW(CGeneralException, err);
+						throw CGeneralException(err);
+					}
 				}
 				total_out += write_len;
 				mBufferPos = mBuffer;
@@ -508,11 +515,14 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 	if (mBufferLength)
 	{
 		SInt32 write_len = mBufferLength;
-		OSErr err = mFileStream->PutBytes(mBuffer, write_len);
-		if (err)
+		if (mFileCreated)
 		{
-			CLOG_LOGTHROW(CGeneralException, err);
-			throw CGeneralException(err);
+			OSErr err = mFileStream->PutBytes(mBuffer, write_len);
+			if (err)
+			{
+				CLOG_LOGTHROW(CGeneralException, err);
+				throw CGeneralException(err);
+			}
 		}
 		total_out += write_len;
 	}
@@ -520,6 +530,12 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 	inByteCount = total_out;
 
 	return noErr;
+}
+
+// Complete only when end line has been sent
+bool CUUFilter::Complete() const
+{
+	return (mEncodeStatus == eCopyEnd) && (mBufferLength == 0);
 }
 
 // Copy from src to dest while quoting (len must be multiple of three)

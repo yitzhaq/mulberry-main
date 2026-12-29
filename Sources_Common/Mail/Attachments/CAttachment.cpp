@@ -265,6 +265,8 @@ CAttachment* CAttachment::CloneAttachment(CMessage* owner, const CAttachment* or
 		}
 		
 		// Clone only the second child part - failed to decrypt
+		if (original->GetPart(3) == NULL)
+			return new CAliasAttachment(owner, original);
 		return CAttachment::CloneAttachment(owner, original->GetPart(3));
 	}
 	
@@ -1059,13 +1061,12 @@ bool CAttachment::ResetServer(const CMboxProtocol* proto)
 			// Test contents
 			if ((*iter)->ContainsServer(proto))
 			{
-				delete *iter;
 				iter = mParts->erase(iter);
 				changed = true;
 				continue;
 			}
 			else
-				changed = changed || (*iter)->ResetServer(proto);
+				changed = (*iter)->ResetServer(proto) || changed;
 			
 			iter++;
 		}
@@ -1112,13 +1113,12 @@ bool CAttachment::ResetMailbox(const CMbox* mbox)
 			// Test contents
 			if ((*iter)->ContainsMailbox(mbox))
 			{
-				delete *iter;
 				iter = mParts->erase(iter);
 				changed = true;
 				continue;
 			}
 			else
-				changed = changed || (*iter)->ResetMailbox(mbox);
+				changed = (*iter)->ResetMailbox(mbox) || changed;
 			
 			iter++;
 		}
@@ -1163,13 +1163,12 @@ bool CAttachment::RemoveMessage(const CMessage* msg)
 			// Test contents
 			if ((*iter)->ContainsMessage(msg))
 			{
-				delete *iter;
 				iter = mParts->erase(iter);
 				changed = true;
 				continue;
 			}
 			else
-				changed = changed || (*iter)->RemoveMessage(msg);
+				changed = (*iter)->RemoveMessage(msg) || changed;
 			
 			iter++;
 		}

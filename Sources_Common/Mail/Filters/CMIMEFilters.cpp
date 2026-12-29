@@ -100,6 +100,8 @@ bool CMIMEFilter::FlowProcess(unsigned char c)
 #else
 			if (c == lendl2)
 				mLastChar = c;
+			else
+				mPendingSpace = true;
 #endif
 			return false;
 		}
@@ -172,17 +174,6 @@ bool CMIMEFilter::FlowProcess(unsigned char c)
 
 	// Added
 	return true;
-}
-
-// Flush any pending space at end of stream
-void CMIMEFilter::FlushPendingSpace()
-{
-	if (mPendingSpace)
-	{
-		*mBufferPos++ = ' ';
-		mBufferLength++;
-		mPendingSpace = false;
-	}
 }
 
 #pragma mark ____________________________C8bitFilter
@@ -260,11 +251,15 @@ ExceptionCode C8bitFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 					mMarker += 1;
 					mCRLast = false;
 					endLine++;
+
+					// May need more data
+					if (!mBufferLength)
+						break;
 				}
 
 				// Loop while waiting for line break or exceed of wrap length
 				while ((*endLine != '\r') && (*endLine != '\n') &&
-							 ((count <= prefs_wrap) || ((lastSpace == -1) && (count <= static_cast<unsigned long>(mLineBufferLength)))) &&
+							 ((count <= prefs_wrap) || ((lastSpace == -1) && (count + 2 < static_cast<unsigned long>(mLineBufferLength)))) &&
 							 (count < static_cast<unsigned long>(mBufferLength)))
 				{
 					if (*endLine==' ')
@@ -414,9 +409,6 @@ ExceptionCode C8bitFilter::PutBytes(const void* inBuffer, SInt32& inByteCount)
 			CheckBuffer(false, total_out);
 	}
 
-	// Flush any pending space from delsp lookahead
-	FlushPendingSpace();
-
 	// Flush remainder to stream
 	CheckBuffer(true, total_out);
 
@@ -533,6 +525,14 @@ ExceptionCode CQPFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 				if (*endLine == lendl1)
 #endif
 				{
+#if OS_LINE_END != OS_CRLF
+					// CRLF is only one line end
+					if ((*endLine == '\r') && (count + 1 < static_cast<unsigned long>(mBufferLength)) && (endLine[1] == '\n'))
+					{
+						endLine++;
+						count++;
+					}
+#endif
 					endLine++;
 					count++;
 					hard_break = true;
@@ -841,9 +841,6 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			CheckBuffer(false, total_out);
 	}
 
-	// Flush any pending space from delsp lookahead
-	FlushPendingSpace();
-
 	// Flush remainder to stream
 	CheckBuffer(true, total_out);
 
@@ -1038,8 +1035,8 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 		inBuffer = (unsigned char*)inBuffer + sizeof(unsigned char);
 		total++;
 
-		// Do not decode CRLF's
-		if ((c != '\r') && (c != '\n'))
+		// Do not decode CRLF's or anything else that is not base64 (RFC 2045 6.8)
+		if ((cdebase64[c] != -1) || (c == cbase64pad))
 		{
 			switch(mAtomPos)
 			{
@@ -1110,9 +1107,6 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 		if (mBufferLength >= cMaxBuffer)
 			CheckBuffer(false, total_out);
 	}
-
-	// Flush any pending space from delsp lookahead
-	FlushPendingSpace();
 
 	// Flush remainder to stream
 	CheckBuffer(true, total_out);

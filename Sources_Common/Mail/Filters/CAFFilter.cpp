@@ -73,24 +73,18 @@ const unsigned long cAppleFile_MacToASDate = 0xB492F401;
 
 #if __dest_os != __mac_os && __dest_os != __mac_os_x
 
-#if __dest_os == __win32_os
 #pragma pack(push, 2)
-#endif
 
 
-typedef long Point;
+typedef int32_t Point;
 
 struct FInfo {
-	OSType							fdType;						/*the type of the file*/
-	OSType							fdCreator;					/*file's creator*/
+	uint32_t						fdType;						/*the type of the file*/
+	uint32_t						fdCreator;					/*file's creator*/
 	unsigned short					fdFlags;					/*flags ex. hasbundle,invisible,locked, etc.*/
 	Point							fdLocation;					/*file's location in folder*/
 	short							fdFldr;						/*folder containing file*/
-}
-#if __dest_os == __linux_os
-//__attribute__ ((packed))
-#endif
-;
+};
 typedef struct FInfo FInfo;
 
 struct FXInfo {
@@ -99,17 +93,11 @@ struct FXInfo {
 	signed char						fdScript;					/*Script flag and number*/
 	signed char						fdXFlags;					/*More flag bits*/
 	short							fdComment;					/*Comment ID*/
-	long							fdPutAway;					/*Home Dir ID*/
-}
-#if __dest_os == __linux_os
-//__attribute__ ((packed))
-#endif
-;
+	int32_t							fdPutAway;					/*Home Dir ID*/
+};
 
 typedef struct FXInfo FXInfo;
-#if __dest_os == __win32_os
 #pragma pack(pop)
-#endif
 #endif
 
 // __________________________________________________________________________________________________
@@ -244,10 +232,16 @@ ExceptionCode CAFFilter::GetBytes(void* outBuffer, long& inByteCount)
 		}
 
 		case eDataForkCopy:
+		{
 			// Fill output with as much as possible from data fork
 			len = ntohl(mIndex.entries[cAppleFile_DataForkIndex].entryLen);
 			max = (len >= (inByteCount - total)) ? (inByteCount - total) : len;
-			mFileStream->GetBytes(p, max);
+			ExceptionCode err = mFileStream->GetBytes(p, max);
+			if (((err != noErr) && (err != readErr) && (err != eofErr)) || (len && !max))
+			{
+				CLOG_LOGTHROW(CGeneralException, err);
+				throw CGeneralException(err);
+			}
 			p += max;
 			total += max;
 			mMarker += max;
@@ -258,6 +252,7 @@ ExceptionCode CAFFilter::GetBytes(void* outBuffer, long& inByteCount)
 				mStatus1 = eEnd1;
 
 			break;
+		}
 
 		case eEnd1:
 			done = true;
@@ -546,7 +541,7 @@ ExceptionCode CAFFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			max = (len >= (inByteCount - total)) ? (inByteCount - total) : len;
 
 			// Must have full data now
-			if (max != 4*sizeof(unsigned long))
+			if (max != 4*sizeof(uint32_t))
 			{
 				CLOG_LOGTHROW(CGeneralException, -1);
 				throw CGeneralException(-1);
@@ -554,18 +549,18 @@ ExceptionCode CAFFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 			// Copy file dates
-			::memcpy(&mGetInfo.hFileInfo.ioFlCrDat, p, sizeof(unsigned long));
+			::memcpy(&mGetInfo.hFileInfo.ioFlCrDat, p, sizeof(uint32_t));
 			mGetInfo.hFileInfo.ioFlCrDat += cAppleFile_MacToASDate;
-			p += sizeof(unsigned long);
-			::memcpy(&mGetInfo.hFileInfo.ioFlMdDat, p, sizeof(unsigned long));
+			p += sizeof(uint32_t);
+			::memcpy(&mGetInfo.hFileInfo.ioFlMdDat, p, sizeof(uint32_t));
 			mGetInfo.hFileInfo.ioFlMdDat += cAppleFile_MacToASDate;
-			p += sizeof(unsigned long);
-			::memcpy(&mGetInfo.hFileInfo.ioFlBkDat, p, sizeof(unsigned long));
+			p += sizeof(uint32_t);
+			::memcpy(&mGetInfo.hFileInfo.ioFlBkDat, p, sizeof(uint32_t));
 			mGetInfo.hFileInfo.ioFlBkDat += cAppleFile_MacToASDate;
-			p += sizeof(unsigned long);
-			p += sizeof(unsigned long);		// Ignore last access date
+			p += sizeof(uint32_t);
+			p += sizeof(uint32_t);		// Ignore last access date
 #else
-			p += 4*sizeof(unsigned long);		// Ignore all dates
+			p += 4*sizeof(uint32_t);		// Ignore all dates
 #endif
 			total += max;
 			mIndex.entries[cAppleFile_FileDatesIndex].entryLen -= max;
@@ -606,10 +601,16 @@ ExceptionCode CAFFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			break;
 
 		case eGetRsrc:
+		{
 			// Add as much to file as possible
 			len = mIndex.entries[cAppleFile_RsrcForkIndex].entryLen;
 			max = (len >= (inByteCount - total)) ? (inByteCount - total) : len;
-			mFileStream->PutResourceBytes(p, max);
+			ExceptionCode err = mFileStream->PutResourceBytes(p, max);
+			if (err != noErr)
+			{
+				CLOG_LOGTHROW(CGeneralException, err);
+				throw CGeneralException(err);
+			}
 			p += max;
 			total += max;
 			mIndex.entries[cAppleFile_RsrcForkIndex].entryLen -= max;
@@ -620,12 +621,19 @@ ExceptionCode CAFFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				mStatus2 = eProcessEntries;
 
 			break;
+		}
 
 		case eGetData:
+		{
 			// Add as much to file as possible
 			len = mIndex.entries[cAppleFile_DataForkIndex].entryLen;
 			max = (len >= (inByteCount - total)) ? (inByteCount - total) : len;
-			mFileStream->PutBytes(p, max);
+			ExceptionCode err = mFileStream->PutBytes(p, max);
+			if (err != noErr)
+			{
+				CLOG_LOGTHROW(CGeneralException, err);
+				throw CGeneralException(err);
+			}
 			p += max;
 			total += max;
 			mIndex.entries[cAppleFile_DataForkIndex].entryLen -= max;
@@ -636,6 +644,7 @@ ExceptionCode CAFFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				mStatus2 = eProcessEntries;
 
 			break;
+		}
 
 		case eEnd2:
 

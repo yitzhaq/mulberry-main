@@ -66,6 +66,9 @@
 
 #include <typeinfo>
 #include <sodium.h>
+
+const unsigned long cMaxParamSections = 100;
+
 // __________________________________________________________________________________________________
 // C L A S S __ C M I M E S U P P O R T
 // __________________________________________________________________________________________________
@@ -126,12 +129,62 @@ bool CMIMESupport::SplitParamName(cdstring& name, cdstring& txt2231)
 	cdstring::size_type pos = name.find('*');
 	if (name.find('*') != cdstring::npos)
 	{
-		txt2231.assign(name, pos + 1);
+		txt2231.assign(name, pos + 1, cdstring::npos);
 		name.erase(pos);
 		return true;
 	}
 	else
 		return false;
+}
+
+// Join the sections of a value that was split up (RFC 2231 §3) - returns false if there is no first section
+bool CMIMESupport::JoinParamSections(const cdstrpairvect& params, const cdstring& name, cdstring& value, bool& is2231)
+{
+	// Real lists are short
+	if (params.size() > cMaxParamSections)
+		return false;
+
+	bool result = false;
+	for(unsigned long section = 0; section < cMaxParamSections; section++)
+	{
+		cdstring plain(name);
+		plain += "*";
+		plain += cdstring(section);
+		cdstring encoded(plain);
+		encoded += "*";
+
+		// Find it - they can be in any order
+		cdstrpairvect::const_iterator found = params.begin();
+		while((found != params.end()) && ((*found).first.compare(plain, true) != 0) && ((*found).first.compare(encoded, true) != 0))
+			found++;
+		if (found == params.end())
+			break;
+
+		// First one determines whether decoding is needed
+		bool is_encoded = (*found).first.compare(encoded, true) == 0;
+		if (section == 0)
+		{
+			result = true;
+			is2231 = is_encoded;
+			value = cdstring::null_str;
+		}
+
+		// Protect literal text when others are encoded
+		if (is2231 && !is_encoded)
+		{
+			for(const char* p = (*found).second.c_str(); p && *p; p++)
+			{
+				if (*p == '%')
+					value += "%25";
+				else
+					value += *p;
+			}
+		}
+		else
+			value += (*found).second;
+	}
+
+	return result;
 }
 
 // Generate header for attachment
@@ -689,20 +742,24 @@ EContentTransferEncoding CMIMESupport::DetermineTextEncoding(const char* text)
 }
 
 // Get a filter for an encoding type
-CFilter* CMIMESupport::GetFilter(const CAttachment* attach, bool decoding, bool binary)
+CFilter* CMIMESupport::GetFilter(const CAttachment* attach, bool decoding, bool binary, bool cte_only)
 {
 	// Wide text must not be changed until its charset has been converted
-	bool is_text = attach->IsText() && !(decoding && i18n::CCharsetManager::sCharsetManager.IsWide(attach->GetContent().GetCharset()));
+	bool is_text = attach->IsText() && !cte_only && !(decoding && i18n::CCharsetManager::sCharsetManager.IsWide(attach->GetContent().GetCharset()));
+
+	bool is_flowed = is_text && attach->GetContent().IsFlowed() &&
+						(decoding || (attach->GetContent().GetContentDisposition() == eContentDispositionInline));
+	bool is_delsp = is_flowed && attach->GetContent().IsDelsp();
 
 	// When BINARY FETCH is active, the server already decoded the CTE.
 	// Non-text parts need no filtering at all. Text parts still need
-	// end-of-line normalization via CFilterEndls.
+	// end-of-line normalization and format=flowed processing.
 	if (binary && decoding)
 	{
 		if (!is_text)
 			return new CFilter();
 		else
-			return new CFilterEndls();
+			return new C8bitFilter(attach->GetContent().GetCharset(), is_text, is_flowed, is_delsp);
 	}
 
 	// When encoding we always use the binhex/uu filters
@@ -725,9 +782,6 @@ CFilter* CMIMESupport::GetFilter(const CAttachment* attach, bool decoding, bool 
 		}
 	}
 
-	bool is_flowed = is_text && attach->GetContent().IsFlowed() &&
-						(decoding || (attach->GetContent().GetContentDisposition() == eContentDispositionInline));
-	bool is_delsp = is_flowed && attach->GetContent().IsDelsp();
 	switch(attach->GetContent().GetTransferMode())
 	{
 

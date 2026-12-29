@@ -190,7 +190,7 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 				Encode(&q, &total, inByteCount);
 
 				// Have required bytes been encoded and sent to output?
-				if (!mBufferLength) {
+				if (!mBufferLength && (total < inByteCount)) {
 					// All encoding in this state done
 
 					// Calc final CRC bytes
@@ -212,7 +212,7 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 				Encode(&q, &total, inByteCount);
 
 				// Have required bytes been encoded and sent to output?
-				if (!mBufferLength) {
+				if (!mBufferLength && (total < inByteCount)) {
 					// All encoding in this state done
 
 					// Fill buffer from data fork
@@ -243,8 +243,8 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 			case eDataForkCopy:
 				Encode(&q, &total, inByteCount);
 
-				// Has input buffer been used up?
-				if (!mBufferLength) {
+				// Has input buffer been used up and sent to output?
+				if (!mBufferLength && (total < inByteCount)) {
 					// Try to read some more
 					mBufferLength = cMaxBuffer;
 					OSErr err = mFileStream->GetBytes(mBuffer, mBufferLength);
@@ -275,8 +275,8 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 			case ePutDataCRC:
 				Encode(&q, &total, inByteCount);
 
-				// Has input buffer been used up?
-				if (!mBufferLength) {
+				// Has input buffer been used up and sent to output?
+				if (!mBufferLength && (total < inByteCount)) {
 					// Fill buffer from resource fork
 					mFileStream->SetRsrcMarker(0, streamFrom_Start);
 					mBufferLength = cMaxBuffer;
@@ -305,8 +305,8 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 			case eRsrcForkCopy:
 				Encode(&q, &total, inByteCount);
 
-				// Has input buffer been used up?
-				if (!mBufferLength) {
+				// Has input buffer been used up and sent to output?
+				if (!mBufferLength && (total < inByteCount)) {
 					// Try to read some more
 					mBufferLength = cMaxBuffer;
 					OSErr err = mFileStream->GetResourceBytes(mBuffer, mBufferLength);
@@ -337,8 +337,8 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 			case ePutRsrcCRC:
 				Encode(&q, &total, inByteCount);
 
-				// Has input buffer been used up?
-				if (!mBufferLength) {
+				// Has input buffer been used up and sent to output?
+				if (!mBufferLength && (total < inByteCount)) {
 					// Set flags
 					mProcess = eFirstChar;
 					mStatus1 = eTerminate;
@@ -364,7 +364,7 @@ ExceptionCode CBinHexFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 			case eTerminate:
 				Encode(&q, &total, inByteCount);
 
-				if (mBufferLength==0) {
+				if (!mBufferLength && (total < inByteCount)) {
 					// Copy in last chars
 					::strcpy((char*) mBuffer, ":");
 					::strcat((char*) mBuffer, ::get_endl(mOutEndl));
@@ -430,9 +430,10 @@ ExceptionCode CBinHexFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			case eStart2:
 				// Find BinHex title and colon
 				mFileCreated = false;
-				while (::strncmp((char*) p, cBinHexTitle, ::strlen(cBinHexTitle)) != 0)
+				while ((mBufferLength < (SInt32) ::strlen(cBinHexTitle)) || (::strncmp((char*) p, cBinHexTitle, ::strlen(cBinHexTitle)) != 0))
 				{
 					p++;
+					mBufferLength--;
 					p = (unsigned char*) ::memchr(p, cBinHexTitle[0], mBufferLength);
 					if (!p)
 						return mDecodedOne ? (ExceptionCode)noErr : (ExceptionCode)writErr;
@@ -442,7 +443,7 @@ ExceptionCode CBinHexFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				}
 
 				// Step over everything until colon
-				while ((*p != ':') && (mBufferLength > 0))
+				while (*p != ':')
 				{
 					p++;
 					mBufferLength--;
@@ -709,67 +710,26 @@ ExceptionCode CBinHexFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 
 				case eGetEndColon:
 					// Bump over CRLFs
-					while((*p == '\r') || (*p == '\n'))
+					if ((*p == '\r') || (*p == '\n'))
 					{
 						p++;
 						mBufferLength--;
 					}
 
 					// Need to skip incomplete atom (2 or 3)
-					if ((mAtomPos == 2) && (*p != ':'))
+					else if ((mAtomPos >= 2) && (*p != ':'))
 					{
 						p++;
 						mBufferLength--;
-						mAtomPos++;
-					}
-
-					// Bump over CRLFs
-					while((*p == '\r') || (*p == '\n'))
-					{
-						p++;
-						mBufferLength--;
-					}
-
-					if ((mAtomPos == 3) && (*p != ':'))
-					{
-						p++;
-						mBufferLength--;
-					}
-
-					// Now check for end
-
-					// Bump over CRLFs
-					while((*p == '\r') || (*p == '\n'))
-					{
-						p++;
-						mBufferLength--;
+						mAtomPos = (mAtomPos == 2) ? 3 : 0;
 					}
 
 					// Look for colon
-					if (*p == ':')
+					else if (*p == ':')
 					{
+						// Whatever follows the colon is not part of the file
 						p++;
 						mBufferLength--;
-						if (mBufferLength && ((*p == '\n') || (*p == '\r')))
-						{
-							p++;
-							mBufferLength--;
-							if (mBufferLength && ((*p == '\n') || (*p == '\r')))
-							{
-								p++;
-								mBufferLength--;
-							}
-							else if (mBufferLength)
-							{
-								CLOG_LOGTHROW(CGeneralException, eNoTerminator);
-								throw CGeneralException(eNoTerminator);
-							}
-						}
-						else if (mBufferLength)
-						{
-							CLOG_LOGTHROW(CGeneralException, eNoTerminator);
-							throw CGeneralException(eNoTerminator);
-						}
 
 						// Completed file - close
 						if (mFileCreated)
@@ -966,10 +926,10 @@ void CBinHexFilter::CreateHeader()
 	*p++ = '\0';
 
 	// Copy type, creator, flags, data & resource fork lengths
-	*((OSType*) p) = htonl('TEXT');
-	p += sizeof(OSType);
-	*((OSType*) p) = htonl('ttxt');
-	p += sizeof(OSType);
+	*reinterpret_cast<uint32_t*>(p) = htonl('TEXT');
+	p += sizeof(uint32_t);
+	*reinterpret_cast<uint32_t*>(p) = htonl('ttxt');
+	p += sizeof(uint32_t);
 	*((short*) p) = 0;
 	p += sizeof(short);
 	*reinterpret_cast<uint32_t*>(p) = htonl(mFileStream->GetLength());

@@ -37,6 +37,7 @@ class CMIMESupport
 {
 public:
 	static bool SplitParamName(cdstring& name, cdstring& txt2231);				// Split parameter according to 2231 style
+	static bool		JoinParamSections(const cdstrpairvect& params, const cdstring& name, cdstring& value, bool& is2231);
 
 	static cdstring	GenerateContentHeader(const CAttachment* attach,			// Generate header for attachment
 											bool dummy_files,
@@ -71,7 +72,7 @@ public:
 	static EContentTransferEncoding DetermineTextEncoding(const char* text);	// Determine best encoding type for text
 
 	static CFilter*	GetFilter(const CAttachment* attach, bool decoding,
-							 bool binary = false);								// Get a filter for some content
+							 bool binary = false, bool cte_only = false);		// Get a filter for some content
 
 	static LStream*	GetFileStream(CAttachment& attach);							// Get a file stream for some content
 

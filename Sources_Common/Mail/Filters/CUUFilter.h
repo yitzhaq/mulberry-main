@@ -32,6 +32,8 @@ public:
 	virtual ExceptionCode	GetBytes(void *outBuffer, SInt32& inByteCount);
 	virtual ExceptionCode	PutBytes(const void *inBuffer, SInt32& inByteCount);
 
+	virtual bool	Complete() const;									// Has all data been sent
+
 private:
 	enum EEncodeStatus
 	{

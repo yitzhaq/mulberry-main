@@ -619,6 +619,8 @@ void CMIMEContent::SetContentParameter(const char* param1, const char* param2)
 	else if (name.compare(cMIMEParameter[eName], true) == 0)
 	{
 		cdstring name_param(param2);
+		if (!txt2231.empty() && !CMIMESupport::JoinParamSections(mContentParams, name, name_param, is2231))
+			return;
 		if (is2231)
 		{
 			// Do 2231 decode of parameter value
@@ -789,6 +791,8 @@ void CMIMEContent::SetContentDispositionParameter(const char* param1, const char
 	if (name.compare(cMIMEDispositionParameter[eContentDispositionFilename], true) == 0)
 	{
 		cdstring name_param(param2);
+		if (!txt2231.empty() && !CMIMESupport::JoinParamSections(*mContentDispositionParams, name, name_param, is2231))
+			return;
 		if (is2231)
 		{
 			// Do 2231 decode of parameter value

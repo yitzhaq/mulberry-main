@@ -841,13 +841,13 @@ void MakeSafeFileName(cdstring& name)
 					if (c2 == 0x80 && ((c3 >= 0x8E && c3 <= 0x8F) ||
 									   (c3 >= 0xAA && c3 <= 0xAE)))
 					{
-						p += 3;
+						::memmove(p, p + 3, ::strlen(p + 3) + 1);
 						break;
 					}
 					// U+2066-2069 (bidi isolates)
 					if (c2 == 0x81 && (c3 >= 0xA6 && c3 <= 0xA9))
 					{
-						p += 3;
+						::memmove(p, p + 3, ::strlen(p + 3) + 1);
 						break;
 					}
 				}
@@ -920,9 +920,14 @@ void TempFileSpec(fspectype& ftemp, const cdstring& name, bool attachment, bool 
 		{
 			// Add counter to end of file name but preserve any extension
 			cdstring name_prefix = tmp;
-			if (::strrchr(name_prefix.c_str(), '.'))
-				*::strrchr(name_prefix.c_str_mod(), '.') = 0;
-			cdstring name_suffix = ::strrchr(tmp.c_str(), '.');
+			cdstring name_suffix;
+			const char* name = ::strrchr(tmp.c_str(), os_dir_delim);
+			const char* dot = ::strrchr(name ? name : tmp.c_str(), '.');
+			if (dot)
+			{
+				name_suffix = dot;
+				name_prefix.erase(dot - tmp.c_str());
+			}
 
 			tmp = name_prefix;
 			tmp += cdstring(++ctr);
@@ -960,9 +965,14 @@ void TempFileSpec(fspectype& ftemp, const cdstring& name, bool attachment, bool 
 		{
 			// Add counter to end of file name but preserve any extension
 			cdstring name_prefix = ftemp;
-			if (::strrchr(name_prefix.c_str(), '.'))
-				*::strrchr(name_prefix.c_str_mod(), '.') = 0;
-			cdstring name_suffix = ::strrchr(ftemp.c_str(), '.');
+			cdstring name_suffix;
+			const char* name = ::strrchr(ftemp.c_str(), os_dir_delim);
+			const char* dot = ::strrchr(name ? name : ftemp.c_str(), '.');
+			if (dot)
+			{
+				name_suffix = dot;
+				name_prefix.erase(dot - ftemp.c_str());
+			}
 
 			ftemp = name_prefix;
 			ftemp += cdstring(++ctr);
