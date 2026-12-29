@@ -85,6 +85,8 @@ bool CDayWeekViewTimeRange::SetInfo(char_stream& info, NumVersion vers_prefs)
 {
 	cdstrpairvect details;
 	cdstring::ParseSExpression(info, details, false);
+	if (details.size() < 5)
+		return false;
 
 	SetInfoRange(eMorning, details[0]);
 	SetInfoRange(eAfternoon, details[1]);

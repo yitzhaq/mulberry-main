@@ -659,15 +659,6 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 	vers = tempv.parts;
 
 
-	// Sanity check: reject corrupted/malicious version numbers
-	// majorRev=0 triggers infinite loop bug, >0x10 is invalid BCD
-	if (vers.majorRev == 0 || vers.majorRev > 0x10)
-	{
-		// Use current version as safe fallback
-		vers = vers_app;
-		// Force write to fix corrupted file
-		return false;
-	}
 #if 0
 	// Hack for alphas
 	if ((VersionTest(vers, VERS_1_4_0_A_1) >= 0) &&
@@ -1532,6 +1523,13 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mUseExternalEditor, cUseExternalEditorKey)
 		READFROMMAP(mExternalEditAutoStart, cExternalEditAutoStartKey)
 		READFROMMAP(wrap_length, cWrapLengthKey)
+
+		// Make tab width and wrap safe
+		if (spaces_per_tab.mValue <= 0)
+			spaces_per_tab.mValue = 8;
+		if (wrap_length.mValue < 0)
+			wrap_length.mValue = 76;
+
 		READFROMMAP(mWindowWrap, cWindowWrapKey)
 		READFROMMAP(mDisplayAttachments, cDisplayAttachmentsKey)
 		READFROMMAP(mAppendDraft, cAppendDraftKey)

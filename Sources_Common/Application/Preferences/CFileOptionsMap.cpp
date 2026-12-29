@@ -19,11 +19,13 @@
 
 #include "CFileOptionsMap.h"
 
+#include "CGeneralException.h"
 #include "CLog.h"
 #include "CLocalCommon.h"
 #include "CMulberryApp.h"
 #ifdef PREFS_USE_LSTREAM
 #include "CMulberryCommon.h"
+#include <algorithm>
 #include <strstream>
 #if __dest_os == __linux_os
 #include "UNX_LStream.h"
@@ -198,11 +200,32 @@ bool CFileOptionsMap::WriteMap(bool verify)
 	}
 
 #ifdef PREFS_USE_LSTREAM
-	mArchive->SetMarker(0, streamFrom_Start);
-	mArchive->SetLength(0);
-	long len = out.pcount();
-	mArchive->PutBytes(out.str(), len);
+	const char* txt = out.str();
+	SInt32 len = out.pcount();
+	SInt32 old_len = mArchive->GetLength();
+	SInt32 same_len = std::min(len, old_len);
+
+	// Write what is beyond the existing end first, as that is what fails when the disk is full,
+	// and then the existing contents have not been touched
+	SInt32 extra_len = len - same_len;
+	mArchive->SetMarker(same_len, streamFrom_Start);
+	ExceptionCode err = mArchive->PutBytes(txt + same_len, extra_len);
+	if (err != noErr)
+		mArchive->SetLength(old_len);
+	else
+	{
+		mArchive->SetMarker(0, streamFrom_Start);
+		err = mArchive->PutBytes(txt, same_len);
+		if (err == noErr)
+			mArchive->SetLength(len);
+	}
 	out.freeze(false);
+
+	if (err != noErr)
+	{
+		CLOG_LOGTHROW(CGeneralException, err);
+		throw CGeneralException(err);
+	}
 #endif
 
 	return true;

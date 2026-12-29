@@ -630,6 +630,9 @@ private:
 	
 	void InitNetworkControlPrefs();
 	void InitAccountPrefs();
+	void AddDefaultMailAccount();
+	void AddDefaultSMTPAccount();
+	void AddDefaultIdentity();
 	void InitAlertPrefs();
 	void InitDisplayPrefs();
 	void InitFormattingPrefs();

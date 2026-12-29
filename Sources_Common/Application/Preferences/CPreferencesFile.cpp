@@ -41,6 +41,7 @@
 #include "MyCFString.h"
 #endif
 #include "CTextListChoice.h"
+#include "CUnicodeStdLib.h"
 #include "CUtils.h"
 #include "CXStringResources.h"
 
@@ -331,7 +332,8 @@ void CPreferencesFile::SavePrefs(bool verify, bool force_dirty)
 #else
 			if (!mDefaultFile)
 			{
-				if (!Open(mFileName.win_str(), CFile::modeCreate | CFile::modeWrite))
+				// Write to a temporary file so that a failure leaves the existing one alone
+				if (!Open((mFileName + "~").win_str(), CFile::modeCreate | CFile::modeWrite))
 				{
 					CLOG_LOGTHROW(CGeneralException, -1);
 					throw CGeneralException(-1);
@@ -375,6 +377,19 @@ void CPreferencesFile::SavePrefs(bool verify, bool force_dirty)
 				delete ar;
 				ar = NULL;
 				Close();
+
+				// Now replace the existing file
+				cdstring old_name = mFileName + "~~";
+				::remove_utf8(old_name);
+				::rename_utf8(mFileName, old_name);
+				if (::rename_utf8(mFileName + "~", mFileName) != 0)
+				{
+					int err_no = os_errno;
+					::rename_utf8(old_name, mFileName);
+					CLOG_LOGTHROW(CGeneralException, err_no);
+					throw CGeneralException(err_no);
+				}
+				::remove_utf8(old_name);
 			}
 #elif __dest_os == __linux_os
 			Close();	
@@ -438,8 +453,13 @@ void CPreferencesFile::SavePrefs(bool verify, bool force_dirty)
 		// Close file if open
 		if (!mRemoteFile)
 		{
+			// Whatever is still waiting to be written must not be
+			if (ar)
+				ar->Abort();
 			delete ar;
-			Close();
+			Abort();
+			if (!mDefaultFile)
+				::remove_utf8(mFileName + "~");
 		}
 		else if (!was_logged_in && CMulberryApp::sOptionsProtocol)
 			// Do logoff to kill connection
@@ -455,8 +475,13 @@ void CPreferencesFile::SavePrefs(bool verify, bool force_dirty)
 		// Close file if open
 		if (!mRemoteFile)
 		{
+			// Whatever is still waiting to be written must not be
+			if (ar)
+				ar->Abort();
 			delete ar;
-			Close();
+			Abort();
+			if (!mDefaultFile)
+				::remove_utf8(mFileName + "~");
 		}
 		else if (!was_logged_in && CMulberryApp::sOptionsProtocol)
 			// Do logoff to kill connection

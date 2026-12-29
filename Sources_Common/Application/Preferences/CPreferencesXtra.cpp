@@ -195,21 +195,27 @@ void CPreferences::InitNetworkControlPrefs()
 	// mAuthResultsTrustedServers defaults to empty → auto-match from account domains
 }
 
+void CPreferences::AddDefaultMailAccount()
+{
+	CMailAccount* mail_acct = new CMailAccount;
+	mail_acct->SetServerType(CINETAccount::eIMAP);
+	mail_acct->SetName(cdstring("IMAP"));
+	mail_acct->NewAccount();
+	mMailAccounts.mValue.push_back(mail_acct);
+}
+
+void CPreferences::AddDefaultSMTPAccount()
+{
+	CSMTPAccount* smtp_acct = new CSMTPAccount;
+	smtp_acct->SetServerType(CINETAccount::eSMTP);
+	smtp_acct->SetName(cdstring("SMTP"));
+	mSMTPAccounts.mValue.push_back(smtp_acct);
+}
+
 void CPreferences::InitAccountPrefs()
 {
-	{
-		CMailAccount* mail_acct = new CMailAccount;
-		mail_acct->SetServerType(CINETAccount::eIMAP);
-		mail_acct->SetName(cdstring("IMAP"));
-		mail_acct->NewAccount();
-		mMailAccounts.mValue.push_back(mail_acct);
-	}
-	{
-		CSMTPAccount* smtp_acct = new CSMTPAccount;
-		smtp_acct->SetServerType(CINETAccount::eSMTP);
-		smtp_acct->SetName(cdstring("SMTP"));
-		mSMTPAccounts.mValue.push_back(smtp_acct);
-	}
+	AddDefaultMailAccount();
+	AddDefaultSMTPAccount();
 
 	mRemoteCachePswd.mValue = true;
 	mOSDefaultLocation.mValue = true;
@@ -681,7 +687,7 @@ void CPreferences::InitSecurityPrefs()
 	mVerifyOKNotification.mValue.SetTextToSpeak("");
 }
 
-void CPreferences::InitIdentityPrefs()
+void CPreferences::AddDefaultIdentity()
 {
 	// Create default identity
 	CIdentity id;
@@ -694,6 +700,11 @@ void CPreferences::InitIdentityPrefs()
 	
 	// Add to list
 	mIdentities.mValue.push_back(id);
+}
+
+void CPreferences::InitIdentityPrefs()
+{
+	AddDefaultIdentity();
 
 	mTiedMailboxes.mValue.SetIdentityList(&mIdentities.mValue);
 	mTiedMailboxes.mValue.SetType(CIdentity::eMbox);

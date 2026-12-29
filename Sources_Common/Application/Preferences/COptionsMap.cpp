@@ -222,7 +222,7 @@ bool COptionsMap::ReadValue(const cdstring& key, cdstruint32map& value, NumVersi
 		all.ParseSExpression(temp);
 		
 		// Add each vector pair to map
-		for(cdstrvect::const_iterator iter = temp.begin(); iter != temp.end(); iter += 2)
+		for(cdstrvect::const_iterator iter = temp.begin(); (iter != temp.end()) && (iter + 1 != temp.end()); iter += 2)
 			value.insert(cdstruint32map::value_type(*iter, ::strtoul(*(iter+1), NULL, 10)));
 	}
 

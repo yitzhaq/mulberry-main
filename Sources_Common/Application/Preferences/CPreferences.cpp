@@ -1328,6 +1328,8 @@ void CPreferences::RenameAccount(CINETAccount* acct, const cdstring& new_acct)
 					temp.insert(cdstrmap::value_type(copy, (*iter).second));
 					dirty = true;
 				}
+				else
+					temp.insert(*iter);
 			}
 			
 			if (dirty)
@@ -1358,7 +1360,7 @@ void CPreferences::RenameAccount(CINETAccount* acct, const cdstring& new_acct)
 			if (::strncmp(name.c_str(), old_name.c_str(), old_name.length()) == 0)
 			{
 				cdstring copy = new_name + &name.c_str()[old_name.length()];
-				(*iter)->GetName() = new_acct;
+				(*iter)->GetName() = copy;
 				mMailboxWindowInfo.SetDirty();
 			}
 		}
@@ -1639,6 +1641,13 @@ void CPreferences::ReplaceIdentity(CIdentity& id, CIdentity& new_id)
 	{
 		if ((*iter)->GetTiedIdentity() == id.GetIdentity())
 			(*iter)->SetTiedIdentity(new_id.GetIdentity());
+	}
+
+	// Change it in any filters
+	{
+		// Lock to prevent filter manager changes whilst running
+		cdmutex::lock_cdmutex _lock(GetFilterManager()->RunningLock());
+		GetFilterManager()->RenameIdentity(id.GetIdentity(), new_id.GetIdentity());
 	}
 
 	// Replace and dirty list

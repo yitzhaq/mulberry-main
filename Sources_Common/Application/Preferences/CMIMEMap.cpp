@@ -163,25 +163,22 @@ cdstring CMIMEMap::GetInfo(void) const
 void CMIMEMap::SetInfo(char_stream& txt)
 {
 	txt.get(mMIMEType);
-	txt += 2;
 	txt.get(mMIMESubtype);
-	txt += 2;
 	cdstring temp;
 	temp = txt.get();
 	if (temp.length() == 4)
 		::memcpy(&mFileCreator, temp.c_str(), 4);
 	else
 		mFileCreator = 0;
-	txt += 2;
 	temp = txt.get();
 	if (temp.length() == 4)
 		::memcpy(&mFileType, temp.c_str(), 4);
 	else
 		mFileType = 0;
-	txt += 2;
 	txt.get(mFileSuffix);
-	txt += 2;
-	mAppLaunch = (EAppLaunch) ::atol(txt.get());
+	long launch = mAppLaunch;
+	txt.get(launch);
+	mAppLaunch = (EAppLaunch) launch;
 }
 
 // Find from MIME type/subtype

@@ -306,6 +306,7 @@ CSearchItem* CMatchItem::ConstructSearch(const CMessageList* msgs) const
 					tms->tm_sec = 0;
 					tms->tm_min = 0;
 					tms->tm_hour = 0;
+					tms->tm_isdst = -1;
 					date = ::mktime(tms);
 
 					// Add to list

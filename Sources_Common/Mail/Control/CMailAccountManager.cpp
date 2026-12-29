@@ -683,8 +683,11 @@ void CMailAccountManager::InitNamespace(CMboxProtocol* proto, CMboxProtocol::SNa
 			{
 				// Mark the NAMESPACE entry as already used
 				names_used.at(ctr) = true;
-				iter1 = user.erase(iter1);
-				erased = true;
+				if (!erased)
+				{
+					iter1 = user.erase(iter1);
+					erased = true;
+				}
 			}
 		}
 		

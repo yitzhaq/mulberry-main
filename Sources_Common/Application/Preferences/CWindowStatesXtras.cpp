@@ -2631,6 +2631,8 @@ CCalendarStoreWindowState::CCalendarStoreWindowState(const char* name, Rect* bou
 // Assignment with same type
 void CCalendarStoreWindowState::_copy(const CWindowState& copy)
 {
+	CTableWindowState::_copy(copy);
+
 	// Copy items in list
 	mTwisted = dynamic_cast<const CCalendarStoreWindowState&>(copy).mTwisted;
 }
@@ -2722,8 +2724,8 @@ cdstring CCalendarStoreWindowState::GetInfo(void) const
 bool CCalendarStoreWindowState::SetInfo(char_stream& txt, NumVersion vers_prefs)
 {
 	SColumnInfo::s_descriptors = cCalendarStoreColumnDescriptors;
-	SColumnInfo::s_max = eAdbkColumnMax;
-	SColumnInfo::s_max_value = eAdbkColumnOpen;
+	SColumnInfo::s_max = eCalendarStoreColumnMax;
+	SColumnInfo::s_max_value = eCalendarStoreColumnName;
 	CTableWindowState::SetInfo(txt, vers_prefs);
 
 	cdstring::ParseSExpression(txt, mTwisted, true);
@@ -2775,6 +2777,7 @@ CCalendarWindowState::CCalendarWindowState(const char* name, Rect* bounds, EWind
 // Assignment with same type
 void CCalendarWindowState::_copy(const CWindowState& copy)
 {
+	CWindowState::_copy(copy);
 	mType = dynamic_cast<const CCalendarWindowState&>(copy).mType;
 	mShowToDo = dynamic_cast<const CCalendarWindowState&>(copy).mShowToDo;
 	mYearLayout = dynamic_cast<const CCalendarWindowState&>(copy).mYearLayout;
@@ -2831,7 +2834,7 @@ bool CCalendarWindowState::Merge(const CWindowState& istate)
 	return result;
 }
 
-const char* cViewTypeDescriptors[] = {"day", "work_week", "week", "month", "year", "summary", NULL};
+const char* cViewTypeDescriptors[] = {"day", "work_week", "week", "month", "year", "summary", "free_busy", NULL};
 const char* cYearLayoutDescriptors[] = {"1x12", "2x6", "3x4", "4x3", "6x2", "12x1", NULL};
 const char* cDayWeekRangeDescriptors[] = {"24Hrs", "Morning", "Afternoon", "Evening", "Awake", "Work", NULL};
 const char* cSummaryTypeDescriptors[] = {"List", NULL};

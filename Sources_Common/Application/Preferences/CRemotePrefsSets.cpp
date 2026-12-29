@@ -187,8 +187,9 @@ void CRemotePrefsSet::RenameSet(const cdstring& old_set, const cdstring& new_set
 		// Change name
 		renameMap.SetTitle(new_set);
 
-		// Write out new map
-		renameMap.WriteMap(false);
+		// Write out new map - keep the old one if that fails
+		if (!renameMap.WriteMap(false))
+			return;
 
 		// Change name back
 		renameMap.SetTitle(old_set);

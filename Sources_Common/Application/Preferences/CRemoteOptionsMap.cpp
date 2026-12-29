@@ -106,6 +106,7 @@ bool CRemoteOptionsMap::WriteMap(bool verify)
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
+		return false;
 	}
 
 	return true;

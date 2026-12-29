@@ -528,6 +528,7 @@ void CMultiUserDialog::InitServerMenu()
 	
 	// Initial value
 	mServerPopup->SetValue(1);
+	ListenTo(mServerPopup);
 }
 
 void CMultiUserDialog::OnServerPopup(JIndex nID)
@@ -546,11 +547,13 @@ void CMultiUserDialog::OnServerPopup(JIndex nID)
 		//else
 		{
 			mServerPopup->SetValue(1);
+			mMailServerName = mMailServers.front();
+			mServerIndex = 0;
 		}
 	}
 	else
 	{
-		cdstring title(mServerPopup->GetCurrentItemText());
+		cdstring title(mServerPopup->GetItemText(nID));
 		mMailServerName = title;
 		mSMTPServerName = cdstring::null_str;
 		mServerIndex = nID - 1;

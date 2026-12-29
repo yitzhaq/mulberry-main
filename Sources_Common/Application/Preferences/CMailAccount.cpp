@@ -235,6 +235,10 @@ void CMailAccount::NewAccount()
 
 void CMailAccount::SetServerType(EINETServerType type)
 {
+	// A local account has no authenticator so another type must get one back
+	if (IsLocal() && ((type == eIMAP) || (type == ePOP3)))
+		GetAuthenticator().ResetAuthenticatorType(CAuthenticator::ePlainText);
+
 	CINETAccount::SetServerType(type);
 
 	delete mItems;
@@ -401,7 +405,10 @@ bool CMailAccount::SetInfo(char_stream& txt, NumVersion vers_prefs)
 		switch(mServerType)
 		{
 		case eIMAP:
-			GetIMAPAccount()->mDirDelim = *txt.get();
+		{
+			char* p = txt.get();
+			if (p)
+				GetIMAPAccount()->mDirDelim = *p;
 			txt.get(GetIMAPAccount()->mAutoNamespace);
 			// mInitNamespace is not read from prefs - its a runtime setting
 			GetWDs().SetInfo(txt, vers_prefs);
@@ -419,6 +426,7 @@ bool CMailAccount::SetInfo(char_stream& txt, NumVersion vers_prefs)
 				}
 			}
 			break;
+		}
 
 		case ePOP3:
 			// < v2.0a2

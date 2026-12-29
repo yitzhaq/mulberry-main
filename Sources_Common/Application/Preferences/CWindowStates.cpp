@@ -526,7 +526,7 @@ void CWindowState::AddUniqueRect(CScreenWindowSize& item)
 	}
 }
 
-const char* cWindowStateDescriptors[] = {"", "Normal", "Maximised", "Minimised"};
+const char* cWindowStateDescriptors[] = {"", "Normal", "Maximised", "Minimised", NULL};
 
 cdstring CWindowState::GetInfo(void) const
 {
