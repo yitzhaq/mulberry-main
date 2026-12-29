@@ -191,6 +191,9 @@
 	<string id="Alerts::Rules::DELETE_SCRIPTANDRULE">Do you really want to delete or remove the selected items?</string>
 	<string id="Alerts::Rules::INVALIDIMPORTACTIONS">Some of the imported rules contain actions that refer to mailboxes that cannot currently be found. Please double-check all imported rules to make sure any references to mailboxes (used for copying or moving) are valid for the current set of email accounts.</string>
 
+	<string id="Alerts::Rules::SCRIPT_WRITEERROR">The script file could not be written.</string>
+	<string id="Alerts::Rules::ImportError">The rules could not be imported.</string>
+	<string id="Alerts::Rules::ExportError">The rules could not be exported.</string>
 	<string id="Alerts::Rules::RULES_TITLE">Rules</string>
 	<string id="Alerts::Rules::TARGETS_TITLE">Triggers</string>
 	<string id="Alerts::Rules::SCRIPTS_TITLE">Scripts</string>

@@ -98,6 +98,11 @@ bool CFilterTarget::RenameAccount(const cdstring& old_acct, const cdstring& new_
 			return true;
 		}
 	}
+	else if ((mTarget == eAccount) && (GetStringData()->GetData() == old_acct))
+	{
+		GetStringData()->GetData() = new_acct;
+		return true;
+	}
 	
 	return false;
 }
@@ -114,6 +119,8 @@ bool CFilterTarget::DeleteAccount(const cdstring& old_acct)
 			return true;
 		}
 	}
+	else if (mTarget == eAccount)
+		return GetStringData()->GetData() == old_acct;
 	
 	return false;
 }

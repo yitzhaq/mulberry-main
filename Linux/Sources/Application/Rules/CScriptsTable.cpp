@@ -397,6 +397,9 @@ bool CScriptsTable::DropDataIntoCell(Atom theFlavor, unsigned char* drag_data,
 			}
 		}
 	}
+
+	if (added)
+		CPreferences::sPrefs->GetFilterManager()->ChangedFilters();
 	
 	RefreshRow(cell.row);
 

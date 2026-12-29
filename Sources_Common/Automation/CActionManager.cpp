@@ -1680,7 +1680,7 @@ bool CActionManager::BounceMessages(CMessageList& msgs, NMessage::SAddressing ad
 	std::unique_ptr<CAttachment> body;
 	
 	// If more than one use multipart/mixed
-	if (msgs.size())
+	if (msgs.size() > 1)
 	{
 		// Create multipart/mixed
 		body.reset(new CDataAttachment);
@@ -1698,7 +1698,7 @@ bool CActionManager::BounceMessages(CMessageList& msgs, NMessage::SAddressing ad
 		else
 			new_attach = new CAliasAttachment(*iter, (*iter)->GetBody());
 
-		if (msgs.size())
+		if (msgs.size() > 1)
 			body->AddPart(new_attach);
 		else
 			body.reset(new_attach);
@@ -1863,9 +1863,9 @@ bool CActionManager::SendMessage(CMessage& msg, const CIdentity* id, const CDSN*
 
 	// Get append mailbox
 	CMbox* append_mbox = NULL;
-	if (id->UseCopyTo() && !id->GetCopyToNone(true) && !id->GetCopyToChoose())
+	if (!id->GetCopyToNone(true) && !id->GetCopyToChoose(true))
 	{
-		if (!id->GetCopyToNone(true) && !id->GetCopyToChoose())
+		if (!id->GetCopyToNone(true) && !id->GetCopyToChoose(true))
 		{
 			append_mbox = CMailAccountManager::sMailAccountManager->FindMboxAccount(id->GetCopyTo(true));
 		}
@@ -2031,7 +2031,7 @@ bool CActionManager::SendMessage(CMessage& msg, const CIdentity* id, const CDSN*
 	if (smtp_hold)
 		CErrorHandler::PutStopAlertRsrc("Alerts::Letter::SendHeld");
 
-	return true;
+	return sent_now;
 }
 
 CMessage* CActionManager::CreateMessage(CAddressList* to_list, CAddressList* cc_list, CAddressList* bcc_list,

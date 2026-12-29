@@ -168,7 +168,8 @@ template<> void CDataItem<CActionItem::CActionFlags>::SetInfo(char_stream& info,
 	mData.Set(is_set);
 }
 
-const char* cReplyDescriptors[] = {"To", "From", "All", NULL};
+// NB Existing rules have From for eReplySender and All for eReplyFrom
+const char* cReplyDescriptors[] = {"To", "From", "All", "ReplyAll", NULL};
 
 // Get text expansion for prefs
 template<> cdstring CDataItem<CActionItem::CActionReply>::GetInfo() const
@@ -211,12 +212,21 @@ template<> void CDataItem<CActionItem::CActionReply>::SetInfo(char_stream& info,
 	info.get(temp);
 	if (temp == cReplyDescriptors[NMessage::eReplyTo])
 		mData.SetReplyType(NMessage::eReplyTo);
+	else if (temp == cReplyDescriptors[NMessage::eReplySender])
+		mData.SetReplyType(NMessage::eReplySender);
 	else if (temp == cReplyDescriptors[NMessage::eReplyFrom])
 		mData.SetReplyType(NMessage::eReplyFrom);
 	else if (temp == cReplyDescriptors[NMessage::eReplyAll])
 		mData.SetReplyType(NMessage::eReplyAll);
 
-	info.get(is_set);
+	// Older versions wrote nothing for all so the next item is already here
+	if ((temp == cValueBoolTrue) || (temp == cValueBoolFalse))
+	{
+		mData.SetReplyType(NMessage::eReplyAll);
+		is_set = (temp == cValueBoolTrue);
+	}
+	else
+		info.get(is_set);
 	mData.SetQuote(is_set);
 	
 	info.get(temp, true);

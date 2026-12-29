@@ -497,7 +497,10 @@ void CRulesWindow::OnFileImport()
 		// Get full path and create stream
 		cdifstream fin(fname.GetCString(), ios_base::in | ios_base::binary);
 		if (fin.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ImportError");
 			return;
+		}
 
 		// Lock to prevent filter manager changes whilst running
 		cdmutex::lock_cdmutex _lock(CPreferences::sPrefs->GetFilterManager()->RunningLock());
@@ -537,6 +540,9 @@ void CRulesWindow::OnFileImport()
 			// Read in entire set of local/sieve depending on current display
 			CPreferences::sPrefs->GetFilterManager()->ReadFromMap(&map, CPreferences::sPrefs->vers,
 																	(mType == CFilterItem::eLocal), (mType != CFilterItem::eLocal));
+
+			// Imported rules must be saved
+			CPreferences::sPrefs->GetFilterManager()->ChangedFilters();
 
 			// Now verify validity of all rules
 			CPreferences::sPrefs->GetFilterManager()->CheckActions(mType, errs);
@@ -586,7 +592,10 @@ void CRulesWindow::OnFileExport()
 		// Get full path and create stream
 		cdofstream fout(saveAsName.GetCString(), ios_base::in | ios_base::binary | ios_base::trunc);
 		if (fout.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ExportError");
 			return;
+		}
 
 		// Lock to prevent filter manager changes whilst running
 		cdmutex::lock_cdmutex _lock(CPreferences::sPrefs->GetFilterManager()->RunningLock());
@@ -612,6 +621,9 @@ void CRulesWindow::OnFileExport()
 		
 		// Now write it out
 		map.WriteMap(false);
+		fout.close();
+		if (fout.fail())
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ExportError");
 	}
 }
 
@@ -639,18 +651,18 @@ void CRulesWindow::OnNewScript()
 
 void CRulesWindow::OnEditEntry()
 {
-	if (mRulesTable->IsActive())
-		mRulesTable->OnEditRules();
-	else if (mScriptsTable->IsActive())
+	if (mScriptsTable->HasFocus())
 		mScriptsTable->OnEditScript();
+	else
+		mRulesTable->OnEditRules();
 }
 
 void CRulesWindow::OnDeleteEntry()
 {
-	if (mRulesTable->IsActive())
-		mRulesTable->OnDeleteRules();
-	else if (mScriptsTable->IsActive())
+	if (mScriptsTable->HasFocus())
 		mScriptsTable->OnDeleteScript();
+	else
+		mRulesTable->OnDeleteRules();
 }
 
 void CRulesWindow::OnWriteScript()

@@ -333,11 +333,16 @@ void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids) const
 	const CActionReply& reply = GetReplyData()->GetData();
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
+		// Message may have gone in an earlier action
+		CMessage* msg = mbox->GetMessageUID(*iter);
+		if (!msg)
+			continue;
+
 		// Get messages from uids
 		CMessageList msgs;
 		msgs.SetOwnership(false);
 
-		msgs.push_back(mbox->GetMessageUID(*iter));
+		msgs.push_back(msg);
 
 		if (reply.CreateDraft())
 		{
@@ -370,11 +375,16 @@ void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids) const
 	const CActionForward& forward = GetForwardData()->GetData();
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
+		// Message may have gone in an earlier action
+		CMessage* msg = mbox->GetMessageUID(*iter);
+		if (!msg)
+			continue;
+
 		// Get messages from uids
 		CMessageList msgs;
 		msgs.SetOwnership(false);
 
-		msgs.push_back(mbox->GetMessageUID(*iter));
+		msgs.push_back(msg);
 
 		if (forward.CreateDraft())
 		{
@@ -409,11 +419,16 @@ void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids) const
 	const CActionBounce& bounce = GetBounceData()->GetData();
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
+		// Message may have gone in an earlier action
+		CMessage* msg = mbox->GetMessageUID(*iter);
+		if (!msg)
+			continue;
+
 		// Get messages from uids
 		CMessageList msgs;
 		msgs.SetOwnership(false);
 
-		msgs.push_back(mbox->GetMessageUID(*iter));
+		msgs.push_back(msg);
 
 		if (bounce.CreateDraft())
 		{
@@ -446,8 +461,12 @@ void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids) const
 	const CActionReject& reject = GetRejectData()->GetData();
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
-		// Check that this message can be rejected
+		// Message may have gone in an earlier action
 		CMessage* msg = mbox->GetMessageUID(*iter);
+		if (!msg)
+			continue;
+
+		// Check that this message can be rejected
 		if (!msg->CanReject())
 		{
 			// Log the failure
@@ -533,6 +552,8 @@ void CActionItem::ExecutePrint(CMbox* mbox, const ulvector& uids) const
 			{
 				// Get message to print
 				CMessage* msg = mbox->GetMessageUID(*iter);
+				if (!msg)
+					continue;
 				
 				// Print it
 				CActionManager::PrintMessage(msg, &printSpec);
@@ -564,6 +585,8 @@ void CActionItem::ExecutePrint(CMbox* mbox, const ulvector& uids) const
 	{
 		// Get message to print
 		CMessage* msg = mbox->GetMessageUID(*iter);
+		if (!msg)
+			continue;
 		
 		// Print it
 		CActionManager::PrintMessage(msg);
@@ -585,7 +608,11 @@ void CActionItem::ExecuteSave(CMbox* mbox, const ulvector& uids) const
 		
 		// Add messages to list
 		for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
-			msgs->push_back(mbox->GetMessageUID(*iter));
+		{
+			CMessage* msg = mbox->GetMessageUID(*iter);
+			if (msg)
+				msgs->push_back(msg);
+		}
 
 		// Save all - this call will delete the message list - we do not do that
 		CActionManager::SaveMessages(msgs);
@@ -597,6 +624,8 @@ void CActionItem::ExecuteSave(CMbox* mbox, const ulvector& uids) const
 		{
 			// Get message to print
 			CMessage* msg = mbox->GetMessageUID(*iter);
+			if (!msg)
+				continue;
 			
 			// Save it
 			CActionManager::SaveMessage(msg);

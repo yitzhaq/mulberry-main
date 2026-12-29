@@ -181,7 +181,7 @@ void CRulesTable::MakeRule(const CMessageList& msgs)
 		// Lock to prevent filter manager changes whilst running
 		cdmutex::lock_cdmutex _lock(CPreferences::sPrefs->GetFilterManager()->RunningLock());
 
-		CPreferences::sPrefs->GetFilterManager()->GetFilters(mType).push_back(rule);
+		CPreferences::sPrefs->GetFilterManager()->GetFilters(rule->GetType()).push_back(rule);
 		CPreferences::sPrefs->GetFilterManager()->ChangedFilters();
 		ResetTable();
 		if (trigger_change)

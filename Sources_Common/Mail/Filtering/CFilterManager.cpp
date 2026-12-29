@@ -36,6 +36,7 @@
 #endif
 #include "char_stream.h"
 #include "cdfstream.h"
+#include "CErrorHandler.h"
 
 #include <algorithm>
 #include <memory>
@@ -91,7 +92,7 @@ void CFilterManager::PrefsInit()
 			CTargetItem* target = GetTargets(CFilterItem::eLocal).back();
 			target->SetEnabled(true);
 			target->SetName("When opening a mailbox");
-			target->SetSchedule(CTargetItem::eIncomingMailbox);
+			target->SetSchedule(CTargetItem::eOpenMailbox);
 			CFilterTargetList* list = new CFilterTargetList;
 			target->SetTargets(list);
 			list->push_back(new CFilterTarget(CFilterTarget::eAny));
@@ -718,6 +719,8 @@ void CFilterManager::RenameAccount(const cdstring& old_acct, const cdstring& new
 	// Change references to this account
 	for(CTargetItemList::iterator iter = mLocalTargets.begin(); iter != mLocalTargets.end(); iter++)
 		(*iter)->RenameAccount(old_acct, new_acct);
+
+	mIsDirty = true;
 }
 
 // Delete account
@@ -734,6 +737,8 @@ void CFilterManager::DeleteAccount(const cdstring& old_acct)
 	// Change references to this account
 	for(CTargetItemList::iterator iter = mLocalTargets.begin(); iter != mLocalTargets.end(); iter++)
 		(*iter)->DeleteAccount(old_acct);
+
+	mIsDirty = true;
 }
 
 // Identity change
@@ -746,6 +751,8 @@ void CFilterManager::RenameIdentity(const cdstring& old_id, const cdstring& new_
 	// Change references to this identity
 	for(CFilterItemList::iterator iter = mSIEVEFilters.begin(); iter != mSIEVEFilters.end(); iter++)
 		(*iter)->RenameIdentity(old_id, new_id);
+
+	mIsDirty = true;
 }
 
 // Identity deleted
@@ -758,6 +765,8 @@ void CFilterManager::DeleteIdentity(const cdstring& old_id)
 	// Change references to this identity
 	for(CFilterItemList::iterator iter = mSIEVEFilters.begin(); iter != mSIEVEFilters.end(); iter++)
 		(*iter)->DeleteIdentity(old_id);
+
+	mIsDirty = true;
 }
 
 void CFilterManager::RenameFavourite(unsigned long index, const cdstring& new_name)
@@ -790,6 +799,9 @@ void CFilterManager::WriteSIEVEScript(const CFilterScript* script) const
 
 	cdofstream fout(fname);
 	fout << scripttxt.c_str();
+	fout.close();
+	if (fout.fail())
+		CErrorHandler::PutStopAlertRsrc("Alerts::Rules::SCRIPT_WRITEERROR");
 }
 
 void CFilterManager::UploadSIEVEScript(const CFilterScript* script, unsigned long acct_index, bool upload, bool activate) const

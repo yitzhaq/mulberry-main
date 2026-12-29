@@ -42,6 +42,11 @@ CRulesAction::~CRulesAction()
 void CRulesAction::SwitchWith(CCriteriaBase* other)
 {
 	CActionItem* this_action = GetActionItem();
-	SetActionItem(static_cast<CRulesAction*>(other)->GetActionItem());
+	CActionItem* other_action = static_cast<CRulesAction*>(other)->GetActionItem();
+	SetActionItem(other_action);
 	static_cast<CRulesAction*>(other)->SetActionItem(this_action);
+
+	// GetActionItem returns newly allocated items; SetActionItem only copies
+	delete this_action;
+	delete other_action;
 }

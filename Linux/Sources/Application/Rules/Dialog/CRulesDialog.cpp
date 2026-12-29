@@ -377,8 +377,11 @@ void CRulesDialog::OnClearActions()
 		RemoveAction(mActionItems.size() - 1);
 
 	// Reset the first one
-	CRulesAction* action = static_cast<CRulesAction*>(mActionItems.at(0));
-	action->SetActionItem(NULL);
+	if (mActionItems.size())
+	{
+		CRulesAction* action = static_cast<CRulesAction*>(mActionItems.at(0));
+		action->SetActionItem(NULL);
+	}
 }
 
 void CRulesDialog::OnEditScript(bool edit)

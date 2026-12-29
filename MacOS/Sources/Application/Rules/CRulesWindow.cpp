@@ -324,7 +324,10 @@ void CRulesWindow::OnImportRules()
 		cdstring fpath(fspec.GetPath());
 		cdifstream fin(fpath, std::ios_base::in | std::ios_base::binary);
 		if (fin.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ImportError");
 			return;
+		}
 
 		// Lock to prevent filter manager changes whilst running
 		cdmutex::lock_cdmutex _lock(CPreferences::sPrefs->GetFilterManager()->RunningLock());
@@ -364,6 +367,9 @@ void CRulesWindow::OnImportRules()
 			// Read in entire set of local/sieve depending on current display
 			CPreferences::sPrefs->GetFilterManager()->ReadFromMap(&map, CPreferences::sPrefs->vers,
 																	(mType == CFilterItem::eLocal), (mType != CFilterItem::eLocal));
+
+			// Imported rules must be saved
+			CPreferences::sPrefs->GetFilterManager()->ChangedFilters();
 
 			// Now verify validity of all rules
 			CPreferences::sPrefs->GetFilterManager()->CheckActions(mType, errs);
@@ -419,7 +425,10 @@ void CRulesWindow::OnExportRules()
 		cdstring fpath(fspec.GetPath());
 		cdofstream fout(fpath, std::ios_base::in | std::ios_base::binary | std::ios_base::trunc);
 		if (fout.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ExportError");
 			return;
+		}
 
 		// Lock to prevent filter manager changes whilst running
 		cdmutex::lock_cdmutex _lock(CPreferences::sPrefs->GetFilterManager()->RunningLock());
@@ -445,6 +454,9 @@ void CRulesWindow::OnExportRules()
 		
 		// Now write it out
 		map.WriteMap(false);
+		fout.close();
+		if (fout.fail())
+			CErrorHandler::PutStopAlertRsrc("Alerts::Rules::ExportError");
 	}
 }
 

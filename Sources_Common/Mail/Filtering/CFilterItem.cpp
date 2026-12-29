@@ -201,6 +201,16 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 		CPreferences::sPrefs->GetFilterManager()->Log(what);
 	}
 
+	// Without all its search styles it could match the wrong messages
+	if (!mCriteria->HasAllStyles())
+	{
+		// Log
+		if (CPreferences::sPrefs->GetFilterManager()->DoLog())
+			CPreferences::sPrefs->GetFilterManager()->Log("  Search style missing");
+
+		return;
+	}
+
 	ulvector uids;
 
 	// Look for selected only
@@ -222,13 +232,15 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 	{
 		// Modified criteria
 		std::unique_ptr<CSearchItem> criteria;
+		std::unique_ptr<CSearchItem> resolved(new CSearchItem(*mCriteria));
+		resolved->ResolveSelected(selected && selected->size());
 
 		// Intersect with selected messages
 		if (selected && selected->size())
 		{
 			CSearchItemList* items = new CSearchItemList;
 			items->push_back(new CSearchItem(CSearchItem::eUID, *selected));
-			items->push_back(new CSearchItem(*mCriteria));
+			items->push_back(resolved.release());
 			criteria.reset(new CSearchItem(CSearchItem::eAnd, items));
 		}
 		
@@ -237,12 +249,12 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 		{
 			CSearchItemList* items = new CSearchItemList;
 			items->push_back(new CSearchItem(*andit));
-			items->push_back(new CSearchItem(*mCriteria));
+			items->push_back(resolved.release());
 			criteria.reset(new CSearchItem(CSearchItem::eAnd, items));
 		}
 		
 		// Do search using criteria
-		mbox->Search(criteria.get() ? criteria.get() : mCriteria, &uids, true, true);
+		mbox->Search(criteria.get() ? criteria.get() : resolved.get(), &uids, true, true);
 	}
 	else
 		// Use all selected ones
@@ -259,6 +271,8 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 	}
 
 	// Subtract excluded
+	// Selected ones are in display order but must be sorted for this
+	std::sort(uids.begin(), uids.end());
 	ulvector process;
 	std::set_difference(uids.begin(), uids.end(), exclude.begin(), exclude.end(), std::back_inserter<ulvector>(process));
 	
@@ -461,8 +475,8 @@ void CFilterItem::ReplaceWith(const CFilterItem* replace)
 
 	// Copy important bits
 	SetUseScript(replace->GetUseScript());
-	SetCriteria(new CSearchItem(*replace->GetCriteria()));
-	SetActions(new CActionItemList(*replace->GetActions()));
+	SetCriteria((replace->GetCriteria() != NULL) ? new CSearchItem(*replace->GetCriteria()) : NULL);
+	SetActions((replace->GetActions() != NULL) ? new CActionItemList(*replace->GetActions()) : NULL);
 	SetScript(replace->GetScript());
 	SetStop(replace->Stop());
 }

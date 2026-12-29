@@ -481,7 +481,10 @@ void CScriptsTable::DropDataIntoCell(FlavorType inFlavor, char* drag_data,
 			CFilterItem* filter = *((CFilterItem**) drag_data);
 			added = script->AddFilter(filter);
 			if (added)
+			{
 				AddLastChildRow(woRow, &filter, sizeof(CFilterItem*), false, true);
+				CPreferences::sPrefs->GetFilterManager()->ChangedFilters();
+			}
 			break;
 		}
 	}
