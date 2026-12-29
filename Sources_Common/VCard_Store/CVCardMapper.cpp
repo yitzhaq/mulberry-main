@@ -269,7 +269,12 @@ void vcardstore::ChangeVCard(vCard::CVCardAddressBook* adbk, const CAdbkAddress*
 {
 	vCard::CVCardVCard* vcard = adbk->GetCardByKey(addr->GetEntry());
 	if (vcard != NULL)
+	{
 		UpdateVCard(vcard, addr);
+
+		// Tell it it has changed
+		vcard->Changed();
+	}
 }
 
 void vcardstore::UpdateVCard(vCard::CVCardVCard* vcard, const CAdbkAddress* addr)

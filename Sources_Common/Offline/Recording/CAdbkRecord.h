@@ -100,6 +100,7 @@ private:
 	CAdbkProtocol* mPlayRemote;
 	CAdbkProtocol* mPlayLocal;
 
+	void RemoveDeletes(char dir_delim);
 	void CompactPlayback();
 	
 	void PlaybackItem(CAdbkAction& item);

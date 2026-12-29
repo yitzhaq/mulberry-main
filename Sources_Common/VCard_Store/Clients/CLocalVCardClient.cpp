@@ -365,7 +365,7 @@ void CLocalVCardClient::_DeleteAdbk(const CAddressBook* adbk)
 	if (delete_dir)
 	{
 		// Make sure it already exists
-		if (!::direxists(fpath_dir))
+		if (::direxists(fpath_dir))
 		{
 			// Make sure it is empty
 			if (::count_dir_contents(fpath_dir) != 0)
@@ -412,7 +412,7 @@ void CLocalVCardClient::_RenameAdbk(const CAddressBook* old_adbk, const cdstring
 		cdstring fpath_new = MapDirName(convert);
 		
 		// Make sure old already exists
-		if (!::direxists(fpath_old))
+		if (::direxists(fpath_old))
 		{
 			// Make sure new does not already exist
 			if (::direxists(fpath_new))
@@ -443,7 +443,7 @@ void CLocalVCardClient::_RenameAdbk(const CAddressBook* old_adbk, const cdstring
 		cdstring fpath_new = MapAdbkName(convert);
 		
 		// Make sure old already exists
-		if (!::fileexists(fpath_old))
+		if (::fileexists(fpath_old))
 		{
 			// Make sure new does not already exist
 			if (::fileexists(fpath_new))
@@ -568,9 +568,10 @@ void CLocalVCardClient::_TestFastSync(const CAddressBook* adbk)
 	// Does nothing in this implementation
 }
 
-void CLocalVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CLocalVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
 // Find all addresses in adbk
@@ -636,6 +637,15 @@ void CLocalVCardClient::_WriteFullAddressBook(CAddressBook* adbk)
 	{
 		cdofstream os(fpath_tmp);
 		adbk->GetVCardAdbk()->Generate(os, IsCaching());
+
+		// Keep the existing files if this one could not be written
+		os.close();
+		if (os.fail())
+		{
+			::remove_utf8(fpath_tmp);
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
 	}
 	
 	// Write cache file
@@ -643,6 +653,16 @@ void CLocalVCardClient::_WriteFullAddressBook(CAddressBook* adbk)
 	{
 		cdofstream cos(cpath_tmp);
 		adbk->GetVCardAdbk()->GenerateCache(cos);
+
+		// Keep the existing files if this one could not be written
+		cos.close();
+		if (cos.fail())
+		{
+			::remove_utf8(cpath_tmp);
+			::remove_utf8(fpath_tmp);
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
 	}
 
 	// Remove old and rename the new
@@ -911,7 +931,7 @@ void CLocalVCardClient::Append(CAddressBook* adbk, const CAddressList* addrs, co
 		{
 			for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
 			{
-				std::unique_ptr<vCard::CVCardVCard> vcard(vcardstore::GenerateVCard(vadbk.GetRef(), static_cast<CAdbkAddress*>(*iter)));
+				std::unique_ptr<vCard::CVCardVCard> vcard(vcardstore::GenerateVCard(vadbk.GetRef(), static_cast<CAdbkAddress*>(*iter), static_cast<CAdbkAddress*>(*iter)->GetEntry().empty()));
 				vadbk.GenerateOne(os, *vcard);
 			}
 		}

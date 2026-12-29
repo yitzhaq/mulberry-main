@@ -181,7 +181,8 @@ public:
 								CAddressList* addrs);		// Remove addresses
 			void	RemoveGroup(CAddressBook* adbk,
 								CGroupList* grps);			// Remove groups
-			void	RemovalOfAddress(CAddressBook* adbk);	// Address/Group was removed
+			void	RemovalOfAddress(CAddressBook* adbk,
+								const CAddressList* addrs);	// Address/Group was removed
 
 			void	ResolveAddress(CAddressBook* adbk,
 									const char* nick_name,
@@ -235,7 +236,10 @@ protected:
 
 	// Full write operations
 	bool DoWriteFull(CAddressBook* adbk);
-	void DidComponentWrite(CAddressBook* adbk);
+	void DidComponentWrite(CAddressBook* adbk, const CAddressList* addrs);
+	void WriteCache(CAddressBook* adbk);
+	void CacheWriteError(const CAddressBook* adbk, const char* rsrcid);
+	void AddDisconnectedAddress(CAddressBook* adbk, CAddressList* addrs);
 
 	// Offline
 			void DumpAddressBooks();

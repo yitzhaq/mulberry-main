@@ -375,7 +375,7 @@ void CCardDAVVCardClient::_TestFastSync(const CAddressBook* adbk)
 	adbk->GetProtocol()->SetHasSync(found_report);
 }
 
-void CCardDAVVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CCardDAVVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::IMSP::SearchAddress", "Error::IMSP::OSErrSearchAddress", "Error::IMSP::NoBadSearchAddress", adbk->GetName());
@@ -389,40 +389,70 @@ void CCardDAVVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed,
 	// Create WebDAV report
 	cdstring rurl = adbk->GetName();
 	rurl.EncodeURL('/');
-	std::unique_ptr<http::webdav::CWebDAVSyncReport> request(new http::webdav::CWebDAVSyncReport(this, rurl, adbk->GetVCardAdbk()->GetSyncToken()));
-	http::CHTTPOutputDataString dout;
-	request->SetOutput(&dout);
-	
-	// Process it
-	RunSession(request.get());
-	
-	// If its a 207 we want to parse the XML
-	if (request->GetStatusCode() == http::webdav::eStatus_MultiStatus)
+
+	// The server may send the changes in several parts
+	cdstring original_token(synctoken);
+	bool more = true;
+	while(more)
 	{
-		http::webdav::CWebDAVSyncReportParser parser(changed, removed, synctoken);
-		parser.ParseData(dout.GetData());
-	}
-	else if (request->GetStatusCode()/100 == 4)	// 4xx code
-	{
-		// Check for DAV:error/DAV:invalid-sync-token
-		http::webdav::CWebDAVErrorResponseParser parser;
-		parser.ParseData(dout.GetData());
-		if (parser.HasElement(cElement_valid_sync_token))
+		more = false;
+		std::unique_ptr<http::webdav::CWebDAVSyncReport> request(new http::webdav::CWebDAVSyncReport(this, rurl, synctoken));
+		http::CHTTPOutputDataString dout;
+		request->SetOutput(&dout);
+	
+		// Process it
+		RunSession(request.get());
+	
+		// If its a 207 we want to parse the XML
+		if (request->GetStatusCode() == http::webdav::eStatus_MultiStatus)
 		{
-			synctoken.clear();
+			cdstring old_token(synctoken);
+			http::webdav::CWebDAVSyncReportParser parser(changed, removed, synctoken);
+			parser.ParseData(dout.GetData());
+			
+			// Get the rest starting from the new token
+			if (parser.IsTruncated())
+			{
+				if (synctoken == old_token)
+					synctoken.clear();
+				else
+					more = true;
+			}
+		}
+		else if (request->GetStatusCode()/100 == 4)	// 4xx code
+		{
+			// Check for DAV:error/DAV:invalid-sync-token - not all servers say it that way so do without the token
+			http::webdav::CWebDAVErrorResponseParser parser;
+			parser.ParseData(dout.GetData());
+			if (!original_token.empty() && (parser.HasElement(cElement_valid_sync_token) || !synctoken.empty()))
+			{
+				synctoken.clear();
+			}
+			else
+			{
+				// Do not use part of the changes
+				changed.clear();
+				removed.clear();
+				synctoken = original_token;
+
+				HandleHTTPError(request.get());
+				return false;
+			}
+		
 		}
 		else
 		{
+			// Do not use part of the changes
+			changed.clear();
+			removed.clear();
+			synctoken = original_token;
+
 			HandleHTTPError(request.get());
-			return;
+			return false;
 		}
-		
 	}
-	else
-	{
-		HandleHTTPError(request.get());
-		return;
-	}
+
+	return true;
 }
 
 void CCardDAVVCardClient::_ReadFullAddressBook(CAddressBook* adbk)
@@ -485,11 +515,11 @@ void CCardDAVVCardClient::ReadAddressBookComponents(CAddressBook* adbk, const ht
 	ReadAddressBookComponents(adbk, hrefs, vadbk);
 }
 
-void CCardDAVVCardClient::ReadAddressBookComponents(CAddressBook* adbk, const cdstrvect& hrefs, vCard::CVCardAddressBook& vadbk)
+bool CCardDAVVCardClient::ReadAddressBookComponents(CAddressBook* adbk, const cdstrvect& hrefs, vCard::CVCardAddressBook& vadbk)
 {
 	// Don't bother with this if empty (actually spec requires at least one href)
 	if (hrefs.empty())
-		return;
+		return true;
 
 	// Run the adbk-multiget report
 	cdstring rurl = adbk->GetName();
@@ -512,11 +542,13 @@ void CCardDAVVCardClient::ReadAddressBookComponents(CAddressBook* adbk, const cd
 	default:
 		// Handle error and exit here
 		HandleHTTPError(request.get());
-		return;
+		return false;
 	}
 
 	http::carddav::CCardDAVReportParser parser(*adbk->GetVCardAdbk());
 	parser.ParseData(dout.GetData());
+
+	return true;
 }
 
 void CCardDAVVCardClient::GetAddressBookComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const http::webdav::CWebDAVPropFindParser& parser, cdstrmap& compinfo, bool last_path)
@@ -652,10 +684,10 @@ bool CCardDAVVCardClient::_CanUseComponents() const
 	return true;
 }
 
-void CCardDAVVCardClient::_GetComponentInfo(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, cdstrmap& comps)
+bool CCardDAVVCardClient::_GetComponentInfo(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, cdstrmap& comps)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::FetchAddress", "Error::IMSP::OSErrFetchAddress", "Error::IMSP::NoBadFetchAddress", adbk->GetName());
 
 	// Policy:
 	//
@@ -683,51 +715,61 @@ void CCardDAVVCardClient::_GetComponentInfo(CAddressBook* adbk, vCard::CVCardAdd
 	{
 		http::webdav::CWebDAVPropFindParser parser;
 		parser.ParseData(dout.GetData());
+		
+		// The collection itself is always listed
+		if (parser.Results().empty())
+			return false;
+
 		GetAddressBookComponents(adbk, vadbk, parser, comps, true);
+		return true;
 	}
 	else
 	{
 		HandleHTTPError(request.get());
-		return;
+		return false;
 	}
 }
 
-void CCardDAVVCardClient::_AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
+bool CCardDAVVCardClient::_AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddingToCalendar", "Error::Calendar::NoBadAddingToCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress", adbk->GetName());
 
 	// Create new resource via lock NULL
-	AddComponent(adbk, vadbk, component);
+	return AddComponent(adbk, vadbk, component);
 }
 
-void CCardDAVVCardClient::_ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
+bool CCardDAVVCardClient::_ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Changing", "Error::Calendar::OSErrChangingCalendar", "Error::Calendar::NoBadChangingCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress", adbk->GetName());
 
-	// We will assume that we always overwrite the server even if the server copy has changed
-	ChangeComponent(adbk, vadbk, component);
+	// A component without a resource has never been written to the server, so write it as new
+	if (component.GetRURL().empty())
+		return AddComponent(adbk, vadbk, component);
+	else
+		// We will assume that we always overwrite the server even if the server copy has changed
+		return ChangeComponent(adbk, vadbk, component);
 }
 
-void CCardDAVVCardClient::_RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
+bool CCardDAVVCardClient::_RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
 {
 	// Must have valid component URL
 	if (component.GetRURL().empty())
-		return;
+		return true;
 
 	// Do removal with ETag for conflict detection
-	_RemoveComponent(adbk, vadbk, component.GetRURL(), component.GetETag());
+	return _RemoveComponent(adbk, vadbk, component.GetRURL(), component.GetETag());
 }
 
-void CCardDAVVCardClient::_RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& comp_rurl, const cdstring& etag)
+bool CCardDAVVCardClient::_RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& comp_rurl, const cdstring& etag)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Removing", "Error::Calendar::OSErrRemoveFromCalendar", "Error::Calendar::NoBadRemoveFromCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::DeleteAddress", "Error::IMSP::OSErrDeleteAddress", "Error::IMSP::NoBadDeleteAddress", adbk->GetName());
 
 	// Must have valid component URL
 	if (comp_rurl.empty())
-		return;
+		return true;
 
 	// Determine URL
 	cdstring rurl = adbk->GetName();
@@ -752,15 +794,17 @@ void CCardDAVVCardClient::_RemoveComponent(CAddressBook* adbk, vCard::CVCardAddr
 		break;
 	default:
 		HandleHTTPError(request.get());
-		return;
+		return !http::IsTemporaryError(request->GetStatusCode());
 	}
+
+	return true;
 }
 
 // Read single component from server
-void CCardDAVVCardClient::_ReadComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstrvect& rurls)
+bool CCardDAVVCardClient::_ReadComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstrvect& rurls)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::FetchAddress", "Error::IMSP::OSErrFetchAddress", "Error::IMSP::NoBadFetchAddress", adbk->GetName());
 
 	// Determine URLs
 	cdstrvect hrefs;
@@ -782,7 +826,7 @@ void CCardDAVVCardClient::_ReadComponents(CAddressBook* adbk, vCard::CVCardAddre
 vCard::CVCardVCard* CCardDAVVCardClient::_ReadComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& comp_rurl)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::FetchAddress", "Error::IMSP::OSErrFetchAddress", "Error::IMSP::NoBadFetchAddress", adbk->GetName());
 
 	// Determine URL
 	cdstring rurl = adbk->GetName();
@@ -793,7 +837,7 @@ vCard::CVCardVCard* CCardDAVVCardClient::_ReadComponent(CAddressBook* adbk, vCar
 	return ReadAddressBookComponent(rurl, vadbk);
 }
 
-void CCardDAVVCardClient::AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
+bool CCardDAVVCardClient::AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
 {
 	// Create new resource via lock NULL
 	
@@ -804,46 +848,67 @@ void CCardDAVVCardClient::AddComponent(CAddressBook* adbk, vCard::CVCardAddressB
 	// Once we have the lock, PUT it to create it
 	// Then unlock
 	
-	cdstring rurl;
-	cdstring lock_token;
-	while(true)
+	try
 	{
-		// Generate unqiue RURL
-		const_cast<vCard::CVCardVCard&>(component).GenerateRURL();
+		cdstring rurl;
+		cdstring lock_token;
+		while(true)
+		{
+			// Generate unqiue RURL
+			const_cast<vCard::CVCardVCard&>(component).GenerateRURL();
 
-		// Determine URL
-		rurl = adbk->GetName();
-		rurl.EncodeURL('/');
-		rurl += component.GetRURL();
+			// Determine URL
+			rurl = adbk->GetName();
+			rurl.EncodeURL('/');
+			rurl += component.GetRURL();
 
 #ifndef ORACLE_FIX_3
-		// Do LOCK NULL request (5 minute timeout)
-		lock_token = LockResource(rurl, 300, true);
+			// Do LOCK NULL request (5 minute timeout)
+			lock_token = LockResource(rurl, 300, true);
 
-		if (lock_token != "?")
+			if (lock_token != "?")
 #endif
-			break;
+				break;
+		}
+		
+		// Make sure we got the lock
+#ifndef ORACLE_FIX_3
+		if (lock_token.empty())
+		{
+			const_cast<vCard::CVCardVCard&>(component).SetRURL(cdstring::null_str);
+			return true;
+		}
+		
+		// Add lock token to list
+		mLockTokens.insert(cdstrmap::value_type(rurl, lock_token));
+#endif
+
+		// Now PUT the resource - a resource that was not created must not keep the generated RURL,
+		// which may name an existing resource on the server
+		uint32_t status = WriteComponent(adbk, vadbk, component, true);
+		if (status/100 != 2)
+			const_cast<vCard::CVCardVCard&>(component).SetRURL(cdstring::null_str);
+
+		// Now unlock
+#ifndef ORACLE_FIX_3
+		UnlockToken(rurl);
+#endif
+
+		return !http::IsTemporaryError(status);
 	}
-	
-	// Make sure we got the lock
-#ifndef ORACLE_FIX_3
-	if (lock_token.empty())
-		return;
-	
-	// Add lock token to list
-	mLockTokens.insert(cdstrmap::value_type(rurl, lock_token));
-#endif
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
 
-	// Now PUT the resource
-	WriteComponent(adbk, vadbk, component, true);
+		// The resource may not have been created
+		const_cast<vCard::CVCardVCard&>(component).SetRURL(cdstring::null_str);
 
-	// Now unlock
-#ifndef ORACLE_FIX_3
-	UnlockToken(rurl);
-#endif
+		CLOG_LOGRETHROW;
+		throw;
+	}
 }
 
-void CCardDAVVCardClient::ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
+bool CCardDAVVCardClient::ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component)
 {
 	// Determine URL
 #ifndef ORACLE_FIX_3
@@ -856,16 +921,18 @@ void CCardDAVVCardClient::ChangeComponent(CAddressBook* adbk, vCard::CVCardAddre
 #endif
 
 	// Now PUT the resource
-	WriteComponent(adbk, vadbk, component, false);
+	uint32_t status = WriteComponent(adbk, vadbk, component, false);
 
 	// Now unlock
 #ifndef ORACLE_FIX_3
 	if (locked)
 		UnlockToken(rurl);
 #endif
+
+	return !http::IsTemporaryError(status);
 }
 
-void CCardDAVVCardClient::WriteComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component, bool new_item)
+uint32_t CCardDAVVCardClient::WriteComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component, bool new_item)
 {
 	// Determine URL
 	cdstring rurl = adbk->GetName();
@@ -901,10 +968,25 @@ void CCardDAVVCardClient::WriteComponent(CAddressBook* adbk, vCard::CVCardAddres
 	case http::eStatus_NoContent:
 		// Do default action
 		break;
+	case http::eStatus_PreconditionFailed:
+		// The answer to an earlier try may have been lost - the card is then on the server already
+		// and is read back at the next sync as there is no ETag for it
+		if (new_item)
+		{
+			vCard::CVCardAddressBook tempvcard;
+			vCard::CVCardVCard* server_comp = ReadAddressBookComponent(rurl, tempvcard);
+			if ((server_comp != NULL) && (server_comp->GetMapKey() == component.GetMapKey()))
+			{
+				const_cast<vCard::CVCardVCard&>(component).SetETag(cdstring::null_str);
+				const_cast<vCard::CVCardVCard&>(component).SetChanged(false);
+				return http::eStatus_OK;
+			}
+		}
+		// Fall through
 	default:
 		// Handle error and exit here
 		HandleHTTPError(request.get());
-		return;
+		return request->GetStatusCode();
 	}
 
 	// Get new location
@@ -938,9 +1020,23 @@ void CCardDAVVCardClient::WriteComponent(CAddressBook* adbk, vCard::CVCardAddres
 		const_cast<vCard::CVCardVCard&>(component).SetETag(temp);
 	}
 	else
-		const_cast<vCard::CVCardVCard&>(component).SetETag(GetETag(rurl));
+	{
+		// The resource is on the server even if this fails
+		cdstring etag;
+		try
+		{
+			etag = GetETag(rurl);
+		}
+		catch(...)
+		{
+			CLOG_LOGCATCH(...);
+		}
+		const_cast<vCard::CVCardVCard&>(component).SetETag(etag);
+	}
 	
 	const_cast<vCard::CVCardVCard&>(component).SetChanged(false);
+
+	return http::eStatus_OK;
 }
 
 // Fetch named addresses
@@ -953,10 +1049,10 @@ void CCardDAVVCardClient::_FetchAddress(CAddressBook* adbk, const cdstrvect& nam
 void CCardDAVVCardClient::_StoreAddress(CAddressBook* adbk, const CAddressList* addrs)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddingToCalendar", "Error::Calendar::NoBadAddingToCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress", adbk->GetName());
 
 	// Address book may or may not be open
-	bool is_open = (adbk->GetVCardAdbk() != NULL);
+	bool is_open = adbk->IsOpen() && (adbk->GetVCardAdbk() != NULL);
 	vCard::CVCardAddressBook* vadbk = NULL;
 	std::unique_ptr<vCard::CVCardAddressBook> vadbk_auto;
 	if (adbk->GetVCardAdbk())
@@ -999,13 +1095,13 @@ void CCardDAVVCardClient::_ChangeAddress(CAddressBook* adbk, const CAddressList*
 		return;
 
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddingToCalendar", "Error::Calendar::NoBadAddingToCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress", adbk->GetName());
 
 	for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
 	{
 		const vCard::CVCardVCard* vcard = vadbk->GetCardByKey(static_cast<const CAdbkAddress*>(*iter)->GetEntry());
 		if (vcard != NULL)
-			ChangeComponent(adbk, *vadbk, *vcard);
+			_ChangeComponent(adbk, *vadbk, *vcard);
 	}
 }
 
@@ -1024,7 +1120,7 @@ void CCardDAVVCardClient::_DeleteAddress(CAddressBook* adbk, const CAddressList*
 		return;
 
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddingToCalendar", "Error::Calendar::NoBadAddingToCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress", adbk->GetName());
 
 	for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
 	{

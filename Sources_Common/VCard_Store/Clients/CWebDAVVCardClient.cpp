@@ -552,7 +552,7 @@ void CWebDAVVCardClient::_LockAdbk(const CAddressBook* adbk)
 		return;
 
 	// Start UI action
-	StINETClientAction _action(this, "Status::IMSP::Checking", "Error::IMSP::OSErrCheck", "Error::Calendar::NoBadCheck", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::Checking", "Error::IMSP::OSErrCheck", "Error::IMSP::NoBadCheck", adbk->GetName());
 
 	// Determine URL
 	cdstring rurl = adbk->GetName();
@@ -573,7 +573,7 @@ void CWebDAVVCardClient::_UnlockAdbk(const CAddressBook* adbk)
 		return;
 
 	// Start UI action
-	StINETClientAction _action(this, "Status::IMSP::Checking", "Error::IMSP::OSErrCheck", "Error::Calendar::NoBadCheck", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::Checking", "Error::IMSP::OSErrCheck", "Error::IMSP::NoBadCheck", adbk->GetName());
 
 	// Determine URL
 	cdstring rurl = adbk->GetName();
@@ -587,7 +587,7 @@ void CWebDAVVCardClient::_UnlockAdbk(const CAddressBook* adbk)
 bool CWebDAVVCardClient::_CheckCalendar(const CCalendarStoreNode& node, iCal::CICalendar& cal)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Checking", "Error::Calendar::OSErrCheckCalendar", "Error::Calendar::NoBadCheckCalendar", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::Checking", "Error::IMSP::OSErrCheck", "Error::IMSP::NoBadCheck", adbk->GetName());
 
 	bool result = false;
 
@@ -659,7 +659,7 @@ void CWebDAVVCardClient::_UpdateSyncToken(const CAddressBook* adbk)
 void CWebDAVVCardClient::_SizeAdbk(CAddressBook* adbk)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::IMSP::Sizing", "Error::Calendar::OSErrSize", "Error::Calendar::NoBadSize", adbk->GetName());
+	StINETClientAction _action(this, "Status::IMSP::Sizing", "Error::IMSP::OSErrSize", "Error::IMSP::NoBadSize", adbk->GetName());
 
 	// Need to have capability cached before we can decide appropriate method to use
 	if (!Initialised())
@@ -752,9 +752,10 @@ void CWebDAVVCardClient::_TestFastSync(const CAddressBook* adbk)
 	// Does nothing in this implementation
 }
 
-void CWebDAVVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CWebDAVVCardClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
 void CWebDAVVCardClient::_ReadFullAddressBook(CAddressBook* adbk)
@@ -1421,7 +1422,7 @@ bool CWebDAVVCardClient::GetSelfHrefs(const cdstring& rurl, cdstrvect& results)
 bool CWebDAVVCardClient::GetSelfPrincipalResource(const cdstring& rurl, cdstring& result)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Listing", "Error::Calendar::OSErrListCalendars", "Error::Calendar::NoBadListCalendars");
+	StINETClientAction _action(this, "Status::IMSP::AddressBooks", "Error::IMSP::OSErrAddressBooks", "Error::IMSP::NoBadAddressBooks");
 	
 	cdstrvect hrefs = GetHrefListProperty(rurl, http::webdav::cProperty_current_user_principal);
 	if (!hrefs.empty())
@@ -1922,6 +1923,18 @@ void CWebDAVVCardClient::ReadResponseData(CHTTPRequestResponse* request)
 	// Tell data we are using it
 	request->StartResponseData();
 
+	// Decode the response as a whole as its chunks can split the encoded data anywhere
+	std::ostream* stream = request->GetResponseDataStream();
+	std::unique_ptr<http::inflate_streambuf> decompressor;
+	std::ostream decompress_stream(NULL);
+	if ((stream != NULL) && (request->GetContentEncoding() != http::CHTTPRequestResponse::eEncodingNone))
+	{
+		decompressor.reset(new http::inflate_streambuf(*stream,
+			static_cast<http::inflate_streambuf::EEncoding>(request->GetContentEncoding())));
+		decompress_stream.rdbuf(decompressor.get());
+		stream = &decompress_stream;
+	}
+
 	// Special behaviour for chunked
 	if (request->GetChunked())
 	{
@@ -1929,7 +1942,7 @@ void CWebDAVVCardClient::ReadResponseData(CHTTPRequestResponse* request)
 		unsigned long chunk_size = 0;
 		while((chunk_size = ReadResponseDataChunked(request)) != 0)
 		{
-			ReadResponseDataLength(request, chunk_size);
+			ReadResponseDataLength(stream, chunk_size);
 		}
 		
 		// Read empty line
@@ -1937,14 +1950,21 @@ void CWebDAVVCardClient::ReadResponseData(CHTTPRequestResponse* request)
 	}
 	else
 	{
-		ReadResponseDataLength(request, request->GetContentLength());
+		ReadResponseDataLength(stream, request->GetContentLength());
+	}
+
+	// Must have decoded all of it
+	if ((decompressor.get() != NULL) && !decompress_stream.flush())
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
 	}
 
 	// Tell data we are done using it
 	request->StopResponseData();
 }
 
-void CWebDAVVCardClient::ReadResponseDataLength(CHTTPRequestResponse* request, unsigned long read_length)
+void CWebDAVVCardClient::ReadResponseDataLength(std::ostream* stream, unsigned long read_length)
 {
 	// Do CRLF -> lendl conversion for log
 	std::unique_ptr<CStreamFilter> filter(mAllowLog ? new CStreamFilter(new crlf_filterbuf(lendl), mLog.GetLog()) : NULL);
@@ -1953,19 +1973,8 @@ void CWebDAVVCardClient::ReadResponseDataLength(CHTTPRequestResponse* request, u
 	CNetworkAttachProgress progress;
 
 	long length = read_length;
-	if (request->GetResponseDataStream() != NULL)
-	{
-		http::CHTTPRequestResponse::EContentEncoding enc = request->GetContentEncoding();
-		if (enc != http::CHTTPRequestResponse::eEncodingNone)
-		{
-			http::inflate_streambuf decompressor(*request->GetResponseDataStream(),
-				static_cast<http::inflate_streambuf::EEncoding>(enc));
-			std::ostream decompress_stream(&decompressor);
-			mStream->gettostream(decompress_stream, filter.get(), &length, &progress);
-		}
-		else
-			mStream->gettostream(*request->GetResponseDataStream(), filter.get(), &length, &progress);
-	}
+	if (stream != NULL)
+		mStream->gettostream(*stream, filter.get(), &length, &progress);
 	else
 	{
 		// Create counting stream which allows us to simply discard the data read in

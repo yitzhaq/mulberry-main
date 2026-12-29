@@ -35,6 +35,7 @@
 #endif
 #include "CPasswordManager.h"
 #include "CPreferences.h"
+#include "CTaskClasses.h"
 
 #include "CICalendarDateTime.h"
 #include "CICalendarDuration.h"
@@ -1164,27 +1165,52 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 		vCard::CVCardAddressBook* vadbk = adbk->GetVCardAdbk();
 		CCardDAVVCardClient* cardclient = static_cast<CCardDAVVCardClient*>(mClient);
 		cdstrmap changed;
-		cdstrset removed;																																																																																																																																		
-		cdstring synctoken;																																																																																																																																		
-		mClient->_FastSync(adbk, changed, removed, synctoken);
+		cdstrset removed;
+		cdstring synctoken = vadbk->GetSyncToken();
+		bool full_list = synctoken.empty();
+		if (!mClient->_FastSync(adbk, changed, removed, synctoken))
+			return;
 		
 		if (synctoken.empty() && !vadbk->GetSyncToken().empty())
 		{
+			// Original token was invalid so get everything on the server
+			full_list = true;
 			changed.clear();
 			removed.clear();
-			mClient->_FastSync(adbk, changed, removed, synctoken);
+			if (!mClient->_FastSync(adbk, changed, removed, synctoken))
+				return;
 		}
 		
 		if (synctoken.empty())
 		{
 			return;
 		}
-		bool server_changed = synctoken != vadbk->GetSyncToken();
+
+		// Everything on the server has been listed so what is not there has been removed
+		if (full_list)
+		{
+			for(vCard::CVCardComponentRecordDB::const_iterator iter = vadbk->GetRecording().begin(); iter != vadbk->GetRecording().end(); iter++)
+			{
+				if (!(*iter).second.GetRURL().empty() && (changed.count((*iter).second.GetRURL()) == 0))
+					removed.insert((*iter).second.GetRURL());
+			}
+
+			for(vCard::CVCardComponentDB::const_iterator iter = vadbk->GetVCards().begin(); iter != vadbk->GetVCards().end(); iter++)
+			{
+				if (!(*iter).second->GetRURL().empty() && (changed.count((*iter).second->GetRURL()) == 0))
+					removed.insert((*iter).second->GetRURL());
+			}
+		}
+
+		bool server_changed = full_list || (synctoken != vadbk->GetSyncToken());
 		bool changes_made = false;
 
 		// Step 2
 		cdstrmap both_changed;
-		for(vCard::CVCardComponentRecordDB::const_iterator iter = vadbk->GetRecording().begin(); iter != vadbk->GetRecording().end(); iter++)
+		cdstrset tried;
+		cdstrset unsent;
+		vCard::CVCardComponentRecordDB recording(vadbk->GetRecording());
+		for(vCard::CVCardComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
 			// Step 2.1
 			if ((*iter).second.GetAction() == vCard::CVCardComponentRecord::eAdded)
@@ -1194,7 +1220,17 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 				if (comp != NULL)
 				{
 					// Add component to server
-					cardclient->_AddComponent(adbk, *vadbk, *comp);
+					if (cardclient->_AddComponent(adbk, *vadbk, *comp))
+					{
+						// It must not be sent again if the connection is lost before the end
+						vadbk->ClearItemRecording((*iter).first);
+
+						// It may have the name of one that was removed
+						removed.erase(comp->GetRURL());
+					}
+					else
+						unsent.insert((*iter).first);
+					tried.insert(comp->GetMapKey());
 					changes_made = true;
 				}
 			}
@@ -1203,15 +1239,24 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 			else if ((*iter).second.GetAction() == vCard::CVCardComponentRecord::eRemoved)
 			{
 				// Is it still present on the server
-				if (removed.count((*iter).second.GetRURL()) != 0)
+				if (removed.count((*iter).second.GetRURL()) == 0)
 				{
 					// Remove component from server with ETag for conflict detection
-					cardclient->_RemoveComponent(adbk, *vadbk, (*iter).second.GetRURL(), (*iter).second.GetETag());
+					if (!cardclient->_RemoveComponent(adbk, *vadbk, (*iter).second.GetRURL(), (*iter).second.GetETag()))
+						unsent.insert((*iter).first);
+					if (!(*iter).second.GetRURL().empty())
+						removed.insert((*iter).second.GetRURL());
 					changes_made = true;
 
-					// Remove from server component info
-					if (changed.count((*iter).second.GetRURL()) != 0)
-						changed.erase((*iter).second.GetRURL());
+					// Remove from server component info - the server keeps one that was changed there so read that again
+					cdstrmap::iterator found = changed.find((*iter).second.GetRURL());
+					if (found != changed.end())
+					{
+						if ((*found).second == (*iter).second.GetETag())
+							changed.erase(found);
+						else
+							unsent.erase((*iter).first);
+					}
 				}
 			}
 			
@@ -1235,14 +1280,20 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 				{
 					// Change it on the server
 					const vCard::CVCardVCard* comp = vadbk->GetCardByKey((*iter).first);
-					cardclient->_ChangeComponent(adbk, *vadbk, *comp);
-					changes_made = true;
+					if (comp != NULL)
+					{
+						if (!cardclient->_ChangeComponent(adbk, *vadbk, *comp))
+							unsent.insert((*iter).first);
+						tried.insert(comp->GetMapKey());
+						changes_made = true;
+					}
 				}
 			}
 		}
 		
 		
 		// Now do sync
+		bool all_read = true;
 		if (server_changed)
 		{
 			// Get component info from cache
@@ -1264,6 +1315,17 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 				cdstring cache_rurl = cache_comp->GetRURL();
 				cdstring cache_etag = cache_comp->GetETag();
 				
+				// Never accepted by the server so try again
+				if (cache_rurl.empty())
+				{
+					if (tried.insert(cache_comp->GetMapKey()).second)
+					{
+						cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+						changes_made = true;
+					}
+					continue;
+				}
+
 				// Step 3.1
 				cdstrset::const_iterator found_removed = removed.find(cache_rurl);
 				if (found_removed != removed.end())
@@ -1292,7 +1354,8 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 						if (cache_etag == server_etag)
 						{
 							// Write changed cache component to server
-							cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+							if (!cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp))
+								unsent.insert(cache_comp->GetMapKey());
 							changes_made = true;
 						}
 						
@@ -1326,10 +1389,21 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 									vadbk->AddCard(new_comp);
 								}
 							}
+							else
+							{
+								// Look at it again next time
+								all_read = false;
+								unsent.insert(cache_comp->GetMapKey());
+							}
 						}
 					}
 					else if (cache_etag != server_etag)
 					{
+						// Remove the cached component first
+						vadbk->RemoveCardByKey(cache_comp->GetMapKey());
+						cache_comp = NULL;
+
+						// Mark server component for refresh
 						rurls.push_back(cache_rurl);
 					}
 					changed.erase(server_rurl);
@@ -1352,22 +1426,24 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
                     rurls.pop_back();
                 }
                 
-                cardclient->_ReadComponents(adbk, *vadbk, rurls_batched);
+                if (!cardclient->_ReadComponents(adbk, *vadbk, rurls_batched))
+                	all_read = false;
             }
 		}
 		
 		// Clear out cache recording
-		vadbk->ClearRecording();
+		vadbk->ClearRecording(unsent);
 		
 		// Get the current server sync token
-		if (server_changed || changes_made)
+		if (all_read)
 		{
-			cardclient->_UpdateSyncToken(adbk);
+			if (server_changed || changes_made)
+				cardclient->_UpdateSyncToken(adbk);
+			vadbk->SetSyncToken(synctoken);
 		}
-		vadbk->SetSyncToken(synctoken);
 		
 		// Now write back cache
-		if (!mCacheClient->_TouchAdbk(adbk))
+		if (mCacheClient->_TouchAdbk(adbk))
 			DumpAddressBooks();
 		mCacheClient->_WriteFullAddressBook(adbk);
 		
@@ -1420,7 +1496,11 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 		cdstrmap comps;
 		bool server_changed = mClient->_AdbkChanged(adbk);
 		if (server_changed)
-			cardclient->_GetComponentInfo(adbk, *vadbk, comps);
+		{
+			// Without the list everything would look like it was removed from the server
+			if (!cardclient->_GetComponentInfo(adbk, *vadbk, comps))
+				return;
+		}
 		else
 		{
 			mCacheClient->_ReadFullAddressBook(adbk);
@@ -1429,7 +1509,10 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 		// Step 2
 		cdstrmap cache_added;
 		cdstrmap cache_changed;
-		for(vCard::CVCardComponentRecordDB::const_iterator iter = vadbk->GetRecording().begin(); iter != vadbk->GetRecording().end(); iter++)
+		cdstrset tried;
+		cdstrset unsent;
+		vCard::CVCardComponentRecordDB recording(vadbk->GetRecording());
+		for(vCard::CVCardComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
 			// Step 2.1
 			if ((*iter).second.GetAction() == vCard::CVCardComponentRecord::eAdded)
@@ -1439,10 +1522,16 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 				if (comp != NULL)
 				{
 					// Add component to server
-					cardclient->_AddComponent(adbk, *vadbk, *comp);
+					if (cardclient->_AddComponent(adbk, *vadbk, *comp))
+						// It must not be sent again if the connection is lost before the end
+						vadbk->ClearItemRecording((*iter).first);
+					else
+						unsent.insert((*iter).first);
+					tried.insert(comp->GetMapKey());
 
-					// Add to added cache
-					cache_added.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
+					// Add to added cache - one that was there already is read again
+					if (comps.count(comp->GetRURL()) == 0)
+						cache_added.insert(cdstrmap::value_type(comp->GetRURL(), comp->GetETag()));
 				}
 			}
 			
@@ -1450,13 +1539,21 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 			else if ((*iter).second.GetAction() == vCard::CVCardComponentRecord::eRemoved)
 			{
 				// Is it still present on the server
-				if (comps.count((*iter).second.GetRURL()) != 0)
+				if (!server_changed || (comps.count((*iter).second.GetRURL()) != 0))
 				{
 					// Remove component from server with ETag for conflict detection
-					cardclient->_RemoveComponent(adbk, *vadbk, (*iter).second.GetRURL(), (*iter).second.GetETag());
+					if (!cardclient->_RemoveComponent(adbk, *vadbk, (*iter).second.GetRURL(), (*iter).second.GetETag()))
+						unsent.insert((*iter).first);
 
-					// Remove from server component info
-					comps.erase((*iter).second.GetRURL());
+					// Remove from server component info - the server keeps one that was changed there so read that again
+					cdstrmap::iterator found = comps.find((*iter).second.GetRURL());
+					if (found != comps.end())
+					{
+						if ((*found).second == (*iter).second.GetETag())
+							comps.erase(found);
+						else
+							unsent.erase((*iter).first);
+					}
 				}
 			}
 
@@ -1469,7 +1566,12 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 				{
 					// Change it on the server
 					const vCard::CVCardVCard* comp = vadbk->GetCardByKey((*iter).first);
-					cardclient->_ChangeComponent(adbk, *vadbk, *comp);
+					if (comp != NULL)
+					{
+						if (!cardclient->_ChangeComponent(adbk, *vadbk, *comp))
+							unsent.insert((*iter).first);
+						tried.insert(comp->GetMapKey());
+					}
 					cache_changed.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
 				}
 			}
@@ -1477,6 +1579,7 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 		
 		
 		// Now do sync
+		bool all_read = true;
 		if (server_changed)
 		{
 			// Get component info from cache
@@ -1508,18 +1611,27 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 					server_etag = (*found).second;
 				}
 
+				// Never accepted by the server so try again
+				if (cache_rurl.empty())
+				{
+					if (tried.insert(cache_comp->GetMapKey()).second)
+						cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+					continue;
+				}
+				
 				// Step 3.1
-				if (cache_added.count(cache_rurl) != 0)
+				else if (cache_added.count(cache_rurl) != 0)
 					continue;
 				
 				// Step 3.2
-				else if (cache_changed.count(cache_rurl) != 0)
+				else if (!server_rurl.empty() && (cache_changed.count(cache_rurl) != 0))
 				{
 					// Step 3.2.1
 					if (cache_etag == server_etag)
 					{
 						// Write changed cache component to server
-						cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+						if (!cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp))
+							unsent.insert(cache_comp->GetMapKey());
 					}
 					
 					// Step 3.2.2
@@ -1553,6 +1665,12 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 								vadbk->AddCard(new_comp);
 							}
 						}
+						else
+						{
+							// Look at it again next time
+							all_read = false;
+							unsent.insert(cache_comp->GetMapKey());
+						}
 					}
 				}
 				
@@ -1569,7 +1687,8 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 						cache_comp = NULL;
 						
 						// Read component from server into local cache effectively replacing old one
-						cardclient->_ReadComponent(adbk, *vadbk, server_rurl);
+						if (cardclient->_ReadComponent(adbk, *vadbk, server_rurl) == NULL)
+							all_read = false;
 					}
 				}
 				
@@ -1606,18 +1725,20 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
                     rurls.pop_back();
                 }
                 
-                cardclient->_ReadComponents(adbk, *vadbk, rurls_batched);
+                if (!cardclient->_ReadComponents(adbk, *vadbk, rurls_batched))
+                	all_read = false;
             }
 		}
 
 		// Clear out cache recording
-		vadbk->ClearRecording();
+		vadbk->ClearRecording(unsent);
 		
 		// Get the current server sync token
-		cardclient->_UpdateSyncToken(adbk);
+		if (all_read)
+			cardclient->_UpdateSyncToken(adbk);
 
 		// Now write back cache
-		if (!mCacheClient->_TouchAdbk(adbk))
+		if (mCacheClient->_TouchAdbk(adbk))
 			DumpAddressBooks();
 		mCacheClient->_WriteFullAddressBook(adbk);
 	
@@ -1654,19 +1775,56 @@ void CAdbkProtocol::WriteFullAddressBook(CAddressBook* adbk)
 		mCacheClient->_WriteFullAddressBook(adbk);
 	else
 	{
-		mClient->_WriteFullAddressBook(adbk);
+		try
+		{
+			mClient->_WriteFullAddressBook(adbk);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Client is the cache when disconnected
+			if (IsDisconnected())
+				CacheWriteError(adbk, "Error::IMSP::NoBadStoreAddress");
+
+			CLOG_LOGRETHROW;
+			throw;
+		}
 
 		// Always keep disconnected cache in sync with server
 		if (mCacheClient != NULL)
-		{
-			if (mCacheClient->_TouchAdbk(adbk))
-				DumpAddressBooks();
-			mCacheClient->_WriteFullAddressBook(adbk);
-
-			// Set sync time in node
-			adbk->SyncNow();
-		}
+			WriteCache(adbk);
 	}
+}
+
+// Write to disconnected cache what the server already has
+void CAdbkProtocol::WriteCache(CAddressBook* adbk)
+{
+	try
+	{
+		if (mCacheClient->_TouchAdbk(adbk))
+			DumpAddressBooks();
+		mCacheClient->_WriteFullAddressBook(adbk);
+
+		// Set sync time in node
+		adbk->SyncNow();
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Change was made on the server so it must not be undone
+		CacheWriteError(adbk, "Alerts::Adbk::CacheError");
+	}
+}
+
+// Tell the user as the cache does not report errors itself
+void CAdbkProtocol::CacheWriteError(const CAddressBook* adbk, const char* rsrcid)
+{
+	cdstring err(" ");
+	err += adbk->GetName();
+	CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask(rsrcid, err);
+	task->Go();
 }
 
 bool CAdbkProtocol::DoWriteFull(CAddressBook* adbk)
@@ -1682,33 +1840,65 @@ bool CAdbkProtocol::DoWriteFull(CAddressBook* adbk)
 		return false;
 }
 
-void CAdbkProtocol::DidComponentWrite(CAddressBook* adbk)
+void CAdbkProtocol::DidComponentWrite(CAddressBook* adbk, const CAddressList* addrs)
 {
 	// Clear cache state after write
 	if (adbk->IsOpen())
 	{
-		adbk->GetVCardAdbk()->ClearRecording();
+		if (addrs != NULL)
+		{
+			for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
+			{
+				// One the server refused is still marked as changed
+				const cdstring& key = static_cast<const CAdbkAddress*>(*iter)->GetEntry();
+				const vCard::CVCardVCard* vcard = adbk->GetVCardAdbk()->GetCardByKey(key);
+				if ((vcard == NULL) || !vcard->GetChanged())
+					adbk->GetVCardAdbk()->ClearItemRecording(key);
+			}
+		}
 		adbk->GetVCardAdbk()->SetDirty(false);
 	}
 	
 	// Always keep disconnected cache in sync with server
 	if (mCacheClient != NULL)
-	{
-		if (mCacheClient->_TouchAdbk(adbk))
-			DumpAddressBooks();
-		mCacheClient->_WriteFullAddressBook(adbk);
-
-		// Set sync time in node
-		adbk->SyncNow();
-	}
+		WriteCache(adbk);
 }
 
 // Add address - the address must already be stored in the address book
 // and have a vCard representation if the address book is open
 void CAdbkProtocol::AddAddress(CAddressBook* adbk, CAddressList* addrs)
 {
+	// Changes to a disconnected address book must be recorded in it to be sent at the next sync
+	if (IsDisconnected() && IsReadComponentAdbk())
+	{
+		AddDisconnectedAddress(adbk, addrs);
+		return;
+	}
+
 	// Write to store - this will work even if the address book is not open
-	mClient->_StoreAddress(adbk, addrs);
+	try
+	{
+		mClient->_StoreAddress(adbk, addrs);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Client is the cache when disconnected
+		if (IsDisconnected())
+			CacheWriteError(adbk, "Error::IMSP::NoBadStoreAddress");
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// Check for per-component protocol
+	if (adbk->IsOpen() && IsReadComponentAdbk())
+	{
+		DidComponentWrite(adbk, addrs);
+		return;
+	}
+
 	if (adbk->IsOpen() && !IsDisconnected())
 	{
 		adbk->GetVCardAdbk()->ClearRecording();
@@ -1717,13 +1907,45 @@ void CAdbkProtocol::AddAddress(CAddressBook* adbk, CAddressList* addrs)
 	
 	// Always keep disconnected cache in sync with server
 	if (adbk->IsOpen() && (mCacheClient != NULL))
-	{
-		if (mCacheClient->_TouchAdbk(adbk))
-			DumpAddressBooks();
-		mCacheClient->_StoreAddress(adbk, addrs);
+		WriteCache(adbk);
+}
 
-		// Set sync time in node
-		adbk->SyncNow();
+// Add address to the whole address book as the record of changes is kept there
+void CAdbkProtocol::AddDisconnectedAddress(CAddressBook* adbk, CAddressList* addrs)
+{
+	// Already added when open
+	if (adbk->IsOpen())
+	{
+		WriteFullAddressBook(adbk);
+		return;
+	}
+
+	TouchAdbk(adbk);
+
+	// Create temp node and address book
+	vCard::CVCardAddressBook vadbk;
+	CAddressBook node(this, &mStoreRoot, true, false, adbk->GetName());
+	node.SetVCardAdbk(&vadbk);
+
+	try
+	{
+		mClient->_ReadFullAddressBook(&node);
+		for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
+			vadbk.AddNewVCard(vcardstore::GenerateVCard(vadbk.GetRef(), static_cast<CAdbkAddress*>(*iter), true), true);
+		WriteFullAddressBook(&node);
+
+		// Clean-up
+		node.SetVCardAdbk(NULL);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Clean-up
+		node.SetVCardAdbk(NULL);
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 }
 
@@ -1735,7 +1957,9 @@ void CAdbkProtocol::AddGroup(CAddressBook* adbk, CGroupList* grps)
 	mClient->_StoreGroup(adbk, grps);
 	if (adbk->IsOpen() && !IsDisconnected())
 	{
-		adbk->GetVCardAdbk()->ClearRecording();
+		// Groups are not in the record of changes to the cards
+		if (!IsReadComponentAdbk())
+			adbk->GetVCardAdbk()->ClearRecording();
 		adbk->GetVCardAdbk()->SetDirty(false);
 	}
 	
@@ -1765,7 +1989,7 @@ void CAdbkProtocol::ChangeAddress(CAddressBook* adbk, CAddressList* addrs)
 	mClient->_ChangeAddress(adbk, addrs);
 	
 	// Always keep disconnected cache in sync with server
-	DidComponentWrite(adbk);
+	DidComponentWrite(adbk, addrs);
 }
 
 // Change group
@@ -1782,31 +2006,25 @@ void CAdbkProtocol::ChangeGroup(CAddressBook* adbk, CGroupList* grps)
 	mClient->_ChangeGroup(adbk, grps);
 	
 	// Always keep disconnected cache in sync with server
-	DidComponentWrite(adbk);
+	DidComponentWrite(adbk, NULL);
 }
 
 // Remove address
 void CAdbkProtocol::RemoveAddress(CAddressBook* adbk, CAddressList* addrs)
 {
-	// The address book MUST be open
-	if (!adbk->IsOpen())
-		return;
-
+	// This will work even if the address book is not open
 	mClient->_DeleteAddress(adbk, addrs);
 }
 
 // Remove group
 void CAdbkProtocol::RemoveGroup(CAddressBook* adbk, CGroupList* grps)
 {
-	// The address book MUST be open
-	if (!adbk->IsOpen())
-		return;
-
+	// This will work even if the address book is not open
 	mClient->_DeleteGroup(adbk, grps);
 }
 
 // Address/Group was removed
-void CAdbkProtocol::RemovalOfAddress(CAddressBook* adbk)
+void CAdbkProtocol::RemovalOfAddress(CAddressBook* adbk, const CAddressList* addrs)
 {
 	// The address book MUST be open
 	if (!adbk->IsOpen())
@@ -1817,7 +2035,7 @@ void CAdbkProtocol::RemovalOfAddress(CAddressBook* adbk)
 		return;
 	
 	// Always keep disconnected cache in sync with server
-	DidComponentWrite(adbk);
+	DidComponentWrite(adbk, addrs);
 }
 
 #pragma mark ____________________________Lookup
@@ -1942,8 +2160,10 @@ void CAdbkProtocol::GoOffline()
 
 void CAdbkProtocol::GoOnline()
 {
-	// Always playback sync'd data
-	DoPlayback();
+	// Always playback sync'd data - stay offline if that fails as the remaining changes are
+	// only valid for the state the server has now
+	if (!DoPlayback())
+		return;
 
 	// Reset state of address books
 	RecoverAddressBooks();

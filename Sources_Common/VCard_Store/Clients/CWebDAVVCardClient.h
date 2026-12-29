@@ -85,7 +85,7 @@ protected:
 	
 	// Operations with addresses
 	virtual void	_TestFastSync(const CAddressBook* adbk);
-	virtual void	_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken);
+	virtual bool	_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken);
 	virtual void	_ReadFullAddressBook(CAddressBook* adbk);		// Find all addresses in adbk
 	virtual void	_WriteFullAddressBook(CAddressBook* adbk);		// Write all addresses in adbk
 	virtual void	_FindAllAddresses(CAddressBook* adbk);			// Find all addresses in adbk
@@ -141,7 +141,7 @@ protected:
 	virtual void DoRequest(CHTTPRequestResponse* request);
 	virtual void WriteRequestData(CHTTPRequestResponse* request);
 	virtual void ReadResponseData(CHTTPRequestResponse* request);
-	virtual void ReadResponseDataLength(CHTTPRequestResponse* request, unsigned long read_length);
+	virtual void ReadResponseDataLength(std::ostream* stream, unsigned long read_length);
 	virtual unsigned long ReadResponseDataChunked(CHTTPRequestResponse* request);
 
 	virtual void HandleHTTPError(CHTTPRequestResponse* request);

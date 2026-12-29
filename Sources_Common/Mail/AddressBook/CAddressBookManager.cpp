@@ -1265,10 +1265,13 @@ void CAddressBookManager::ExtractCaptureAddress(const CMessage& msg, CAddressLis
 		addrs.MergeList(msg.GetEnvelope()->GetCC());
 	
 	// Get the Reply-to addresses
-	if (CPreferences::sPrefs->mCaptureReplyTo.GetValue() && !msg.GetEnvelope()->GetReplyTo()->empty())
-		addrs.MergeList(msg.GetEnvelope()->GetReplyTo());
-	else
-		addrs.MergeList(msg.GetEnvelope()->GetFrom());
+	if (CPreferences::sPrefs->mCaptureReplyTo.GetValue())
+	{
+		if (!msg.GetEnvelope()->GetReplyTo()->empty())
+			addrs.MergeList(msg.GetEnvelope()->GetReplyTo());
+		else
+			addrs.MergeList(msg.GetEnvelope()->GetFrom());
+	}
 	
 	// Get the To addresses
 	if (CPreferences::sPrefs->mCaptureTo.GetValue())
@@ -1336,8 +1339,8 @@ void CAddressBookManager::GoOnline(bool sync)
 		// Only do allowed accounts
 		if ((*iter)->CanDisconnect())
 		{
-			if (sync && (*iter)->IsLoggedOn())
-				(*iter)->DoPlayback();
+			if (sync && (*iter)->IsLoggedOn() && !(*iter)->DoPlayback())
+				continue;
 			(*iter)->GoOnline();
 		}
 		else if ((*iter)->GetAccount()->GetLogonAtStart())

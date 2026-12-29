@@ -37,6 +37,10 @@
 #include "CVCardAddressBook.h"
 #include "CVCardVCard.h"
 
+#if __framework != __powerplant
+#include "StValueChanger.h"
+#endif
+
 #include <algorithm>
 #include <cstdlib>
 #include <memory>
@@ -208,13 +212,16 @@ void CAddressBook::AddChildHierarchy(CAddressBook* child, bool sort)
 		
 		// Find the node
 		bool found = false;
-		for(CAddressBookList::iterator iter2 = parent->GetChildren()->begin(); iter2 != parent->GetChildren()->end(); iter2++)
+		if (parent->GetChildren())
 		{
-			if ((*iter2)->GetName() == path)
+			for(CAddressBookList::iterator iter2 = parent->GetChildren()->begin(); iter2 != parent->GetChildren()->end(); iter2++)
 			{
-				parent = *iter2;
-				found = true;
-				break;
+				if ((*iter2)->GetName() == path)
+				{
+					parent = *iter2;
+					found = true;
+					break;
+				}
 			}
 		}
 		
@@ -282,7 +289,9 @@ CAddressBook* CAddressBook::FindNode(const cdstring& path, bool discover) const
 				// May need discovery
 				if (discover && (*iter)->IsDirectory() && !(*iter)->HasExpanded())
 					GetProtocol()->LoadSubList(*iter, false);					
-				return (*iter)->FindNode(path, discover);
+				CAddressBook* result = (*iter)->FindNode(path, discover);
+				if (result != NULL)
+					return result;
 			}
 		}
 	}
@@ -903,7 +912,7 @@ void CAddressBook::RemoveAddress(CAddressList* addrs)
 		mAddresses.RemoveAddress(addrs);
 	}
 
-	mProtocol->RemovalOfAddress(this);
+	mProtocol->RemovalOfAddress(this, addrs);
 
 	// Do change notification
 	CMailControl::AddressRemoved(this, addrs);
@@ -1009,7 +1018,7 @@ void CAddressBook::RemoveGroup(CGroupList* grps)
 	if (IsOpen())
 		mGroups.RemoveGroup(grps);
 
-	mProtocol->RemovalOfAddress(this);
+	mProtocol->RemovalOfAddress(this, NULL);
 
 	// Do change notification
 	CMailControl::GroupRemoved(this, grps);
@@ -1237,6 +1246,10 @@ void CAddressBook::ImportAddress(char* txt, bool add, CAdbkAddress** raddr, CGro
 				notes.FilterOutEscapeChars();
 				notes.ConvertToOS();
 				break;
+			case 10:
+				q = SkipTerm(&p, calendar);
+				calendar.ConvertToOS();
+				break;
 			default:
 				// Step till line end or string end
 				while ((*p) && (*p != '\r') && (*p != '\n')) p++;
@@ -1449,7 +1462,8 @@ bool CAddressBook::FindNickName(const char* nick_name, CAdbkAddress*& addr, bool
 	if (!cache_only && !result && !IsOpen())
 	{
 		// Need to create vCard address book for cached data
-		mVCardAdbk = new vCard::CVCardAddressBook();
+		vCard::CVCardAddressBook vadbk;
+		StValueChanger<vCard::CVCardAddressBook*> value(mVCardAdbk, &vadbk);
 		
 		// Lookup
 		mProtocol->ResolveAddress(this, nick_name, addr);
@@ -1481,7 +1495,8 @@ bool CAddressBook::FindGroupName(const char* grp_name, CGroup*& grp, bool cache_
 	if (!cache_only && !result && !IsOpen())
 	{
 		// Need to create vCard address book for cached data
-		mVCardAdbk = new vCard::CVCardAddressBook();
+		vCard::CVCardAddressBook vadbk;
+		StValueChanger<vCard::CVCardAddressBook*> value(mVCardAdbk, &vadbk);
 		
 		// Lookup
 		mProtocol->ResolveGroup(this, grp_name, grp);

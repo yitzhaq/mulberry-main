@@ -95,6 +95,28 @@ void CAdbkAction::_tidy()
 	mData = NULL;
 }
 
+const cdstring& CAdbkAction::GetAdbkName() const
+{
+	switch(mAction)
+	{
+	case eCreate:
+	case eDelete:
+	case eChange:
+		return GetName();
+	case eRename:
+		return GetNamePair().first;
+	case eStoreAddress:
+	case eChangeAddress:
+	case eDeleteAddress:
+	case eStoreGroup:
+	case eChangeGroup:
+	case eDeleteGroup:
+		return GetList().empty() ? cdstring::null_str : GetList().front();
+	default:
+		return cdstring::null_str;
+	}
+}
+
 void CAdbkAction::WriteToStream(std::ostream& out, bool text) const
 {
 	// Create string list of items

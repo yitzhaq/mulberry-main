@@ -70,6 +70,7 @@ public:
 		{ return mAction; }
 	unsigned long GetID() const
 		{ return mID; }
+	const cdstring& GetAdbkName() const;
 	const cdstring& GetName() const
 		{ return *reinterpret_cast<const cdstring*>(mData); }
 	const cdstrpair& GetNamePair() const

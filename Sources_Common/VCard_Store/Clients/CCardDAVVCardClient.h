@@ -61,7 +61,7 @@ public:
 	virtual void _UpdateSyncToken(const CAddressBook* adbk);
 
 	virtual void	_TestFastSync(const CAddressBook* adbk);
-	virtual void	_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken);
+	virtual bool	_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken);
 	virtual void	_ReadFullAddressBook(CAddressBook* adbk);			// Find all addresses in adbk
 	virtual void	_WriteFullAddressBook(CAddressBook* adbk);			// Write all addresses in adbk
 
@@ -94,28 +94,29 @@ public:
 									CAddressList& addr_list);	// Do search
 
 	virtual bool _CanUseComponents() const;
-	virtual void _GetComponentInfo(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, cdstrmap& comps);
-	virtual void _AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
-	virtual void _ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
-	virtual void _RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
-	virtual void _RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& rurl, const cdstring& etag = cdstring::null_str);
-	virtual void _ReadComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstrvect& rurls);
+	virtual bool _GetComponentInfo(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, cdstrmap& comps);
+	// These return false if the server could not do it now and must be asked again
+	virtual bool _AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
+	virtual bool _ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
+	virtual bool _RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
+	virtual bool _RemoveComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& rurl, const cdstring& etag = cdstring::null_str);
+	virtual bool _ReadComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstrvect& rurls);
 	virtual vCard::CVCardVCard* _ReadComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const cdstring& rurl);
 
 protected:
 	virtual void ListAddressBooks(CAddressBook* root, const http::webdav::CWebDAVPropFindParser& parser);
 
 	virtual void ReadAddressBookComponents(CAddressBook* adbk, const http::webdav::CWebDAVPropFindParser& parser, vCard::CVCardAddressBook& vadbk);
-	virtual void ReadAddressBookComponents(CAddressBook* adbk, const cdstrvect& hrefs, vCard::CVCardAddressBook& vadbk);
+	virtual bool ReadAddressBookComponents(CAddressBook* adbk, const cdstrvect& hrefs, vCard::CVCardAddressBook& vadbk);
 	virtual void GetAddressBookComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const http::webdav::CWebDAVPropFindParser& parser, cdstrmap& compinfo, bool last_path);
 	virtual vCard::CVCardVCard* ReadAddressBookComponent(const cdstring& url, vCard::CVCardAddressBook& adbk);
 	
 	virtual void WriteAddressBookComponents(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardComponentDB& components);
 	virtual void WriteAddressBookComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
 
-	virtual void AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
-	virtual void ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
-	virtual void WriteComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component, bool new_item = false);
+	virtual bool AddComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
+	virtual bool ChangeComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component);
+	virtual uint32_t WriteComponent(CAddressBook* adbk, vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& component, bool new_item = false);	// Returns status code
 
 	virtual void SizeAddressBook_DAV(CAddressBook* adbk);
 	virtual void SizeAddressBook_HTTP(CAddressBook* adbk);

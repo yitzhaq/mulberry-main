@@ -261,6 +261,7 @@
     <string id="Alerts::Adbk::ExportError">The address book could not be exported because </string>
     <string id="Alerts::Adbk::RenameError">The address book could not be renamed because </string>
     <string id="Alerts::Adbk::DeleteError">The address book could not be deleted because </string>
+    <string id="Alerts::Adbk::CacheError">The change was made on the server, but the copy for working offline could not be saved:</string>
     <string id="Alerts::Adbk::RecursionLimit">There are too many levels of groups included within other groups for Mulberry to resolve all of them. You may have a group included within the group list more than once at different levels.</string>
     <string id="Alerts::Adbk::CloseDeactivate">Closing the address book means that the address and group nick-names will no longer be available for use. Do you really want to close this address book?</string>
     <string id="Alerts::Adbk::DeleteAddressSameGroup">You can only delete addresses within the same group.</string>

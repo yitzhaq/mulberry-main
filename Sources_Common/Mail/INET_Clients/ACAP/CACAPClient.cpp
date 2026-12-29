@@ -692,9 +692,10 @@ void CACAPClient::_TestFastSync(const CAddressBook* adbk)
 	// Does nothing in this implementation
 }
 
-void CACAPClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CACAPClient::_FastSync(const CAddressBook* adbk, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
 // Find all addresses in adbk

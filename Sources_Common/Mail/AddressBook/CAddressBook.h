@@ -340,6 +340,8 @@ protected:
 
 			char SkipTerm(char** txt, cdstring& copy);
 
+			void RemoveVCards(const CAddressList* addrs);	// Remove their vCards
+
 			bool OpenCount();						// Determine whether to open based on ref count
 			bool CloseCount();						// Determine whether to close based on ref cunt
 

@@ -489,7 +489,7 @@ void CAdbkManagerTable::OnLogin()
 		if (CConnectionManager::sConnectionManager.IsConnected())
 		{
 			// Toggle force disconnect state
-			adbk->GetProtocol()->ForceDisconnect(!adbk->GetProtocol()->IsForceDisconnect());
+			adbk->GetProtocol()->ForceDisconnect(!adbk->GetProtocol()->IsDisconnected());
 		}
 		// 3.2 (as above)
 		else

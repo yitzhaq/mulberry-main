@@ -22,7 +22,9 @@
 #include "CLocalCommon.h"
 #include "CAdbkProtocol.h"
 #include "CAddressBook.h"
+#include "CErrorHandler.h"
 #include "CLog.h"
+#include "CNetworkException.h"
 #include "CRFC822.h"
 #include "CUnicodeStdLib.h"
 
@@ -213,13 +215,13 @@ bool CAdbkRecord::Playback(CAdbkProtocol* remote, CAdbkProtocol* local)
 		*mLog << "Closed remote server: " << remote->GetAccountName() << os_endl << std::flush;
 	remote->Close();
 
-	// Clear it out
-	clear();
-	mNextID = 1;
-
 	// If no failure clear out the file
 	if (result)
 	{
+		// Clear it out
+		clear();
+		mNextID = 1;
+
 		// Close and delete record file
 		mStream.close();
 		::remove_utf8(mDescriptor);
@@ -229,30 +231,16 @@ bool CAdbkRecord::Playback(CAdbkProtocol* remote, CAdbkProtocol* local)
 	}
 	else
 	{
-		// Close and delete existing
-		mStream.close();
-		::remove_utf8(mDescriptor);
+		// Never remove anything later as it may have changed on the server by then
+		RemoveDeletes(remote->GetDirDelim());
 
-		// Create/open new one
-#if __dest_os == __mac_os || __dest_os == __mac_os_x
-		StCreatorType file(cMulberryCreator, cMailboxRecordType);
-#endif
-		mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-
-		// Add next id tag at start
-		mStream.seekp(0, std::ios_base::beg);
-		mStream.write(reinterpret_cast<const char*>(&mNextID), sizeof(mNextID));
-
-		// Write out items
-		for(const_iterator iter = begin(); iter != end(); iter++)
-			(*iter)->WriteToStream(mStream);
-
-		mStream << std::flush;
-		
-		Close();
+		// Keep remaining items and leave the record open as more can be added while still disconnected
+		bool written = Rewrite();
 
 		if (mLog)
-			*mLog << "Closed Playback log (not cleared): " << mDescriptor << os_endl << std::flush;
+			*mLog << (written ? "Kept Playback log: " : "Could not write Playback log: ") << mDescriptor << os_endl << std::flush;
+
+		CErrorHandler::PutStopAlertRsrcStr("Alerts::Playback::NOT_SENT", remote->GetAccountName());
 	}
 
 	if (mLog)
@@ -306,6 +294,18 @@ void CAdbkRecord::PlaybackItem(CAdbkAction& action)
 			break;
 
 		default:;
+		}
+	}
+	catch (CNetworkException& ex)
+	{
+		CLOG_LOGCATCH(CNetworkException&);
+
+		// Throw up if connection went down so that this and the remaining items are kept
+		// NB A change only opens the address book to sync it, which happens again when it is next opened
+		if ((ex.disconnected() || ex.reconnected()) && (action.GetAction() != CAdbkAction::eChange))
+		{
+			CLOG_LOGRETHROW;
+			throw;
 		}
 	}
 	catch (...)
@@ -461,7 +461,7 @@ void CAdbkRecord::Playback_StoreChangeAddress(CAdbkAction& action, bool store)
 		std::unique_ptr<CAddressBook> adbk(new CAddressBook(mPlayRemote, mPlayRemote->GetStoreRoot(), true, false, action.GetList().front()));
 
 		// Get address from local object
-		local = mPlayLocal->GetNode(action.GetList().front());
+		local = mPlayLocal->GetStoreRoot()->FindNode(action.GetList().front());
 
 		// Can only do if local exists
 		if (local)
@@ -599,7 +599,7 @@ void CAdbkRecord::Playback_StoreChangeGroup(CAdbkAction& action, bool store)
 		std::unique_ptr<CAddressBook> adbk(new CAddressBook(mPlayRemote, mPlayRemote->GetStoreRoot(), true, false, action.GetList().front()));
 
 		// Get address from local object
-		local = mPlayLocal->GetNode(action.GetList().front());
+		local = mPlayLocal->GetStoreRoot()->FindNode(action.GetList().front());
 
 		// Can only do if local exists
 		if (local)
@@ -717,6 +717,30 @@ void CAdbkRecord::Playback_DeleteGroup(CAdbkAction& action)
 		
 		CLOG_LOGRETHROW;
 		throw;
+	}
+}
+
+// Remove deletes that were not done, and all actions after them that would now act on the item still on the server
+void CAdbkRecord::RemoveDeletes(char dir_delim)
+{
+	cdstrset names;
+	for(iterator iter = begin(); iter != end(); )
+	{
+		const CAdbkAction* action = static_cast<const CAdbkAction*>(*iter);
+		bool rename = (action->GetAction() == CAdbkAction::eRename);
+		if ((action->GetAction() == CAdbkAction::eDelete) || SharesName(names, action->GetAdbkName(), dir_delim) ||
+			(rename && SharesName(names, action->GetNamePair().second, dir_delim)))
+		{
+			names.insert(action->GetAdbkName());
+			if (rename)
+				names.insert(action->GetNamePair().second);
+			iter = erase(iter);
+		}
+		// Contacts and groups may overwrite newer ones by then
+		else if ((action->GetAction() != CAdbkAction::eCreate) && !rename && (action->GetAction() != CAdbkAction::eChange))
+			iter = erase(iter);
+		else
+			iter++;
 	}
 }
 
