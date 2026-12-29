@@ -179,7 +179,7 @@ void CTitleTableView::HandleMouseDown(const JPoint& pt, const JXMouseButton butt
 																	const JXKeyModifiers& modifiers)
 {
 	STableCell cell;
-	if (!InDragRegion(pt, cell) && mCanSort && (clickCount == 1) && button == kJXLeftButton)
+	if (!InDragRegion(pt, cell) && GetCellHitBy(pt, cell) && mCanSort && (clickCount == 1) && button == kJXLeftButton)
 	{
 		int sort = mTableView->GetSortBy();
 		bool sort_col = (sort == GetColumns()[cell.col - 1].column_type);

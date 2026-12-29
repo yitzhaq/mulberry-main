@@ -28,13 +28,16 @@ class CThreadPauser
 #if defined(ACE_HAS_THREADS)
 		cond_(mutex_),
 #endif
-		paused_(false){ }
+		paused_(false), unpaused_(false){ }
 	~CThreadPauser() {}
 	void pause()
 		{
 #if defined(ACE_HAS_THREADS)
 			mutex_.acquire();
-			do { paused_ = true; cond_.wait(); }while(paused_);
+			// An unpause since the last pause must not be lost
+			if (!unpaused_)
+				do { paused_ = true; cond_.wait(); }while(paused_);
+			unpaused_ = false;
 			mutex_.release();
 #endif
 		}
@@ -43,6 +46,7 @@ class CThreadPauser
 #if defined(ACE_HAS_THREADS)
 			mutex_.acquire();
 			paused_ = false;
+			unpaused_ = true;
 			cond_.broadcast();
 			mutex_.release();
 #endif
@@ -59,6 +63,7 @@ class CThreadPauser
 	ACE_Condition_Thread_Mutex cond_;
 #endif
 	bool paused_;
+	bool unpaused_;
 };
 
 #endif

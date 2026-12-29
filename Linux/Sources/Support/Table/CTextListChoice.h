@@ -53,6 +53,7 @@ protected:
 public:
 	CTextTable*				   mList;
 	cdstring			mButtonTitle;
+	cdstring			mTitle;
 	cdstring			mTextListDescription;
 	cdstring			mTextListEnter;
 	cdstring			mTextListEnterDescription;

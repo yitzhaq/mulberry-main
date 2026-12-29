@@ -115,7 +115,7 @@ void CTextListChoice::OnCreate()
 	// Init data
 
 	// Titles
-	GetWindow()->SetTitle(mUseEntry ? mTextListEnterDescription : mTextListDescription);
+	GetWindow()->SetTitle(mTitle);
 	mOKBtn->SetLabel(mButtonTitle);
 	if (mButtonTitle.length() > 8)
 	{
@@ -153,6 +153,8 @@ void CTextListChoice::OnCreate()
 	// Select first item
 	if (mSelectFirst && !mNoSelection)
 		mList->SelectRow(1);
+	else if (!mNoSelection && !mUseEntry)
+		mOKBtn->Deactivate();
 
 	// Set the focus
 	if (mUseEntry)
@@ -201,6 +203,12 @@ bool CTextListChoice::PoseDialog(const char* title, const char* description, con
 	dlog->mSingleSelection = single_selection;
 	dlog->mNoSelection = no_selection;
 	dlog->mSelectFirst = select_first;
+	if (title)
+	{
+		dlog->mTitle.FromResource(title);
+		if (dlog->mTitle.empty())
+			dlog->mTitle = title;
+	}
 	if (description)
 	{
 		dlog->mTextListDescription.FromResource(description);

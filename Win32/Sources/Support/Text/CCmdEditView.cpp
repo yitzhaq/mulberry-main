@@ -2076,7 +2076,8 @@ void CCmdEditView::SpellTextChange()
 		case RTSpell::eInMarkedWord:
 			// Check all inserted text including the current word. The
 			// insertion may have changed the current word from misspelled to OK
-			SpellInsertText(mRTSpell.wordStartPos, newCursorPos - mRTSpell.wordStartPos);
+			if (newCursorPos > mRTSpell.wordStartPos)
+				SpellInsertText(mRTSpell.wordStartPos, newCursorPos - mRTSpell.wordStartPos);
 		}
 	}
 

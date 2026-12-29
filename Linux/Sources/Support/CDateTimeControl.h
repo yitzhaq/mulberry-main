@@ -101,6 +101,7 @@ protected:
 	void ShiftSelection(bool forward);
 	void Nudge(bool up);
 	unsigned long NormaliseDay(unsigned long month, unsigned long mday) const;
+	void GetDateFields(unsigned long& year, unsigned long& month, unsigned long& mday) const;
 	EFieldType GetCurrentField(JIndex& sel_start, JIndex& sel_end) const;
 	void SelectField(EFieldType type);
 

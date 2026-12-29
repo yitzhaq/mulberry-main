@@ -176,7 +176,7 @@ void CTitleTable::HandleMouseDown(const JPoint& pt, const JXMouseButton button,
 																	const JXKeyModifiers& modifiers)
 {
 	STableCell cell;
-	if (!InDragRegion(pt, cell) && mCanSort && (clickCount == 1) && button == kJXLeftButton)
+	if (!InDragRegion(pt, cell) && GetCellHitBy(pt, cell) && mCanSort && (clickCount == 1) && button == kJXLeftButton)
 	{
 		int sort = mTableWindow->GetSortBy();
 		bool sort_col = (sort == GetColumns()[cell.col - 1].column_type);
@@ -384,7 +384,7 @@ void CTitleTable::OnRButtonDown(const JPoint& point,
 
 	// Find column clicked
 	STableCell cell;
-	if (GetCellHitBy(point, cell))
+	if (mTableWindow && GetCellHitBy(point, cell))
 		sClickColumn = cell.col;
 	
 	if (sClickColumn > 0) {

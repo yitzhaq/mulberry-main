@@ -206,6 +206,20 @@ void CDateTimeControl::SetDate(unsigned long year, unsigned long month, unsigned
 
 void CDateTimeControl::GetDate(unsigned long& year, unsigned long& month, unsigned long& mday) const
 {
+	GetDateFields(year, month, mday);
+
+	// Special for typing of zero
+	if (year == 0)
+		year = 1;
+	if (month == 0)
+		month = 1;
+	if (mday == 0)
+		mday = 1;
+}
+
+// Get what is displayed, which may be zero while typing
+void CDateTimeControl::GetDateFields(unsigned long& year, unsigned long& month, unsigned long& mday) const
+{
 	cdstring buffer = GetText();
 	
 	cdstring t1(buffer, 0, 2);
@@ -230,14 +244,6 @@ void CDateTimeControl::GetDate(unsigned long& year, unsigned long& month, unsign
 		break;
 	default:;
 	}
-	
-	// Special for typing of zero
-	if (year == 0)
-		year = 1;
-	if (month == 0)
-		month = 1;
-	if (mday == 0)
-		mday = 1;
 }
 
 void CDateTimeControl::SetTime(unsigned long hours, unsigned long mins, unsigned long secs)
@@ -259,7 +265,7 @@ void CDateTimeControl::SetTime(unsigned long hours, unsigned long mins, unsigned
 			hours = 12;
 		else if (hours > 12)
 			hours -= 12;
-		::snprintf(buffer.c_str_mod(), 32, am ? "%02lu:%02lu AM" : "%02lu:%02lu PM", hours % 12, mins);
+		::snprintf(buffer.c_str_mod(), 32, am ? "%02lu:%02lu AM" : "%02lu:%02lu PM", hours, mins);
 		break;
 	case e24TimeSecs:
 		::snprintf(buffer.c_str_mod(), 32, "%02lu:%02lu:%02lu", hours, mins, secs);
@@ -427,24 +433,25 @@ void CDateTimeControl::HandleNumber(const int key)
 		unsigned long year;
 		unsigned long month;
 		unsigned long mday;
-		GetDate(year, month, mday);
+		GetDateFields(year, month, mday);
 		
 		if (field == eYear)
 		{
 			year = year * 10 + key;
 			if (year > 9999)
-				year = 0;
+				year = key;
 		}
 		else if (field == eMonth)
 		{
 			month = month * 10 + key;
 			if (month > 12)
-				month = 0;
+				month = key;
 		}
 		else if (field == eDay)
 		{
 			mday = mday * 10 + key;
-			mday = NormaliseDay(month, mday);
+			if ((mday != 0) && (NormaliseDay(month ? month : 1, mday) != mday))
+				mday = key;
 		}
 		
 		SetDate(year, month, mday);
@@ -470,6 +477,8 @@ void CDateTimeControl::HandleNumber(const int key)
 					hour -= 12;
 				hour = hour * 10 + key;
 				if (hour > 12)
+					hour = key;
+				if (hour == 12)
 					hour = 0;
 				if (!is_am)
 					hour += 12;
@@ -478,20 +487,20 @@ void CDateTimeControl::HandleNumber(const int key)
 			{
 				hour = hour * 10 + key;
 				if (hour > 23)
-					hour = 0;
+					hour = key;
 			}
 		}
 		else if (field == eMinute)
 		{
 			min = min * 10 + key;
 			if (min > 59)
-				min = 0;
+				min = key;
 		}
 		else if (field == eSecond)
 		{
 			sec = sec * 10 + key;
 			if (sec > 59)
-				sec = 0;
+				sec = key;
 		}
 		
 		SetTime(hour, min, sec);
@@ -710,16 +719,15 @@ void CDateTimeControl::Nudge(bool up)
 		unsigned long min;
 		unsigned long sec;
 		GetTime(hour, min, sec);
-		bool am = (mMode == e12TimeSecs) || (mMode == e12TimeNoSecs);
 		
 		if (field == eHour)
 		{
 			hour++;
 			up ? hour++ : hour--;
-			if (hour > (am ? 12 : 24))
+			if (hour > 24)
 				hour = 1;
 			else if (hour == 0)
-				hour = (am ? 12 : 24);
+				hour = 24;
 			hour--;
 		}
 		else if (field == eMinute)
@@ -764,7 +772,7 @@ unsigned long CDateTimeControl::NormaliseDay(unsigned long month, unsigned long 
 {
 	const unsigned long cMdays[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 	
-	if ((month < 12) && (mday <= cMdays[month - 1]))
+	if ((month >= 1) && (month <= 12) && (mday <= cMdays[month - 1]))
 	{
 		if (mday == 0)
 			return cMdays[month - 1];

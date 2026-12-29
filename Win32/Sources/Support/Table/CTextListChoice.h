@@ -47,6 +47,7 @@ public:
 	CStatic			mTextListEnterDescriptionCtrl;
 
 	cdstring		mButtonTitle;
+	cdstring		mTitle;
 	cdstring		mTextListDescription;
 	cdstring		mTextListEnter;
 	cdstring		mTextListEnterDescription;

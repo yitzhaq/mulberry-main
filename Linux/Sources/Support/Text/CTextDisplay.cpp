@@ -988,7 +988,7 @@ bool CTextDisplay::DoFindNextText(bool backwards, bool silent)
 
 	cdustring findit(CFindReplaceWindow::sFindText);
 
-	const unichar_t* found = ::ustrfind(text, text.length(), sel_start, findit, mode);
+	const unichar_t* found = (findit.length() != 0) ? ::ustrfind(text, text.length(), sel_start, findit, mode) : NULL;
 	
 	// Was it found
 	if (found)

@@ -102,7 +102,7 @@ BOOL CTextListChoice::OnInitDialog(void)
 	CHelpDialog::OnInitDialog();
 
 	// Change window title
-	CUnicodeUtils::SetWindowTextUTF8(this, mTextListDescription);
+	CUnicodeUtils::SetWindowTextUTF8(this, mTitle);
 
 	if (mButtonTitle.length() > 8)
 	{
@@ -237,6 +237,12 @@ bool CTextListChoice::PoseDialog(const char* title, const char* desc, const char
 	dlog.mSingleSelection = single_selection;
 	dlog.mNoSelection = no_selection;
 	dlog.mSelectFirst = select_first;
+	if (title)
+	{
+		dlog.mTitle = rsrc::GetString(title);
+		if (dlog.mTitle.empty())
+			dlog.mTitle = title;
+	}
 	if (desc)
 	{
 		dlog.mTextListDescription = rsrc::GetString(desc);
