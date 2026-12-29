@@ -1280,7 +1280,7 @@ BOOL CGroupTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal)
 			// Copy to global after lock
 			CGroup** pGrp = (CGroup**) ::GlobalLock(*phGlobal);
 			*((int*) pGrp) = grps.size();
-			pGrp += sizeof(int);
+			pGrp = (CGroup**) (((char*) pGrp) + sizeof(int));
 			for(CGroupList::iterator iter = grps.begin(); iter != grps.end(); iter++)
 				*pGrp++ = *iter;
 			//::memcpy(pGrp, grps.begin(), grps.size() * sizeof(CGroup*));
@@ -1309,7 +1309,7 @@ BOOL CGroupTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal)
 			// Copy to global after lock
 			CAddress** pAddr = (CAddress**) ::GlobalLock(*phGlobal);
 			*((int*) pAddr) = addrs.size();
-			pAddr += sizeof(int);
+			pAddr = (CAddress**) (((char*) pAddr) + sizeof(int));
 			for(CAddressList::iterator iter = addrs.begin(); iter != addrs.end(); iter++)
 				*pAddr++ = *iter;
 			//::memcpy(pAddr, addrs.begin(), addrs.size() * sizeof(CAddress*));

@@ -299,7 +299,7 @@ void CServerTable::OnUpdateHierarchic(CCmdUI* pCmdUI)
 	if (IsSelectionValid())
 		pCmdUI->Enable(TestSelectionAnd((TestSelectionPP) &CServerTable::TestSelectionResetRefresh));
 	else
-		pCmdUI->Enable(mSingle && GetSingleServer()->FlatWD());
+		pCmdUI->Enable(mSingle && GetSingleServer() && GetSingleServer()->FlatWD());
 }
 
 // Update command
@@ -410,7 +410,7 @@ void CServerTable::DoSelectionChanged(void)
 		else
 			mTableView->GetHierarchyBtn()->EnableWindow(false);
 	}			
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 	{
 		mTableView->GetHierarchyBtn()->EnableWindow(true);
 		mTableView->GetHierarchyBtn()->SetPushed(GetSingleServer()->GetHierarchies().at(1)->IsHierarchic());
@@ -615,7 +615,7 @@ BOOL CServerTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal
 			// Copy to global after lock
 			void** pGrp = (void**) ::GlobalLock(*phGlobal);
 			*((int*) pGrp) = count;
-			pGrp += sizeof(int);
+			pGrp = (void**) (((char*) pGrp) + sizeof(int));
 			for(ulvector::const_iterator iter = rows.begin(); iter != rows.end(); iter++)
 			{
 				TableIndexT woRow = GetWideOpenIndex(*iter + TABLE_ROW_ADJUST);

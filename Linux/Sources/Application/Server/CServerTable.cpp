@@ -428,7 +428,7 @@ void CServerTable::DoSelectionChanged(void)
 			mTableView->GetHierarchyBtn()->Deactivate();
 		SetListening(kTrue);
 	}
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 	{
 		SetListening(kFalse);
 		mTableView->GetHierarchyBtn()->Activate();
@@ -561,7 +561,7 @@ void CServerTable::OnUpdateHierarchic(CCmdUI* pCmdUI)
 	if (IsSelectionValid())
 		pCmdUI->Enable(TestSelectionAnd((TestSelectionPP) &CServerTable::TestSelectionResetRefresh));
 	else
-		pCmdUI->Enable(mSingle && GetSingleServer()->FlatWD());
+		pCmdUI->Enable(mSingle && GetSingleServer() && GetSingleServer()->FlatWD());
 }
 
 void CServerTable::OnUpdateLoginBtn(CCmdUI* pCmdUI)

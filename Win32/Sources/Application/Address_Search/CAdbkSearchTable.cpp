@@ -564,7 +564,7 @@ BOOL CAdbkSearchTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGl
 			// Copy to global after lock
 			CAddress** pAddr = (CAddress**) ::GlobalLock(*phGlobal);
 			*((int*) pAddr) = addrs.size();
-			pAddr += sizeof(int);
+			pAddr = (CAddress**) (((char*) pAddr) + sizeof(int));
 			for(CAddressList::iterator iter = addrs.begin(); iter != addrs.end(); iter++)
 				*pAddr++ = *iter;
 			//::memcpy(pAddr, addrs.begin(), addrs.size() * sizeof(CAddress*));

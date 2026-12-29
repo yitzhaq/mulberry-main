@@ -1628,7 +1628,7 @@ BOOL CFileTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal)
 			// Copy to global after lock
 			CAttachment** pAtch = (CAttachment**) ::GlobalLock(*phGlobal);
 			*((int*) pAtch) = atchs.size();
-			pAtch += sizeof(int);
+			pAtch = (CAttachment**) (((char*) pAtch) + sizeof(int));
 			for(CAttachmentList::iterator iter = atchs.begin(); iter != atchs.end(); iter++)
 				*pAtch++ = *iter;
 			//::memcpy(pAtch, atchs.begin(), atchs.size() * sizeof(CAttachment*));

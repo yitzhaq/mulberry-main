@@ -769,7 +769,7 @@ LTableMultiSelector::RemoveRows(
 				std::vector<bool>::reverse_iterator found = std::find(mSelection.rbegin(), mSelection.rend(), val);
 				if (found != mSelection.rend())
 				{
-					std::vector<bool>::size_type index = found.base() - mSelection.begin();
+					std::vector<bool>::size_type index = found.base() - mSelection.begin() - 1;
 					mLastSelection = STableCell(index/cols + 1, (index % cols) + 1);
 				}
 			}

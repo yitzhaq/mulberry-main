@@ -288,6 +288,11 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 		{
 			bool done = false;
 
+			// JX gives the point in image co-ords
+			JPoint imagePt = pt;
+			JPoint localPt;
+			ImageToLocalPoint(imagePt, localPt);
+
 			// Protect against exceptions as JX does not clean itself up properly
 			// when an exception is thrown
 			try
@@ -297,8 +302,6 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 				if (mDropCell)
 				{
 					STableCell dropCell;
-					JPoint imagePt;
-					LocalToImagePoint(pt, imagePt);
 					if (GetCellHitBy(imagePt, dropCell) && IsDropCell(mCurrentDropFlavors, dropCell))
 					{
 						if (mDropCursor)
@@ -307,7 +310,7 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 							JRect rowRect;
 							GetLocalCellRect(dropCell, rowRect);
 							
-							if ((pt.y < rowRect.top + ScaleLayout(2)) || (pt.y > rowRect.bottom - ScaleLayout(2)))
+							if ((localPt.y < rowRect.top + ScaleLayout(2)) || (localPt.y > rowRect.bottom - ScaleLayout(2)))
 								dropCell.row = 0;
 						}
 
@@ -327,19 +330,16 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 				{
 					// Get the hit cell
 					STableCell	hitCell;
-					JPoint imagePt;
-					LocalToImagePoint(pt, imagePt);
 					GetCellHitBy(imagePt, hitCell);
 
 					JRect rowRect;
 					GetLocalCellRect(hitCell, rowRect);
 
-					JPoint offset = pt;
+					JPoint offset = imagePt;
 					offset += JPoint(0, rowRect.height()/2);
 
 					// Get the hit cell
-					LocalToImagePoint(offset, imagePt);
-					GetCellHitBy(imagePt, hitCell);
+					GetCellHitBy(offset, hitCell);
 					
 					if (mRows == 0)
 						hitCell.row = 1;
@@ -382,8 +382,10 @@ void CTableDragAndDrop::HandleDNDDrop(const JPoint& pt,
 
 void CTableDragAndDrop::HandleDNDHere(const JPoint& pt, const JXWidget* source)
 {
-	JPoint	imagePt;
-	LocalToImagePoint(pt, imagePt);
+	// JX gives the point in image co-ords
+	JPoint	imagePt = pt;
+	JPoint	localPt;
+	ImageToLocalPoint(imagePt, localPt);
 
 	bool hilite = false;
 	STableCell lastDrop = mLastDropCell;
@@ -405,7 +407,7 @@ void CTableDragAndDrop::HandleDNDHere(const JPoint& pt, const JXWidget* source)
 			JRect rowRect;
 			GetLocalCellRect(hitCell, rowRect);
 			
-			if ((pt.y < rowRect.top + ScaleLayout(2)) || (pt.y > rowRect.bottom - ScaleLayout(2)))
+			if ((localPt.y < rowRect.top + ScaleLayout(2)) || (localPt.y > rowRect.bottom - ScaleLayout(2)))
 				hitCell.SetCell(0, 0);
 			else
 				hilite = true;
@@ -430,7 +432,7 @@ void CTableDragAndDrop::HandleDNDHere(const JPoint& pt, const JXWidget* source)
 		offset += JPoint(0, rowRect.height()/2);
 
 		// Get the hit cell
-		GetCellHitBy(imagePt, hitCell);
+		GetCellHitBy(offset, hitCell);
 		
 		if (!hilite)
 		{
@@ -553,7 +555,7 @@ void CTableDragAndDrop::DrawDropCell(const STableCell& cell)
 	{
 		// Get row rect
 		JRect rowRect;
-		GetLocalCellRect(mLastDropCell, rowRect);
+		GetImageCellBounds(mLastDropCell, rowRect);
 
  		p->RectInside(rowRect);	
 	}
@@ -563,7 +565,7 @@ void CTableDragAndDrop::DrawDropCell(const STableCell& cell)
 	{
 		// Get row rect
 		JRect rowRect;
-		GetLocalCellRect(cell, rowRect);
+		GetImageCellBounds(cell, rowRect);
 
 		p->RectInside(rowRect);	
 	}
@@ -610,6 +612,9 @@ void CTableDragAndDrop::DrawDropCursor(const STableCell& cell)
 			rowRect.top = rowRect.bottom - 2;
 		}
 
+		// Drag painter works in image co-ords
+		LocalToImageRect(rowRect, rowRect);
+
 		// Line goes all the way across the visible part of the list
 		p->RectInside(rowRect);
 	}
@@ -631,6 +636,9 @@ void CTableDragAndDrop::DrawDropCursor(const STableCell& cell)
 			GetLocalRowRect(temp.row, rowRect);
 			rowRect.top = rowRect.bottom - 2;
 		}
+
+		// Drag painter works in image co-ords
+		LocalToImageRect(rowRect, rowRect);
 
 		// Line goes all the way across the visible part of the list
 		p->RectInside(rowRect);

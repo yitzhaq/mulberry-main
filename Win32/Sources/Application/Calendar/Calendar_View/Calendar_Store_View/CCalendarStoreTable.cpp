@@ -845,7 +845,7 @@ BOOL CCalendarStoreTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* p
 			// Copy to global after lock
 			void** pGrp = (void**) ::GlobalLock(*phGlobal);
 			*((int*) pGrp) = count;
-			pGrp += sizeof(int);
+			pGrp = (void**) (((char*) pGrp) + sizeof(int));
 			for(ulvector::const_iterator iter = rows.begin(); iter != rows.end(); iter++)
 			{
 				calstore::CCalendarStoreNode* node = GetCellNode(*iter);

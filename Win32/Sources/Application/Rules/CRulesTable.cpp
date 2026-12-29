@@ -278,7 +278,7 @@ BOOL CRulesTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal)
 			// Copy to global after lock
 			CFilterItem** pFilter = (CFilterItem**) ::GlobalLock(*phGlobal);
 			*((int*) pFilter) = items.size();
-			pFilter += sizeof(int);
+			pFilter = (CFilterItem**) (((char*) pFilter) + sizeof(int));
 			for(CFilterItems::iterator iter = items.begin(); iter != items.end(); iter++)
 				*pFilter++ = *iter;
 			::GlobalUnlock(*phGlobal);

@@ -618,7 +618,7 @@ void CServerTable::DoSelectionChanged(void)
 		else
 			mTableView->GetHierarchyBtn()->Disable();
 	}
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 	{
 		mTableView->GetHierarchyBtn()->Enable();
 		mTableView->GetHierarchyBtn()->StopBroadcasting();

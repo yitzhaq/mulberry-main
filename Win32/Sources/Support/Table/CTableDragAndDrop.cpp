@@ -523,7 +523,7 @@ DROPEFFECT CTableDragAndDrop::OnDragOver(CWnd* pWnd, COleDataObject* pDataObject
 		offset.Offset(0, rowRect.Height()/2);
 
 		// Get the hit cell
-		GetCellHitBy(imagePt, hitCell);
+		GetCellHitBy(offset, hitCell);
 		
 		if (!hilite)
 		{

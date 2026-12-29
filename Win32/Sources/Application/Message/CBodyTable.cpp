@@ -737,9 +737,9 @@ BOOL CBodyTable::OnRenderGlobalData(LPFORMATETC lpFormatEtc, HGLOBAL* phGlobal)
 			CAttachment** pAddr = (CAttachment**) ::GlobalLock(*phGlobal);
 			CWnd* msgWnd = GetParent()->GetParent()->GetParent();
 			*((CMessage**) pAddr) = (mWindow ? mWindow->GetMessage() : mView->GetMessage());
-			pAddr += sizeof(CMessage*);
+			pAddr++;
 			*((int*) pAddr) = attchs.size();
-			pAddr += sizeof(int);
+			pAddr = (CAttachment**) (((char*) pAddr) + sizeof(int));
 			for(CAttachmentList::iterator iter = attchs.begin(); iter != attchs.end(); iter++)
 				*pAddr++ = *iter;
 			//::memcpy(pAddr, attchs.begin(), attchs.size() * sizeof(CAttachment*));

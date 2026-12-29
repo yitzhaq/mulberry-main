@@ -481,7 +481,7 @@ void CServerTable::GetLogonState(bool& enabled, bool& pushed)
 bool CServerTable::LogonServer(void)
 {
 	SetLogon(true);
-	return (mSingle ? GetSingleServer()->IsLoggedOn() : false);
+	return ((mSingle && GetSingleServer()) ? GetSingleServer()->IsLoggedOn() : false);
 }
 
 // Logon to the server
@@ -805,7 +805,7 @@ void CServerTable::DoNewHierarchy(void)
 			// NB dir delim always set in dialog
 			proto->AddWD(CDisplayItem(wd), 0);
 		}
-		else
+		else if (GetSingleServer())
 			// Add this to end of account
 			// NB dir delim always set in dialog
 			GetSingleServer()->AddWD(CDisplayItem(wd), 0);
@@ -916,7 +916,7 @@ void CServerTable::DoResetHierarchy(void)
 			}
 		}
 	}
-	else
+	else if (GetSingleServer())
 		GetSingleServer()->InitNamespace();
 }
 
@@ -943,7 +943,7 @@ void CServerTable::SetFlatHierarchy(bool hier)
 		default:;
 		}
 	}
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 		CMailAccountManager::sMailAccountManager->SetHierarchic(GetSingleServer()->GetHierarchies().at(1), hier);
 }
 
