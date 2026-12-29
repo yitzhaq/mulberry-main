@@ -190,24 +190,38 @@ static bool DecryptV1(const cdstring& data, const cdstring& passphrase, cdstrmap
 	ParseMapFromPlaintext(reinterpret_cast<const char*>(decrypted.get()), results);
 	sodium_memzero(decrypted.get(), encrypted_len + 1);
 
-	return true;
+	// A wrong passphrase gives random text, so make sure these are account URLs
+	for(cdstrmap::const_iterator iter = results.begin(); iter != results.end(); iter++)
+	{
+		const char* p = (*iter).first.c_str();
+		while(islower((unsigned char) *p) || isdigit((unsigned char) *p)) p++;
+		if ((p == (*iter).first.c_str()) || (*p != ':') || (::strchr(p, '@') == NULL))
+		{
+			results.clear();
+			break;
+		}
+	}
+
+	return !results.empty();
 }
 
-cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
+// Fails if the existing passwords could not be read, in which case they must not be overwritten
+bool CPasswordManagerKeyring::ReadEncryptedMap(cdstrmap& results) const
 {
-	cdstrmap results;
+	if (!KeyringExists())
+		return true;
 
 	// Read entire file
 	std::ifstream fin(mKeyringPath.c_str());
 	if (!fin.is_open())
-		return results;
+		return false;
 
 	std::string file_content((std::istreambuf_iterator<char>(fin)),
 	                          std::istreambuf_iterator<char>());
 	fin.close();
 
 	if (file_content.empty())
-		return results;
+		return true;
 
 	// Check for V2 header
 	if (file_content.length() > cKeyRingV2HeaderLen &&
@@ -219,14 +233,14 @@ cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
 		size_t blob_len = 0;
 		std::unique_ptr<unsigned char[]> blob(::base64_decode(b64data.c_str(), blob_len));
 		if (!blob)
-			return results;
+			return false;
 
 		// Minimum blob size: salt + opslimit + memlimit + nonce + MAC
 		const size_t min_blob = crypto_pwhash_SALTBYTES + 4 + 4 +
 		                        crypto_secretbox_NONCEBYTES +
 		                        crypto_secretbox_MACBYTES;
 		if (blob_len < min_blob)
-			return results;
+			return false;
 
 		const unsigned char* p = blob.get();
 
@@ -250,7 +264,7 @@ cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
 		// Remaining is ciphertext + MAC
 		size_t ciphertext_len = blob_len - (p - blob.get());
 		if (ciphertext_len < crypto_secretbox_MACBYTES)
-			return results;
+			return false;
 
 		// Derive key from passphrase
 		unsigned char key[crypto_secretbox_KEYBYTES];
@@ -260,7 +274,7 @@ cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
 		                  crypto_pwhash_ALG_ARGON2ID13) != 0)
 		{
 			sodium_memzero(key, sizeof key);
-			return results;
+			return false;
 		}
 
 		// Decrypt
@@ -272,7 +286,7 @@ cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
 		{
 			// MAC verification failed — wrong passphrase
 			sodium_memzero(key, sizeof key);
-			return results;
+			return false;
 		}
 		plaintext.get()[plaintext_len] = 0;
 
@@ -285,22 +299,23 @@ cdstrmap CPasswordManagerKeyring::ReadEncryptedMap() const
 	{
 		// V1 format: MD5+RC4 — migrate to V2
 		cdstring data(file_content.c_str());
-		if (DecryptV1(data, mPassphrase, results))
-		{
-			// Backup old file before overwriting with V2
-			cdstring backup = mKeyringPath + ".v1.bak";
-			if (::rename_utf8(mKeyringPath, backup) != 0)
-				return results;
+		if (!DecryptV1(data, mPassphrase, results))
+			return false;
 
-			// Re-encrypt with V2
-			WriteEncryptedMap(results);
-		}
+		// Backup old file before overwriting with V2
+		cdstring backup = mKeyringPath + ".v1.bak";
+		if (::rename_utf8(mKeyringPath, backup) != 0)
+			return true;
+
+		// Re-encrypt with V2
+		if (!WriteEncryptedMap(results))
+			::rename_utf8(backup, mKeyringPath);
 	}
 
-	return results;
+	return true;
 }
 
-void CPasswordManagerKeyring::WriteEncryptedMap(const cdstrmap& pswds) const
+bool CPasswordManagerKeyring::WriteEncryptedMap(const cdstrmap& pswds) const
 {
 	// Serialize map to plaintext
 	std::ostringstream ostr;
@@ -325,7 +340,7 @@ void CPasswordManagerKeyring::WriteEncryptedMap(const cdstrmap& pswds) const
 	                  crypto_pwhash_ALG_ARGON2ID13) != 0)
 	{
 		sodium_memzero(key, sizeof key);
-		return;
+		return false;
 	}
 
 	// Generate random nonce
@@ -363,12 +378,25 @@ void CPasswordManagerKeyring::WriteEncryptedMap(const cdstrmap& pswds) const
 #if __dest_os != __win32_os
 	mode_t old_umask = ::umask(077);
 #endif
-	std::ofstream fout(mKeyringPath.c_str());
+	cdstring keyring_tmp(mKeyringPath);
+	keyring_tmp += ".tmp";
+	std::ofstream fout(keyring_tmp.c_str());
 	fout << cKeyRingV2Header << b64.get();
 	fout.close();
 #if __dest_os != __win32_os
 	::umask(old_umask);
 #endif
+
+	// Keep the existing file if this one could not be written
+	if (fout.fail())
+	{
+		::remove_utf8(keyring_tmp);
+		return false;
+	}
+
+	// Remove old and rename the new
+	::remove_utf8(mKeyringPath);
+	return ::rename_utf8(keyring_tmp, mKeyringPath) == 0;
 }
 
 bool CPasswordManagerKeyring::GetPassword(const CINETAccount* acct, cdstring& pswd)
@@ -378,7 +406,8 @@ bool CPasswordManagerKeyring::GetPassword(const CINETAccount* acct, cdstring& ps
 
 	cdstring accturl = GetAccountURL(acct);
 
-	cdstrmap pswdmap = ReadEncryptedMap();
+	cdstrmap pswdmap;
+	ReadEncryptedMap(pswdmap);
 	if (pswdmap.count(accturl))
 	{
 		pswd = pswdmap[accturl];
@@ -395,7 +424,9 @@ void CPasswordManagerKeyring::AddPassword(const CINETAccount* acct, const cdstri
 
 	cdstring accturl = GetAccountURL(acct);
 
-	cdstrmap pswdmap = ReadEncryptedMap();
+	cdstrmap pswdmap;
+	if (!ReadEncryptedMap(pswdmap))
+		return;
 	pswdmap[accturl] = pswd;
 	WriteEncryptedMap(pswdmap);
 }

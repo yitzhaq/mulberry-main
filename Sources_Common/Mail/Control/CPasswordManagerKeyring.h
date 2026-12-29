@@ -56,8 +56,8 @@ private:
 	virtual ~CPasswordManagerKeyring();
 
 	cdstring GetAccountURL(const CINETAccount* acct) const;
-	cdstrmap ReadEncryptedMap() const;
-	void WriteEncryptedMap(const cdstrmap& pswds) const;
+	bool ReadEncryptedMap(cdstrmap& results) const;
+	bool WriteEncryptedMap(const cdstrmap& pswds) const;
 
 };
 
