@@ -252,6 +252,7 @@ void CNewSearchDialog::Receive(JBroadcaster* sender, const Message& message)
 		case kCriteriaIs:
 			mFullHierarchy->Deactivate();
 			mTopHierarchy->Deactivate();
+			mText->Activate();
 			break;
 		case kCriteriaSubHierarchy:
 			mFullHierarchy->Activate();

@@ -444,13 +444,8 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 					// Delete the next item
 					flat_list.erase(next, next + 1);
 
-					// Delete the prev item — returns iterator to the AND item
+					// Delete the prev item, which puts iter on the AND item so that cycling through the loop moves past it
 					iter = flat_list.erase(prev, prev + 1);
-
-					// Back up so the loop increment lands on the AND item,
-					// but only if we're not already at begin()
-					if (iter != flat_list.begin())
-						iter--;
 				}
 			}
 		}
@@ -488,13 +483,8 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 					// Delete the next item
 					flat_list.erase(next, next + 1);
 
-					// Delete the prev item — returns iterator to the OR item
+					// Delete the prev item, which puts iter on the OR item so that cycling through the loop moves past it
 					iter = flat_list.erase(prev, prev + 1);
-
-					// Back up so the loop increment lands on the OR item,
-					// but only if we're not already at begin()
-					if (iter != flat_list.begin())
-						iter--;
 				}
 			}
 		}

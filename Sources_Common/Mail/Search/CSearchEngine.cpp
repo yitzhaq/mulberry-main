@@ -63,6 +63,10 @@ CSearchEngine::~CSearchEngine()
 
 bool CSearchEngine::TargetsAddMbox(const CMbox* mbox)
 {
+	// Cannot change while searching
+	if (GetRunning())
+		return false;
+
 	bool result = (mTargets.AddMbox(mbox) != NULL);
 	if (result)
 		mTargetHits.push_back(eNoSearch);
@@ -141,6 +145,9 @@ void CSearchEngine::StartSearch()
 	mAbortCompleted = false;
 	mCurrentTarget = -1;
 
+	// Forget results of last search
+	std::fill(mTargetHits.begin(), mTargetHits.end(), eNoSearch);
+
 	// Now start its thread!
 	StartExecution();
 }
@@ -166,6 +173,9 @@ void CSearchEngine::Execute()
 	long num_search = mTargets.size();
 	long num_threads = std::min(CPreferences::sPrefs->mMultipleSearch.GetValue() ?
 								CPreferences::sPrefs->mNumberMultipleSearch.GetValue() : 1, num_search);
+
+	// Must have at least one
+	num_threads = std::max(num_threads, 1L);
 
 	// Reset thread done event
 	mThreadDone.clear();

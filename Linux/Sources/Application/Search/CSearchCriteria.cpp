@@ -54,10 +54,15 @@ void CSearchCriteria::SwitchWith(CCriteriaBase* other)
 	CSearchCriteria* other_criteria = static_cast<CSearchCriteria*>(other);
 	CSearchItem* this_action = GetSearchItem();
 	bool this_or = IsOr();
-	SetSearchItem(other_criteria->GetSearchItem());
+	CSearchItem* other_action = other_criteria->GetSearchItem();
+	SetSearchItem(other_action);
 	SetOr(other_criteria->IsOr());
 	other_criteria->SetSearchItem(this_action);
 	other_criteria->SetOr(this_or);
+
+	// GetSearchItem returns newly allocated items; SetSearchItem only copies
+	delete this_action;
+	delete other_action;
 }
 // Respond to list changes
 void CSearchCriteria::ListenTo_Message(long msg, void* param)
@@ -98,8 +103,8 @@ void CSearchCriteria::MakeGroup(CFilterItem::EType type)
 	gsize.bottom = ScaleLayout(cCriteriaPanelHeight);
 	mGroupItems = new CSearchCriteriaContainer(this, JXWidget::kHElastic, JXWidget::kFixedTop, gsize.left, gsize.top, gsize.width(), gsize.height());
 	mGroupItems->OnCreate();
-	mGroupItems->InitGroup(type, NULL);
 	mGroupItems->SetRules(mRules);
+	mGroupItems->InitGroup(type, NULL);
 	mGroupItems->Add_Listener(this);
 
 	// Get size after init'ing the group

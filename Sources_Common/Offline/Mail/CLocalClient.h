@@ -255,6 +255,7 @@ protected:
 	unsigned long	mDiskRecordSize;				// On-disk record size (version-dependent)
 	unsigned long	mMboxNew;						// Counter to indicate new messages in mbox
 	bool			mInPostProcess;					// Flag to indicate post-processing already happening
+	unsigned long	mStyleDepth;					// Number of nested search styles being processed
 	bool			mMboxUpdate;					// Flag to indicate update of mbox
 	bool			mMboxReset;						// Flag to indicate reset of mbox messages
 	bool			mMboxReload;					// Flag to indicate mbox needs to be reread

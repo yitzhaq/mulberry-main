@@ -589,12 +589,12 @@ void CSearchCriteriaSIEVE::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Larger;
 			size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
-			if (size >= 1024L * 1024L)
+			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;
 				popup3 = eSize_MBytes;
 			}
-			else if (size >= 1024L)
+			else if ((size >= 1024L) && (size % 1024L == 0))
 			{
 				size /= 1024L;
 				popup3 = eSize_KBytes;
@@ -616,12 +616,12 @@ void CSearchCriteriaSIEVE::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Smaller;
 			size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
-			if (size >= 1024L * 1024L)
+			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;
 				popup3 = eSize_MBytes;
 			}
-			else if (size >= 1024L)
+			else if ((size >= 1024L) && (size % 1024L == 0))
 			{
 				size /= 1024L;
 				popup3 = eSize_KBytes;

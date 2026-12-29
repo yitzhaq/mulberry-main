@@ -60,6 +60,8 @@
 #include <cassert>
 #include <typeinfo>
 
+#include <memory>
+
 // __________________________________________________________________________________________________
 // C L A S S __ C S E A R C H W I N D O W
 // __________________________________________________________________________________________________
@@ -107,6 +109,8 @@ void CSearchWindow::CreateSearchWindow(CSearchItem* spec)
 	// Create find & replace window or bring to front
 	if (sSearchWindow)
 	{
+		sSearchWindow->mMailboxListPanel->ResetMailboxList(CSearchEngine::sSearchEngine.GetTargets(),
+															CSearchEngine::sSearchEngine.GetTargetHits());
 		if (spec)
 			sSearchWindow->SetStyle(spec);
 		FRAMEWORK_WINDOW_TO_TOP(sSearchWindow)
@@ -156,6 +160,10 @@ void CSearchWindow::AddMboxList(const CMboxList* list)
 
 void CSearchWindow::SearchAgain(CMbox* mbox)
 {
+	// Targets are in use while a search is running
+	if (CSearchEngine::sSearchEngine.GetRunning())
+		return;
+
 	CSearchEngine::sSearchEngine.ClearTargets();
 	CSearchWindow::AddMbox(mbox);
 	
@@ -165,6 +173,10 @@ void CSearchWindow::SearchAgain(CMbox* mbox)
 
 void CSearchWindow::SearchAgain(CMboxList* list)
 {
+	// Targets are in use while a search is running
+	if (CSearchEngine::sSearchEngine.GetRunning())
+		return;
+
 	CSearchEngine::sSearchEngine.ClearTargets();
 	CSearchWindow::AddMboxList(list);
 }
@@ -600,6 +612,9 @@ void CSearchWindow::OnSearch()
 		return;
 
 	CSearchItem* spec = ConstructSearch();
+	if (spec == NULL)
+		return;
+
 	CSearchEngine::sSearchEngine.SetSearchItem(spec);
 	delete spec;
 	
@@ -627,12 +642,17 @@ void CSearchWindow::InitStyles()
 
 void CSearchWindow::SaveStyleAs()
 {
+	// Must have something to save
+	std::unique_ptr<CSearchItem> spec(ConstructSearch());
+	if (spec.get() == NULL)
+		return;
+
 	// Get a new name for the mailbox (use old name as starter)
 	cdstring style_name;
 	if (CGetStringDialog::PoseDialog("Alerts::Search::SaveStyleAsTitle", "Alerts::Search::SaveStyleAs", style_name))
 	{
 		// Create new style
-		CSearchStyle* style = new CSearchStyle(style_name, ConstructSearch());
+		CSearchStyle* style = new CSearchStyle(style_name, spec.release());
 		CPreferences::sPrefs->mSearchStyles.Value().push_back(style);
 		CPreferences::sPrefs->mSearchStyles.SetDirty();
 		

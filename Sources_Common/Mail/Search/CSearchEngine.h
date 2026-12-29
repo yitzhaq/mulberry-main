@@ -72,8 +72,9 @@ public:
 	const ulvector& GetTargetHits() const
 		{ return mTargetHits; }
 
+	// NB Search threads use the targets so they cannot change while searching
 	void ClearTargets()
-		{ mTargets.DeleteAll(); mTargetHits.clear(); }
+		{ if (GetRunning()) return; mTargets.DeleteAll(); mTargetHits.clear(); }
 	bool TargetsAddMbox(const CMbox* mbox);
 	long TargetSize() const
 		{ return mTargetHits.size(); }

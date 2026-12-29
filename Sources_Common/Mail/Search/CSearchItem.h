@@ -120,6 +120,11 @@ public:
 		eWithinValueMask = 0x0000FFFF
 	};
 
+	enum
+	{
+		cMaxStyleDepth = 10			// Limit for search styles that refer to other ones
+	};
+
 	enum ESearchMatchType
 	{
 		eDefault,
@@ -180,8 +185,10 @@ public:
 		{ return mData; }
 
 	bool IsMultiple(bool expand_me) const;									// Will it expand to more than one?
+	void ResolveSelected(bool selected);									// Replace items for selected messages
+	bool HasAllStyles(unsigned long depth = 0) const;						// Do all search styles used here exist?
 
-	void GenerateItems(cdstrboolvect& items, bool expand_me = true) const;	// Generate list of expanded text items
+	void GenerateItems(cdstrboolvect& items, bool expand_me = true, unsigned long depth = 0) const;	// Generate list of expanded text items
 	cdstring GenerateDate(bool expand_me = true) const;												// Generate date string
 	time_t ResolveDate() const;												// Get the actual specified date
 

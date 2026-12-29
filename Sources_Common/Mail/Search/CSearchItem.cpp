@@ -164,6 +164,7 @@ void CSearchItem::_copy(const CSearchItem& copy)
 		mData = (copy.mData ? new cdstrpair(*reinterpret_cast<cdstrpair*>(copy.mData)) : NULL);
 		break;
 
+	case eGroup:
 	case eNot:
 	case eFuzzy:
 		mData = (copy.mData ? new CSearchItem(*reinterpret_cast<CSearchItem*>(copy.mData)) : NULL);
@@ -220,6 +221,7 @@ void CSearchItem::_tidy()
 		delete reinterpret_cast<cdstrpair*>(mData);
 		break;
 
+	case eGroup:
 	case eNot:
 	case eFuzzy:
 		delete reinterpret_cast<CSearchItem*>(mData);
@@ -272,7 +274,81 @@ bool CSearchItem::IsMultiple(bool expand_me) const
 	}
 }
 
-void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
+// The search is always limited to the selected messages so 'selected' matches either all of them or none
+void CSearchItem::ResolveSelected(bool selected)
+{
+	switch(mType)
+	{
+	case eSelected:
+		if (selected)
+			mType = eAll;
+		else
+		{
+			mType = eNot;
+			mData = new CSearchItem(eAll);
+		}
+		break;
+
+	case eAnd:
+	case eOr:
+	  {
+		CSearchItemList* items = reinterpret_cast<CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::iterator iter = items->begin(); iter != items->end(); iter++)
+				(*iter)->ResolveSelected(selected);
+		}
+		break;
+	  }
+
+	case eGroup:
+	case eNot:
+	case eFuzzy:
+		if (mData)
+			reinterpret_cast<CSearchItem*>(mData)->ResolveSelected(selected);
+		break;
+
+	default:;
+	}
+}
+
+// Search styles can be renamed or deleted, or may refer to each other
+bool CSearchItem::HasAllStyles(unsigned long depth) const
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		const CSearchItemList* items = reinterpret_cast<const CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::const_iterator iter = items->begin(); iter != items->end(); iter++)
+			{
+				if (!(*iter)->HasAllStyles(depth))
+					return false;
+			}
+		}
+		return true;
+	  }
+
+	case eGroup:
+	case eNot:
+	case eFuzzy:
+		return mData ? reinterpret_cast<const CSearchItem*>(mData)->HasAllStyles(depth) : true;
+
+	case eNamedStyle:
+	  {
+		const CSearchStyle* style = mData ? CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(*reinterpret_cast<const cdstring*>(mData)) : NULL;
+		return style && style->GetSearchItem() && (depth < cMaxStyleDepth) && style->GetSearchItem()->HasAllStyles(depth + 1);
+	  }
+
+	default:
+		return true;
+	}
+}
+
+void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned long depth) const
 {
 	cdstring temp;
 
@@ -321,7 +397,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 					// May need to be grouped
 					if (expand_me && (*iter)->IsMultiple(expand_me) && ((*iter)->GetType() != eAnd))
 						items.push_back(cdstrbool("(", false));
-					(*iter)->GenerateItems(items, expand_me);
+					(*iter)->GenerateItems(items, expand_me, depth);
 					if (expand_me && (*iter)->IsMultiple(expand_me) && ((*iter)->GetType() != eAnd))
 						items.push_back(cdstrbool(")", false));
 				}
@@ -376,7 +452,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 			{
 				// Parenthesised list of items
 				items.push_back(cdstrbool(expand_me ? "(" : cSEARCH_LPAREN, expand_me ? false : true));
-				sub_item->GenerateItems(items, expand_me);
+				sub_item->GenerateItems(items, expand_me, depth);
 				items.push_back(cdstrbool(expand_me ? ")" : cSEARCH_RPAREN, expand_me ? false : true));
 			}
 		}
@@ -425,7 +501,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 		break;
 
 	case eNew:			// -
-		items.push_back(cdstrbool(cSEARCH_NEW, true));
+		items.push_back(cdstrbool(cSEARCH_NEW, expand_me ? false : true));
 		break;
 
 	case eNot:			// CSearchItem*
@@ -438,7 +514,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 		{
 			if (reinterpret_cast<const CSearchItem*>(GetData())->IsMultiple(expand_me))
 				items.push_back(cdstrbool("(", false));
-			reinterpret_cast<const CSearchItem*>(GetData())->GenerateItems(items, expand_me);
+			reinterpret_cast<const CSearchItem*>(GetData())->GenerateItems(items, expand_me, depth);
 			if (reinterpret_cast<const CSearchItem*>(GetData())->IsMultiple(expand_me))
 				items.push_back(cdstrbool(")", false));
 		}
@@ -458,7 +534,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 		break;
 
 	case eOld:			// -
-		items.push_back(cdstrbool(cSEARCH_OLD, true));
+		items.push_back(cdstrbool(cSEARCH_OLD, expand_me ? false : true));
 		break;
 
 	case eOn:			// date
@@ -482,7 +558,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 					// May need to be grouped
 					if ((*iter)->IsMultiple(expand_me))
 						items.push_back(cdstrbool("(", false));
-					(*iter)->GenerateItems(items, expand_me);
+					(*iter)->GenerateItems(items, expand_me, depth);
 					if ((*iter)->IsMultiple(expand_me))
 						items.push_back(cdstrbool(")", false));
 				}
@@ -491,7 +567,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 		break;
 
 	case eRecent:		// -
-		items.push_back(cdstrbool(cSEARCH_RECENT, true));
+		items.push_back(cdstrbool(cSEARCH_RECENT, expand_me ? false : true));
 		break;
 
 	case eSeen:		// -
@@ -633,7 +709,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 		{
 			if (reinterpret_cast<const CSearchItem*>(GetData())->IsMultiple(expand_me))
 				items.push_back(cdstrbool("(", false));
-			reinterpret_cast<const CSearchItem*>(GetData())->GenerateItems(items, expand_me);
+			reinterpret_cast<const CSearchItem*>(GetData())->GenerateItems(items, expand_me, depth);
 			if (reinterpret_cast<const CSearchItem*>(GetData())->IsMultiple(expand_me))
 				items.push_back(cdstrbool(")", false));
 		}
@@ -668,13 +744,16 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 			temp_list->back()->SetType(eBcc);
 
 			// Now force temp item to write itself to list
-			temp_item->GenerateItems(items, expand_me);
+			temp_item->GenerateItems(items, expand_me, depth);
 
 			// delete all temp items
 			delete temp_item;
 		}
 		else
 		{
+			// NB Empty text needs a match type as otherwise it means 'me'
+			if (GetData() && (GetMatchType() == eDefault) && reinterpret_cast<const cdstring*>(GetData())->empty())
+				items.push_back(cdstrbool(cSEARCH_CONTAINS, true));
 			items.push_back(cdstrbool(cSEARCH_RECIPIENT, true));
 			temp = (GetData() ? *reinterpret_cast<const cdstring*>(GetData()) : cdstring::null_str);
 			items.push_back(cdstrbool(temp, true));
@@ -699,13 +778,16 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 			temp_list->back()->SetType(eFrom);
 
 			// Now force temp item to write itself to list
-			temp_item->GenerateItems(items, expand_me);
+			temp_item->GenerateItems(items, expand_me, depth);
 
 			// delete all temp items
 			delete temp_item;
 		}
 		else
 		{
+			// NB Empty text needs a match type as otherwise it means 'me'
+			if (GetData() && (GetMatchType() == eDefault) && reinterpret_cast<const cdstring*>(GetData())->empty())
+				items.push_back(cdstrbool(cSEARCH_CONTAINS, true));
 			items.push_back(cdstrbool(cSEARCH_CORRESPONDENT, true));
 			temp = (GetData() ? *reinterpret_cast<const cdstring*>(GetData()) : cdstring::null_str);
 			items.push_back(cdstrbool(temp, true));
@@ -727,20 +809,24 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me) const
 			const CSearchStyle* style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(temp);
 
 			// Add style to this list
-			if (style)
+			// NB Styles may refer to each other so must stop somewhere
+			if (style && (depth < cMaxStyleDepth))
 			{
 				const CSearchItem* spec = style->GetSearchItem();
 
 				// May need to be grouped
 				if (spec->IsMultiple(expand_me))
 					items.push_back(cdstrbool("(", false));
-				spec->GenerateItems(items, expand_me);
+				spec->GenerateItems(items, expand_me, depth + 1);
 				if (spec->IsMultiple(expand_me))
 					items.push_back(cdstrbool(")", false));
 			}
 			else
-				// Must add something even if style is missing
+			{
+				// Must add something even if style is missing - make sure it does not match
+				items.push_back(cdstrbool(cSEARCH_NOT, true));
 				items.push_back(cdstrbool(cSEARCH_ALL, true));
+			}
 		}
 		else
 		{
@@ -802,6 +888,9 @@ void CSearchItem::GenerateAddress(cdstrboolvect& items, const char* search_key1,
 	else
 	{
 		// Just a single text address
+		// NB Empty text needs a match type as otherwise it means 'me'
+		if (!expand_me && (GetMatchType() == eDefault) && reinterpret_cast<const cdstring*>(GetData())->empty())
+			items.push_back(cdstrbool(cSEARCH_CONTAINS, true));
 		items.push_back(cdstrbool(search_key1, true));
 		if (search_key2)
 			items.push_back(cdstrbool(search_key2, true));
@@ -1430,7 +1519,7 @@ CSearchItem* CSearchItem::ParseAddress(char_stream& txt, ESearchType type, ESear
 {
 	char* addr = ParseValue(txt, damaged);
 
-	if (!addr || !*addr)
+	if (!addr || (!*addr && (match == eDefault)))
 		return new CSearchItem(type, match);
 	else
 		return new CSearchItem(type, cdstring::ConvertToOS(addr), match);
@@ -1791,9 +1880,9 @@ void CSearchItem::GenerateSIEVENumber(std::ostream& out) const
 {
 	long num = static_cast<long>(reinterpret_cast<intptr_t>(GetData()));
 	
-	if (num >= 1024L * 1024L)
+	if ((num >= 1024L * 1024L) && (num % (1024L * 1024L) == 0))
 		out << cdstring(num / (1024L * 1024L)) << "M";
-	else if (num >= 1024L)
+	else if ((num >= 1024L) && (num % 1024L == 0))
 		out << cdstring(num / 1024L) << "K";
 	else
 		out << cdstring(num);

@@ -304,6 +304,7 @@ void CLocalClient::InitLocalClient()
 	mDiskRecordSize = cDiskRecordSize_0C;
 	mMboxNew = 0;
 	mInPostProcess = false;
+	mStyleDepth = 0;
 	mMboxUpdate = false;
 	mMboxReset = false;
 	mMboxReload = false;
@@ -4525,6 +4526,10 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 	case CSearchItem::eUnkeyword:
 		return false;
 
+	case CSearchItem::eGroup:
+	case CSearchItem::eFuzzy:
+		return spec->GetData() && SearchMessage(lmsg, static_cast<const CSearchItem*>(spec->GetData()));
+
 	case CSearchItem::eUnseen:
 		return !(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eSeen);
 
@@ -4561,8 +4566,12 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 			const CSearchStyle* style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(*temp);
 
 			// Add style to this list
-			if (style)
+			// NB Styles may refer to each other so must stop somewhere
+			if (style && (mStyleDepth < CSearchItem::cMaxStyleDepth))
+			{
+				StValueChanger<unsigned long> depth(mStyleDepth, mStyleDepth + 1);
 				return SearchMessage(lmsg, style->GetSearchItem());
+			}
 			else
 				return false;
 		}

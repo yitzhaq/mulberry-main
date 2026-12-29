@@ -596,6 +596,8 @@ void CSearchCriteriaLocal::OnSetCriteria(UINT nID)
 		mDate.ShowWindow(SW_HIDE);
 		mPopup5.ShowWindow(SW_HIDE);
 		mPopup6.ShowWindow(SW_HIDE);
+		mPopup7.ShowWindow(SW_HIDE);
+		mPopup8.ShowWindow(SW_HIDE);
 		break;
 	}
 	
@@ -815,13 +817,14 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 			cdstring title = CUnicodeUtils::GetWindowTextUTF8(mPopup7);
 			
 			const CSearchStyle* found_style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(title);
-			const CSearchItem* found = found_style ? found_style->GetSearchItem() : NULL;
+			if (title.empty() || (found_style && !found_style->GetSearchItem()))
+				return NULL;
 			
 			// May need to negate
 			if (mPopup8.GetValue() == eSearchSetMethod_Is)
-				return (found ? new CSearchItem(CSearchItem::eNamedStyle, cdstring(title)) : NULL);
+				return new CSearchItem(CSearchItem::eNamedStyle, cdstring(title));
 			else
-				return (found ? new CSearchItem(CSearchItem::eNot, new CSearchItem(CSearchItem::eNamedStyle, cdstring(title))) : NULL);
+				return new CSearchItem(CSearchItem::eNot, new CSearchItem(CSearchItem::eNamedStyle, cdstring(title)));
 		}
 	case eCriteria_Group:
 		return mGroupItems->ConstructSearch();
@@ -988,6 +991,7 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 	long popup5 = eDateRelMethod_SentToday;
 	long popup6 = eDateWithin_Days;
 	long popup7 = IDM_SEARCH_SEARCHMETHOD_Start;
+	cdstring search_set;
 	long popup8 = eSearchSetMethod_Is;
 	cdstring text1;
 	cdstring text2;
@@ -1091,12 +1095,12 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Larger;
 			long size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
-			if (size >= 1024L * 1024L)
+			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;
 				popup3 = eSize_MBytes;
 			}
-			else if (size >= 1024L)
+			else if ((size >= 1024L) && (size % 1024L == 0))
 			{
 				size /= 1024L;
 				popup3 = eSize_KBytes;
@@ -1183,12 +1187,12 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Smaller;
 			long size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
-			if (size >= 1024L * 1024L)
+			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;
 				popup3 = eSize_MBytes;
 			}
-			else if (size >= 1024L)
+			else if ((size >= 1024L) && (size % 1024L == 0))
 			{
 				size /= 1024L;
 				popup3 = eSize_KBytes;
@@ -1266,7 +1270,8 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 
 		case CSearchItem::eNamedStyle:	// -
 			popup1 = eCriteria_SearchSet;
-			popup7 = CPreferences::sPrefs->mSearchStyles.GetValue().FindIndexOf(*static_cast<const cdstring*>(spec->GetData())) + IDM_SEARCH_SEARCHMETHOD_Start;
+			search_set = *static_cast<const cdstring*>(spec->GetData());
+			popup7 = CPreferences::sPrefs->mSearchStyles.GetValue().FindIndexOf(search_set) + IDM_SEARCH_SEARCHMETHOD_Start;
 			popup8 = negate ? eSearchSetMethod_IsNot : eSearchSetMethod_Is;
 			break;
 		}
@@ -1280,6 +1285,13 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 	CUnicodeUtils::SetWindowTextUTF8(&mText3, text3);
 	mDate.SetDate(date);
 	mPopup5.SetValue(popup5);
+
+	// Keep one that no longer exists
+	if (!search_set.empty() && (popup7 < IDM_SEARCH_SEARCHMETHOD_Start))
+	{
+		popup7 = IDM_SEARCH_SEARCHMETHOD_Start + mPopup7.GetPopupMenu()->GetMenuItemCount();
+		CUnicodeUtils::AppendMenuUTF8(mPopup7.GetPopupMenu(), MF_STRING, popup7, search_set);
+	}
 	OnSetSearchSet(popup7);
 	OnSetSearchSetMethod(popup8);
 	

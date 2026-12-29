@@ -337,28 +337,41 @@ void CMailboxListPanel::OnCabinet(long item)
 	}
 	bool was_paused = CMailCheckThread::Pause(true);
 
-	CMboxList match;
-	for(CMboxRefList::const_iterator iter = cabinet->begin(); iter != cabinet->end(); iter++)
+	try
 	{
-		const CMboxRef* mbox_ref = static_cast<CMboxRef*>(*iter);
-
-		// Don't bother with directories
-		if (mbox_ref->IsDirectory())
-			continue;
-
-		// Resolve to mboxes - maybe wildcard so get list but do not get directories
-		if (mbox_ref->IsWildcard())
-			mbox_ref->ResolveMbox(match, true, true);
-		else
+		CMboxList match;
+		for(CMboxRefList::const_iterator iter = cabinet->begin(); iter != cabinet->end(); iter++)
 		{
-			CMbox* mbox = mbox_ref->ResolveMbox(true);
-			if (mbox && !mbox->IsDirectory())
-				match.push_back(mbox);
-		}
-	}
+			const CMboxRef* mbox_ref = static_cast<CMboxRef*>(*iter);
 
-	// Add all to list (will do refresh)
-	AddMboxList(&match);
+			// Don't bother with directories
+			if (mbox_ref->IsDirectory())
+				continue;
+
+			// Resolve to mboxes - maybe wildcard so get list but do not get directories
+			if (mbox_ref->IsWildcard())
+				mbox_ref->ResolveMbox(match, true, true);
+			else
+			{
+				CMbox* mbox = mbox_ref->ResolveMbox(true);
+				if (mbox && !mbox->IsDirectory())
+					match.push_back(mbox);
+			}
+		}
+
+		// Add all to list (will do refresh)
+		AddMboxList(&match);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Can continue mail checking
+		CMailCheckThread::Pause(was_paused);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 
 	// Can continue mail checking
 	CMailCheckThread::Pause(was_paused);
