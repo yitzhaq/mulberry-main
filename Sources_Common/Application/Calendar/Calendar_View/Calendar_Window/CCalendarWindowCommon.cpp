@@ -58,6 +58,22 @@ void CCalendarWindow::ListenTo_Message(long msg, void* param)
 	case calstore::CCalendarStoreManager::eBroadcast_InsertNode:
 		RefreshNode(static_cast<calstore::CCalendarStoreNode*>(param));
 		break;
+	case calstore::CCalendarProtocol::eBroadcast_ClearList:
+		// All nodes are about to be deleted
+		if ((mNode != NULL) && (mNode->GetProtocol() == static_cast<calstore::CCalendarProtocol*>(param)))
+			DeleteNode(mNode);
+		break;
+	case calstore::CCalendarProtocol::eBroadcast_ClearSubList:
+		// Nodes inside this one are about to be deleted
+		for(const calstore::CCalendarStoreNode* node = mNode; node != NULL; node = node->GetParent())
+		{
+			if (node->GetParent() == static_cast<calstore::CCalendarStoreNode*>(param))
+			{
+				DeleteNode(mNode);
+				break;
+			}
+		}
+		break;
 	}
 }
 
@@ -87,6 +103,8 @@ void CCalendarWindow::SetNode(calstore::CCalendarStoreNode* node)
 	// Cache node and listen to it
 	mNode = node;
 	calstore::CCalendarStoreManager::sCalendarStoreManager->Add_Listener(this);
+	if (mNode != NULL)
+		mNode->GetProtocol()->Add_Listener(this);
 
 	// Set title etc
 	RefreshNode(mNode);
@@ -132,6 +150,9 @@ void CCalendarWindow::RefreshNode(calstore::CCalendarStoreNode* node)
 	GetDocument()->SetTitle(title.win_str());
 
 #elif __dest_os == __linux_os
+
+	cdstring title((mNode != NULL) ? cdstring(mNode->GetDisplayShortName()) : rsrc::GetString("UI::Calendar::SubscribedTitle"));
+	GetWindow()->SetTitle(title);
 
 #endif
 }

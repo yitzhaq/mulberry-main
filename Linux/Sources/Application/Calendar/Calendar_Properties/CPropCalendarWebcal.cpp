@@ -223,7 +223,7 @@ void CPropCalendarWebcal::SetCalList(calstore::CCalendarStoreNodeList* cal_list)
 			// Check refersh intervals
 			if (iter == mCalList->begin())
 				common_refresh_interval = (*iter)->GetWebcal()->GetRefreshInterval();
-			else if ((*iter)->GetWebcal()->GetPeriodicRefresh() != common_refresh_interval)
+			else if ((*iter)->GetWebcal()->GetRefreshInterval() != common_refresh_interval)
 				refresh_intervals_equal = false;
 		}
 	}

@@ -320,7 +320,9 @@ CCalendarStoreNode* CCalendarStoreNode::FindNode(const cdstring& path, bool disc
 				// May need discovery
 				if (discover && (*iter)->IsDirectory() && !(*iter)->HasExpanded())
 					GetProtocol()->LoadSubList(*iter, false);					
-				return (*iter)->FindNode(path, discover);
+				CCalendarStoreNode* result = (*iter)->FindNode(path, discover);
+				if (result != NULL)
+					return result;
 			}
 		}
 	}
@@ -572,6 +574,8 @@ void CCalendarStoreNode::MoveCalendar(const CCalendarStoreNode* dir, bool siblin
 
 		// Create and open it
 		calstore::CCalendarStoreNode* new_node = calstore::CCalendarStoreManager::sCalendarStoreManager->NewCalendar(dir->GetProtocol(), new_name, IsDirectory());
+		if (new_node == NULL)
+			return;
 
 		// Do recursive move if sub-hierarchies
 		if (IsDirectory())
@@ -612,18 +616,34 @@ void CCalendarStoreNode::CopyCalendar(CCalendarStoreNode* node)
 		calstore::CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, false, false);
 	}
 
-	// Create calendar and read in this one's data
-	std::unique_ptr<iCal::CICalendar> cal(new iCal::CICalendar);
-	
-	// Read from source into new calendar object
-	GetProtocol()->ReadFullCalendar(*this, *cal);
+	try
+	{
+		// Create calendar and read in this one's data
+		std::unique_ptr<iCal::CICalendar> cal(new iCal::CICalendar);
+		
+		// Read from source into new calendar object
+		GetProtocol()->ReadFullCalendar(*this, *cal);
 
-	// Rename calendar to match destination
-	cal->EditName(node->GetShortName());
+		// Rename calendar to match destination
+		cal->EditName(node->GetShortName());
 
-	// Write new calendar object to destination (no sync - always overwrite)
-	cal->SetTotalReplace(true);
-	node->GetProtocol()->CopyCalendar(*node, *cal);
+		// Write new calendar object to destination (no sync - always overwrite)
+		cal->SetTotalReplace(true);
+		node->GetProtocol()->CopyCalendar(*node, *cal);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Restore destination to display
+		if (dst_open)
+		{
+			calstore::CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, true, false);
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 
 	// Restore source and destination to display
 	if (dst_open)
@@ -646,18 +666,34 @@ void CCalendarStoreNode::CopyCalendarContents(CCalendarStoreNode* node)
 		calstore::CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, false, false);
 	}
 
-	// Create calendar and read in this one's data
-	std::unique_ptr<iCal::CICalendar> cal(new iCal::CICalendar);
-	
-	// Read from source into new calendar object
-	GetProtocol()->ReadFullCalendar(*this, *cal);
+	try
+	{
+		// Create calendar and read in this one's data
+		std::unique_ptr<iCal::CICalendar> cal(new iCal::CICalendar);
+		
+		// Read from source into new calendar object
+		GetProtocol()->ReadFullCalendar(*this, *cal);
 
-	// Rename calendar to match destination
-	cal->EditName(node->GetShortName());
+		// Rename calendar to match destination
+		cal->EditName(node->GetShortName());
 
-	// Write new calendar object to destination (no sync - always overwrite)
-	cal->SetTotalReplace(true);
-	node->GetProtocol()->CopyCalendarContents(*node, *cal);
+		// Write new calendar object to destination (no sync - always overwrite)
+		cal->SetTotalReplace(true);
+		node->GetProtocol()->CopyCalendarContents(*node, *cal);
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Restore destination to display
+		if (dst_open)
+		{
+			calstore::CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, true, false);
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 
 	// Restore source and destination to display
 	if (dst_open)

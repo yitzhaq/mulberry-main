@@ -306,14 +306,23 @@ void CCalendarEventTableBase::OnDeleteEvent()
 		}
 		else
 		{
-			// Remove each one
-			for(iCal::CICalendarExpandedComponents::iterator iter = vevents.begin(); iter != vevents.end(); iter++)
+			// Remove each one, starting with the last as that can delete later ones
+			std::sort(vevents.begin(), vevents.end(), iCal::CICalendarComponentExpanded::sort_by_recurrence_id);
+			for(iCal::CICalendarExpandedComponents::reverse_iterator iter = vevents.rbegin(); iter != vevents.rend(); iter++)
 			{
 				// Must have calendar
-				iCal::CICalendar* calendar = iCal::CICalendar::GetICalendar((*iter)->GetTrueMaster<iCal::CICalendarVEvent>()->GetCalendar());
+				iCal::CICalendarVEvent* master = (*iter)->GetTrueMaster<iCal::CICalendarVEvent>();
+				iCal::CICalendar* calendar = iCal::CICalendar::GetICalendar(master->GetCalendar());
 				if (calendar == NULL)
 					continue;
 			
+				// Others may be selected as well as the recurring ones
+				if (!(*iter)->Recurring())
+				{
+					calendar->RemoveVEvent(master);
+					continue;
+				}
+
 				// Do chosen delete action
 				switch(result)
 				{

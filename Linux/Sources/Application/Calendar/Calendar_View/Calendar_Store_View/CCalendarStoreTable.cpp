@@ -849,6 +849,16 @@ void CCalendarStoreTable::DoImportCalendar(calstore::CCalendarStoreNode* node, b
 			}
 			else
 			{
+				// Make sure the file is a calendar before existing data is removed
+				iCal::CICalendar cal;
+				if (!cal.Parse(fin))
+				{
+					CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::InvalidICSFile");
+					return;
+				}
+				fin.clear();
+				fin.seekg(0, std::ios_base::beg);
+
 				// Read calendar from file replacing existing data
 				iCal::CICalendar* cal_server = node->GetCalendar();
 				if (cal_server != NULL)
@@ -898,7 +908,10 @@ bool CCalendarStoreTable::ExportCalendar(TableIndexT row)
 			cdstring fpath(fname);
 			cdofstream fout(fpath, ios_base::in | ios_base::binary | ios_base::trunc);
 			if (fout.fail())
-				return false;
+			{
+				CLOG_LOGTHROW(CGeneralException, -1L);
+				throw CGeneralException(-1L);
+			}
 			
 			// May need to activate if not already
 			calstore::CCalendarStoreManager::StNodeActivate _activate(node);
@@ -907,13 +920,19 @@ bool CCalendarStoreTable::ExportCalendar(TableIndexT row)
 			iCal::CICalendar* cal = node->GetCalendar();
 			if (cal != NULL)
 				cal->Generate(fout);
+			fout.close();
+			if (fout.fail())
+			{
+				CLOG_LOGTHROW(CGeneralException, -1L);
+				throw CGeneralException(-1L);
+			}
 		}
 		catch (...)
 		{
 			CLOG_LOGCATCH(...);
 
 			// Inform user
-			//CErrorHandler::PutStopAlertRsrc("Alerts::Adbk::ExportError");
+			CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::ExportError");
 
 			// Throw up
 			CLOG_LOGRETHROW;
@@ -1226,7 +1245,7 @@ bool CCalendarStoreTable::DropDataIntoCell(Atom theFlavor, unsigned char* drag_d
 			else
 			{
 				// Do calendar -> calendar copy
-				drag->CopyCalendar(node);
+				drag->CopyCalendarContents(node);
 			}
 		}
 		return true;

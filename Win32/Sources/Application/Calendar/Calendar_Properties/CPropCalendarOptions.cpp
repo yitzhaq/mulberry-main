@@ -148,7 +148,7 @@ void CPropCalendarOptions::SetCalList(calstore::CCalendarStoreNodeList* cal_list
 			subscribe++;
 
 		if (node->IsStandardCalendar() && node->GetProtocol()->IsComponentCalendar())
-			subscribe++;
+			freebusyset++;
 
 		CIdentity* id = const_cast<CIdentity*>(CPreferences::sPrefs->mTiedCalendars.GetValue().GetTiedCalIdentity(*iter));
 		if (first)
@@ -173,6 +173,8 @@ void CPropCalendarOptions::SetCalList(calstore::CCalendarStoreNodeList* cal_list
 	// Now adjust totals
 	if (subscribe)
 		subscribe = ((subscribe == mCalList->size()) ? 1 : 2);
+	if (freebusyset)
+		freebusyset = ((freebusyset == mCalList->size()) ? 1 : 2);
 
 	if (!mAllDir)
 	{
@@ -270,7 +272,8 @@ void CPropCalendarOptions::SetTiedIdentity(bool add)
 			// Identity to use
 			CIdentity* id = CPreferences::sPrefs->mIdentities.GetValue().GetIdentity(mCurrentIdentity);
 
-			id->AddTiedCalendar(node);
+			if (id)
+				id->AddTiedCalendar(node);
 		}
 		else
 		{

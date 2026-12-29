@@ -247,24 +247,28 @@ void CCalendarStoreTable::OnImport()
 		TableIndexT row = GetFirstSelectedRow();
 		calstore::CCalendarStoreNode* selected = GetCellNode(row);
 		
+		// Existing items on the server can only be replaced where the calendar is written as a whole
+		bool can_replace = !selected->GetProtocol()->IsComponentCalendar();
 		CErrorDialog::EDialogResult result = CErrorDialog::PoseDialog(CErrorDialog::eErrDialog_Caution,
 																		"ErrorDialog::Btn::ImportCalendarMergeExisting",
-																		"ErrorDialog::Btn::ImportCalendarReplaceExisting",
-																		"ErrorDialog::Btn::ImportCalendarCreate",
-																		"ErrorDialog::Btn::Cancel",
-																		"ErrorDialog::Text::ImportCalendarSelection", 4,
+																		can_replace ? "ErrorDialog::Btn::ImportCalendarReplaceExisting" : "ErrorDialog::Btn::ImportCalendarCreate",
+																		can_replace ? "ErrorDialog::Btn::ImportCalendarCreate" : "ErrorDialog::Btn::Cancel",
+																		can_replace ? "ErrorDialog::Btn::Cancel" : NULL,
+																		can_replace ? "ErrorDialog::Text::ImportCalendarSelection" : "ErrorDialog::Text::ImportCalendarSelectionNoReplace",
+																		can_replace ? 4 : 3,
 																		selected->GetName());
 		// Cancel
-		if (result == CErrorDialog::eBtn4)
+		if (result == (can_replace ? CErrorDialog::eBtn4 : CErrorDialog::eBtn3))
 			return;
 		
 		// Create
-		else if (result == CErrorDialog::eBtn3)
+		else if (result == (can_replace ? CErrorDialog::eBtn3 : CErrorDialog::eBtn2))
 		{
 			// Do create
 			node = DoCreateCalendar();
 			if (node == NULL)
 				return;
+			merge = node->GetProtocol()->IsComponentCalendar();
 		}
 		
 		// Replace
@@ -302,6 +306,7 @@ void CCalendarStoreTable::OnImport()
 			node = DoCreateCalendar();
 			if (node == NULL)
 				return;
+			merge = node->GetProtocol()->IsComponentCalendar();
 		}
 		
 		// Choose
@@ -622,8 +627,6 @@ calstore::CCalendarStoreNode* CCalendarStoreTable::DoCreateCalendar()
 			}
 			else
 				new_name = create.new_name;
-			if (new_name[new_name.length() - 1] != '/')
-				new_name += '/';
 
 			// Check and get proto from dialog
 			if (!proto)
@@ -634,8 +637,15 @@ calstore::CCalendarStoreNode* CCalendarStoreTable::DoCreateCalendar()
 				throw CGeneralException(-1);
 			}
 
+			// Only collections on a CalDAV server have a trailing delimiter
+			if (proto->IsComponentCalendar() && (new_name[new_name.length() - 1] != '/'))
+				new_name += '/';
+
 			// Check for duplicate
-			const calstore::CCalendarStoreNode* cal = proto->GetNode(new_name);
+			cdstring acct_name = proto->GetAccountName();
+			acct_name += cMailAccountSeparator;
+			acct_name += new_name;
+			const calstore::CCalendarStoreNode* cal = proto->GetNode(acct_name);
 
 			if (cal != NULL)
 				// Error
@@ -1225,6 +1235,10 @@ void CCalendarStoreTable::RefreshSubList(calstore::CCalendarStoreNode* node)
 // Create new hierarchy
 void CCalendarStoreTable::OnNewHierarchy(void)
 {
+	// Must have an account to add it to
+	if (!IsSelectionValid())
+		return;
+
 	// New hierarchy dialog
 	cdstring new_name;
 	
@@ -1244,10 +1258,21 @@ void CCalendarStoreTable::OnRenameHierarchy(void)
 	selected.set_delete_data(false);
 	if (DoToSelection1((DoToSelection1PP) &CCalendarStoreTable::AddSelectionToList, &selected))
 	{
-		// Rename (do in reverse)
+		// List is reloaded each time so look for each one by name
+		cdstrvect names;
+		std::vector<calstore::CCalendarProtocol*> protos;
 		for(calstore::CCalendarStoreNodeList::reverse_iterator iter = selected.rbegin(); iter != selected.rend(); iter++)
 		{
-			calstore::CCalendarStoreNode* cal = static_cast<calstore::CCalendarStoreNode*>(*iter);
+			names.push_back(static_cast<calstore::CCalendarStoreNode*>(*iter)->GetAccountName());
+			protos.push_back(static_cast<calstore::CCalendarStoreNode*>(*iter)->GetProtocol());
+		}
+
+		// Rename (do in reverse)
+		for(size_t i = 0; i < names.size(); i++)
+		{
+			calstore::CCalendarStoreNode* cal = protos[i]->GetNode(names[i]);
+			if (cal == NULL)
+				continue;
 
 			// Rename it
 			cdstring new_name = cal->GetName();
@@ -1279,10 +1304,21 @@ void CCalendarStoreTable::OnDeleteHierarchy(void)
 		selected.set_delete_data(false);
 		if (DoToSelection1((DoToSelection1PP) &CCalendarStoreTable::AddSelectionToList, &selected))
 		{
-			// Remove (do in reverse)
+			// List is reloaded each time so look for each one by name
+			cdstrvect names;
+			std::vector<calstore::CCalendarProtocol*> protos;
 			for(calstore::CCalendarStoreNodeList::reverse_iterator iter = selected.rbegin(); iter != selected.rend(); iter++)
 			{
-				calstore::CCalendarStoreNode* cal = static_cast<calstore::CCalendarStoreNode*>(*iter);
+				names.push_back(static_cast<calstore::CCalendarStoreNode*>(*iter)->GetAccountName());
+				protos.push_back(static_cast<calstore::CCalendarStoreNode*>(*iter)->GetProtocol());
+			}
+
+			// Remove (do in reverse)
+			for(size_t i = 0; i < names.size(); i++)
+			{
+				calstore::CCalendarStoreNode* cal = protos[i]->GetNode(names[i]);
+				if (cal == NULL)
+					continue;
 				cal->GetProtocol()->RemoveWD(*cal);
 			}
 		}

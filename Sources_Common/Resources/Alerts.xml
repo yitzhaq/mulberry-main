@@ -276,6 +276,7 @@
 	<string id="Alerts::Adbk::Rename">Rename Address Book as:</string>
 
 <!-- Calendar -->
+	<string id="Alerts::Calendar::ExportError">The calendar could not be exported.</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Title">Choose Timezone</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Description">Choose a Timezone</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Button">Use Timezone</string>

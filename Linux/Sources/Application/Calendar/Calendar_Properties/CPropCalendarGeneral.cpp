@@ -247,11 +247,8 @@ void CPropCalendarGeneral::SetCalendar(calstore::CCalendarStoreNode* node)
 				if (utc_time != 0)
 				{
 					// Determine timezone offset
-					time_t t1 = ::time(NULL);
-					time_t t2 = ::mktime(::gmtime(&t1));
-					long offset = ::difftime(t1, t2);
-					long current_zone = ::difftime(t1, t2) / 3600.0;	// Zone in hundreds e.g. -0500
-					current_zone *= 100;
+					long offset = CRFC822::GetLocalZone();
+					long current_zone = (offset / 3600) * 100 + (offset % 3600) / 60;	// Zone in hundreds e.g. -0500
 					utc_time += offset;
 
 					temp = CRFC822::GetTextDate(utc_time, current_zone, true);

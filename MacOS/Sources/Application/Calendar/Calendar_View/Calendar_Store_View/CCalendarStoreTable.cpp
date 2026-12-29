@@ -25,6 +25,7 @@
 #include "CContextMenu.h"
 #include "CDragIt.h"
 #include "CDragTasks.h"
+#include "CErrorHandler.h"
 #include "CGUtils.h"
 #include "CLocalCommon.h"
 #include "CMulberryCommon.h"
@@ -897,6 +898,16 @@ void CCalendarStoreTable::DoImportCalendar(calstore::CCalendarStoreNode* node, b
 			}
 			else
 			{
+				// Make sure the file is a calendar before existing data is removed
+				iCal::CICalendar cal;
+				if (!cal.Parse(fin))
+				{
+					CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::InvalidICSFile");
+					return;
+				}
+				fin.clear();
+				fin.seekg(0, std::ios_base::beg);
+
 				// Read calendar from file replacing existing data
 				iCal::CICalendar* cal_server = node->GetCalendar();
 				if (cal_server != NULL)
@@ -944,7 +955,10 @@ bool CCalendarStoreTable::ExportCalendar(TableIndexT row)
 		cdstring fpath(fsspec.GetPath());
 		cdofstream fout(fpath, std::ios_base::in | std::ios_base::binary | std::ios_base::trunc);
 		if (fout.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::ExportError");
 			return false;
+		}
 		
 		// May need to activate if not already
 		calstore::CCalendarStoreManager::StNodeActivate _activate(node);
@@ -953,6 +967,12 @@ bool CCalendarStoreTable::ExportCalendar(TableIndexT row)
 		iCal::CICalendar* cal = node->GetCalendar();
 		if (cal != NULL)
 			cal->Generate(fout);
+		fout.close();
+		if (fout.fail())
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::ExportError");
+			return false;
+		}
 		
 		return true;
 	}

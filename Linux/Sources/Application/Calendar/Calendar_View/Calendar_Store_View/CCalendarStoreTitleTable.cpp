@@ -63,8 +63,7 @@ void CCalendarStoreTitleTable::OnRButtonDown(const JPoint& point,
 	sClickColumn = 0;
 
 	// Find column clicked
-	JPoint imagePt;
-	LocalToImagePoint(point, imagePt);
+	JPoint imagePt = point;
 	STableCell cell;
 	if (GetCellHitBy(imagePt, cell))
 		sClickColumn = cell.col;

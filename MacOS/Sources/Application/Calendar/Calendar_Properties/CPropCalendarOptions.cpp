@@ -264,7 +264,8 @@ void CPropCalendarOptions::SetTiedIdentity(bool add)
 			// Identity to use
 			CIdentity* id = CPreferences::sPrefs->mIdentities.GetValue().GetIdentity(mCurrentIdentity);
 
-			id->AddTiedCalendar(node);
+			if (id)
+				id->AddTiedCalendar(node);
 		}
 		else
 		{

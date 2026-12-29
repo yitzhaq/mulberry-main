@@ -658,27 +658,76 @@ void CActionManager::ImportICSFile(const cdstring& path)
 
 		iCal::CICalendarVEvent* single_event = NULL;
 		iCal::CICalendarVToDo* single_todo = NULL;
+		unsigned long added = 0;
+		unsigned long skipped = 0;
 
-		for(iCal::CICalendarComponentMap::const_iterator iter = vevents.begin(); iter != vevents.end(); iter++)
+		const iCal::CICalendarComponent::EComponentType types[] = {iCal::CICalendarComponent::eVEVENT, iCal::CICalendarComponent::eVTODO};
+		const iCal::CICalendarComponentDB* dbs[] = {&vevents, &vtodos};
+		for(size_t i = 0; i < sizeof(types) / sizeof(types[0]); i++)
 		{
-			iCal::CICalendarVEvent* copy = new iCal::CICalendarVEvent(*static_cast<iCal::CICalendarVEvent*>(iter->second));
-			copy->SetCalendar(target->GetRef());
-			target->AddNewVEvent(copy, true);
-			if (total == 1)
-				single_event = copy;
-		}
+			for(iCal::CICalendarComponentDB::const_iterator iter = dbs[i]->begin(); iter != dbs[i]->end(); iter++)
+			{
+				const iCal::CICalendarComponent* comp = iter->second;
+				const cdstring& uid = comp->GetUID();
 
-		for(iCal::CICalendarComponentMap::const_iterator iter = vtodos.begin(); iter != vtodos.end(); iter++)
-		{
-			iCal::CICalendarVToDo* copy = new iCal::CICalendarVToDo(*static_cast<iCal::CICalendarVToDo*>(iter->second));
-			copy->SetCalendar(target->GetRef());
-			target->AddNewVToDo(copy, true);
-			if (total == 1)
-				single_todo = copy;
+				// Instances are added together with the item they belong to, or with the first one if that is not in the file
+				iCal::CICalendarComponentRecurs instances;
+				cal.GetRecurrenceInstances(types[i], uid, instances);
+				if (!comp->CanGenerateInstance() && ((dbs[i]->count(iCal::CICalendarComponentRecur::MapKey(uid)) != 0) || (comp != instances.front())))
+					continue;
+
+				iCal::CICalendarComponentRecurs copies;
+				for(iCal::CICalendarComponentRecurs::const_iterator iter2 = instances.begin(); iter2 != instances.end(); iter2++)
+				{
+					if (*iter2 != comp)
+						copies.push_back(*iter2);
+				}
+				unsigned long count = copies.size() + 1;
+
+				// Never replace or change existing items
+				if (target->GetItemByUID(uid) != NULL)
+				{
+					skipped += count;
+					continue;
+				}
+
+				for(iCal::CICalendarComponentRecurs::iterator iter2 = copies.begin(); iter2 != copies.end(); iter2++)
+				{
+					*iter2 = static_cast<iCal::CICalendarComponentRecur*>((*iter2)->clone());
+					(*iter2)->SetCalendar(target->GetRef());
+				}
+				iCal::CICalendarComponent* copy = comp->clone();
+				copy->SetCalendar(target->GetRef());
+				if (!target->AddNewItem(copy, copies))
+				{
+					delete copy;
+					skipped += count;
+					continue;
+				}
+				added += count;
+				if ((total == 1) && (types[i] == iCal::CICalendarComponent::eVEVENT))
+					single_event = static_cast<iCal::CICalendarVEvent*>(copy);
+				else if (total == 1)
+					single_todo = static_cast<iCal::CICalendarVToDo*>(copy);
+			}
 		}
 
 		CCalendarView::EventsChangedAll();
 		CCalendarView::ToDosChangedAll();
+
+		// Tell user about items not imported
+		if (skipped != 0)
+		{
+			cdstring added_str(added);
+			cdstring skipped_str(skipped);
+			const cdstring& skipped_template = rsrc::GetString("Alerts::Calendar::ImportSkipped");
+			size_t skipped_len = skipped_template.length() + added_str.length() + skipped_str.length() + 1;
+			cdstring skipped_formatted;
+			skipped_formatted.reserve(skipped_len);
+			::snprintf(skipped_formatted.c_str_mod(), skipped_len,
+				skipped_template.c_str(), added_str.c_str(), skipped_str.c_str());
+			CErrorHandler::PutNoteAlert(skipped_formatted);
+		}
 
 		if (single_event != NULL)
 			CNewEventDialog::StartImport(*single_event);
@@ -688,6 +737,11 @@ void CActionManager::ImportICSFile(const cdstring& path)
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
+
+		// Show items added before the failure
+		CCalendarView::EventsChangedAll();
+		CCalendarView::ToDosChangedAll();
+		CErrorHandler::PutStopAlertRsrc("Alerts::Calendar::ImportStopped");
 	}
 }
 
