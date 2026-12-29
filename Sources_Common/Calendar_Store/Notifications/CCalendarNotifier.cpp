@@ -86,7 +86,7 @@ void CCalendarNotifier::RemoveAlarm(iCal::CICalendarVAlarm* alarm)
 	{
 		// Delete/remove notification if present
 		if ((*found).second.get() != NULL)
-			mNotifications.erase((*found).second);
+			RemoveNotification((*found).second);
 		
 		// Now remove the alarm
 		mAlarms.erase(found);
@@ -101,7 +101,7 @@ void CCalendarNotifier::ChangedAlarm(iCal::CICalendarVAlarm* alarm)
 	{
 		// Remove notification if present
 		if ((*found).second.get() != NULL)
-			mNotifications.erase((*found).second);
+			RemoveNotification((*found).second);
 
 		// Get new notifier for alarm (may be NULL)
 		cdsharedptr<CCalendarNotification> notify(GenerateNotification(alarm));
@@ -113,6 +113,9 @@ void CCalendarNotifier::ChangedAlarm(iCal::CICalendarVAlarm* alarm)
 		if (notify.get() != NULL)
 			mNotifications.insert(notify);
 	}
+	else
+		// May not have been known before
+		AddAlarm(alarm);
 }
 
 CCalendarNotification* CCalendarNotifier::GenerateNotification(iCal::CICalendarVAlarm* alarm) const
@@ -129,6 +132,20 @@ CCalendarNotification* CCalendarNotifier::GenerateNotification(iCal::CICalendarV
 	}
 	
 	return NULL;
+}
+
+void CCalendarNotifier::RemoveNotification(const CCalendarNotification_ptr& notification)
+{
+	// Others may have the same time
+	std::pair<CCalendarNotificationSet::iterator, CCalendarNotificationSet::iterator> same = mNotifications.equal_range(notification);
+	for(CCalendarNotificationSet::iterator iter = same.first; iter != same.second; iter++)
+	{
+		if ((*iter).get() == notification.get())
+		{
+			mNotifications.erase(iter);
+			break;
+		}
+	}
 }
 
 void CCalendarNotifier::Poll()
@@ -215,6 +232,11 @@ void CCalendarNotifier::ExecuteAlarm(iCal::CICalendarVAlarm* alarm)
 // Update to next notification in alarm set or remove it
 void CCalendarNotifier::UpdateNotification(CCalendarNotification_ptr& notification)
 {
+	// Alarm may have been changed or removed whilst its alert was showing
+	CCalendarNotificationMap::iterator alarm = mAlarms.find(notification->GetAlarm());
+	if ((alarm == mAlarms.end()) || ((*alarm).second.get() != notification.get()))
+		return;
+
 	// Update alarm trigger time and see if more to come
 	if (notification->GetAlarm()->AlarmTriggered(notification->GetTime()))
 	{
@@ -224,8 +246,6 @@ void CCalendarNotifier::UpdateNotification(CCalendarNotification_ptr& notificati
 	else
 	{
 		// Remove notification from alarm-notification map
-		CCalendarNotificationMap::iterator found = mAlarms.find(notification->GetAlarm());
-		if (found != mAlarms.end())
-			(*found).second.reset(NULL);
+		(*alarm).second.reset(NULL);
 	}
 };

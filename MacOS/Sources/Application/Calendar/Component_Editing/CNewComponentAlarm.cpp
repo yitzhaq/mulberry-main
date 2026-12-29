@@ -370,7 +370,11 @@ void CNewComponentAlarm::GetAlarm(iCal::CICalendarComponent& owner)
 	{
 		// Delete existing alarm if present
 		if (alarm != NULL)
+		{
+			alarm->Removed();
 			owner.RemoveComponent(alarm);
+			delete alarm;
+		}
 	}
 	else
 	{
@@ -407,8 +411,8 @@ void CNewComponentAlarm::GetAlarm(iCal::CICalendarComponent& owner)
 		}
 		case eActionEmail:
 		{
-			cdstring description = mDescription->GetText();
-			cdstring summary = mMessage->GetText();
+			cdstring summary = mDescription->GetText();
+			cdstring description = mMessage->GetText();
 			cdstrvect attendees;
 			mAttendees->GetTextList(attendees);
 			alarm->EditAction(iCal::eAction_VAlarm_Email, new iCal::CICalendarVAlarm::CICalendarVAlarmEmail(description, summary, attendees));

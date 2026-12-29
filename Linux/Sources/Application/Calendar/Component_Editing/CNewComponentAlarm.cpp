@@ -388,6 +388,7 @@ void CNewComponentAlarm::SetAlarm(const iCal::CICalendarVAlarm* valarm)
 			mAlarmBehaviourItems->mAction->SetValue(eActionNotSupported);
 			break;
 		}
+		DoActionPopup(mAlarmBehaviourItems->mAction->GetValue());
 		
 		// Do repeat & interval
 		mAlarmRepeatsItems->mRepeatCount->SetNumberValue(valarm->GetRepeats());
@@ -415,7 +416,11 @@ void CNewComponentAlarm::GetAlarm(iCal::CICalendarComponent& owner)
 	{
 		// Delete existing alarm if present
 		if (alarm != NULL)
+		{
+			alarm->Removed();
 			owner.RemoveComponent(alarm);
+			delete alarm;
+		}
 	}
 	else
 	{
@@ -452,8 +457,8 @@ void CNewComponentAlarm::GetAlarm(iCal::CICalendarComponent& owner)
 		}
 		case eActionEmail:
 		{
-			cdstring description = mAlarmBehaviourItems->mDescription->GetText();
-			cdstring summary = mAlarmBehaviourItems->mMessage->GetText();
+			cdstring summary = mAlarmBehaviourItems->mDescription->GetText();
+			cdstring description = mAlarmBehaviourItems->mMessage->GetText();
 			cdstrvect attendees;
 			mAlarmBehaviourItems->mAttendees->GetTextList(attendees);
 			alarm->EditAction(iCal::eAction_VAlarm_Email, new iCal::CICalendarVAlarm::CICalendarVAlarmEmail(description, summary, attendees));

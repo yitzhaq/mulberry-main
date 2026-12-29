@@ -58,6 +58,7 @@ protected:
 	CCalendarNotificationSet			mNotifications;		// All notifications for 'active' alarms
 
 	CCalendarNotification* GenerateNotification(iCal::CICalendarVAlarm* alarm) const;
+	void RemoveNotification(const CCalendarNotification_ptr& notification);	// Remove this one only
 	void UpdateNotification(CCalendarNotification_ptr& notification);	// Update to next notification in alarm set or remove it
 	
 	void ExecuteNotification();									// Always the one on the top of the stack
