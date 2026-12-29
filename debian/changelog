@@ -37,6 +37,14 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Send changes made to mail while offline to the server on Linux
   * Keep the repeat rule of calendar events when they are changed on Linux
   * Fix a crash on damaged text/enriched messages
+  * Fix a buffer overflow with very long encoded subjects and names
+  * Fix data loss when synchronising calendars, contacts and offline mail,
+    and when the disk is full
+  * Fix invitations, single occurrences of repeating events and damaged
+    calendar files
+  * Fix access rights being removed or set wrongly for mailboxes, address
+    books and calendars
+  * Harden the login plug-ins against damaged or hostile server answers
   * Show the icons in menus and the text in Help Topics on Linux
   * Install only the XML files in the Resources folder
   * IMAP ID extension (RFC 2971) with server ID parsing and display

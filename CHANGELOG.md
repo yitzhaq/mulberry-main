@@ -147,16 +147,19 @@ X11 bitmap fonts).
   eliminating duplicate drafts when saving repeatedly. Falls back
   to APPEND + delete on servers without REPLACE support. Draft UID
   persisted across sessions in local safety-save files on all
-  platforms. Opened drafts seed the UID for seamless re-save.
-- Server-side draft auto-save. When a per-account Drafts mailbox
-  is configured (manually or auto-detected via SPECIAL-USE),
-  periodic auto-save now saves to the server in addition to local
-  disk. Uses REPLACE for atomic updates when available, APPEND +
-  delete otherwise. Server draft automatically cleaned up on send.
-  5-minute throttle prevents excessive server saves. Old drafts
-  cleaned up via UID EXPUNGE. Identity, signature, signing, and
-  encryption settings persist in local safety-save files for crash
-  recovery (all platforms).
+  platforms.
+- Server-side draft auto-save, available on servers that support
+  UIDPLUS (RFC 4315). When a per-account Drafts mailbox is
+  configured (manually or auto-detected via SPECIAL-USE), periodic
+  auto-save now saves to the server in addition to local disk, if
+  something was changed. Uses REPLACE for atomic updates when
+  available, APPEND + UID EXPUNGE otherwise. This copy is removed
+  when the message is sent or closed without saving. Drafts that the
+  user saved are never replaced. 5-minute throttle prevents
+  excessive server saves. Messages that will be encrypted are only
+  saved to local disk. Identity, signature, signing, and encryption
+  settings persist in local safety-save files for crash recovery
+  (all platforms).
 - IMAP $Important keyword and \Important special-use attribute
   (RFC 8457). Recognizes server-assessed message importance
   (distinct from user-set \Flagged). Keyword preserved across
@@ -232,8 +235,10 @@ X11 bitmap fonts).
   reference, eliminating the traditional double upload. Automatic
   transparent fallback to DATA/BDAT if BURL fails. $SubmitPending
   and $Submitted flags track submission state on the fcc copy per
-  RFC 5550 §5.10. Queue drain path also uses BURL when IMAP is
-  available at drain time. Forward-without-download UI deferred.
+  RFC 5550 §5.10. Queued mail is sent this way as well: its copy is
+  saved in the Sent folder when it is put in the queue. Messages with
+  blind copies are always sent the traditional way.
+  Forward-without-download UI deferred.
 - SMTP Enhanced Status Codes (RFC 2034/3463). Parse x.y.z status
   codes from SMTP responses for detailed error diagnostics with
   full RFC 3463 status code registry.
@@ -252,9 +257,8 @@ X11 bitmap fonts).
   UTF-8 byte count instead of character count, causing the selection
   to overflow into subsequent text when non-ASCII characters were
   present. Fixed on all platforms (Linux, Win32, macOS).
-- Fix SMTP partial recipient failure: one rejected RCPT TO no
-  longer aborts the entire message. Valid recipients still receive
-  the message when others are rejected.
+- If an SMTP server refuses a recipient, the alert names every
+  recipient that was refused, with the server's answer.
 - Fix filter rules using COPY+DELETE instead of atomic MOVE (RFC
   6851) when moving messages. MOVE was implemented but the filter
   pipeline was never updated to use it.
@@ -587,14 +591,15 @@ X11 bitmap fonts).
   OK saves, Cancel discards. Multi-event files prompt to choose a
   target calendar from the list of active calendars (default
   pre-selected), showing the number of events and tasks to be
-  imported. Registered as `text/calendar` MIME type handler.
+  imported. Events and tasks that are already in the calendar are left
+  out. Registered as `text/calendar` MIME type handler.
 - RFC 8601 Authentication-Results header parsing, RFC 8617 ARC chain
   consumption, and iTIP anti-spoofing. Mulberry now parses
   Authentication-Results headers added by the receiving MTA to verify
   DKIM, DMARC, SPF, and ARC authentication status. ARC (Authenticated
   Received Chain) results are used as a fallback when DKIM breaks in
   transit through mailing lists or forwarding services. When processing
-  incoming calendar invitations (iMIP), the organizer's domain is
+  incoming calendar messages (iMIP), the sender's domain is
   checked against the authentication results — if the domain did not
   pass any authentication, the user is warned before accepting. Three
   distinct warnings guide the user: authentication failed, untrusted
@@ -612,7 +617,9 @@ X11 bitmap fonts).
   shows which accounts are not connected. Mulberry checks in the
   background whether the server answers again, then reconnects and
   resynchronises each open mailbox; an unreachable server no longer
-  blocks the window with wait dialogs. Retries start immediately and
+  blocks the window with wait dialogs. Messages opened in the
+  meantime show a note, and their text once the mailbox has
+  reconnected. Retries start immediately and
   back off to every five minutes, pause while no network is up, and
   can be forced with Check Email. An account waiting to reconnect
   can be logged out. Dead connections are detected by the idle
@@ -952,6 +959,73 @@ X11 bitmap fonts).
 - Use the passphrase typed into Mulberry with GnuPG 2.1 and later.
   GnuPG asked for it again in a window of its own, or failed. Signing
   and decrypting now need GnuPG 2.1 or later.
+- Fix a buffer overflow when a message with a very long encoded subject
+  or name was listed or opened.
+- On Linux, fix a crash when a click, such as OK in the dialog for
+  disconnecting, came just as the server was sending something.
+- Fix invitations and replies in calendars: an updated invitation keeps
+  its alarms, cancelling one occurrence no longer affects the others,
+  and the chosen answer is saved with the event.
+- Fix changes to calendars and contacts made while offline being lost,
+  sent twice or overwritten by older ones. Contacts deleted offline
+  were never deleted on the server. A change that the server refuses
+  for the moment is kept and sent again at the next check. If the
+  connection is lost while they are sent, an alert says so.
+- Fix changing or deleting single occurrences of repeating events on
+  CalDAV servers, and "Change All" moving the start of a series.
+- Fix repeating events on days that a month or year does not have, week
+  numbers, and time zones around the change to summer time.
+- Importing a file that is not a calendar with "Replace" no longer
+  empties the calendar. Calendars on a CalDAV server no longer offer
+  "Replace", which removed their events one by one.
+- Fix calendars and address books not being created in a folder on a
+  CalDAV or CardDAV server.
+- If mail was changed offline and never sent to the server, Mulberry
+  asks about it at the next start.
+- On Linux, text typed after a draft was saved by hand now counts as a
+  change, so that the window asks before it is closed.
+- On Windows and macOS, the window of a draft stays open if the draft
+  could not be saved in a mailbox.
+- On Linux, keys typed while Mulberry checks for mail are no longer
+  lost.
+- The reply window closes if its message has been deleted elsewhere.
+- On Linux, plug-ins are no longer loaded from the current folder.
+- Encrypted OpenPGP messages with an expired signature can be read.
+- Fix access rights: "Apply to All Selected" could remove all rights,
+  and on Linux and macOS "Read-only" for a calendar could allow changes.
+  Calendars now have their own list of styles for access rights. On
+  Linux, the button for the right to schedule can be seen.
+- Fix damaged calendar files and vCards making Mulberry hang, and events
+  after the damaged part being lost.
+- Changes to mail made offline no longer affect newer messages. If a
+  message that was only saved offline was deleted, all newer ones could
+  be deleted too.
+- One refused message no longer holds up the rest of the mail queue.
+- Fix rules whose saved search was deleted. They applied to every
+  message.
+- A wrong passphrase for Mulberry's own keyring no longer leads to the
+  other saved passwords being lost.
+- A full disk no longer empties local mailboxes and local calendars, the
+  preferences, or the recovery copy of a message being written on Linux
+  and Windows.
+- Fix crashes and buffer overflows when a server sends a damaged or very
+  long login challenge (CRAM-MD5, DIGEST-MD5, GSSAPI, Kerberos).
+- Fix HTML messages that leave out the end of their head being shown
+  empty.
+- Fix importing address books from Eudora, Netscape and Quickmail files
+  whose lines end as on Linux. Importing vCard and Communicator files no
+  longer loses names, phone numbers or group members.
+- Fix crashes in Find after the window it searched was closed, and in
+  lists after an account was removed. The spelling check no longer
+  starts halfway without a dictionary.
+- On Linux, fix events, and the place where dragged items are dropped,
+  being wrong in windows that are scrolled.
+- Characters outside ASCII are kept in styled text.
+- On Linux, files with spaces in their names can be dropped on a draft.
+- On Linux, the label menus set the label that was chosen.
+- On Linux, "Logout" in the "Address" menu logs out.
+- On Linux, sorting the members of a group is saved, and sorting them
+  twice no longer doubles them.
 
 ### Removed
 
