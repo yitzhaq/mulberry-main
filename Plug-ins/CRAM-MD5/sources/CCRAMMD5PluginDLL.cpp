@@ -190,6 +190,8 @@ long CCRAMMD5PluginDLL::ProcessFirst(SAuthPluginData* info)
 		{
 			// Decode base64 from server in place
 	    int len = kbase64_from64(info->data, p);
+	    if (len < 0)
+	        AUTHERROR("illegal base64 data return by server");
 	    info->data[len] = 0;
 			
 	    // Process CRAM-MD5
@@ -202,7 +204,9 @@ long CCRAMMD5PluginDLL::ProcessFirst(SAuthPluginData* info)
 		{
 			// Get quoted string
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty");
+			::memmove(info->data, q, ::strlen(q) + 1);
 			
 			// Remove quoted
 			p = info->data;
@@ -245,6 +249,8 @@ long CCRAMMD5PluginDLL::ProcessFirstData(SAuthPluginData* info)
 	{
 		char* p = info->data;
 	    int len = kbase64_from64(info->data, p);
+	    if (len < 0)
+	        AUTHERROR("illegal base64 data return by server");
 	    info->data[len] = 0;
 	}
 

@@ -272,7 +272,9 @@ long CKerberosPluginDLL::ProcessFirst(SAuthPluginData* info)
 		{
 			// Get quoted string
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty", true);
+			::memmove(info->data, q, ::strlen(q) + 1);
 			
 			// Remove quoted
 			p = info->data;
@@ -282,7 +284,7 @@ long CKerberosPluginDLL::ProcessFirst(SAuthPluginData* info)
 				if (*p == '\\')
 					p++;
 				else
-					*q++ == *p++;
+					*q++ = *p++;
 			}
 			*q = 0;
 			
@@ -624,7 +626,9 @@ long CKerberosPluginDLL::ProcessSecond(SAuthPluginData* info)
 		{
 			// Get quoted string
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty", true);
+			::memmove(info->data, q, ::strlen(q) + 1);
 			
 			// Remove quoted
 			p = info->data;
@@ -634,7 +638,7 @@ long CKerberosPluginDLL::ProcessSecond(SAuthPluginData* info)
 				if (*p == '\\')
 					p++;
 				else
-					*q++ == *p++;
+					*q++ = *p++;
 			}
 			*q = 0;
 			

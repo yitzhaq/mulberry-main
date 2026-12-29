@@ -42,7 +42,9 @@ protected:
 		eError = 0,
 		eClientFirst,
 		eServerFirst,
+		eServerFirstLiteral,
 		eServerFinal,
+		eServerFinalLiteral,
 		eTagLine,
 		eDone
 	};
@@ -59,8 +61,8 @@ protected:
 	unsigned int mServerSigLen;
 
 	long ProcessClientFirst(SAuthPluginData* info);
-	long ProcessServerFirst(SAuthPluginData* info);
-	long ProcessServerFinal(SAuthPluginData* info);
+	long ProcessServerFirst(SAuthPluginData* info, bool literal);
+	long ProcessServerFinal(SAuthPluginData* info, bool literal);
 	long ProcessTag(SAuthPluginData* info);
 
 	bool GenerateNonce();

@@ -81,7 +81,7 @@ protected:
 	bool mInitContext;
 	char hex_response_server[33];
 	long 			mLiteralLength;
-	char 			mLiteralBuffer[500];
+	char 			mLiteralBuffer[8192];
 	gss_ctx_id_t	mGSSAPI_Context;
 	gss_name_t		mGSSAPI_ServerName;
 

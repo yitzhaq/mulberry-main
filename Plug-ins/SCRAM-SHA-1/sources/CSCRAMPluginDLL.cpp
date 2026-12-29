@@ -74,9 +74,13 @@ long CSCRAMPluginDLL::ProcessData(SAuthPluginData* info)
 	case eClientFirst:
 		return ProcessClientFirst(info);
 	case eServerFirst:
-		return ProcessServerFirst(info);
+		return ProcessServerFirst(info, false);
+	case eServerFirstLiteral:
+		return ProcessServerFirst(info, true);
 	case eServerFinal:
-		return ProcessServerFinal(info);
+		return ProcessServerFinal(info, false);
+	case eServerFinalLiteral:
+		return ProcessServerFinal(info, true);
 	case eTagLine:
 		return ProcessTag(info);
 	default:
@@ -211,7 +215,7 @@ long CSCRAMPluginDLL::ProcessClientFirst(SAuthPluginData* info)
 	return eAuthSendDataToServer;
 }
 
-long CSCRAMPluginDLL::ProcessServerFirst(SAuthPluginData* info)
+long CSCRAMPluginDLL::ProcessServerFirst(SAuthPluginData* info, bool literal)
 {
 	char* p = info->data;
 
@@ -221,6 +225,8 @@ long CSCRAMPluginDLL::ProcessServerFirst(SAuthPluginData* info)
 	case eServerPOP3:
 	case eServerIMSP:
 	case eServerACAP:
+		if (literal)
+			break;
 		if ((*p != '+') || (p[1] != ' '))
 			AUTHERROR("expected '+ ' continuation");
 		p += 2;
@@ -251,14 +257,18 @@ long CSCRAMPluginDLL::ProcessServerFirst(SAuthPluginData* info)
 	}
 	case eServerACAP:
 	case eServerManageSIEVE:
-		if (*p == '\"')
+		if (literal)
+			;
+		else if (*p == '\"')
 		{
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty");
+			::memmove(info->data, q, ::strlen(q) + 1);
 		}
 		else if (*p == '{')
 		{
-			mState = eServerFirst;
+			mState = eServerFirstLiteral;
 			return eAuthMoreData;
 		}
 		else
@@ -462,7 +472,7 @@ long CSCRAMPluginDLL::ProcessServerFirst(SAuthPluginData* info)
 	return eAuthSendDataToServer;
 }
 
-long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info)
+long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info, bool literal)
 {
 	char* p = info->data;
 	bool is_tagged = false;
@@ -472,6 +482,8 @@ long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info)
 	case eServerIMAP:
 	case eServerIMSP:
 	case eServerACAP:
+		if (literal)
+			break;
 		if (*p == '+' && p[1] == ' ')
 		{
 			p += 2;
@@ -540,10 +552,22 @@ long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info)
 		}
 		break;
 	case eServerManageSIEVE:
+		if (literal)
+			break;
 		if (::strncmpnocase(p, "OK", 2) == 0)
 		{
-			mState = eDone;
-			return eAuthDone;
+			// Server-final must be in response code (RFC 5804 §2.1)
+			is_tagged = true;
+			p += 2;
+			while (*p == ' ') p++;
+			if (::strncmpnocase(p, "(SASL ", 6) != 0)
+				AUTHERROR("server omitted verification signature");
+			p += 6;
+		}
+		else if ((*p != '\"') && (*p != '{'))
+		{
+			mState = eError;
+			return eAuthServerError;
 		}
 		break;
 	default:
@@ -565,9 +589,38 @@ long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info)
 		p = info->data;
 		break;
 	}
-	default:
-		// p already references the NUL-terminated plain-text response
+	case eServerACAP:
+	case eServerManageSIEVE:
+		// Must be a string
+		if (literal)
+			;
+		else if (*p == '\"')
+		{
+			char* q = ::strgetquotestr(&p);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty");
+			::memmove(info->data, q, ::strlen(q) + 1);
+		}
+		else if ((*p == '{') && !is_tagged)
+		{
+			// Get more data from server and come back here
+			mState = eServerFinalLiteral;
+			return eAuthMoreData;
+		}
+		else
+			AUTHERROR("illegal data return by server: not a string");
+
+		if (mServerType == eServerManageSIEVE)
+		{
+			int len = kbase64_from64(info->data, info->data);
+			if (len < 0)
+				AUTHERROR("invalid base64 in server-final-message");
+			info->data[len] = 0;
+		}
+		p = info->data;
 		break;
+	default:
+		AUTHERROR("unknown server type");
 	}
 
 	// Check for error
@@ -607,7 +660,7 @@ long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info)
 
 	// Send empty response to get tagged OK
 	p = info->data;
-	*p = 0;
+	::strcpy(p, ((mServerType == eServerACAP) || (mServerType == eServerManageSIEVE)) ? "\"\"" : "");
 	mState = eTagLine;
 	return eAuthSendDataToServer;
 }

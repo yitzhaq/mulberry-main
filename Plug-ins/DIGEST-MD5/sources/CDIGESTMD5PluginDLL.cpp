@@ -250,7 +250,9 @@ long CDIGESTMD5PluginDLL::ProcessFirst(SAuthPluginData* info)
 		{
 			// Get quoted string
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty");
+			::memmove(info->data, q, ::strlen(q) + 1);
 			
 			// Remove quoted
 			p = info->data;
@@ -300,7 +302,8 @@ long CDIGESTMD5PluginDLL::ProcessFirstData(SAuthPluginData* info)
 	char* p = info->data;
 	PuntLWS(p);
 
-	bool got_qop = false;
+	// NB If missing it is the same as auth (RFC 2831 §2.1.1)
+	bool got_qop = true;
 	std::unique_ptr<const char[]> nonce;
 	std::unique_ptr<const char[]> opaque;
 	std::unique_ptr<const char[]> realm;
@@ -343,23 +346,16 @@ long CDIGESTMD5PluginDLL::ProcessFirstData(SAuthPluginData* info)
 		}
 		else if (::strcmpnocase(token, "qop") == 0)
 		{
-			// Look for qop and reject unknown or missing
+			// Look for the only qop done here and ignore others
 			char* param = ::strgettokenstr(&p, cTokenSeparators);
+			got_qop = false;
 			if (param)
 			{
-				// Check list of qop items - must match what we expect
-				char* q = ::strtok(param, ",");
-				while(q && *q)
+				// NB Spaces are allowed between the items
+				for(char* q = ::strtok(param, ", "); q; q = ::strtok(NULL, ", "))
 				{
-					if ((::strcmpnocase(param, "auth") == 0) ||
-				 		(::strcmpnocase(param, "auth-int") == 0) ||
-				 		(::strcmpnocase(param, "auth-conf") == 0))
-				 	{
+					if (::strcmpnocase(q, "auth") == 0)
 						got_qop = true;
-						q = ::strtok(NULL, ",");
-					}
-					else
-						AUTHERROR("Unrecognised qop parameter in Step 1");
 				}
 			}
 		}
@@ -380,7 +376,9 @@ long CDIGESTMD5PluginDLL::ProcessFirstData(SAuthPluginData* info)
 	
 	// Must reject some states
 	if (!got_qop)
-		AUTHERROR("Missing qop parameter in Step 1");
+		AUTHERROR("No supported qop parameter in Step 1");
+	if (!nonce.get())
+		AUTHERROR("Missing nonce parameter in Step 1");
 	
 	// Generate response
 	
@@ -543,6 +541,18 @@ long CDIGESTMD5PluginDLL::ProcessFirstData(SAuthPluginData* info)
 		_KD(digest, kd1, kd2.get());
 		_HEX_IT(hex_response_server, digest);
 	}
+
+	// Reject if the base64-encoded message would not fit the caller's line buffer
+	size_t response_len = ::strlen(userid.get()) +
+							(realm.get() ? ::strlen(realm.get()) : 0) +
+							::strlen(nonce.get()) +
+							(opaque.get() ? ::strlen(opaque.get()) : 0) +
+							::strlen(cnonce.get()) +
+							::strlen(digest_uri_value.get()) +
+							::strlen(hex_response_client) +
+							128; // names and quotes
+	if ((long)(response_len * 3 + 16) > info->length)
+		AUTHERROR("client response too long for buffer");
 
 	// Now form response string
 	p = info->data;

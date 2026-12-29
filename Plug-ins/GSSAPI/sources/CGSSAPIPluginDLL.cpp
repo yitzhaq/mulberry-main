@@ -64,7 +64,7 @@ CMachOLoader* sGSSLoader = NULL;
   	mState = eError; \
     ::snprintf(err_buf, 256, "GSSAPI Plugin Error: %s, %s, %d", xx_msg, __FILE__, __LINE__); \
     LogEntry(err_buf); \
-    if (copyout) ::strcpy(info->data, xx_msg); \
+    if (copyout) ::memmove(info->data, xx_msg, ::strlen(xx_msg) + 1); \
   	return eAuthServerError; \
   } while (0)
 
@@ -430,7 +430,9 @@ long CGSSAPIPluginDLL::ProcessStep(SAuthPluginData* info)
 		{
 			// Get quoted string
 			char* q = ::strgetquotestr(&p);
-			::strcpy(info->data, q);
+			if (!q)
+				AUTHERROR("illegal data return by server: string is empty", true);
+			::memmove(info->data, q, ::strlen(q) + 1);
 			
 			// Remove quoted
 			p = info->data;
@@ -547,6 +549,13 @@ long CGSSAPIPluginDLL::ProcessStepData(SAuthPluginData* info)
 		// Error
 		DisplayError(info, maj_stat, min_stat, __FILE__, __LINE__);
 		return eAuthServerError;
+	}
+
+	// Must fit into buffers, allowing for the base64 encoding and quotes
+	if ((output_token.length + 4 > sizeof(mLiteralBuffer)) || ((output_token.length + 2) / 3 * 4 + 3 > (size_t) info->length))
+	{
+		::gss_release_buffer(&min_stat, &output_token);
+		AUTHERROR("security token too long for buffer", false);
 	}
 
 	// Now form response string
@@ -735,6 +744,13 @@ long CGSSAPIPluginDLL::ProcessNegStepData(SAuthPluginData* info)
 		// Error
 		DisplayError(info, maj_stat, min_stat, __FILE__, __LINE__);
 		return eAuthServerError;
+	}
+
+	// Must fit into buffers, allowing for the base64 encoding and quotes
+	if ((output_token.length + 4 > sizeof(mLiteralBuffer)) || ((output_token.length + 2) / 3 * 4 + 3 > (size_t) info->length))
+	{
+		::gss_release_buffer(&min_stat, &output_token);
+		AUTHERROR("security token too long for buffer", false);
 	}
 
 	// Now form response string
