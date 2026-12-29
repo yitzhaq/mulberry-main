@@ -69,7 +69,6 @@ CASpellPluginDLL::CASpellPluginDLL()
 	mASpellConfig = NULL;
 	mASpellSpeller = NULL;
 	mASpellChecker = NULL;
-	mData->mDictLang = "en";
 	mData->mDictChanged = false;
 }
 
@@ -165,6 +164,9 @@ int CASpellPluginDLL::SpInitialise(void)
 		ASPELLERROR(1, "SpInitialise::new_aspell_config");
 		return 0;
 	}
+	// Dictionary may not have been chosen yet
+	if (mData->mDictLang.empty())
+		return 1;
 	::aspell_config_replace(mASpellConfig, "lang", mData->mDictLang.c_str());
 
 	// Create a speller
@@ -584,9 +586,7 @@ int CASpellPluginDLL::SetDictionary(const char* name)
 	mData->mDictLang = name;
 	
 	// Re-initialise to get new dictionary
-	SpInitialise();
-
-	return 1;
+	return SpInitialise();
 }
 
 int CASpellPluginDLL::SetDictionaryByLanguage(const char* isolangtag)

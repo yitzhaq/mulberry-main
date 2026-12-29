@@ -136,9 +136,11 @@ private:
 	{
 	public:
 		SpError mError;
+		cdstring mWord;				// Text that mError.word points to
 
 		CErrorDetails() { ::memset(&mError, 0, sizeof(mError)); }
 		CErrorDetails(const CErrorDetails& copy);
+		CErrorDetails& operator=(const CErrorDetails& copy);
 		~CErrorDetails() {}
 	};
 

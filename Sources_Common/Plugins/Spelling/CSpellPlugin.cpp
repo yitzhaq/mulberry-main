@@ -57,6 +57,7 @@
 #else
 #error __dest_os
 #endif
+#include "CUStringUtils.h"
 #include "char_stream.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -196,47 +197,61 @@ int CSpellPlugin::SpInitialise()
 	if (mInitCount++ > 0)
 		return 0;
 
-	int result = CallPlugin(eSpellInitialise, NULL);
-	if (!result)
-	{
-		CLOG_LOGTHROW(CGeneralException, -1);
-		throw CGeneralException(-1);
-	}
-
-	// No dictionary support for ispell right now
-#if __dest_os == __mac_os || __dest_os == __mac_os_x || __dest_os == __win32_os
-	// Get path for main dictionaries
-	if (CPluginManager::sPluginManager.GetPluginDirs().empty())
-		return 0;
-
-	cdstring dir = CPluginManager::sPluginManager.GetPluginDirs().front();
-	::addtopath(dir, cMainDictionaryDir);
-
-	// Set the path
-	SetMainDictionaryPath(dir);
-
-	// Get and set path for user dictionaries
-	dir = CConnectionManager::sConnectionManager.GetCWD();
-	::addtopath(dir, cUserDictionaryDir);
-
-	// Check that directory exists (create if not)
+	int result = 0;
 	try
 	{
-		::chkdir(dir);
+		result = CallPlugin(eSpellInitialise, NULL);
+		if (!result)
+		{
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
+
+		// No dictionary support for ispell right now
+#if __dest_os == __mac_os || __dest_os == __mac_os_x || __dest_os == __win32_os
+		// Get path for main dictionaries
+		if (CPluginManager::sPluginManager.GetPluginDirs().empty())
+			return 0;
+
+		cdstring dir = CPluginManager::sPluginManager.GetPluginDirs().front();
+		::addtopath(dir, cMainDictionaryDir);
 
 		// Set the path
-		SetUserDictionaryPath(dir);
+		SetMainDictionaryPath(dir);
+
+		// Get and set path for user dictionaries
+		dir = CConnectionManager::sConnectionManager.GetCWD();
+		::addtopath(dir, cUserDictionaryDir);
+
+		// Check that directory exists (create if not)
+		try
+		{
+			::chkdir(dir);
+
+			// Set the path
+			SetUserDictionaryPath(dir);
+		}
+		catch(...)
+		{
+		}
+#endif
+
+		// Check for dictionary
+		CheckDictionary();
+
+		// Make sure proper prefs are loaded
+		UpdatePreferences();
 	}
 	catch(...)
 	{
+		CLOG_LOGCATCH(...);
+
+		// Must start again next time
+		SpTerminate();
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
-#endif
-
-	// Check for dictionary
-	CheckDictionary();
-
-	// Make sure proper prefs are loaded
-	UpdatePreferences();
 
 	return result;
 }
@@ -388,6 +403,7 @@ bool CSpellPlugin::SpellCheck(CWindowType* wnd, CTextDisplay* text, bool sending
 				dlog->SetSpeller(this, wnd, text, selStart, &theTxt, sending);
 				switch(dlog->DoModal(false))
 				{
+				case CDialogDirector::kDialogClosed_Btn1:
 				case CDialogDirector::kDialogClosed_Btn3:
 					result = true;
 					dlog->Close();
@@ -463,10 +479,10 @@ void CSpellPlugin::SpellOptions()
 	}
 }
 
-void CSpellPlugin::SpellChooseDictionary()
+bool CSpellPlugin::SpellChooseDictionary()
 {
 	// Do the dialog
-	CSpellChooseDictDialog::PoseDialog(this);
+	return CSpellChooseDictDialog::PoseDialog(this);
 }
 
 void CSpellPlugin::SpellEditDictionary()
@@ -532,8 +548,12 @@ void CSpellPlugin::CheckDictionary()
 		}
 	}
 
-	// Choose one
-	SpellChooseDictionary();
+	// Choose one - cannot check without it
+	if (!SpellChooseDictionary())
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 }
 
 int CSpellPlugin::NewDictionary(const char* name)
@@ -648,12 +668,12 @@ void CSpellPlugin::HiliteText(CTextDisplay* text, long start, const cdstring& ch
 		return;
 
 	// Clear all spell error hiliting in the range being checked
-	text->MarkMisspelled(start, start + check.length(), false);
+	text->MarkMisspelled(start, start + UTF8OffsetToUTF16Offset(check, check.length()), false);
 
 	for(const SpError* sperr = NextError(check.c_str());  sperr != NULL; sperr = NextError(check.c_str()))
 	{
 		// Do red-wave hilite of text
-		text->MarkMisspelled(start + sperr->sel_start, start + sperr->sel_end, true);
+		text->MarkMisspelled(start + UTF8OffsetToUTF16Offset(check, sperr->sel_start), start + UTF8OffsetToUTF16Offset(check, sperr->sel_end), true);
 
 		// Skip current error
 		Skip();

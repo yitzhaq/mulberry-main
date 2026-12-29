@@ -188,7 +188,7 @@ public:
 	virtual const _RGBColor& SpellBackgroundColour() const
 		{ return mPreferences.mSpellBackgroundColour.GetValue(); }
 	virtual void SpellOptions();
-	virtual void SpellChooseDictionary();
+	virtual bool SpellChooseDictionary();
 	virtual void SpellEditDictionary();
 
 	// Dictionary items

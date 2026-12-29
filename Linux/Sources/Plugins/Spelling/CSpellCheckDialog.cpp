@@ -272,7 +272,7 @@ void CSpellCheckDialog::Receive(JBroadcaster* sender, const Message& message)
 		}
 		else if (sender == mReplaceAll)
 		{
-			DoReplace();
+			DoReplaceAll();
 			return;
 		}
 		else if (sender == mSkip)
@@ -288,6 +288,11 @@ void CSpellCheckDialog::Receive(JBroadcaster* sender, const Message& message)
 		else if (sender == mOptions)
 		{
 			DoOptions();
+			return;
+		}
+		else if (sender == mCancelBtn)
+		{
+			EndDialog(kDialogClosed_Cancel);
 			return;
 		}
 		else if (sender == mSendNow)

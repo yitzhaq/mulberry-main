@@ -90,12 +90,20 @@ const char* cISPELL_DOLINE = "^";
 
 CISpellPluginDLL::CErrorDetails::CErrorDetails(const CISpellPluginDLL::CErrorDetails& copy)
 {
-	mError.ask_user = copy.mError.ask_user;
-	mError.do_replace = copy.mError.do_replace;
-	mError.word = copy.mError.word;
-	mError.replacement = copy.mError.replacement;
-	mError.sel_start = copy.mError.sel_start;
-	mError.sel_end = copy.mError.sel_end;
+	*this = copy;
+}
+
+// Assignment
+CISpellPluginDLL::CErrorDetails& CISpellPluginDLL::CErrorDetails::operator=(const CISpellPluginDLL::CErrorDetails& copy)
+{
+	if (this != &copy)
+	{
+		mWord = copy.mWord;
+		mError = copy.mError;
+		mError.word = mWord.c_str();
+	}
+
+	return *this;
 }
 
 // Constructor
@@ -633,7 +641,8 @@ int CISpellPluginDLL::CheckText(const char* txt)
 
 				error.mError.ask_user = true;
 				error.mError.do_replace = false;
-				error.mError.word = mErrorWord.c_str();
+				error.mWord = mErrorWord;
+				error.mError.word = error.mWord.c_str();
 				error.mError.replacement = NULL;
 				error.mError.sel_start = line_offset + start;
 				error.mError.sel_end = line_offset + end;
@@ -789,10 +798,10 @@ int CISpellPluginDLL::GetLine(cdstring& line)
 		{
 			const int buflen = 1024;
 			char buf[buflen];
-			int readsize = ::read(mOutputfd[0], buf, buflen);
+			int readsize = ::read(mOutputfd[0], buf, buflen - 1);
 			if (readsize < 0)
 				continue;
-			buf[std::min(buflen - 1, readsize)] = 0;
+			buf[readsize] = 0;
 #ifdef DEBUG_OUTPUT
 			//printf("%s", buf);
 #endif
@@ -897,15 +906,17 @@ void CISpellPluginDLL::ParseMissGuess(cdstring& line, cdstring& error, int& star
 	if (*p++ != ' ') return;
 	while(*p && (*p == ' ')) p++;
 
-	// Now tokenize on comma and space
-	char* q = ::strtok(p, ", ");
+	// Now tokenize on comma as a suggestion can be more than one word
+	char* q = ::strtok(p, ",");
 	while(q)
 	{
+		while(*q == ' ') q++;
+
 		// Suggestions are newline separated strings
 		if (!suggestions.empty())
 			suggestions += "\n";
 		suggestions += q;
-		q = ::strtok(NULL, ", ");
+		q = ::strtok(NULL, ",");
 	}
 
 	// Setup return values
