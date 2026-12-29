@@ -111,6 +111,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mAppIdleTimeout, cAppIdleTimeoutKey)								// v3.0b7
 		WRITETOMAP(mWaitDialogStart, cWaitDialogStartKey)							// v3.0b7
 		WRITETOMAP(mWaitDialogMax, cWaitDialogMaxKey)								// v3.0b7
+		WRITETOMAP(mWaitDialogAutoStart, cWaitDialogAutoStartKey)						// v4.2a1
 		WRITETOMAP(mConnectRetryTimeout, cConnectRetryTimeoutKey)					// v3.0b7
 		WRITETOMAP(mConnectRetryMaxCount, cConnectRetryMaxCountKey)					// v3.0b7
 		WRITETOMAP(mBackgroundTimeout, cBackgroundTimeoutKey)						// v3.0b7
@@ -736,6 +737,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mAppIdleTimeout, cAppIdleTimeoutKey)
 		READFROMMAP(mWaitDialogStart, cWaitDialogStartKey)
 		READFROMMAP(mWaitDialogMax, cWaitDialogMaxKey)
+		READFROMMAP(mWaitDialogAutoStart, cWaitDialogAutoStartKey)
 		READFROMMAP(mConnectRetryTimeout, cConnectRetryTimeoutKey)
 		READFROMMAP(mConnectRetryMaxCount, cConnectRetryMaxCountKey)
 		READFROMMAP(mBackgroundTimeout, cBackgroundTimeoutKey)

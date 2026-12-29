@@ -144,6 +144,7 @@ const char* cPrefsSection = "Preferences";
 		const char* cAppIdleTimeoutKey = "Application Idle";					// New in v3.0b7
 		const char* cWaitDialogStartKey = "Wait Dialog Start";					// New in v3.0b7
 		const char* cWaitDialogMaxKey = "Wait Dialog Max";						// New in v3.0b7
+		const char* cWaitDialogAutoStartKey = "Wait Dialog Auto Start";			// New as of v4.2a1
 		const char* cConnectRetryTimeoutKey = "Connect Retry";					// New in v3.0b7
 		const char* cConnectRetryMaxCountKey = "Connect Retry Max Count";		// New in v3.0b7
 		const char* cBackgroundTimeoutKey = "Background Timeout";				// New in v3.0b7

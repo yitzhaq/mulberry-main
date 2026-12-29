@@ -1789,6 +1789,10 @@ bool CMailControl::BusyCancel(const CBusyContext* busy, bool allow_cancel)
 	time_t busy_start = CPreferences::sPrefs ? CPreferences::sPrefs->mWaitDialogStart.GetValue() : 5;
 	time_t busy_max = CPreferences::sPrefs ? CPreferences::sPrefs->mWaitDialogMax.GetValue() : 5L * 60;
 
+	// Dialog would take the keys being typed so give the work more time
+	if (sAllowBusyKeys && CPreferences::sPrefs)
+		busy_start = CPreferences::sPrefs->mWaitDialogAutoStart.GetValue();
+
 	// Beep if busy time exceeded
 	if (allow_cancel && busy && (::time(NULL) > busy->GetBusyTime() + busy_start))
 	{
@@ -1812,7 +1816,7 @@ bool CMailControl::BusyCancel(const CBusyContext* busy, bool allow_cancel)
 	}
 	else
 	{
-		cancel = CMulberryApp::sApp->HandleOneBusyEvent(kFalse);
+		cancel = CMulberryApp::sApp->HandleOneBusyEvent(kFalse, sAllowBusyKeys);
 		if (cancel)
 			CLOG_LOGERROR("CMailControl::BusyCancel - user cancel");
 	}

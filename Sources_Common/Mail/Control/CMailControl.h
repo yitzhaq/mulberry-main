@@ -173,6 +173,8 @@ public:
 		{ sBlockBusy = block; }
 	static void		AllowBusyKeys(bool keys)
 		{ sAllowBusyKeys = keys; }
+	static bool		GetAllowBusyKeys()
+		{ return sAllowBusyKeys; }
 
 	static bool		BusyDialog()
 		{ return sBusyDialog; }

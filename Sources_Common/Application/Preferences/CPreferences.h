@@ -112,6 +112,7 @@ public:
 	CPreferenceValueMap<long>					mAppIdleTimeout;					// Timeout to force connection checks in app
 	CPreferenceValueMap<long>					mWaitDialogStart;					// Start time to show wait dialog
 	CPreferenceValueMap<long>					mWaitDialogMax;						// Max time before cancel of wait dialog
+	CPreferenceValueMap<long>					mWaitDialogAutoStart;				// Start time to show wait dialog for work started by a timer
 	CPreferenceValueMap<long>					mConnectRetryTimeout;				// Retry connect after this time
 	CPreferenceValueMap<long>					mConnectRetryMaxCount;				// Max. no. of connect retries before failure
 	CPreferenceValueMap<long>					mBackgroundTimeout;					// Timeout on non-responsive background checks

@@ -176,6 +176,7 @@ void CPreferences::InitNetworkControlPrefs()
 	mAppIdleTimeout.mValue = 5 * 60;				// 5 minutes
 	mWaitDialogStart.mValue = 5;					// 5 secs
 	mWaitDialogMax.mValue = 5 * 60;					// 5 minutes
+	mWaitDialogAutoStart.mValue = 30;				// 30 secs
 	mConnectRetryTimeout.mValue = 15;				// 15 secs
 	mConnectRetryMaxCount.mValue = 3;				// 3 times
 	mBackgroundTimeout.mValue = 30;					// 30 secs

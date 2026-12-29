@@ -131,6 +131,7 @@ extern const char* cPrefsSection;
 		extern const char* cAppIdleTimeoutKey;						// New in v3.0b7
 		extern const char* cWaitDialogStartKey;						// New in v3.0b7
 		extern const char* cWaitDialogMaxKey;						// New in v3.0b7
+		extern const char* cWaitDialogAutoStartKey;					// New as of v4.2a1
 		extern const char* cConnectRetryTimeoutKey;					// New in v3.0b7
 		extern const char* cConnectRetryMaxCountKey;				// New in v3.0b7
 		extern const char* cBackgroundTimeoutKey;					// New in v3.0b7

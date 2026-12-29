@@ -60,6 +60,10 @@ void CPeriodicCheck::Perform(const Time delta, Time* maxSleepTime)
 	if (CMailControl::BusyDialog() || mBlock)
 		return;
 
+	// Keep what the user types whilst waiting for a server
+	bool allow_keys = CMailControl::GetAllowBusyKeys();
+	CMailControl::AllowBusyKeys(true);
+
 	// Do not allow exceptions to propogate out of here
 	try
 	{
@@ -87,6 +91,8 @@ void CPeriodicCheck::Perform(const Time delta, Time* maxSleepTime)
 	{
 		CLOG_LOGCATCH(...);
 	}
+
+	CMailControl::AllowBusyKeys(allow_keys);
 }
 
 void CPeriodicCheck::PwrSignal()
