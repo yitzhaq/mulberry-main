@@ -232,6 +232,7 @@ public:
 	// Other bits
 	bool	DoPreferences();						// Do preferences dialog
 
+	bool	IsMouseDown() const;					// Is a click or drag in progress
 	void	ErrorPause(bool pause);					// Error displayed
 	bool	IsPaused()								// Are periodics paused
 		{ return mPaused; }

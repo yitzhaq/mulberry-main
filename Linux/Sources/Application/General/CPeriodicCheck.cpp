@@ -60,6 +60,10 @@ void CPeriodicCheck::Perform(const Time delta, Time* maxSleepTime)
 	if (CMailControl::BusyDialog() || mBlock)
 		return;
 
+	// Prevent any periodic tasks during a click as its button release is still handled while waiting for a server
+	if (CMulberryApp::sApp->IsMouseDown())
+		return;
+
 	// Keep what the user types whilst waiting for a server
 	bool allow_keys = CMailControl::GetAllowBusyKeys();
 	CMailControl::AllowBusyKeys(true);

@@ -1851,6 +1851,33 @@ void CMulberryApp::UpdateSelectionColour()
 	}
 }
 
+// Look for a button release without taking any event from the queue
+static Bool FindButtonRelease(Display* display, XEvent* event, char* arg)
+{
+	if (event->type == ButtonRelease)
+		*reinterpret_cast<bool*>(arg) = true;
+	return False;
+}
+
+// Check for a mouse button held down
+bool CMulberryApp::IsMouseDown() const
+{
+	JXDisplay* display = GetDisplay(1);
+	if (display->GetLatestButtonStates().AllOff())
+		return false;
+
+	// Release may have been thrown away while waiting for a server, or may not be handled yet
+	JXButtonStates buttons;
+	display->GetCurrentButtonKeyState(&buttons, NULL);
+	if (!buttons.AllOff())
+		return true;
+
+	XEvent event;
+	bool release = false;
+	::XCheckIfEvent(*display, &event, FindButtonRelease, reinterpret_cast<char*>(&release));
+	return release;
+}
+
 // Pause periodic actions while error alert pending
 void CMulberryApp::ErrorPause(bool pause)
 {

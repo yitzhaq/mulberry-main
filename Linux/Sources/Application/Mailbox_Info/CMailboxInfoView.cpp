@@ -690,6 +690,10 @@ void CMailboxInfoView::Perform(const Time delta, Time* maxSleepTime)
 	if (!TimeToPerform(delta, &bogus))
 		return;
 
+	// Not during a click as its button release is still handled while waiting for a server
+	if (CMulberryApp::sApp->IsMouseDown())
+		return;
+
 	// See if we are equal or greater than trigger
 	timeval tv;
 	::gettimeofday(&tv, NULL);
