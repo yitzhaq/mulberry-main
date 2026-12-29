@@ -314,9 +314,9 @@ void CEditIdentityOptions::OnCopyToGroup(JIndex index)
 
 void CEditIdentityOptions::OnCopyToPopup(JIndex nID) 
 {
-	if (nID == CCopyToMenu::cPopupCopyNone)
+	if (nID == CCopyToMenu::cPopupAppendNone)
 		mCopyToGroup->SelectItem(2);
-	else if (nID == CCopyToMenu::cPopupCopyChoose)
+	else if (nID == CCopyToMenu::cPopupAppendChoose)
 		mCopyToGroup->SelectItem(3);
 	else
 	{
@@ -331,7 +331,7 @@ void CEditIdentityOptions::OnCopyToPopup(JIndex nID)
 void CEditIdentityOptions::OnHeaderBtn() 
 {
 	cdstring title = "Set X-Headers";
-	CPrefsEditHeadFoot::PoseDialog(mHeader, title, mCopyPrefs, false);
+	CPrefsEditHeadFoot::PoseDialog(mHeader, title, mCopyPrefs, false, false);
 }
 
 void CEditIdentityOptions::OnSignatureBtn() 

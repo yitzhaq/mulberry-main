@@ -195,7 +195,7 @@ void CPrefsAccountLocal::SetPath(const char* path)
 		mAbsolute->SetValue(0);
 		StartListening();
 
-		cdstring temp = IsRelativePath(path) ? path : &path[cwd.length() - 1];
+		cdstring temp = IsRelativePath(path) ? path : &path[cwd.length()];
 		mPath->SetText(temp);
 	}
 	else
@@ -236,7 +236,7 @@ void CPrefsAccountLocal::SetRelative()
 	// Path must start with CWD
 	if (!::strncmp(path, cwd, cwd.length()))
 	{
-		cdstring temp = &path.c_str()[cwd.length() - 1];
+		cdstring temp = &path.c_str()[cwd.length()];
 		mPath->SetText(temp);
 		mAbsolute->SetValue(0);
 	}
@@ -262,7 +262,7 @@ void CPrefsAccountLocal::SetAbsolute()
 	if (IsRelativePath(path))
 	{
 		cdstring temp(cwd);
-		temp += &path.c_str()[1];
+		temp += path;
 		mPath->SetText(temp);
 		mRelative->SetValue(0);
 	}

@@ -653,11 +653,12 @@ void CPrefsEditCaption::SetData(CPreferenceValueMap<cdstring>* txt1,
 		mSummary->Hide();
 
 	// Keep copy of text
+	// NB Changing what is shown stores the text of what was shown before
 	text1 = mText1Item->GetValue();
 	if (mText2Item)
 	{
-		text2 = mText2Item->GetValue();
 		mMessageDraft1->SelectItem(1);
+		text2 = mText2Item->GetValue();
 	}
 	else
 		mMessageDraft1->Hide();
@@ -665,8 +666,8 @@ void CPrefsEditCaption::SetData(CPreferenceValueMap<cdstring>* txt1,
 	text3 = mText3Item->GetValue();
 	if (mText4Item)
 	{
-		text4 = mText4Item->GetValue();
 		mMessageDraft2->SelectItem(1);
+		text4 = mText4Item->GetValue();
 	}
 	else
 		mMessageDraft2->Hide();

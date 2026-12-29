@@ -346,10 +346,6 @@ void CPreferencesDialog::ListenToMessage(
 				mRemoteBtn->SetValue(0);
 				if (!CAdminLock::sAdminLock.mAllowDefault)
 					mSaveDefaultBtn->Disable();
-				
-				// Change state of prefs file
-				if (mCurrentPrefsFile)
-					mCurrentPrefsFile->SetRemote(false);
 			}
 			break;
 
@@ -396,10 +392,6 @@ void CPreferencesDialog::ListenToMessage(
 				else
 					// Do logoff to kill connection
 					CMulberryApp::sOptionsProtocol->Logoff();
-
-				// Change state of prefs file
-				if (mCurrentPrefsFile && (mRemoteBtn->GetValue() == 1))
-					mCurrentPrefsFile->SetRemote(true);
 			}
 			break;
 
@@ -527,6 +519,9 @@ void CPreferencesDialog::UpdatePrefs()
 	// Always save existing current file
 	if (mCurrentPrefsFile)
 	{
+		// Change state of prefs file
+		mCurrentPrefsFile->SetRemote(mRemoteBtn->GetValue() == 1);
+
 		// Save new prefs
 		mCurrentPrefsFile->SetPrefs(newPrefs);
 		mCurrentPrefsFile->SavePrefs(true, false);

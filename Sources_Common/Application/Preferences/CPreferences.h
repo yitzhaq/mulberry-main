@@ -531,6 +531,7 @@ public:
 	void 	SetAsDefault();										// Replace global prefs with this prefs
 	void 	Changed();											// Do prefs changed action
 	bool	Valid(bool showAlert);								// Check for valid prefs
+	void	AddMissingAccounts();								// Make sure there is one account of each type and an identity
 	void	MultiuserConfigure(const cdstring& uid,
 								const cdstring& real_name,
 								bool do_return_address = true);	// Configure prefs from multi-user input

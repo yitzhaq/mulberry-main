@@ -491,6 +491,9 @@ void CPreferencesDialog::UpdatePrefs()
 	// Always save existing current file
 	if (mCurrentPrefsFile)
 	{
+		// Change state of prefs file
+		mCurrentPrefsFile->SetRemote(!mLocal);
+
 		// Save new prefs
 		mCurrentPrefsFile->SetPrefs(newPrefs);
 		mCurrentPrefsFile->SavePrefs(true, false);
@@ -985,10 +988,6 @@ void CPreferencesDialog::OnPrefsLocalBtn()
 	{
 		mLocal = true;
 		mPrefsSaveDefaultBtn.EnableWindow(CAdminLock::sAdminLock.mAllowDefault);
-		
-		// Change state of prefs file
-		if (mCurrentPrefsFile)
-			mCurrentPrefsFile->SetRemote(false);
 	}
 }
 
@@ -1043,10 +1042,6 @@ void CPreferencesDialog::OnPrefsRemoteBtn()
 		mLocal = false;
 		mPrefsSaveDefaultBtn.EnableWindow(true);
 	}
-
-	// Change state of prefs file
-	if (mCurrentPrefsFile && !mLocal)
-		mCurrentPrefsFile->SetRemote(true);
 }
 
 void CPreferencesDialog::OnPrefsOpenBtn()

@@ -128,7 +128,7 @@ void CPrefsAccountAuth::SetData(void* data)
 	{
 		if (account->GetTLSClientCert() == *iter)
 		{
-			::SetPopupByName(mTLSClientCert, mCertSubjects.at(iter - mCertFingerprints.begin()));
+			mTLSClientCert->SetValue(iter - mCertFingerprints.begin() + 1);
 			break;
 		}
 	}

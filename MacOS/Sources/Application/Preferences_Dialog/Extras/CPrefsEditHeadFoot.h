@@ -66,7 +66,7 @@ public:
 					CPrefsEditHeadFoot(LStream *inStream);
 	virtual 		~CPrefsEditHeadFoot();
 
-	static bool PoseDialog(const cdstring title, cdstring& text, bool allow_file, short spaces, short wrap);
+	static bool PoseDialog(const cdstring title, cdstring& text, bool allow_file, short spaces, short wrap, bool wrap_text = true);
 
 	virtual void	ListenToMessage(MessageT inMessage, void *ioParam);
 
@@ -82,6 +82,7 @@ private:
 	LPushButton*	mRevertBtn;
 
 	bool			mAllowFile;								// Allow choice of file
+	bool			mWrapText;								// Wrap text when done
 	cdstring		mRevertText;							// Text to revert to
 	cdstring		mOldText;								// Text used prior to switching to file
 	short			mWrap;									// Current wrap length

@@ -351,8 +351,12 @@ void CPrefsLetterGeneral::SetData(void* data)
 	mMailDomain->SetText(copyPrefs->mMailDomain.GetValue());
 
 	// Copy text to edit fields
+	mSpacesPerTab->SetLimits(1, 32767);
+	mSpacesPerTab->SetIsRequired();
 	mSpacesPerTab->SetValue(copyPrefs->spaces_per_tab.GetValue());
 	mTabSpace->SetState(JBoolean(copyPrefs->mTabSpace.GetValue()));
+	mWrapLength->SetLimits(0, 32767);
+	mWrapLength->SetIsRequired();
 	mWrapLength->SetValue(copyPrefs->wrap_length.GetValue());
 
 	mReplyQuote->SetText(copyPrefs->mReplyQuote.GetValue());
@@ -374,6 +378,8 @@ void CPrefsLetterGeneral::SetData(void* data)
 	}
 	
 	mAutoSaveDrafts->SetState(copyPrefs->mAutoSaveDrafts.GetValue());
+	mAutoSaveDraftsInterval->SetLimits(0, 32767);
+	mAutoSaveDraftsInterval->SetIsRequired();
 	mAutoSaveDraftsInterval->SetValue(copyPrefs->mAutoSaveDraftsInterval.GetValue());
 	mAutoSaveDraftsInterval->SetActive(copyPrefs->mAutoSaveDrafts.GetValue());
 }
@@ -387,11 +393,11 @@ bool CPrefsLetterGeneral::UpdateData(void* data)
 
 	// Copy info from panel into prefs
 	JInteger value;
-	mSpacesPerTab->GetValue(&value);
-	copyPrefs->spaces_per_tab.SetValue(value);
+	if (mSpacesPerTab->GetValue(&value))
+		copyPrefs->spaces_per_tab.SetValue(value);
 	copyPrefs->mTabSpace.SetValue(mTabSpace->IsChecked());
-	mWrapLength->GetValue(&value);
-	copyPrefs->wrap_length.SetValue(value);
+	if (mWrapLength->GetValue(&value))
+		copyPrefs->wrap_length.SetValue(value);
 
 	copyPrefs->mReplyQuote.SetValue(cdstring(mReplyQuote->GetText()));
 	copyPrefs->mForwardQuote.SetValue(cdstring(mForwardQuote->GetText()));
@@ -404,8 +410,8 @@ bool CPrefsLetterGeneral::UpdateData(void* data)
 	copyPrefs->mSaveMailbox.SetValue(cdstring(mSaveToMailboxName->GetText()));
 
 	copyPrefs->mAutoSaveDrafts.SetValue(mAutoSaveDrafts->IsChecked());
-	mAutoSaveDraftsInterval->GetValue(&value);
-	copyPrefs->mAutoSaveDraftsInterval.SetValue(value);
+	if (mAutoSaveDraftsInterval->GetValue(&value))
+		copyPrefs->mAutoSaveDraftsInterval.SetValue(value);
 	
 	return true;
 }
@@ -427,7 +433,8 @@ void CPrefsLetterGeneral::EditCaption(CPreferenceValueMap<cdstring>* text1,
 void CPrefsLetterGeneral::EditBCCCaption()
 {
 	cdstring title = "Set BCC Caption";
-	CPrefsEditHeadFoot::PoseDialog(mCopyPrefs->mBCCCaption.Value(), title, mCopyPrefs, false);
+	if (CPrefsEditHeadFoot::PoseDialog(mCopyPrefs->mBCCCaption.Value(), title, mCopyPrefs, false))
+		mCopyPrefs->mBCCCaption.SetDirty();
 }
 
 // Change move to

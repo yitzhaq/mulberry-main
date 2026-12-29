@@ -41,7 +41,7 @@ public:
 							 const HSizingOption hSizing, const VSizingOption vSizing,
 							 const JCoordinate x, const JCoordinate y,
 							 const JCoordinate w, const JCoordinate h)
-		: CTabPanel(enclosure, hSizing, vSizing, x, y, w, h) { mAuthPopup = NULL; mAuthSubPanel = NULL; mTLSPopupTitle = NULL; mTLSPopup = NULL; mUseTLSClientCert = NULL; mTLSClientCert = NULL; mCurrentPanel = NULL; }
+		: CTabPanel(enclosure, hSizing, vSizing, x, y, w, h) { mAuthPopup = NULL; mAuthSubPanel = NULL; mTLSPopupTitle = NULL; mTLSPopup = NULL; mUseTLSClientCert = NULL; mTLSClientCert = NULL; mCurrentPanel = NULL; mTLSValue = 1; }
 
 	virtual void OnCreate();
 
@@ -64,6 +64,7 @@ protected:
 
 	cdstrvect			mCertSubjects;
 	cdstrvect			mCertFingerprints;
+	JIndex				mTLSValue;
 
 	virtual void Receive(JBroadcaster* sender, const Message& message);
 

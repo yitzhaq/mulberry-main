@@ -34,7 +34,7 @@ class CPrefsEditHeadFoot : public CHelpDialog
 public:
 	CPrefsEditHeadFoot(bool allow_file, CWnd* pParent = NULL);   // standard constructor
 
-	static bool PoseDialog(CPreferences* prefs, cdstring& txt, bool allow_file);
+	static bool PoseDialog(CPreferences* prefs, cdstring& txt, bool allow_file, bool wrap_text = true);
 
 			void SetCurrentWrap(short wrap)
 					{ mWrap = wrap; }
@@ -77,6 +77,7 @@ protected:
 
 private:
 	bool			mAllowFile;								// Allow choice of file
+	bool			mWrapText;								// Wrap text when done
 	cdstring		mOldText;								// Text used prior to switching to file
 	short			mSpacesPerTab;
 	short			mWrap;

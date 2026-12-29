@@ -238,25 +238,9 @@ void CPrefsFormatting::SetPrefs(CPreferences* prefs)
 
 	mUseStyles->SetState(JBoolean(prefs->mUseStyles.GetValue()));
 
-	// Just cache the prefs ptr for now
-	// We'll actually use it the first time we are displayed
-}
-
-
-// Set up params for DDX
-void CPrefsFormatting::AboutToShow()
-{
-	// Only do once
-	if (mPrefsSet)
+	// The font menus are not set up until the first time we are displayed
+	if (!mPrefsSet)
 		return;
-
-	// Must set up the font menus
-	mListFont->BuildMenuNow();
-	mDisplayFont->BuildMenuNow();
-	mPrinterFont->BuildMenuNow();
-	mCaptionFont->BuildMenuNow();
-	mFixedFont->BuildMenuNow();
-	mHTMLFont->BuildMenuNow();
 
 	// Get ref to prefs
 	CPreferences* local_prefs = mCopyPrefs;
@@ -309,6 +293,24 @@ void CPrefsFormatting::AboutToShow()
 #endif
 
 	mMinimumSize->SetFontSize(local_prefs->mMinimumFont.GetValue());
+}
+
+
+// Set up params for DDX
+void CPrefsFormatting::AboutToShow()
+{
+	// Only do once
+	if (mPrefsSet)
+		return;
+
+	// Must set up the font menus
+	mListFont->BuildMenuNow();
+	mDisplayFont->BuildMenuNow();
+	mPrinterFont->BuildMenuNow();
+	mCaptionFont->BuildMenuNow();
+	mFixedFont->BuildMenuNow();
+	mHTMLFont->BuildMenuNow();
+	mPrefsSet = true;
 }
 
 // Get params from DDX

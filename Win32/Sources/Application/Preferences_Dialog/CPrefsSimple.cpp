@@ -111,6 +111,9 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 	// Save ref to prefs
 	mCopyPrefs = prefs;
 
+	// Must have something to edit as all accounts and identities can be deleted
+	prefs->AddMissingAccounts();
+
 	// Get defaults
 	const CMailAccount* imap = prefs->mMailAccounts.GetValue().front();
 	const CAuthenticator* top_auth = &imap->GetAuthenticator();
@@ -137,6 +140,11 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 		// Always display complete address to avoid confusion
 		//mEmailAddress = (CAdminLock::sAdminLock.mLockReturnAddress ? CAdminLock::sAdminLock.mLockedReturnDomain : addr_list.front()->GetMailAddress());
 		mEmailAddress = addr_list.front()->GetMailAddress();
+	}
+	else
+	{
+		mRealName = cdstring::null_str;
+		mEmailAddress = cdstring::null_str;
 	}
 
 	if (auth)
@@ -182,7 +190,7 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 	if (imap->GetServerType() == CINETAccount::eIMAP)
 		mDirectorySeparator = imap->GetDirDelim();
 
-	mSignature = id->GetSignature();
+	mSignature = id->GetSignatureRaw();
 
 	mDoCopyTo = id->UseCopyTo() && !id->GetCopyToNone();
 
@@ -322,9 +330,15 @@ void CPrefsSimple::UpdatePrefs(CPreferences* prefs)
 
 	id->SetSignature(mSignature, mSignature.length());
 
-	// Add account prefix
-	cdstring copy_to = mCopyToMailbox.length() ? imap->GetName() + cMailAccountSeparator : cdstring::null_str;
-	copy_to += mCopyToMailbox;
+	// Leave alone if not changed as it may belong to another account
+	cdstring copy_to = id->GetCopyTo();
+	const char* old_mbox = ::strchr(copy_to.c_str(), cMailAccountSeparator);
+	if (mCopyToMailbox != (old_mbox ? old_mbox + 1 : copy_to.c_str()))
+	{
+		// Add account prefix
+		copy_to = mCopyToMailbox.length() ? imap->GetName() + cMailAccountSeparator : cdstring::null_str;
+		copy_to += mCopyToMailbox;
+	}
 
 	// Always active copy to, do copy to none if no copy requested, do copy choose if mailbox name is empty
 	id->SetCopyTo(copy_to, true);
@@ -420,8 +434,12 @@ void CPrefsSimple::OnCopyTo()
 // Change copy to
 void CPrefsSimple::OnChangeCopyTo(UINT nID)
 {
-	if (nID == IDM_CopyToPopupNone)
+	if (nID == IDM_AppendToPopupNone)
+	{
 		CUnicodeUtils::SetWindowTextUTF8(&mCopyToMailboxCtrl, cdstring::null_str);
+		mDoCopyToCtrl.SetCheck(0);
+		OnCopyTo();
+	}
 	else
 	{
 		// Must set/reset control value to ensure selected mailbox is returned but

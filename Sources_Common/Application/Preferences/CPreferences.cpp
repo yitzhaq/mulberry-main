@@ -259,6 +259,26 @@ void CPreferences::Changed()
 		iCal::CICalendarManager::sICalendarManager->SetDefaultTimezoneID(CPreferences::sPrefs->mTimezone.GetValue());
 }
 
+// Make sure there is one account of each type and an identity
+void CPreferences::AddMissingAccounts()
+{
+	if (mMailAccounts.mValue.empty())
+	{
+		AddDefaultMailAccount();
+		mMailAccounts.SetDirty();
+	}
+	if (mSMTPAccounts.mValue.empty())
+	{
+		AddDefaultSMTPAccount();
+		mSMTPAccounts.SetDirty();
+	}
+	if (mIdentities.mValue.empty())
+	{
+		AddDefaultIdentity();
+		mIdentities.SetDirty();
+	}
+}
+
 // Check for valid prefs
 bool CPreferences::Valid(bool showAlert)
 {

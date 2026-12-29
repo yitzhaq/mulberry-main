@@ -40,7 +40,7 @@ class CPrefsEditHeadFoot : public CDialogDirector
 public:
 	CPrefsEditHeadFoot(bool allow_file, JXDirector* supervisor);
 
-	static bool		PoseDialog(cdstring& edit, cdstring& title, const CPreferences* prefs, bool allow_file);
+	static bool		PoseDialog(cdstring& edit, cdstring& title, const CPreferences* prefs, bool allow_file, bool wrap_text = true);
 
 protected:
 // begin JXLayout1
@@ -66,6 +66,7 @@ protected:
 */
 	const CPreferences*	mCopyPrefs;
 	bool				mAllowFile;
+	bool				mWrapText;
 	cdstring			mOldText;
 
 	virtual void	OnCreate();								// Do odds & ends

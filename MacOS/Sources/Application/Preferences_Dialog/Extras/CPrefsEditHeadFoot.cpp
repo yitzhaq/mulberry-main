@@ -50,12 +50,14 @@
 // Default constructor
 CPrefsEditHeadFoot::CPrefsEditHeadFoot()
 {
+	mWrapText = true;
 }
 
 // Constructor from stream
 CPrefsEditHeadFoot::CPrefsEditHeadFoot(LStream *inStream) :
 				LDialogBox(inStream)
 {
+	mWrapText = true;
 }
 
 // Default destructor
@@ -169,7 +171,7 @@ void CPrefsEditHeadFoot::GetEditorText(cdstring& text)
 		mText->GetText(text);
 
 		// Only add if non-zero
-		if (text.length())
+		if (text.length() && mWrapText)
 		{
 			// Save old, and set current wrap length
 			short old_wrap = CRFC822::GetWrapLength();
@@ -308,7 +310,7 @@ void CPrefsEditHeadFoot::SetUseFile(bool use_file)
 	}
 }
 
-bool CPrefsEditHeadFoot::PoseDialog(const cdstring title, cdstring& text, bool allow_file, short spaces, short wrap)
+bool CPrefsEditHeadFoot::PoseDialog(const cdstring title, cdstring& text, bool allow_file, short spaces, short wrap, bool wrap_text)
 {
 	bool result = false;
 
@@ -317,6 +319,7 @@ bool CPrefsEditHeadFoot::PoseDialog(const cdstring title, cdstring& text, bool a
 		CBalloonDialog	theHandler(allow_file ? paneid_PrefsEditHeadFootFileDialog : paneid_PrefsEditHeadFootDialog, CMulberryApp::sApp);
 		CPrefsEditHeadFoot* dlog = (CPrefsEditHeadFoot*) theHandler.GetDialog();
 		dlog->SetAllowFile(allow_file);
+		dlog->mWrapText = wrap_text;
 		dlog->SetDescriptor(LStr255(title));
 		dlog->SetRuler(wrap, spaces);
 		dlog->SetEditorText(text);

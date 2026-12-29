@@ -223,7 +223,7 @@ void CEditIdentityOptions::OnCopyToPopup(UINT nID)
 
 void CEditIdentityOptions::OnHeaderBtn() 
 {
-	CPrefsEditHeadFoot::PoseDialog(CPreferences::sPrefs, mHeader, false);
+	CPrefsEditHeadFoot::PoseDialog(CPreferences::sPrefs, mHeader, false, false);
 }
 
 void CEditIdentityOptions::OnSignatureBtn() 

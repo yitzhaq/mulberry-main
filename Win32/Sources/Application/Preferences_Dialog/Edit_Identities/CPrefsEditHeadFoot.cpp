@@ -43,6 +43,7 @@ CPrefsEditHeadFoot::CPrefsEditHeadFoot(bool allow_file, CWnd* pParent /*=NULL*/)
 	: CHelpDialog(allow_file ? IDD2 : IDD1, pParent)
 {
 	mAllowFile = allow_file;
+	mWrapText = true;
 
 	//{{AFX_DATA_INIT(CPrefsEditHeadFoot)
 	//}}AFX_DATA_INIT
@@ -234,7 +235,7 @@ void CPrefsEditHeadFoot::GetEditorText(cdstring& text)
 		text = mEditHeadFoot;
 
 		// Only add if non-zero
-		if (text.length())
+		if (text.length() && mWrapText)
 		{
 			// Save old, and set current wrap length
 			short old_wrap = CRFC822::GetWrapLength();
@@ -320,7 +321,7 @@ void CPrefsEditHeadFoot::SetUseFile(bool use_file)
 		CUnicodeUtils::SetWindowTextUTF8(&mEditHeadFootCtrl, mOldText);
 }
 
-bool CPrefsEditHeadFoot::PoseDialog(CPreferences* prefs, cdstring& txt, bool allow_file)
+bool CPrefsEditHeadFoot::PoseDialog(CPreferences* prefs, cdstring& txt, bool allow_file, bool wrap_text)
 {
 	bool result = false;
 
@@ -333,6 +334,7 @@ bool CPrefsEditHeadFoot::PoseDialog(CPreferences* prefs, cdstring& txt, bool all
 		wrap = 120;
 
 	dlog.SetCurrentWrap(wrap);
+	dlog.mWrapText = wrap_text;
 	dlog.SetCurrentSpacesPerTab(prefs->spaces_per_tab.GetValue());
 	
 	CFont temp;

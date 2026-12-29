@@ -51,7 +51,7 @@ void CPrefsLetterGeneral::DoDataExchange(CDataExchange* pDX)
 	DDX_UTF8Text(pDX, IDC_DEFAULTDOMAIN, mMailDomain);
 	DDX_UTF8Text(pDX, IDC_SPACESPERTAB, spaces_per_tab);
 	DDX_Check(pDX, IDC_TABSPACE, mTabSpace);
-	DDV_MinMaxInt(pDX, spaces_per_tab, 0, 32767);
+	DDV_MinMaxInt(pDX, spaces_per_tab, 1, 32767);
 	DDX_UTF8Text(pDX, IDC_WRAPLENGTH, wrap_length);
 	DDV_MinMaxInt(pDX, wrap_length, 0, 32767);
 	DDX_UTF8Text(pDX, IDC_INCLUDEPREFIX, mReplyQuote);
@@ -198,7 +198,7 @@ void CPrefsLetterGeneral::OnSaveDraftDisable()
 
 void CPrefsLetterGeneral::OnChangeSaveTo(UINT nID)
 {
-	if (nID == IDM_CopyToPopupNone)
+	if (nID == IDM_AppendToPopupNone)
 		CUnicodeUtils::SetWindowTextUTF8(&mSaveToMailboxNameCtrl, cdstring::null_str);
 	else
 	{

@@ -87,6 +87,7 @@ void CPrefsDisplayLabel::SetContent(void* data)
 	CPreferences* copyPrefs = (CPreferences*) data;
 
 	// Set values
+	mIMAPLabels.clear();
 	for(unsigned long i = 0; i < NMessage::eMaxLabels; i++)
 	{
 		const SStyleTraits2* traits = copyPrefs->mLabels.GetValue()[i];

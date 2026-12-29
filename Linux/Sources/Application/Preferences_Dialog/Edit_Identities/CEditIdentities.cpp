@@ -248,11 +248,12 @@ void CEditIdentities::GetIdentity(CIdentity* identity)
 {
 	identity->SetIdentity(cdstring(mName->GetText()));
 
-	identity->SetInherit(cdstring(mInheritPopup->GetCurrentItemText()));
+	if (mInheritPopup->GetValue())
+		identity->SetInherit(cdstring(mInheritPopup->GetCurrentItemText()));
 
 	if (CAdminLock::sAdminLock.mLockServerAddress)
 		identity->SetSMTPAccount(mCopyIdentity.GetSMTPAccount(false), false);
-	else
+	else if (mAccountPopup->GetValue())
 	{
 		identity->SetSMTPAccount(cdstring(mAccountPopup->GetCurrentItemText()), !mUseSMTPAccount->IsChecked());
 	}

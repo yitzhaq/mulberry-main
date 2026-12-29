@@ -265,7 +265,7 @@ void CPrefsAccountLocal::SetPath(const char* path)
 		mRelativeGroup->SelectItem(1);
 		SetListening(kTrue);
 
-		cdstring copyStr = IsRelativePath(path) ? path : &path[cwd.length() - 1];
+		cdstring copyStr = IsRelativePath(path) ? path : &path[cwd.length()];
 		mPath->SetText(copyStr);
 	}
 	else
@@ -300,7 +300,7 @@ void CPrefsAccountLocal::SetRelative()
 	// Path must start with CWD
 	if (!::strncmp(path, cwd, cwd.length()))
 	{
-		cdstring copyStr = &path.c_str()[cwd.length() - 1];
+		cdstring copyStr = &path.c_str()[cwd.length()];
 		mPath->SetText(copyStr);
 		SetListening(kFalse);
 		mRelativeGroup->SelectItem(1);
@@ -327,7 +327,7 @@ void CPrefsAccountLocal::SetAbsolute()
 	if (IsRelativePath(path))
 	{
 		cdstring copyStr = cwd;
-		copyStr += &path.c_str()[1];
+		copyStr += path;
 		mPath->SetText(copyStr);
 		SetListening(kFalse);
 		mRelativeGroup->SelectItem(2);

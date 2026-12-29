@@ -142,9 +142,10 @@ void CPrefsAccountAuth::Receive(JBroadcaster* sender, const Message& message)
 			{
 				if (CErrorHandler::PutCautionAlertRsrc(true, "Alerts::General::NoEncryption") == CErrorHandler::Cancel)
 				{
-					mTLSPopup->SetValue(2);
+					mTLSPopup->SetValue(mTLSValue);
 				}
 			}
+			mTLSValue = mTLSPopup->GetValue();
 			TLSItemsState();
 			return;
 		}
@@ -190,6 +191,7 @@ void CPrefsAccountAuth::SetData(void* data)
 		mTLSPopup->SetValue(3);
 		break;
 	}
+	mTLSValue = mTLSPopup->GetValue();
 	mUseTLSClientCert->SetState(JBoolean(account->GetUseTLSClientCert()));
 
 	// Match fingerprint in list
@@ -197,7 +199,7 @@ void CPrefsAccountAuth::SetData(void* data)
 	{
 		if (account->GetTLSClientCert() == *iter)
 		{
-			mTLSClientCert->SetPopupByName(mCertSubjects.at(iter - mCertFingerprints.begin()));
+			mTLSClientCert->SetValue(iter - mCertFingerprints.begin() + 1);
 			break;
 		}
 	}

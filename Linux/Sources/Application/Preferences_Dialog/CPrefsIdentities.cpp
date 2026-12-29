@@ -344,7 +344,7 @@ void CPrefsIdentities::DoEditIdentities(void)
 		// Create the dialog
 		CIdentity& old_identity = mCopyPrefs->mIdentities.Value()[aCell.row - 1];
 		CIdentity edit_identity(old_identity);
-		if (CEditIdentities::PoseDialog(mCopyPrefs, &edit_identity))
+		while (CEditIdentities::PoseDialog(mCopyPrefs, &edit_identity))
 		{
 			// Check validity
 			if (edit_identity.GetIdentity().empty())
@@ -356,6 +356,7 @@ void CPrefsIdentities::DoEditIdentities(void)
 			// Carry on
 			mCopyPrefs->ReplaceIdentity(old_identity, edit_identity);
 			mIdentitiesList->SetItemText(aCell.row, edit_identity.GetIdentity());
+			break;
 		}
 	}
 }

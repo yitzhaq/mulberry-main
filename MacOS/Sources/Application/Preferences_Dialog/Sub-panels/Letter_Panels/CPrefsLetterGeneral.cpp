@@ -229,7 +229,8 @@ void CPrefsLetterGeneral::UpdateData(void* data)
 	copyPrefs->mMailDomain.SetValue(mMailDomain->GetText());
 
 	// Copy info from panel into prefs
-	copyPrefs->spaces_per_tab.SetValue(mSpacesPerTab->GetNumber());
+	long spaces = mSpacesPerTab->GetNumber();
+	copyPrefs->spaces_per_tab.SetValue(spaces > 0 ? spaces : 1);
 	copyPrefs->mTabSpace.SetValue(mTabSpace->GetValue() == 1);
 
 	copyPrefs->mReplyQuote.SetValue(mReplyQuoteChar->GetText());
@@ -272,6 +273,7 @@ void CPrefsLetterGeneral::EditCaption(CPreferenceValueMap<cdstring>* text1,
 // Edit bcc caption
 void CPrefsLetterGeneral::EditBCCCaption()
 {
-	CPrefsEditHeadFoot::PoseDialog("Set BCC Caption", mCopyPrefs->mBCCCaption.Value(), false,
-									mCopyPrefs->spaces_per_tab.GetValue(), mCopyPrefs->wrap_length.GetValue());
+	if (CPrefsEditHeadFoot::PoseDialog("Set BCC Caption", mCopyPrefs->mBCCCaption.Value(), false,
+									mCopyPrefs->spaces_per_tab.GetValue(), mCopyPrefs->wrap_length.GetValue()))
+		mCopyPrefs->mBCCCaption.SetDirty();
 }

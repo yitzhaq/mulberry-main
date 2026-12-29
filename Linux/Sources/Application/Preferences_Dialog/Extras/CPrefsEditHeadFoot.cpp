@@ -56,6 +56,7 @@ CPrefsEditHeadFoot::CPrefsEditHeadFoot(bool allow_file, JXDirector* supervisor)
 {
 	mTextItem = NULL;
 	mAllowFile = allow_file;
+	mWrapText = true;
 }
 
 void CPrefsEditHeadFoot::OnCreate()
@@ -328,7 +329,7 @@ void CPrefsEditHeadFoot::GetEditorText(cdstring& text)
 		text = mText->GetText();
 
 		// Only add if non-zero
-		if (text.length())
+		if (text.length() && mWrapText)
 		{
 			// Save old, and set current wrap length
 			short old_wrap = CRFC822::GetWrapLength();
@@ -400,12 +401,13 @@ void CPrefsEditHeadFoot::SetUseFile(bool use_file)
 	}
 }
 
-bool CPrefsEditHeadFoot::PoseDialog(cdstring& edit, cdstring& title, const CPreferences* prefs, bool allow_file)
+bool CPrefsEditHeadFoot::PoseDialog(cdstring& edit, cdstring& title, const CPreferences* prefs, bool allow_file, bool wrap_text)
 {
 	bool result = false;
 
 	CPrefsEditHeadFoot* dlog = new CPrefsEditHeadFoot(allow_file, JXGetApplication());
 	dlog->mCopyPrefs = prefs;
+	dlog->mWrapText = wrap_text;
 	dlog->OnCreate();
 	dlog->mTextItem = &edit;
 	dlog->ResizeToWrap(prefs);

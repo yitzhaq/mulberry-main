@@ -383,6 +383,7 @@ void CPrefsAlertsMessage::DoNewStyle(void)
 				// Set new values
 				mStyleValue = index;
 				mAlertStylePopup->SetValue(mStyleValue + eStyleFirst);
+				SetNotifaction();
 				break;
 			}
 			else
@@ -482,7 +483,10 @@ void CPrefsAlertsMessage::DoDeleteStyle(void)
 
 		// Update items
 		if (mStyleValue >= 0)
+		{
 			mAlertStylePopup->SetValue(mStyleValue + eStyleFirst);
+			SetNotifaction();
+		}
 	}
 	else
 		mAlertStylePopup->SetValue(mStyleValue + eStyleFirst);

@@ -605,6 +605,7 @@ void CPrefsDisplayLabel::SetData(void* data)
 	CPreferences* copyPrefs = (CPreferences*) data;
 
 	// Copy info
+	mIMAPLabels.clear();
 	for(size_t i = 0; i < NMessage::eMaxLabels; i++)
 	{
 		SetStyle(mLabels[i], *copyPrefs->mLabels.GetValue()[i]);

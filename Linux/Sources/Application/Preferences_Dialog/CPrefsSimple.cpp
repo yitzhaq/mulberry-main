@@ -404,6 +404,9 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 	CPreferences* local_prefs = prefs;
 	cdstring copyStr;
 
+	// Must have something to edit as all accounts and identities can be deleted
+	prefs->AddMissingAccounts();
+
 	// Get defaults
 	const CMailAccount* imap = local_prefs->mMailAccounts.GetValue().front();
 	const CAuthenticator* top_auth = &imap->GetAuthenticator();
@@ -431,6 +434,11 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 		//copyStr = (CAdminLock::sAdminLock.mLockReturnAddress ? CAdminLock::sAdminLock.mLockedReturnDomain : addr_list.front()->GetMailAddress());
 		copyStr = addr_list.front()->GetMailAddress();
 		mEmailAddress->SetText(copyStr);
+	}
+	else
+	{
+		mRealName->SetText(cdstring::null_str);
+		mEmailAddress->SetText(cdstring::null_str);
 	}
 
 	if (auth)
@@ -493,7 +501,7 @@ void CPrefsSimple::SetPrefs(CPreferences* prefs)
 		mDirectorySeparator->SetText(copyStr);
 	}
 
-	mSignature = id->GetSignature();
+	mSignature = id->GetSignatureRaw();
 
 	mDoCopyTo->SetState(JBoolean(id->UseCopyTo() && !id->GetCopyToNone()));
 
@@ -597,6 +605,10 @@ void CPrefsSimple::UpdatePrefs(CPreferences* prefs)
 		// Clear out WDs and reinit account
 		imap->GetWDs().clear();
 		imap->NewAccount();
+
+		// Changing the type may change the authenticator
+		top_auth = &imap->GetAuthenticator();
+		auth = top_auth->RequiresUserPswd() ? static_cast<CAuthenticatorUserPswd*>(top_auth->GetAuthenticator()) : nil;
 	}
 
 	// Copy info from panel into prefs
@@ -663,10 +675,16 @@ void CPrefsSimple::UpdatePrefs(CPreferences* prefs)
 
 	id->SetSignature(mSignature, mSignature.length());
 
-	// Add account prefix
+	// Leave alone if not changed as it may belong to another account
 	cdstring temp = mCopyToMailbox->GetText();
-	cdstring copy_to = (temp.length() ? imap->GetName() + cMailAccountSeparator : cdstring::null_str);
-	copy_to += temp;
+	cdstring copy_to = id->GetCopyTo();
+	const char* old_mbox = ::strchr(copy_to.c_str(), cMailAccountSeparator);
+	if (temp != (old_mbox ? old_mbox + 1 : copy_to.c_str()))
+	{
+		// Add account prefix
+		copy_to = (temp.length() ? imap->GetName() + cMailAccountSeparator : cdstring::null_str);
+		copy_to += temp;
+	}
 
 	// Always activate copy to, do copy to none if no copy requested, do copy choose if mailbox name empty
 	id->SetCopyTo(copy_to, true);
@@ -764,6 +782,7 @@ void CPrefsSimple::OnChangeCopyTo(JIndex nID)
 		if (mbox_name.empty())
 		{
 			mCopyToMailbox->SetText(cdstring::null_str);
+			mDoCopyTo->SetState(kFalse);
 		}
 		else if (*mbox_name.c_str() != 0x01)
 		{

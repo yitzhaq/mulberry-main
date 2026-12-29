@@ -137,7 +137,7 @@ void CEditIdentityOptions::ListenToMessage(
 					mCopyTo->Disable();
 					mCopyToPopup->Disable();
 				}
-				else if (mbox_name.c_str() == "\1")
+				else if (*mbox_name.c_str() == 0x01)
 				{
 					mCopyToChoose->SetValue(1);
 					mCopyTo->Disable();
@@ -219,5 +219,5 @@ void CEditIdentityOptions::EditHeadFoot(cdstring* text, bool header)
 {
 	// Allow file for signature only
 	CPrefsEditHeadFoot::PoseDialog(header ? "Set X-Header Lines" : "Set Signature", *text, !header,
-									CPreferences::sPrefs->spaces_per_tab.GetValue(), CPreferences::sPrefs->wrap_length.GetValue());
+									CPreferences::sPrefs->spaces_per_tab.GetValue(), CPreferences::sPrefs->wrap_length.GetValue(), !header);
 }
