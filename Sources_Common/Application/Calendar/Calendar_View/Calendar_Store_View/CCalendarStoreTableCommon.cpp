@@ -539,7 +539,7 @@ void CCalendarStoreTable::OnLogin()
 		if (CConnectionManager::sConnectionManager.IsConnected())
 		{
 			// Toggle force disconnect state
-			node->GetProtocol()->ForceDisconnect(!node->GetProtocol()->IsForceDisconnect());
+			node->GetProtocol()->ForceDisconnect(!node->GetProtocol()->IsDisconnected());
 		}
 		// 3.2 (as above)
 		else

@@ -587,6 +587,15 @@ void CLocalCalendarClient::_WriteFullCalendar(const CCalendarStoreNode& node, iC
 	{
 		cdofstream os(fpath_tmp);
 		cal.Generate(os, IsCaching());
+
+		// Keep the existing files if this one could not be written
+		os.close();
+		if (os.fail())
+		{
+			::remove_utf8(fpath_tmp);
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
 	}
 	
 	// Write cache file
@@ -594,6 +603,16 @@ void CLocalCalendarClient::_WriteFullCalendar(const CCalendarStoreNode& node, iC
 	{
 		cdofstream cos(cpath_tmp);
 		cal.GenerateCache(cos);
+
+		// Keep the existing files if this one could not be written
+		cos.close();
+		if (cos.fail())
+		{
+			::remove_utf8(cpath_tmp);
+			::remove_utf8(fpath_tmp);
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
 	}
 
 	// Remove old and rename the new
@@ -621,39 +640,46 @@ void CLocalCalendarClient::_TestFastSync(const CCalendarStoreNode& node)
 	// Does nothing in this implementation
 }
 
-void CLocalCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CLocalCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
-void CLocalCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
+bool CLocalCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
-void CLocalCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CLocalCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CLocalCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CLocalCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CLocalCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CLocalCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CLocalCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl, const cdstring& etag)
+bool CLocalCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl, const cdstring& etag)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CLocalCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
+bool CLocalCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
 iCal::CICalendarComponent* CLocalCalendarClient::_ReadComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl)

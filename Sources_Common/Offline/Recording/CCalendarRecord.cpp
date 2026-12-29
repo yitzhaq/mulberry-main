@@ -22,7 +22,9 @@
 #include "CLocalCommon.h"
 #include "CCalendarProtocol.h"
 #include "CCalendarStoreNode.h"
+#include "CErrorHandler.h"
 #include "CLog.h"
+#include "CNetworkException.h"
 #include "CRFC822.h"
 #include "CUnicodeStdLib.h"
 
@@ -147,13 +149,13 @@ bool CCalendarRecord::Playback(calstore::CCalendarProtocol* remote, calstore::CC
 		*mLog << "Closed remote server: " << remote->GetAccountName() << os_endl << std::flush;
 	remote->Close();
 
-	// Clear it out
-	clear();
-	mNextID = 1;
-
 	// If no failure clear out the file
 	if (result)
 	{
+		// Clear it out
+		clear();
+		mNextID = 1;
+
 		// Close and delete record file
 		mStream.close();
 		::remove_utf8(mDescriptor);
@@ -163,30 +165,16 @@ bool CCalendarRecord::Playback(calstore::CCalendarProtocol* remote, calstore::CC
 	}
 	else
 	{
-		// Close and delete existing
-		mStream.close();
-		::remove_utf8(mDescriptor);
+		// Never remove anything later as it may have changed on the server by then
+		RemoveDeletes(remote->GetDirDelim());
 
-		// Create/open new one
-#if __dest_os == __mac_os || __dest_os == __mac_os_x
-		StCreatorType file(cMulberryCreator, cMailboxRecordType);
-#endif
-		mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
-
-		// Add next id tag at start
-		mStream.seekp(0, std::ios_base::beg);
-		mStream.write(reinterpret_cast<const char*>(&mNextID), sizeof(mNextID));
-
-		// Write out items
-		for(const_iterator iter = begin(); iter != end(); iter++)
-			(*iter)->WriteToStream(mStream);
-
-		mStream << std::flush;
-		
-		Close();
+		// Keep remaining items and leave the record open as more can be added while still disconnected
+		bool written = Rewrite();
 
 		if (mLog)
-			*mLog << "Closed Playback log (not cleared): " << mDescriptor << os_endl << std::flush;
+			*mLog << (written ? "Kept Playback log: " : "Could not write Playback log: ") << mDescriptor << os_endl << std::flush;
+
+		CErrorHandler::PutStopAlertRsrcStr("Alerts::Playback::NOT_SENT", remote->GetAccountName());
 	}
 
 	if (mLog)
@@ -223,6 +211,18 @@ void CCalendarRecord::PlaybackItem(CCalendarAction& action)
 			break;
 
 		default:;
+		}
+	}
+	catch (CNetworkException& ex)
+	{
+		CLOG_LOGCATCH(CNetworkException&);
+
+		// Throw up if connection went down so that this and the remaining items are kept
+		// NB A change only opens the calendar to sync it, which happens again when it is next opened
+		if ((ex.disconnected() || ex.reconnected()) && (action.GetAction() != CCalendarAction::eChange))
+		{
+			CLOG_LOGRETHROW;
+			throw;
 		}
 	}
 	catch (...)
@@ -358,6 +358,27 @@ void CCalendarRecord::Playback_Change(CCalendarAction& action)
 	}
 }
 
+// Remove deletes that were not done, and all actions after them that would now act on the item still on the server
+void CCalendarRecord::RemoveDeletes(char dir_delim)
+{
+	cdstrset names;
+	for(iterator iter = begin(); iter != end(); )
+	{
+		const CCalendarAction* action = static_cast<const CCalendarAction*>(*iter);
+		bool rename = (action->GetAction() == CCalendarAction::eRename);
+		if ((action->GetAction() == CCalendarAction::eDelete) || SharesName(names, action->GetCalendarName(), dir_delim) ||
+			(rename && SharesName(names, action->GetCalendarActionRename().second, dir_delim)))
+		{
+			names.insert(action->GetCalendarName());
+			if (rename)
+				names.insert(action->GetCalendarActionRename().second);
+			iter = erase(iter);
+		}
+		else
+			iter++;
+	}
+}
+
 // Playback processing
 void CCalendarRecord::CompactPlayback()
 {
@@ -381,9 +402,13 @@ void CCalendarRecord::CompactChange()
 			continue;
 		for(iterator iter2 = iter1 + 1; iter2 != end(); iter2++)
 		{
-			CCalendarAction* action2 = static_cast<CCalendarAction*>(*iter1);
+			CCalendarAction* action2 = static_cast<CCalendarAction*>(*iter2);
 			if (action1->GetCalendarName() == action2->GetCalendarName())
 			{
+				// Later changes are to another calendar if this one is deleted, renamed or created again
+				if (action2->GetAction() != CCalendarAction::eChange)
+					break;
+
 				// Remove the duplicate
 				erase(iter2);
 				iter2--;
@@ -415,7 +440,11 @@ void CCalendarRecord::CompactDelete()
 		// Look at all previous ones back to the beginning
 		for(iterator iter2 = iter1 - 1; iter2 != begin(); iter2--)
 		{
-			CCalendarAction* action2 = static_cast<CCalendarAction*>(*iter1);
+			CCalendarAction* action2 = static_cast<CCalendarAction*>(*iter2);
+
+			// Earlier ones are for another calendar if this one got its name later
+			if ((action2->GetAction() == CCalendarAction::eRename) && (action1->GetCalendarName() == action2->GetCalendarActionRename().second))
+				break;
 
 			// Only worried about ones on the same calendar
 			if (action1->GetCalendarName() == action2->GetCalendarName())
@@ -436,6 +465,9 @@ void CCalendarRecord::CompactDelete()
 					erase(iter2);
 					iter1--;
 				}
+				// Earlier ones are for another calendar if that was renamed or deleted
+				else
+					break;
 			}
 		}
 	}

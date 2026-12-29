@@ -58,6 +58,7 @@
 	<string id="Alerts::Playback::UIDVALIDITY_SUBSCRIBE">The 'UIDValidity' of mailbox '%s' has changed, but it was subscribed while disconnected. Do you want to subscribe it on the server anyway?</string>
 	<string id="Alerts::Playback::UIDVALIDITY_UNSUBSCRIBE">The 'UIDValidity' of mailbox '%s' has changed, but it was unsubscribed while disconnected. Do you want to unsubscribed it on the server anyway?</string>
 	<string id="Alerts::Playback::LOCALMAILBOX_MISSING">Cannot synchronise the mailbox '%s' because the disconnected mailbox is missing.</string>
+	<string id="Alerts::Playback::NOT_SENT">Not all changes to the account '%s' could be sent to the server, so it stays disconnected. Log in to it again to send the rest. Then check what you deleted or changed, as some of it is not sent again.</string>
 
 <!-- Plugins -->
 	<stringarray id="Alerts::Plugins::Type">

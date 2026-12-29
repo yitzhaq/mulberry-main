@@ -79,6 +79,7 @@ private:
 	calstore::CCalendarProtocol* mPlayRemote;
 	calstore::CCalendarProtocol* mPlayLocal;
 
+	void RemoveDeletes(char dir_delim);
 	void CompactPlayback();
 	void CompactChange();
 	void CompactDelete();

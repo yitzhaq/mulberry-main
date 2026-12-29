@@ -682,6 +682,8 @@ void CWebDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
 		parser.ParseData(dout.GetData());
 
 		// Look at each propfind result and determine size of calendar
+		cdstring decoded_rurl = rurl;
+		decoded_rurl.DecodeURL();
 		for(http::webdav::CWebDAVPropFindParser::CPropFindResults::const_iterator iter = parser.Results().begin(); iter != parser.Results().end(); iter++)
 		{
 			// Get child element name (decode URL)
@@ -689,7 +691,7 @@ void CWebDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
 			name.DecodeURL();
 		
 			// Must match rurl
-			if (name.compare_end(rurl))
+			if (name.compare_end(decoded_rurl))
 			{
 				if ((*iter)->GetTextProperties().count(http::webdav::cProperty_getcontentlength.FullName()) != 0)
 				{
@@ -903,12 +905,12 @@ void CWebDAVCalendarClient::_WriteFullCalendar(const CCalendarStoreNode& node, i
 
 	// Use LOCK/HEAD(getetag)/sync/PUT/UNLOCK transaction sequence if DAV2 supported
 	if (HasDAVLocking())
-		WriteFullCalendar_Lock(node, cal);
+		WriteFullCalendar_Lock(rurl, node, cal);
 	else
-		WriteFullCalendar_Put(node, cal);
+		WriteFullCalendar_Put(rurl, node, cal);
 }
 
-void CWebDAVCalendarClient::WriteFullCalendar_Put(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& lock_token)
+void CWebDAVCalendarClient::WriteFullCalendar_Put(const cdstring& rurl, const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& lock_token)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Writing", "Error::Calendar::OSErrWriteCalendar", "Error::Calendar::NoBadWriteCalendar", node.GetName());
@@ -919,10 +921,6 @@ void CWebDAVCalendarClient::WriteFullCalendar_Put(const CCalendarStoreNode& node
 	os << std::ends;
 	cdstring data;
 	data.steal(os.str());
-
-	// Determine URL
-	cdstring rurl = node.GetName();
-	rurl.EncodeURL('/');
 
 	// Create WebDAV PUT
 	std::unique_ptr<http::webdav::CWebDAVPut> request(new http::webdav::CWebDAVPut(this, rurl, lock_token));
@@ -972,14 +970,10 @@ void CWebDAVCalendarClient::WriteFullCalendar_Put(const CCalendarStoreNode& node
 		cal.SetETag(GetETag(rurl));
 }
 
-void CWebDAVCalendarClient::WriteFullCalendar_Lock(const CCalendarStoreNode& node, iCal::CICalendar& cal)
+void CWebDAVCalendarClient::WriteFullCalendar_Lock(const cdstring& rurl, const CCalendarStoreNode& node, iCal::CICalendar& cal)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Writing", "Error::Calendar::OSErrWriteCalendar", "Error::Calendar::NoBadWriteCalendar", node.GetName());
-
-	// Determine URL
-	cdstring rurl = node.GetName();
-	rurl.EncodeURL('/');
 
 	// Do LOCK request (5 minute timeout)
 	cdstring lock_token = LockResource(rurl, 300);
@@ -1000,7 +994,7 @@ void CWebDAVCalendarClient::WriteFullCalendar_Lock(const CCalendarStoreNode& nod
 	}
 
 	// The etag on the server MUST match the etag we have stored or the stored one is empty
-	WriteFullCalendar_Put(node, cal, lock_token);
+	WriteFullCalendar_Put(rurl, node, cal, lock_token);
 	
 	// Now unlock
 	UnlockResource(rurl, lock_token);
@@ -1017,39 +1011,46 @@ void CWebDAVCalendarClient::_TestFastSync(const CCalendarStoreNode& node)
 	// Does nothing in this implementation
 }
 
-void CWebDAVCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CWebDAVCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
-void CWebDAVCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
+bool CWebDAVCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
-void CWebDAVCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CWebDAVCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CWebDAVCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CWebDAVCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CWebDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CWebDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CWebDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl, const cdstring& etag)
+bool CWebDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl, const cdstring& etag)
 {
 	// Does nothing in this implementation
+	return true;
 }
 
-void CWebDAVCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
+bool CWebDAVCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
 {
 	// Does nothing in this implementation
+	return false;
 }
 
 iCal::CICalendarComponent* CWebDAVCalendarClient::_ReadComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& rurl)
@@ -2050,6 +2051,18 @@ void CWebDAVCalendarClient::ReadResponseData(CHTTPRequestResponse* request)
 	// Tell data we are using it
 	request->StartResponseData();
 
+	// Decode the response as a whole as its chunks can split the encoded data anywhere
+	std::ostream* stream = request->GetResponseDataStream();
+	std::unique_ptr<http::inflate_streambuf> decompressor;
+	std::ostream decompress_stream(NULL);
+	if ((stream != NULL) && (request->GetContentEncoding() != http::CHTTPRequestResponse::eEncodingNone))
+	{
+		decompressor.reset(new http::inflate_streambuf(*stream,
+			static_cast<http::inflate_streambuf::EEncoding>(request->GetContentEncoding())));
+		decompress_stream.rdbuf(decompressor.get());
+		stream = &decompress_stream;
+	}
+
 	// Special behaviour for chunked
 	if (request->GetChunked())
 	{
@@ -2057,7 +2070,7 @@ void CWebDAVCalendarClient::ReadResponseData(CHTTPRequestResponse* request)
 		unsigned long chunk_size = 0;
 		while((chunk_size = ReadResponseDataChunked(request)) != 0)
 		{
-			ReadResponseDataLength(request, chunk_size);
+			ReadResponseDataLength(stream, chunk_size);
 		}
 		
 		// Read empty line
@@ -2065,14 +2078,21 @@ void CWebDAVCalendarClient::ReadResponseData(CHTTPRequestResponse* request)
 	}
 	else
 	{
-		ReadResponseDataLength(request, request->GetContentLength());
+		ReadResponseDataLength(stream, request->GetContentLength());
+	}
+
+	// Must have decoded all of it
+	if ((decompressor.get() != NULL) && !decompress_stream.flush())
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
 	}
 
 	// Tell data we are done using it
 	request->StopResponseData();
 }
 
-void CWebDAVCalendarClient::ReadResponseDataLength(CHTTPRequestResponse* request, unsigned long read_length)
+void CWebDAVCalendarClient::ReadResponseDataLength(std::ostream* stream, unsigned long read_length)
 {
 	// Do CRLF -> lendl conversion for log
 	std::unique_ptr<CStreamFilter> filter(mAllowLog ? new CStreamFilter(new crlf_filterbuf(lendl), mLog.GetLog()) : NULL);
@@ -2081,19 +2101,8 @@ void CWebDAVCalendarClient::ReadResponseDataLength(CHTTPRequestResponse* request
 	CNetworkAttachProgress progress;
 
 	long length = read_length;
-	if (request->GetResponseDataStream() != NULL)
-	{
-		http::CHTTPRequestResponse::EContentEncoding enc = request->GetContentEncoding();
-		if (enc != http::CHTTPRequestResponse::eEncodingNone)
-		{
-			http::inflate_streambuf decompressor(*request->GetResponseDataStream(),
-				static_cast<http::inflate_streambuf::EEncoding>(enc));
-			std::ostream decompress_stream(&decompressor);
-			mStream->gettostream(decompress_stream, filter.get(), &length, &progress);
-		}
-		else
-			mStream->gettostream(*request->GetResponseDataStream(), filter.get(), &length, &progress);
-	}
+	if (stream != NULL)
+		mStream->gettostream(*stream, filter.get(), &length, &progress);
 	else
 	{
 		// Create counting stream which allows us to simply discard the data read in
@@ -2156,10 +2165,6 @@ cdstring CWebDAVCalendarClient::GetRURL(const cdstring& name, bool directory, bo
 	{
 		if (rurl.empty() || rurl[(cdstring::size_type)(rurl.length() - 1)] != '/')
 			rurl += "/";
-	}
-	else
-	{
-		rurl += ".ics";
 	}
 	
 	return rurl;

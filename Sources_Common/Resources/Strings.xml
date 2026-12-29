@@ -69,6 +69,7 @@
 
 <!-- ICS File Import -->
 	<string id="Alerts::Calendar::NoImportFile">The calendar file could not be opened.</string>
+	<string id="Alerts::Calendar::NotWritten">The calendar "%s" could not be written. Its latest changes have not been saved.</string>
 	<string id="Alerts::Calendar::InvalidICSFile">The file does not contain valid iCalendar data.</string>
 	<string id="Alerts::Calendar::NoActiveCalendars">No calendars are available. Add a calendar account first.</string>
 	<string id="Alerts::Calendar::NoComponentsInFile">The file does not contain any events or tasks.</string>

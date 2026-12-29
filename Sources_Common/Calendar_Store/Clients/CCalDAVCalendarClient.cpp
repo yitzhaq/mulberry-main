@@ -55,6 +55,7 @@
 #include "CCalDAVScheduleParser.h"
 
 #include "CICalendar.h"
+#include "CICalendarComponentRecur.h"
 #include "CICalendarSync.h"
 
 #include "ctrbuf.h"
@@ -415,8 +416,11 @@ bool CCalDAVCalendarClient::_ReadFullCalendar(const CCalendarStoreNode& node, iC
 	{
 		http::webdav::CWebDAVPropFindParser parser;
 		parser.ParseData(dout.GetData());
-		ReadCalendarComponents(node, parser, cal);
-        return true;
+
+		// Components replace what is there and do not have a calendar name
+		cal.Clear();
+		cal.SetName(node.GetShortName());
+		return ReadCalendarComponents(node, parser, cal);
 	}
 	else
 	{
@@ -425,7 +429,7 @@ bool CCalDAVCalendarClient::_ReadFullCalendar(const CCalendarStoreNode& node, iC
 	}
 }
 
-void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& node, const http::webdav::CWebDAVPropFindParser& parser, iCal::CICalendar& cal)
+bool CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& node, const http::webdav::CWebDAVPropFindParser& parser, iCal::CICalendar& cal)
 {
 	// Get all the component urls
 	cdstrmap comps;
@@ -439,6 +443,7 @@ void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& nod
 	}
 
 	// Run the calendar-multiget report in batches
+	bool result = true;
     while(hrefs.size() != 0)
     {
         // Limit to at most 50 resources
@@ -449,12 +454,14 @@ void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& nod
             hrefs.pop_back();
         }
         
-        ReadCalendarComponents(node, hrefs_batched, cal);
+        if (!ReadCalendarComponents(node, hrefs_batched, cal))
+        	result = false;
     }
 
+	return result;
 }
 
-void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& node, const cdstrvect& hrefs, iCal::CICalendar& cal)
+bool CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& node, const cdstrvect& hrefs, iCal::CICalendar& cal)
 {
 	bool no_report = false;
 #ifdef NO_MULTIGET_REPORT
@@ -472,7 +479,7 @@ void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& nod
 	{
 		// Don't bother with this if empty (actually spec requires at least one href)
 		if (hrefs.empty())
-			return;
+			return true;
 
 		// Run the calendar-multiget report
 		cdstring rurl = node.GetName();
@@ -499,12 +506,14 @@ void CCalDAVCalendarClient::ReadCalendarComponents(const CCalendarStoreNode& nod
 		default:
 			// Handle error and exit here
 			HandleHTTPError(request.get());
-			return;
+			return false;
 		}
 
 		http::caldav::CCalDAVReportParser parser(cal);
 		parser.ParseData(dout.GetData());
 	}
+
+	return true;
 }
 
 void CCalDAVCalendarClient::GetCalendarComponents(const CCalendarStoreNode& node, const http::webdav::CWebDAVPropFindParser& parser, iCal::CICalendar& cal, cdstrmap& compinfo, bool last_path)
@@ -623,18 +632,19 @@ void CCalDAVCalendarClient::WriteCalendarComponents(const CCalendarStoreNode& no
 		WriteCalendarComponent(node, cal, *(*iter).second);
 }
 
-void CCalDAVCalendarClient::WriteCalendarComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CCalDAVCalendarClient::WriteCalendarComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// We do not write recurrence instances, only non-recurring or master instance components.
 	// Writing the master will result in the instances being added automatically.
-	if (!component.CanGenerateInstance())
-		return;
+	// Without a master the first instance is written and that adds the others.
+	if (!component.CanGenerateInstance() && (cal.GetItemByUID(component.GetUID()) != &component))
+		return true;
 
 	// Check whether it is new or existing
 	if (component.GetRURL().empty())
-		AddComponent(node, cal, component);
+		return AddComponent(node, cal, component);
 	else
-		ChangeComponent(node, cal, component);
+		return ChangeComponent(node, cal, component);
 }
 
 bool CCalDAVCalendarClient::_CanUseComponents() const
@@ -685,7 +695,7 @@ void CCalDAVCalendarClient::_TestFastSync(const CCalendarStoreNode& node)
 	node.GetProtocol()->SetHasSync(found_report);
 }
 
-void CCalDAVCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
+bool CCalDAVCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& changed, cdstrset& removed, cdstring& synctoken)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", node.GetName());
@@ -699,43 +709,73 @@ void CCalDAVCalendarClient::_FastSync(const CCalendarStoreNode& node, iCal::CICa
 	// Create WebDAV report
 	cdstring rurl = node.GetName();
 	rurl.EncodeURL('/');
-	std::unique_ptr<http::webdav::CWebDAVSyncReport> request(new http::webdav::CWebDAVSyncReport(this, rurl, synctoken));
-	http::CHTTPOutputDataString dout;
-	request->SetOutput(&dout);
-	
-	// Process it
-	RunSession(request.get());
-	
-	// If its a 207 we want to parse the XML
-	if (request->GetStatusCode() == http::webdav::eStatus_MultiStatus)
+
+	// The server may send the changes in several parts
+	cdstring original_token(synctoken);
+	bool more = true;
+	while(more)
 	{
-		http::webdav::CWebDAVSyncReportParser parser(changed, removed, synctoken);
-		parser.ParseData(dout.GetData());
-	}
-	else if (request->GetStatusCode()/100 == 4)	// 4xx code
-	{
-		// Check for DAV:error/DAV:invalid-sync-token
-		http::webdav::CWebDAVErrorResponseParser parser;
-		parser.ParseData(dout.GetData());
-		if (parser.HasElement(cElement_valid_sync_token))
+		more = false;
+		std::unique_ptr<http::webdav::CWebDAVSyncReport> request(new http::webdav::CWebDAVSyncReport(this, rurl, synctoken));
+		http::CHTTPOutputDataString dout;
+		request->SetOutput(&dout);
+	
+		// Process it
+		RunSession(request.get());
+	
+		// If its a 207 we want to parse the XML
+		if (request->GetStatusCode() == http::webdav::eStatus_MultiStatus)
 		{
-			synctoken.clear();
+			cdstring old_token(synctoken);
+			http::webdav::CWebDAVSyncReportParser parser(changed, removed, synctoken);
+			parser.ParseData(dout.GetData());
+			
+			// Get the rest starting from the new token
+			if (parser.IsTruncated())
+			{
+				if (synctoken == old_token)
+					synctoken.clear();
+				else
+					more = true;
+			}
+		}
+		else if (request->GetStatusCode()/100 == 4)	// 4xx code
+		{
+			// Check for DAV:error/DAV:invalid-sync-token - not all servers say it that way so do without the token
+			http::webdav::CWebDAVErrorResponseParser parser;
+			parser.ParseData(dout.GetData());
+			if (!original_token.empty() && (parser.HasElement(cElement_valid_sync_token) || !synctoken.empty()))
+			{
+				synctoken.clear();
+			}
+			else
+			{
+				// Do not use part of the changes
+				changed.clear();
+				removed.clear();
+				synctoken = original_token;
+
+				HandleHTTPError(request.get());
+				return false;
+			}
+
 		}
 		else
 		{
-			HandleHTTPError(request.get());
-			return;
-		}
+			// Do not use part of the changes
+			changed.clear();
+			removed.clear();
+			synctoken = original_token;
 
+			HandleHTTPError(request.get());
+			return false;
+		}
 	}
-	else
-	{
-		HandleHTTPError(request.get());
-		return;
-	}
+
+	return true;
 }
 
-void CCalDAVCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
+bool CCalDAVCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iCal::CICalendar& cal, cdstrmap& comps)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", node.GetName());
@@ -766,55 +806,76 @@ void CCalDAVCalendarClient::_GetComponentInfo(const CCalendarStoreNode& node, iC
 	{
 		http::webdav::CWebDAVPropFindParser parser;
 		parser.ParseData(dout.GetData());
+		
+		// The collection itself is always listed
+		if (parser.Results().empty())
+			return false;
+
 		GetCalendarComponents(node, parser, cal, comps, true);
+		return true;
 	}
 	else
 	{
 		HandleHTTPError(request.get());
-		return;
+		return false;
 	}
 }
 
-void CCalDAVCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CCalDAVCalendarClient::_AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddingToCalendar", "Error::Calendar::NoBadAddingToCalendar", node.GetName());
+	StINETClientAction _action(this, "Status::Calendar::Adding", "Error::Calendar::OSErrAddToCalendar", "Error::Calendar::NoBadAddToCalendar", node.GetName());
 
-	// Create new resource via lock NULL
-	AddComponent(node, cal, component);
+	// A new instance is a change to the item it belongs to
+	const iCal::CICalendarComponent* item = component.CanGenerateInstance() ? &component : cal.GetItemByUID(component.GetUID());
+	if ((item != NULL) && (item != &component))
+		return WriteCalendarComponent(node, cal, *item);
+	else
+		// Create new resource via lock NULL
+		return AddComponent(node, cal, component);
 }
 
-void CCalDAVCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CCalDAVCalendarClient::_ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Start UI action
-	StINETClientAction _action(this, "Status::Calendar::Changing", "Error::Calendar::OSErrChangingCalendar", "Error::Calendar::NoBadChangingCalendar", node.GetName());
+	StINETClientAction _action(this, "Status::Calendar::Changing", "Error::Calendar::OSErrChangeCalendar", "Error::Calendar::NoBadChangeCalendar", node.GetName());
+
+	// An instance is written as part of the item it belongs to
+	const iCal::CICalendarComponent* item = component.CanGenerateInstance() ? &component : cal.GetItemByUID(component.GetUID());
+	if (item == NULL)
+		item = &component;
 
 	// A component without a resource has never been written to the server, so write it as new
-	if (component.GetRURL().empty())
-		WriteCalendarComponent(node, cal, component);
+	if (item->GetRURL().empty())
+		return WriteCalendarComponent(node, cal, *item);
 	else
 		// We will assume that we always overwrite the server even if the server copy has changed
-		ChangeComponent(node, cal, component);
+		return ChangeComponent(node, cal, *item);
 }
 
-void CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
+	// Removing an instance is a change to the item it belongs to
+	const iCal::CICalendarComponent* item = component.CanGenerateInstance() ? NULL : cal.GetItemByUID(component.GetUID());
+	if (item != NULL)
+		return _ChangeComponent(node, cal, *item);
+
 	// Must have valid component URL
 	if (component.GetRURL().empty())
-		return;
+		return true;
 
 	// Do removal with ETag for conflict detection
-	_RemoveComponent(node, cal, component.GetRURL(), component.GetETag());
+	return _RemoveComponent(node, cal, component.GetRURL(), component.GetETag());
 }
 
-void CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& comp_rurl, const cdstring& etag)
+bool CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstring& comp_rurl, const cdstring& etag)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Removing", "Error::Calendar::OSErrRemoveFromCalendar", "Error::Calendar::NoBadRemoveFromCalendar", node.GetName());
 
 	// Must have valid component URL
 	if (comp_rurl.empty())
-		return;
+		return true;
 
 	// Determine URL
 	cdstring rurl = node.GetName();
@@ -839,12 +900,14 @@ void CCalDAVCalendarClient::_RemoveComponent(const CCalendarStoreNode& node, iCa
 		break;
 	default:
 		HandleHTTPError(request.get());
-		return;
+		return !http::IsTemporaryError(request->GetStatusCode());
 	}
+
+	return true;
 }
 
 // Read single component from server
-void CCalDAVCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
+bool CCalDAVCalendarClient::_ReadComponents(const CCalendarStoreNode& node, iCal::CICalendar& cal, const cdstrvect& rurls)
 {
 	// Start UI action
 	StINETClientAction _action(this, "Status::Calendar::Reading", "Error::Calendar::OSErrReadCalendar", "Error::Calendar::NoBadReadCalendar", node.GetName());
@@ -980,7 +1043,25 @@ void CCalDAVCalendarClient::_SetFreeBusyCalendars(const cdstrvect& calendars)
 
 #pragma mark ____________________________Others
 
-void CCalDAVCalendarClient::AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+// An item and its instances are always in the same resource
+static void SetItemResource(iCal::CICalendar& cal, const iCal::CICalendarComponent& component, const cdstring& rurl, const cdstring& etag)
+{
+	const_cast<iCal::CICalendarComponent&>(component).SetRURL(rurl);
+	const_cast<iCal::CICalendarComponent&>(component).SetETag(etag);
+
+	if (dynamic_cast<const iCal::CICalendarComponentRecur*>(&component) != NULL)
+	{
+		iCal::CICalendarComponentRecurs instances;
+		cal.GetRecurrenceInstances(component.GetType(), component.GetUID(), instances);
+		for(iCal::CICalendarComponentRecurs::const_iterator iter = instances.begin(); iter != instances.end(); iter++)
+		{
+			(*iter)->SetRURL(rurl);
+			(*iter)->SetETag(etag);
+		}
+	}
+}
+
+bool CCalDAVCalendarClient::AddComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Create new resource via lock NULL
 	
@@ -1019,7 +1100,7 @@ void CCalDAVCalendarClient::AddComponent(const CCalendarStoreNode& node, iCal::C
 		if (lock_token.empty())
 		{
 			const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
-			return;
+			return true;
 		}
 	
 		// Add lock token to list
@@ -1028,27 +1109,30 @@ void CCalDAVCalendarClient::AddComponent(const CCalendarStoreNode& node, iCal::C
 
 		// Now PUT the resource - a resource that was not created must not keep the generated RURL,
 		// which may name an existing resource on the server
-		if (!WriteComponent(node, cal, component, true))
-			const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
+		uint32_t status = WriteComponent(node, cal, component, true);
+		if (status/100 != 2)
+			SetItemResource(cal, component, cdstring::null_str, cdstring::null_str);
 
 		// Now unlock
 #ifndef ORACLE_FIX_3
 		UnlockToken(rurl);
 #endif
+
+		return !http::IsTemporaryError(status);
 	}
 	catch(...)
 	{
 		CLOG_LOGCATCH(...);
 
 		// The resource may not have been created
-		const_cast<iCal::CICalendarComponent&>(component).SetRURL(cdstring::null_str);
+		SetItemResource(cal, component, cdstring::null_str, cdstring::null_str);
 
 		CLOG_LOGRETHROW;
 		throw;
 	}
 }
 
-void CCalDAVCalendarClient::ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
+bool CCalDAVCalendarClient::ChangeComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component)
 {
 	// Determine URL
 #ifndef ORACLE_FIX_3
@@ -1061,16 +1145,18 @@ void CCalDAVCalendarClient::ChangeComponent(const CCalendarStoreNode& node, iCal
 #endif
 
 	// Now PUT the resource
-	WriteComponent(node, cal, component, false);
+	uint32_t status = WriteComponent(node, cal, component, false);
 
 	// Now unlock
 #ifndef ORACLE_FIX_3
 	if (locked)
 		UnlockToken(rurl);
 #endif
+
+	return !http::IsTemporaryError(status);
 }
 
-bool CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item)
+uint32_t CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal::CICalendar& cal, const iCal::CICalendarComponent& component, bool new_item)
 {
 	// Determine URL
 	cdstring rurl = node.GetName();
@@ -1106,10 +1192,26 @@ bool CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal:
 	case http::eStatus_NoContent:
 		// Do default action
 		break;
+	case http::eStatus_PreconditionFailed:
+		// The answer to an earlier try may have been lost - the item is then on the server already
+		// and is read back at the next sync as there is no ETag for it
+		if (new_item)
+		{
+			iCal::CICalendar tempcal;
+			iCal::CICalendarComponent* server_comp = ReadCalendarComponent(rurl, tempcal);
+			if ((server_comp != NULL) && (server_comp->GetUID() == component.GetUID()) &&
+				(iCal::CICalendarSync::CompareItemVersions(cal, &component, tempcal, server_comp) == 0))
+			{
+				const_cast<iCal::CICalendarComponent&>(component).SetChanged(false);
+				SetItemResource(cal, component, cdstring(component.GetRURL()), cdstring::null_str);
+				return http::eStatus_OK;
+			}
+		}
+		// Fall through
 	default:
 		// Handle error and exit here
 		HandleHTTPError(request.get());
-		return false;
+		return request->GetStatusCode();
 	}
 
 	// Get new location
@@ -1143,11 +1245,36 @@ bool CCalDAVCalendarClient::WriteComponent(const CCalendarStoreNode& node, iCal:
 		const_cast<iCal::CICalendarComponent&>(component).SetETag(temp);
 	}
 	else
-		const_cast<iCal::CICalendarComponent&>(component).SetETag(GetETag(rurl));
+	{
+		// The resource is on the server even if this fails
+		cdstring etag;
+		try
+		{
+			etag = GetETag(rurl);
+		}
+		catch(...)
+		{
+			CLOG_LOGCATCH(...);
+		}
+		const_cast<iCal::CICalendarComponent&>(component).SetETag(etag);
+	}
 	
 	const_cast<iCal::CICalendarComponent&>(component).SetChanged(false);
 	
-	return true;
+	// Instances were written to the same resource
+	if (dynamic_cast<const iCal::CICalendarComponentRecur*>(&component) != NULL)
+	{
+		iCal::CICalendarComponentRecurs instances;
+		cal.GetRecurrenceInstances(component.GetType(), component.GetUID(), instances);
+		for(iCal::CICalendarComponentRecurs::const_iterator iter = instances.begin(); iter != instances.end(); iter++)
+		{
+			(*iter)->SetRURL(component.GetRURL());
+			(*iter)->SetETag(component.GetETag());
+			(*iter)->SetChanged(false);
+		}
+	}
+	
+	return http::eStatus_OK;
 }
 
 void CCalDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
@@ -1171,6 +1298,8 @@ void CCalDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
 		parser.ParseData(dout.GetData());
 
 		// Look at each propfind result and determine size of calendar
+		cdstring decoded_rurl = rurl;
+		decoded_rurl.DecodeURL();
 		for(http::webdav::CWebDAVPropFindParser::CPropFindResults::const_iterator iter = parser.Results().begin(); iter != parser.Results().end(); iter++)
 		{
 			// Get child element name (decode URL)
@@ -1178,7 +1307,7 @@ void CCalDAVCalendarClient::SizeCalendar_DAV(CCalendarStoreNode& node)
 			name.DecodeURL();
 		
 			// Must match rurl
-			if (name.compare_end(rurl))
+			if (name.compare_end(decoded_rurl))
 			{
 				if ((*iter)->GetTextProperties().count(http::webdav::cProperty_getcontentlength.FullName()) != 0)
 				{

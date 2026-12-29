@@ -1124,7 +1124,7 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 		//  2.1 Add new components to server and cache info
 		//  2.2 Remove deleted components from server and cached server info if still present on server
 		//  2.3 Cache info for changed items for later sync (or change them immediately if the server has not changed),
-		//      or remove cached items if removed from server
+		//      - items removed from the server are removed locally in step 3
 		//
 		// 3. Scan list of local components
 		//  3.1 If in server removed set, remove locally
@@ -1143,89 +1143,181 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 		cdstrmap changed;
 		cdstrset removed;
 		cdstring synctoken = cal.GetSyncToken();
-		mClient->_FastSync(node, cal, changed, removed, synctoken);
+		bool full_list = synctoken.empty();
+		if (!mClient->_FastSync(node, cal, changed, removed, synctoken))
+			return false;
 		
 		if (synctoken.empty() && !cal.GetSyncToken().empty())
 		{
-            // Original token was invalid so invalidate the entire local cache and do a full sync
-            cal.ClearSync();
+			// Original token was invalid so get everything on the server
+			full_list = true;
 			changed.clear();
 			removed.clear();
-			mClient->_FastSync(node, cal, changed, removed, synctoken);
+			if (!mClient->_FastSync(node, cal, changed, removed, synctoken))
+				return false;
 		}
 		
 		if (synctoken.empty())
 		{
 			return false;
 		}
-		bool server_changed = synctoken != cal.GetSyncToken();
+
+		// Everything on the server has been listed so what is not there has been removed
+		if (full_list)
+		{
+			for(iCal::CICalendarComponentRecordDB::const_iterator iter = cal.GetRecording().begin(); iter != cal.GetRecording().end(); iter++)
+			{
+				if (!(*iter).second.GetRURL().empty() && (changed.count((*iter).second.GetRURL()) == 0))
+					removed.insert((*iter).second.GetRURL());
+			}
+
+			iCal::CICalendarComponentDBList dbs;
+			cal.GetAllDBs(dbs);
+			for(iCal::CICalendarComponentDBList::const_iterator iter1 = dbs.begin(); iter1 != dbs.end(); iter1++)
+			{
+				for(iCal::CICalendarComponentDB::const_iterator iter2 = (*iter1)->begin(); iter2 != (*iter1)->end(); iter2++)
+				{
+					if (!(*iter2).second->GetRURL().empty() && (changed.count((*iter2).second->GetRURL()) == 0))
+						removed.insert((*iter2).second->GetRURL());
+				}
+			}
+		}
+
+		bool server_changed = full_list || (synctoken != cal.GetSyncToken());
 		bool changes_made = false;
 		
 		// Step 2
 		cdstrmap both_changed;
-		for(iCal::CICalendarComponentRecordDB::const_iterator iter = cal.GetRecording().begin(); iter != cal.GetRecording().end(); iter++)
+		cdstrset tried;
+		cdstrset unsent;
+		iCal::CICalendarComponentRecordDB recording(cal.GetRecording());
+		for(iCal::CICalendarComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
-			// Step 2.1
-			if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eAdded)
+			const cdstring& uid = (*iter).second.GetUID();
+			const cdstring& etag = (*iter).second.GetETag();
+			cdstring rurl = (*iter).second.GetRURL();
+			iCal::CICalendarComponentRecord::ERecordAction action = (*iter).second.GetAction();
+
+			// A new item is sent as a whole - one moved here still has the RURL it had in the other calendar
+			const iCal::CICalendarComponent* item = cal.GetItemByUID(uid);
+			if ((item != NULL) && cal.IsRecordedNew(*item))
+				action = iCal::CICalendarComponentRecord::eAdded;
+
+			// An instance added to or removed from an item on the server is a change to that item
+			else if ((item != NULL) && !item->GetRURL().empty())
 			{
-				// Add component to server
-				const iCal::CICalendarComponent* comp = cal.GetComponentByKey((*iter).first);
-				if (comp != NULL)
+				rurl = item->GetRURL();
+				if ((action == iCal::CICalendarComponentRecord::eAdded) || (action == iCal::CICalendarComponentRecord::eRemoved))
+					action = iCal::CICalendarComponentRecord::eChanged;
+			}
+
+			// Step 2.1
+			if (action == iCal::CICalendarComponentRecord::eAdded)
+			{
+				// Add component to server - this includes all its instances
+				const iCal::CICalendarComponent* comp = (item != NULL) ? item : cal.GetComponentByKey((*iter).first);
+				if ((comp != NULL) && tried.insert(comp->GetUID()).second)
 				{
-					// Add component to server
-					mClient->_AddComponent(node, cal, *comp);
+					if (mClient->_AddComponent(node, cal, *comp))
+					{
+						// It must not be sent again if the connection is lost before the end
+						cal.ClearItemRecording(uid);
+
+						// It may have the name of one that was removed
+						removed.erase(comp->GetRURL());
+					}
+					else
+						unsent.insert(uid);
 					changes_made = true;
                     result = true;
 				}
 			}
 			
 			// Step 2.2
-			else if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eRemoved)
+			else if (action == iCal::CICalendarComponentRecord::eRemoved)
 			{
+				// Only an instance was removed, or the item was added again, if there is something left of it
+				if (item != NULL)
+				{
+					if (tried.insert(uid).second)
+					{
+						// The one that was removed must go first as the server only accepts one with that UID
+						if (!rurl.empty() && (removed.count(rurl) == 0) && !mClient->_RemoveComponent(node, cal, rurl, etag))
+							unsent.insert(uid);
+						else
+						{
+							cdstrmap::iterator found = changed.find(rurl);
+							if ((found != changed.end()) && ((*found).second == etag))
+								changed.erase(found);
+
+							if (mClient->_ChangeComponent(node, cal, *item))
+							{
+								cal.ClearItemRecording(uid);
+								removed.erase(item->GetRURL());
+							}
+							else
+								unsent.insert(uid);
+						}
+						changes_made = true;
+						result = true;
+					}
+				}
+
 				// Is it still present on the server
-				if (removed.count((*iter).second.GetRURL()) == 0)
+				else if (removed.count(rurl) == 0)
 				{
 					// Remove component from server with ETag for conflict detection
-					mClient->_RemoveComponent(node, cal, (*iter).second.GetRURL(), (*iter).second.GetETag());
+					if (!mClient->_RemoveComponent(node, cal, rurl, etag))
+						unsent.insert(uid);
+					if (!rurl.empty())
+						removed.insert(rurl);
+
+					// Remove from server changed info - the server keeps one that was changed there so read that again
+					cdstrmap::iterator found = changed.find(rurl);
+					if (found != changed.end())
+					{
+						if ((*found).second == etag)
+							changed.erase(found);
+						else
+							unsent.erase(uid);
+					}
 					changes_made = true;
                     result = true;
-
-					// Remove from server changed info
-					if (changed.count((*iter).second.GetRURL()) != 0)
-						changed.erase((*iter).second.GetRURL());
 				}
 			}
 			
 			// Step 2.3
-			else if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eChanged)
+			else if (action == iCal::CICalendarComponentRecord::eChanged)
 			{
-				// Removed on server?
-				if (removed.count((*iter).second.GetRURL()) != 0)
-				{
-					cal.RemoveComponentByKey((*iter).first);
+				// Removed on server? - removed locally in step 3.1
+				if (removed.count(rurl) != 0)
                     result = true;
-				}
 				
 				// Changed on server?
-				else if (changed.count((*iter).second.GetRURL()) != 0)
+				else if (changed.count(rurl) != 0)
 				{
-					both_changed.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
+					both_changed.insert(cdstrmap::value_type(rurl, etag));
 				}
 
 				// Changed locally only
 				else
 				{
 					// Change it on the server
-					const iCal::CICalendarComponent* comp = cal.GetComponentByKey((*iter).first);
-					mClient->_ChangeComponent(node, cal, *comp);
-					changes_made = true;
-                    result = true;
+					const iCal::CICalendarComponent* comp = (item != NULL) ? item : cal.GetComponentByKey((*iter).first);
+					if ((comp != NULL) && tried.insert(comp->GetUID()).second)
+					{
+						if (!mClient->_ChangeComponent(node, cal, *comp))
+							unsent.insert(uid);
+						changes_made = true;
+						result = true;
+					}
 				}
 			}
 		}
 		
 		
 		// Now do sync
+		bool all_read = true;
 		if (server_changed)
 		{
 			// Get component info from cache
@@ -1236,12 +1328,15 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 			{
 				for(iCal::CICalendarComponentDB::const_iterator iter2 = (*iter1)->begin(); iter2 != (*iter1)->end(); iter2++)
 				{
-					component_keys.push_back((*iter2).second->GetMapKey());
+					// Time zones only go with the items that use them
+					if ((*iter2).second->GetType() != iCal::CICalendarComponent::eVTIMEZONE)
+						component_keys.push_back((*iter2).second->GetMapKey());
 				}
 			}
 			
 			// Step 3
 			cdstrvect rurls;
+			cdstrset refreshed;
 			for(cdstrvect::const_iterator iter = component_keys.begin(); iter != component_keys.end(); iter++)
 			{
 				iCal::CICalendarComponent* cache_comp = cal.GetComponentByKey(*iter);
@@ -1251,7 +1346,29 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 				// Get this components RURL
 				cdstring cache_rurl = cache_comp->GetRURL();
 				cdstring cache_etag = cache_comp->GetETag();
+				if (cache_rurl.empty())
+				{
+					// A new instance belongs with its item
+					const iCal::CICalendarComponent* item = cal.GetItemByUID(cache_comp->GetUID());
+					if (item != NULL)
+					{
+						cache_rurl = item->GetRURL();
+						cache_etag = item->GetETag();
+					}
+				}
 				
+				// Never accepted by the server so try again
+				if (cache_rurl.empty())
+				{
+					if (tried.insert(cache_comp->GetUID()).second)
+					{
+						mClient->_ChangeComponent(node, cal, *cache_comp);
+						changes_made = true;
+						result = true;
+					}
+					continue;
+				}
+
 				// Step 3.1
 				cdstrset::const_iterator found_removed = removed.find(cache_rurl);
 				if (found_removed != removed.end())
@@ -1259,6 +1376,13 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 					// Remove locally
 					cal.RemoveComponentByKey(cache_comp->GetMapKey());
                     result = true;
+					continue;
+				}
+				
+				// Instances are read again together with the item they belong to
+				if (refreshed.count(cache_rurl) != 0)
+				{
+					cal.RemoveComponentByKey(cache_comp->GetMapKey());
 					continue;
 				}
 				
@@ -1281,7 +1405,8 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 						if (cache_etag == server_etag)
 						{
 							// Write changed cache component to server
-							mClient->_ChangeComponent(node, cal, *cache_comp);
+							if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+								unsent.insert(cache_comp->GetUID());
 							changes_made = true;
                             result = true;
 						}
@@ -1296,29 +1421,39 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 							iCal::CICalendarComponent* server_comp = mClient->_ReadComponent(node, tempcal, server_rurl);
 							if (server_comp != NULL)
 							{
-								int compare_result = iCal::CICalendarSync::CompareComponentVersions(server_comp, cache_comp);
+								int compare_result = iCal::CICalendarSync::CompareItemVersions(cal, cache_comp, tempcal, server_comp);
 								
 								if (compare_result == 1)
 								{
 									// Cache is newer than server - cache overwrites to server
-									mClient->_ChangeComponent(node, cal, *cache_comp);
+									if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+									{
+										// Look at it again next time
+										all_read = false;
+										unsent.insert(cache_comp->GetUID());
+									}
 									changes_made = true;
                                     result = true;
 								}
-								else if (compare_result == -1)
+								else
 								{
-									// Cache is older than server - server overwrites cache
+									// Cache is the same or older than server - server overwrites cache
 									
 									// Remove the cached component first
 									cal.RemoveComponentByKey(cache_comp->GetMapKey());
 									cache_comp = NULL;
 									
-									// Copy component from server into local cache effectively replacing old one
-									iCal::CICalendarComponent* new_comp = server_comp->clone();
-									new_comp->SetCalendar(cal.GetRef());
-									cal.AddComponent(new_comp);
+									// Mark server component for refresh
+									rurls.push_back(cache_rurl);
+									refreshed.insert(cache_rurl);
                                     result = true;
 								}
+							}
+							else
+							{
+								// Look at it again next time
+								all_read = false;
+								unsent.insert(cache_comp->GetUID());
 							}
 						}
 					}
@@ -1330,6 +1465,7 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 
                         // Mark server component for refresh
 						rurls.push_back(cache_rurl);
+						refreshed.insert(cache_rurl);
                         result = true;
 					}
 					changed.erase(server_rurl);
@@ -1353,22 +1489,24 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
                     rurls.pop_back();
                 }
             
-				mClient->_ReadComponents(node, cal, rurls_batched);
+				if (!mClient->_ReadComponents(node, cal, rurls_batched))
+					all_read = false;
             }
 		}
 		
 		// Clear out cache recording
-		cal.ClearRecording();
+		cal.ClearRecording(unsent);
 		
 		// Get the current server sync token if changes were made or it was different
-		if (server_changed || changes_made)
+		if (all_read)
 		{
-			mClient->_UpdateSyncToken(node, cal);
+			if (server_changed || changes_made)
+				mClient->_UpdateSyncToken(node, cal);
+			cal.SetSyncToken(synctoken);
 		}
-		cal.SetSyncToken(synctoken);
 		
 		// Now write back cache
-		if (!mCacheClient->_TouchCalendar(node))
+		if (mCacheClient->_TouchCalendar(node))
 			DumpCalendars();
 		mCacheClient->_WriteFullCalendar(node, cal);
 	}
@@ -1420,7 +1558,11 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 		bool server_changed = mClient->_CalendarChanged(node, cal);
 		bool changes_made = false;
 		if (server_changed)
-			mClient->_GetComponentInfo(node, cal, comps);
+		{
+			// Without the list everything would look like it was removed from the server
+			if (!mClient->_GetComponentInfo(node, cal, comps))
+				return false;
+		}
 		else
 		{
 			mCacheClient->_ReadFullCalendar(node, cal);
@@ -1429,60 +1571,123 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 		// Step 2
 		cdstrmap cache_added;
 		cdstrmap cache_changed;
-		for(iCal::CICalendarComponentRecordDB::const_iterator iter = cal.GetRecording().begin(); iter != cal.GetRecording().end(); iter++)
+		cdstrset tried;
+		cdstrset unsent;
+		cdstrset cache_removed;
+		iCal::CICalendarComponentRecordDB recording(cal.GetRecording());
+		for(iCal::CICalendarComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
-			// Step 2.1
-			if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eAdded)
+			const cdstring& uid = (*iter).second.GetUID();
+			const cdstring& etag = (*iter).second.GetETag();
+			cdstring rurl = (*iter).second.GetRURL();
+			iCal::CICalendarComponentRecord::ERecordAction action = (*iter).second.GetAction();
+
+			// A new item is sent as a whole - one moved here still has the RURL it had in the other calendar
+			const iCal::CICalendarComponent* item = cal.GetItemByUID(uid);
+			if ((item != NULL) && cal.IsRecordedNew(*item))
+				action = iCal::CICalendarComponentRecord::eAdded;
+
+			// An instance added to or removed from an item on the server is a change to that item
+			else if ((item != NULL) && !item->GetRURL().empty())
 			{
-				// Add component to server
-				const iCal::CICalendarComponent* comp = cal.GetComponentByKey((*iter).first);
-				if (comp != NULL)
+				rurl = item->GetRURL();
+				if ((action == iCal::CICalendarComponentRecord::eAdded) || (action == iCal::CICalendarComponentRecord::eRemoved))
+					action = iCal::CICalendarComponentRecord::eChanged;
+			}
+
+			// Step 2.1
+			if (action == iCal::CICalendarComponentRecord::eAdded)
+			{
+				// Add component to server - this includes all its instances
+				const iCal::CICalendarComponent* comp = (item != NULL) ? item : cal.GetComponentByKey((*iter).first);
+				if ((comp != NULL) && tried.insert(comp->GetUID()).second)
 				{
-					// Add component to server
-					mClient->_AddComponent(node, cal, *comp);
+					if (mClient->_AddComponent(node, cal, *comp))
+						// It must not be sent again if the connection is lost before the end
+						cal.ClearItemRecording(uid);
+					else
+						unsent.insert(uid);
 					changes_made = true;
                     result = true;
 
-					// Add to added cache
-					cache_added.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
+					// Add to added cache - one that was there already is read again
+					if (comps.count(comp->GetRURL()) == 0)
+						cache_added.insert(cdstrmap::value_type(comp->GetRURL(), comp->GetETag()));
 				}
 			}
 			
 			// Step 2.2
-			else if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eRemoved)
+			else if (action == iCal::CICalendarComponentRecord::eRemoved)
 			{
+				// Only an instance was removed, or the item was added again, if there is something left of it
+				if (item != NULL)
+				{
+					if (tried.insert(uid).second)
+					{
+						// The one that was removed must go first as the server only accepts one with that UID
+						if (!rurl.empty() && (!server_changed || (comps.count(rurl) != 0)) && !mClient->_RemoveComponent(node, cal, rurl, etag))
+							unsent.insert(uid);
+						else
+						{
+							cdstrmap::iterator found = comps.find(rurl);
+							if ((found != comps.end()) && ((*found).second == etag))
+								comps.erase(found);
+
+							if (mClient->_ChangeComponent(node, cal, *item))
+								cal.ClearItemRecording(uid);
+							else
+								unsent.insert(uid);
+						}
+						cache_added.insert(cdstrmap::value_type(item->GetRURL(), item->GetETag()));
+						changes_made = true;
+						result = true;
+					}
+				}
+
 				// Is it still present on the server
-				if (comps.count((*iter).second.GetRURL()) != 0)
+				else if ((!server_changed || (comps.count(rurl) != 0)) && cache_removed.insert(rurl).second)
 				{
 					// Remove component from server with ETag for conflict detection
-					mClient->_RemoveComponent(node, cal, (*iter).second.GetRURL(), (*iter).second.GetETag());
+					if (!mClient->_RemoveComponent(node, cal, rurl, etag))
+						unsent.insert(uid);
+
+					// Remove from server component info - the server keeps one that was changed there so read that again
+					cdstrmap::iterator found = comps.find(rurl);
+					if (found != comps.end())
+					{
+						if ((*found).second == etag)
+							comps.erase(found);
+						else
+							unsent.erase(uid);
+					}
 					changes_made = true;
                     result = true;
-
-					// Remove from server component info
-					comps.erase((*iter).second.GetRURL());
 				}
 			}
 
 			// Step 2.3
-			else if ((*iter).second.GetAction() == iCal::CICalendarComponentRecord::eChanged)
+			else if (action == iCal::CICalendarComponentRecord::eChanged)
 			{
 				if (server_changed)
-					cache_changed.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
+					cache_changed.insert(cdstrmap::value_type(rurl, etag));
 				else
 				{
 					// Change it on the server
-					const iCal::CICalendarComponent* comp = cal.GetComponentByKey((*iter).first);
-					mClient->_ChangeComponent(node, cal, *comp);
-					changes_made = true;
-                    result = true;
-					cache_changed.insert(cdstrmap::value_type((*iter).second.GetRURL(), (*iter).second.GetETag()));
+					const iCal::CICalendarComponent* comp = (item != NULL) ? item : cal.GetComponentByKey((*iter).first);
+					if ((comp != NULL) && tried.insert(comp->GetUID()).second)
+					{
+						if (!mClient->_ChangeComponent(node, cal, *comp))
+							unsent.insert(uid);
+						changes_made = true;
+						result = true;
+					}
 				}
 			}
 		}
 		
 		
 		// Now do sync
+		bool all_read = true;
 		if (server_changed)
 		{
 			// Get component info from cache
@@ -1493,12 +1698,15 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 			{
 				for(iCal::CICalendarComponentDB::const_iterator iter2 = (*iter1)->begin(); iter2 != (*iter1)->end(); iter2++)
 				{
-					component_keys.push_back((*iter2).second->GetMapKey());
+					// Time zones only go with the items that use them
+					if ((*iter2).second->GetType() != iCal::CICalendarComponent::eVTIMEZONE)
+						component_keys.push_back((*iter2).second->GetMapKey());
 				}
 			}
 			
 			// Step 3
 			cdstrset matching_components;
+			cdstrset refreshed;
 			for(cdstrvect::const_iterator iter = component_keys.begin(); iter != component_keys.end(); iter++)
 			{
 				iCal::CICalendarComponent* cache_comp = cal.GetComponentByKey(*iter);
@@ -1508,6 +1716,16 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 				// Get this components RURL
 				cdstring cache_rurl = cache_comp->GetRURL();
 				cdstring cache_etag = cache_comp->GetETag();
+				if (cache_rurl.empty())
+				{
+					// A new instance belongs with its item
+					const iCal::CICalendarComponent* item = cal.GetItemByUID(cache_comp->GetUID());
+					if (item != NULL)
+					{
+						cache_rurl = item->GetRURL();
+						cache_etag = item->GetETag();
+					}
+				}
 				
 				// Get the server info
 				cdstring server_rurl;
@@ -1519,18 +1737,47 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 					server_etag = (*found).second;
 				}
 
+				// Never accepted by the server so try again
+				if (cache_rurl.empty())
+				{
+					if (tried.insert(cache_comp->GetUID()).second)
+					{
+						mClient->_ChangeComponent(node, cal, *cache_comp);
+						if (!cache_comp->GetRURL().empty() && (comps.count(cache_comp->GetRURL()) == 0))
+							cache_added.insert(cdstrmap::value_type(cache_comp->GetRURL(), cache_comp->GetETag()));
+						changes_made = true;
+						result = true;
+					}
+					continue;
+				}
+				
 				// Step 3.1
-				if (cache_added.count(cache_rurl) != 0)
+				else if (cache_added.count(cache_rurl) != 0)
+				{
+					matching_components.insert(cache_rurl);
+					continue;
+				}
+				
+				// Instances are read again together with the item they belong to
+				else if (refreshed.count(cache_rurl) != 0)
+				{
+					cal.RemoveComponentByKey(cache_comp->GetMapKey());
+					continue;
+				}
+				
+				// Instances are written together with the item they belong to
+				else if (matching_components.count(cache_rurl) != 0)
 					continue;
 				
 				// Step 3.2
-				else if (cache_changed.count(cache_rurl) != 0)
+				else if (!server_rurl.empty() && (cache_changed.count(cache_rurl) != 0))
 				{
 					// Step 3.2.1
 					if (cache_etag == server_etag)
 					{
 						// Write changed cache component to server
-						mClient->_ChangeComponent(node, cal, *cache_comp);
+						if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+							unsent.insert(cache_comp->GetUID());
                         result = true;
 						changes_made = true;
 					}
@@ -1545,29 +1792,38 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 						iCal::CICalendarComponent* server_comp = mClient->_ReadComponent(node, tempcal, server_rurl);
 						if (server_comp != NULL)
 						{
-							int compare_result = iCal::CICalendarSync::CompareComponentVersions(server_comp, cache_comp);
+							int compare_result = iCal::CICalendarSync::CompareItemVersions(cal, cache_comp, tempcal, server_comp);
 							
 							if (compare_result == 1)
 							{
 								// Cache is newer than server - cache overwrites to server
-								mClient->_ChangeComponent(node, cal, *cache_comp);
+								if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+								{
+									// Look at it again next time
+									all_read = false;
+									unsent.insert(cache_comp->GetUID());
+								}
                                 result = true;
 								changes_made = true;
 							}
-							else if (compare_result == -1)
+							else
 							{
-								// Cache is older than server - server overwrites cache
+								// Cache is the same or older than server - server overwrites cache
 
 								// Remove the cached component first
 								cal.RemoveComponentByKey(cache_comp->GetMapKey());
 								cache_comp = NULL;
 								
-								// Copy component from server into local cache effectively replacing old one
-								iCal::CICalendarComponent* new_comp = server_comp->clone();
-								new_comp->SetCalendar(cal.GetRef());
-								cal.AddComponent(new_comp);
+								// Read component from server into local cache in step 4
+								refreshed.insert(server_rurl);
                                 result = true;
 							}
+						}
+						else
+						{
+							// Look at it again next time
+							all_read = false;
+							unsent.insert(cache_comp->GetUID());
 						}
 					}
 				}
@@ -1584,8 +1840,8 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 						cal.RemoveComponentByKey(cache_comp->GetMapKey());
 						cache_comp = NULL;
 						
-						// Read component from server into local cache effectively replacing old one
-						mClient->_ReadComponent(node, cal, server_rurl);
+						// Read component from server into local cache in step 4
+						refreshed.insert(server_rurl);
                         result = true;
 					}
 				}
@@ -1600,7 +1856,7 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 				}
 				
 				// Step 3.5
-				if (!server_rurl.empty())
+				if (!server_rurl.empty() && (refreshed.count(server_rurl) == 0))
 					matching_components.insert(server_rurl);
 			}
 			
@@ -1624,19 +1880,20 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
                     rurls.pop_back();
                 }
                 
-                mClient->_ReadComponents(node, cal, rurls_batched);
+                if (!mClient->_ReadComponents(node, cal, rurls_batched))
+                	all_read = false;
             }
 		}
 
 		// Clear out cache recording
-		cal.ClearRecording();
+		cal.ClearRecording(unsent);
 		
-		// Get the current server sync token if changes were made or it was differemt
-		if (server_changed || changes_made)
+		// Get the current server sync token if changes were made or it was different
+		if (all_read && (server_changed || changes_made))
 			mClient->_UpdateSyncToken(node, cal);
 
 		// Now write back cache
-		if (!mCacheClient->_TouchCalendar(node))
+		if (mCacheClient->_TouchCalendar(node))
 			DumpCalendars();
 		mCacheClient->_WriteFullCalendar(node, cal);
 	}
@@ -1687,11 +1944,26 @@ void CCalendarProtocol::CopyCalendarContents(const CCalendarStoreNode& node, iCa
 	}
 	else
 	{
-		// Read existing items into calendar
-		mClient->_ReadFullCalendar(node, newcal);
+		// Read existing items
+		iCal::CICalendar cal;
+		if (!mClient->_ReadFullCalendar(node, cal))
+			return;
+
+		// Add the new items
+		iCal::CICalendarComponentDBList dbs;
+		newcal.GetAllDBs(dbs);
+		for(iCal::CICalendarComponentDBList::const_iterator iter1 = dbs.begin(); iter1 != dbs.end(); iter1++)
+		{
+			for(iCal::CICalendarComponentDB::const_iterator iter2 = (*iter1)->begin(); iter2 != (*iter1)->end(); iter2++)
+			{
+				iCal::CICalendarComponent* new_comp = (*iter2).second->clone();
+				new_comp->SetCalendar(cal.GetRef());
+				cal.AddComponent(new_comp);
+			}
+		}
 
 		// Write everything back including new items
-		WriteFullCalendar(node, newcal);
+		WriteFullCalendar(node, cal);
 	}
 }
 
@@ -1702,8 +1974,8 @@ void CCalendarProtocol::ReadFullCalendar(const CCalendarStoreNode& node, iCal::C
 		mCacheClient->_ReadFullCalendar(node, cal, if_changed);
 	else
 	{
-		mClient->_ReadFullCalendar(node, cal, if_changed);
-		if (IsComponentCalendar())
+		bool all_read = mClient->_ReadFullCalendar(node, cal, if_changed);
+		if (all_read && IsComponentCalendar())
 			mClient->_UpdateSyncToken(node, cal);
 	}
 
@@ -1780,8 +2052,8 @@ void CCalendarProtocol::AddComponent(const CCalendarStoreNode& node, iCal::CICal
 	}
 	
 	// Write event to server
-	mClient->_AddComponent(node, cal, component);
-	cal.ClearRecording();
+	if (mClient->_AddComponent(node, cal, component))
+		cal.ClearItemRecording(component.GetUID());
 	cal.SetDirty(false);
 	
 	// Always keep disconnected cache in sync with server
@@ -1810,8 +2082,8 @@ void CCalendarProtocol::ChangeComponent(const CCalendarStoreNode& node, iCal::CI
 	}
 	
 	// Write event to server
-	mClient->_ChangeComponent(node, cal, component);
-	cal.ClearRecording();
+	if (mClient->_ChangeComponent(node, cal, component))
+		cal.ClearItemRecording(component.GetUID());
 	cal.SetDirty(false);
 	
 	// Always keep disconnected cache in sync with server
@@ -1840,8 +2112,8 @@ void CCalendarProtocol::RemoveComponent(const CCalendarStoreNode& node, iCal::CI
 	}
 	
 	// Write event to server
-	mClient->_RemoveComponent(node, cal, component);
-	cal.ClearRecording();
+	if (mClient->_RemoveComponent(node, cal, component))
+		cal.ClearItemRecording(component.GetUID());
 	cal.SetDirty(false);
 	
 	// Always keep disconnected cache in sync with server
@@ -1893,7 +2165,8 @@ void CCalendarProtocol::RemoveAllComponents(const CCalendarStoreNode& node, iCal
 {
 	// Get component info and delete each one
 	cdstrmap comps;
-	mClient->_GetComponentInfo(node, cal, comps);
+	if (!mClient->_GetComponentInfo(node, cal, comps))
+		return;
 
 	for(cdstrmap::const_iterator iter = comps.begin(); iter != comps.end(); iter++)
 	{
@@ -2142,8 +2415,10 @@ void CCalendarProtocol::GoOffline()
 
 void CCalendarProtocol::GoOnline()
 {
-	// Always playback sync'd data
-	DoPlayback();
+	// Always playback sync'd data - stay offline if that fails as the remaining changes are
+	// only valid for the state the server has now
+	if (!DoPlayback())
+		return;
 
 	// Reset state of calendars
 	RecoverCalendars();

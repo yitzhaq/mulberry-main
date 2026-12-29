@@ -861,12 +861,12 @@ CCalendarStoreManager::EMergeResult CCalendarStoreManager::MergeCalendarItems(CC
 
 	if (proto->IsComponentCalendar())
 	{
-		// Adding items clears the recording, so cached changes not yet on the server would be lost
-		if (proto->IsDisconnectedCache() && !node_cal->GetRecording().empty())
-			return eMergePending;
-
 		// Bring calendar up to date with the server so that items already there are found
 		proto->CheckCalendar(*node, *node_cal);
+
+		// Cached changes must get to the server first
+		if (proto->IsDisconnectedCache() && !node_cal->GetRecording().empty())
+			return eMergePending;
 	}
 
 	const iCal::CICalendarComponent::EComponentType types[] = {iCal::CICalendarComponent::eVEVENT, iCal::CICalendarComponent::eVTODO};
@@ -1161,8 +1161,18 @@ void CCalendarStoreManager::DeactivateNode(CCalendarStoreNode* node)
 	if (cal != NULL)
 	{
 		// Must write out the calendar if changed
-		if (cal->IsDirty())
-			node->GetProtocol()->WriteFullCalendar(*node, *cal);
+		try
+		{
+			if (cal->IsDirty())
+				node->GetProtocol()->WriteFullCalendar(*node, *cal);
+		}
+		catch(...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Must still deactivate as the node may be about to be deleted
+			CErrorHandler::PutStopAlertRsrcStr("Alerts::Calendar::NotWritten", node->GetDisplayShortName());
+		}
 		
 		// Remove from active list
 		mActiveCalendars.erase(std::remove(mActiveCalendars.begin(), mActiveCalendars.end(), cal), mActiveCalendars.end());
@@ -1205,7 +1215,7 @@ iCal::CICalendar* CCalendarStoreManager::PickCalendar(const iCal::CICalendarComp
 
 	// Do the dialog
 	ulvector selected;
-	if (CTextListChoice::PoseDialog("CITIPProcessor::ChooseCalendarTitle", "CITIPProcessor::ChooseCalendar", NULL, false, true, false, false, cals, cdstring::null_str, selected))
+	if (CTextListChoice::PoseDialog("CITIPProcessor::ChooseCalendarTitle", "CITIPProcessor::ChooseCalendar", NULL, false, true, false, false, cals, cdstring::null_str, selected) && !selected.empty())
 	{
 		result = mReceivableCalendars.at(selected.front());
 	}
@@ -1413,8 +1423,8 @@ void CCalendarStoreManager::GoOnline(bool sync)
 		// Only do allowed accounts
 		if ((*iter)->CanDisconnect())
 		{
-			if (sync && (*iter)->IsLoggedOn())
-				(*iter)->DoPlayback();
+			if (sync && (*iter)->IsLoggedOn() && !(*iter)->DoPlayback())
+				continue;
 			(*iter)->GoOnline();
 		}
 		else if ((*iter)->GetAccount()->GetLogonAtStart())

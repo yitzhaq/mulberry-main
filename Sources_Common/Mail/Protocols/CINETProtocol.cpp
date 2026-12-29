@@ -897,7 +897,8 @@ void CINETProtocol::GoOnline()
 
 void CINETProtocol::ForceDisconnect(bool force)
 {
-	if (IsForceDisconnect() ^ force)
+	// It can also be disconnected because the changes could not be sent
+	if ((IsForceDisconnect() ^ force) || (IsDisconnected() ^ force))
 	{
 		// Change flag
 		mFlags.Set(eForceDisconnect, force);
@@ -916,6 +917,13 @@ void CINETProtocol::ForceDisconnect(bool force)
 			else if (!IsForceDisconnect() && IsDisconnected())
 			{
 				GoOnline();
+
+				// Can be tried again if the changes could not be sent
+				if (IsDisconnected())
+				{
+					mFlags.Set(eForceDisconnect);
+					return;
+				}
 				
 				// Update account's login at startup to make this change persistent
 				GetAccount()->SetLoginAtStart(true);
