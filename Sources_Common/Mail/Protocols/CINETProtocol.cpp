@@ -680,7 +680,7 @@ void CINETProtocol::InitOfflineCWD(bool check)
 				mOfflineCWD = CConnectionManager::sConnectionManager.GetCWD();
 				::chkdir(mOfflineCWD);
 
-#if __dest_os == __mac_os || __dest_os == __mac_os_x
+#if __dest_os == __mac_os
 				mOfflineCWD += &account_wd.c_str()[1];
 #elif __dest_os == __win32_os
 				mOfflineCWD += &account_wd.c_str()[1];

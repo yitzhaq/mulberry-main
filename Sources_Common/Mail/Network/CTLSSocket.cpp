@@ -34,6 +34,7 @@
 #include "openssl/pkcs12.h"
 #else
 #include "openssl_.h"
+#include <openssl/err.h>
 #endif
 
 #include <algorithm>
@@ -657,7 +658,6 @@ void CTLSSocket::TLSStartConnection()
                 } else {
                     resultType = kSecTrustResultFatalTrustFailure;
                 }
-                resultType = kSecTrustResultProceed;
             }
             ::CFRelease(trustRef);
 
@@ -754,8 +754,13 @@ void CTLSSocket::TLSStartConnection()
 #ifndef SSL_CTRL_SET_TLSEXT_HOSTNAME
 #define SSL_CTRL_SET_TLSEXT_HOSTNAME 55
 #endif
-		if (!mRemoteName.empty())
-			::SSL_ctrl(m_tls, SSL_CTRL_SET_TLSEXT_HOSTNAME, 0, (void*)mRemoteName.c_str());
+		if (!mOriginalName.empty())
+		{
+			// Name entered by user without any port
+			cdstring host_name(mOriginalName, 0, ::strcspn(mOriginalName, ":"));
+			if (TCPIsHostName(host_name))
+				::SSL_ctrl(m_tls, SSL_CTRL_SET_TLSEXT_HOSTNAME, 0, (void*)host_name.c_str());
+		}
 
 		// Load in client certificates if present
 		if ((mClientCert != NULL) && (mClientPrivate != NULL))
@@ -765,6 +770,7 @@ void CTLSSocket::TLSStartConnection()
 		}
 
 		int result;
+		::ERR_clear_error();
 		while(m_tls && (result = ::SSL_connect(m_tls)) == SOCKET_ERROR)
 		{
 			// Check for failure
@@ -773,6 +779,7 @@ void CTLSSocket::TLSStartConnection()
 			{
 				// Yield while waiting to unblock
 				TCPYield();
+				::ERR_clear_error();
 
 				// Connection may have been closed during yield
 				if (!m_tls)
@@ -1034,6 +1041,7 @@ void CTLSSocket::TLSReceiveData(char* buf, long* len)
 
 	// Get any data present at the moment
 	int result = 0;
+	::ERR_clear_error();
 	while(m_tls && (result = ::SSL_read(m_tls, buf, *len)) == SOCKET_ERROR)
 	{
 		// Check for failure
@@ -1042,6 +1050,7 @@ void CTLSSocket::TLSReceiveData(char* buf, long* len)
 		{
 			// Yield while waiting to unblock
 			TCPSelectYield(true);
+			::ERR_clear_error();
 
 			if (!m_tls)
 			{
@@ -1138,6 +1147,7 @@ void CTLSSocket::TLSSendData(char* buf, long len)
 			throw CTCPException(CTCPException::err_TCPSSLError);
 		}
 
+		::ERR_clear_error();
 		int result = ::SSL_write(m_tls, p, len);
 
 		// Check for failure

@@ -65,6 +65,7 @@
 #include "StValueChanger.h"
 #endif
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -1021,13 +1022,6 @@ bool CINETClient::DoAuthentication()
 		{
 			CLOG_LOGCATCH(CINETException&);
 
-			// If SASL-IR was active, retry without it (RFC 4959)
-			if (mAuthInitialClientData)
-			{
-				mAuthInitialClientData = false;
-				continue;
-			}
-
 			// Display error to user
 			if (!ex.handled())
 				INETDisplayError(ex, "Error::INET::OSErrLogon", "Error::INET::NoBadLogon");
@@ -1791,21 +1785,7 @@ void CINETClient::INETProcess()
 	}
 
 	// Look for special unsolicited responses
-	// RFC 9051 §11.3: ignore ALERT before TLS or authentication
-	bool confidential = (mStream && mStream->TLSIsTLSOn()) || mAuthenticated;
-	while(mLastResponse.CheckUntagged(cALERT))
-	{
-		const cdstring alert = mLastResponse.PopUntagged(cALERT);
-		if (!confidential)
-			continue;
-		char* alrt_msg = ::strstrnocase(alert, cALERT);
-		if (alrt_msg)
-		{
-			alrt_msg += ::strlen(cALERT) + 1;
-			cdstring txt(alrt_msg, ::strlen(alrt_msg));
-			CMailControl::PushAlert(txt);
-		}
-	}
+	INETProcessAlerts();
 
 	// Do post processing actions
 	// Should do this BEFORE processing NO and BAD since mailbox updates etc must be processed
@@ -1829,6 +1809,27 @@ void CINETClient::INETProcess()
 		}
 	}
 
+}
+
+// Tell user about any alerts sent by server
+void CINETClient::INETProcessAlerts()
+{
+	// RFC 9051 §11.3: ignore ALERT before TLS or authentication
+	bool confidential = (mStream && mStream->TLSIsTLSOn()) || mAuthenticated;
+	while(mLastResponse.CheckUntagged(cALERT))
+	{
+		const cdstring alert = mLastResponse.PopUntagged(cALERT);
+		if (!confidential)
+			continue;
+		char* alrt_msg = ::strstrnocase(alert, cALERT);
+		if (alrt_msg)
+		{
+			alrt_msg += ::strlen(cALERT);
+			while(*alrt_msg == ' ') alrt_msg++;
+			cdstring txt(alrt_msg, ::strlen(alrt_msg));
+			CMailControl::PushAlert(txt);
+		}
+	}
 }
 
 #pragma mark ____________________________Send Data
@@ -2106,23 +2107,7 @@ void CINETClient::INETParseTagged(char** txt, CINETClientResponse* response)
 void CINETClient::INETHandleError(std::exception& ex, const char* err_id, const char* nobad_id)
 {
 	// Always make sure outstanding alerts are processed before attempting any reconnects etc
-	// RFC 9051 §11.3: ignore ALERT before TLS or authentication
-	{
-		bool confidential = (mStream && mStream->TLSIsTLSOn()) || mAuthenticated;
-		while(mLastResponse.CheckUntagged(cALERT))
-		{
-			const cdstring alert = mLastResponse.PopUntagged(cALERT);
-			if (!confidential)
-				continue;
-			char* alrt_msg = ::strstrnocase(alert, cALERT);
-			if (alrt_msg)
-			{
-				alrt_msg += ::strlen(cALERT) + 1;
-				cdstring txt(alrt_msg, ::strlen(alrt_msg));
-				CMailControl::PushAlert(txt);
-			}
-		}
-	}
+	INETProcessAlerts();
 
 	bool recovered = false;
 	bool failed_recovery = false;
@@ -2320,6 +2305,8 @@ void CINETClient::INETDisplayError(CINETException& ex, const char* err_id, const
 	default:
 		{
 			cdstring err = mLastResponse.tag_msg;
+			if (!err.empty() && !isspace((unsigned char) *err.c_str()))
+				err = cdstring(cSpace) + err;
 			cdstring explanation = GetResponseCodeExplanation(err);
 			if (!explanation.empty())
 			{
@@ -2543,7 +2530,7 @@ void CINETClient::INETParseMultiString(char** txt, cdstrvect& strs, bool nullify
 		while(*p && (*p != ')'))
 		{
 			strs.push_back(cdstring::null_str);
-			strs.back().steal(INETParseString(&p, nullify));
+			strs.back().steal(INETParseListString(&p, nullify));
 			while(*p == ' ') p++;
 		}
 		if (*p) p++;
@@ -2598,7 +2585,7 @@ char* CINETClient::INETParseString(char** txt, bool nullify)
 			}
 
 			// Get length of text (RFC 9051 allows number64 in literals)
-			unsigned long length = ::strtoull(p, NULL, 10);
+			unsigned long length = INETParseLiteralLength(p);
 
 			// Create new pointer for text (remember +1 for \0)
 			msg_txt = new char[length+1];
@@ -2652,6 +2639,40 @@ char* CINETClient::INETParseString(char** txt, bool nullify)
 
 }
 
+// Get length of literal - fails if its more than can be read
+long CINETClient::INETParseLiteralLength(const char* txt) const
+{
+	uint64_t length = ::strtoull(txt, NULL, 10);
+	if (length >= LONG_MAX)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
+	return length;
+}
+
+// Parse string in a list - fails if it does not move on as otherwise the end of the list is never reached
+char* CINETClient::INETParseListString(char** txt, bool nullify)
+{
+	const char* start = *txt;
+	const char* first = start;
+	while(*first == ' ') first++;
+
+	// NB After a literal the new pointer may be the same as the old due to buffer refresh
+	bool literal = (*first == '{') || ((*first == '~') && (*(first + 1) == '{'));
+
+	char* result = INETParseString(txt, nullify);
+	if (!literal && (*txt == start) && **txt && (**txt != ')'))
+	{
+		delete[] result;
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
+	return result;
+}
+
 // Parse IMAP string/NULL reply
 void CINETClient::INETParseStringStream(char** txt)
 {
@@ -2689,14 +2710,13 @@ void CINETClient::INETParseStringStream(char** txt)
 		}
 
 		// Get length of text (RFC 9051 allows number64 in literals)
-		unsigned long length = ::strtoull(p, NULL, 10);
+		long length = INETParseLiteralLength(p);
 
 		// Create network status item for % progress counter
 		CNetworkAttachProgress progress;
 
 		// Get data of specified size from TCP
-		// gettostream takes long* — narrow here (lossless on LP64)
-		long stream_len = (long)length;
+		long stream_len = length;
 		if (mRcvStream)
 			mStream->gettostream(*mRcvStream, NULL, &stream_len, &progress);
 		else if (mRcvOStream)

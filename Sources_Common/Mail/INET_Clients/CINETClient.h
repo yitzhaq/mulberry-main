@@ -324,6 +324,7 @@ protected:
 	// R E C E I V E  D A T A
 	virtual char*	INETGetLine();									// Get a line of data - possibly long
 	virtual void	INETProcess();									// Process IMAP request
+			void	INETProcessAlerts();							// Tell user about alerts from server
 
 	// H A N D L E  R E S P O N S E
 	virtual bool	INETCompareResponse(EINETResponseCode compare);		// Compare responses
@@ -367,6 +368,8 @@ protected:
 											cdstrvect& strs,
 											bool nullify = false);
 	virtual char*	INETParseString(char** txt, bool nullify = false);	// Parse INET string reply
+			char*	INETParseListString(char** txt, bool nullify = false);	// Parse INET string that is part of a list
+			long	INETParseLiteralLength(const char* txt) const;			// Parse length of literal
 	virtual void	INETParseStringStream(char** txt);					// Parse INET string reply to a stream
 
 	virtual const char* INETGetAtomSpecials() const;					// Get ATOM special characters for parsing

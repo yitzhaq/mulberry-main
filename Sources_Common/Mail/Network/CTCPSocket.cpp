@@ -1145,6 +1145,12 @@ void CTCPSocket::TCPSelectYield(bool read, unsigned long secs)
 		int result = ::select(mSocket+1, read ? &set_rw : NULL, read ? NULL : &set_rw, &set_error, &timeout);
 #endif
 
+#ifdef _bsdsock
+		// Interrupted by a signal - just wait again
+		if ((result == -1) && (tcp_errno == EINTR))
+			continue;
+#endif
+
 		// See if select failed or socket signalled as failed
 		if ((result == -1) || FD_ISSET(mSocket, &set_error))
 		{
@@ -1698,6 +1704,19 @@ void CTCPSocket::TCPStartConnection()
 			try
 			{
 				TCPSelectYield(false, sConnectRetryTimeout);
+
+				// Socket can also be written to when the connection was refused
+				int err = 0;
+				socklen_t err_len = sizeof(int);
+				::getsockopt(mSocket, SOL_SOCKET, SO_ERROR, (char*) &err, &err_len);
+				if (err != 0)
+				{
+					// Force socket closed (silent error)
+					TCPAbort(true);
+					TCPHandleError(err);
+					CLOG_LOGTHROW(CTCPException, err);
+					throw CTCPException(err);
+				}
 				
 				// If done break out of loop
 				complete = true;;
@@ -1730,7 +1749,7 @@ void CTCPSocket::TCPStartConnection()
 	}
 
 	// Force exception when retry attempts timeout
-	if (ctr == 0)
+	if (!complete && (ctr == 0))
 	{
 		CLOG_LOGTHROW(CTCPException, ETIMEDOUT);
 		throw CTCPException(ETIMEDOUT);

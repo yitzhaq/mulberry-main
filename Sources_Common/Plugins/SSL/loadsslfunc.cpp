@@ -219,6 +219,9 @@ unsigned long ERR_get_error_line_data(const char **file, int *line, const char *
 }
 #endif
 
+//void ERR_clear_error(void);
+IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_clear_error, (void), ())
+
 //unsigned long ERR_get_error(void );
 IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error, (void), ())
 

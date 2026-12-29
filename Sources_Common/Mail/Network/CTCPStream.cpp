@@ -317,6 +317,15 @@ void CTCPStreamBuf::TCPOpen()
 	CTLSSocket::TCPOpen();
 }
 
+// Start TLS session
+void CTCPStreamBuf::TLSStartConnection()
+{
+	// Drop anything received before the session is protected
+	setg(mBufIn, mBufIn, mBufIn);
+
+	CTLSSocket::TLSStartConnection();
+}
+
 // Close network stream
 void CTCPStreamBuf::TCPCloseConnection()
 {
@@ -534,14 +543,6 @@ int CTCPStreamBuf::underflow()
 
 					mCompressBufInLen = cTCPBufferSize - mInflateState.avail_out;
 					mCompressBufInPos = 0;
-
-					// Decompression bomb check
-					if (mCompressBufInLen > 0 && consumed > 0 &&
-						(mCompressBufInLen / consumed) > 1000)
-					{
-						CLOG_LOGTHROW(CGeneralException, -1L);
-						throw CGeneralException(-1L);
-					}
 				}
 				while (mCompressBufInLen == 0);
 

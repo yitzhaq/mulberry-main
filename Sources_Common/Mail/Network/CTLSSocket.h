@@ -58,7 +58,7 @@ public:
 	virtual void TCPWaitConnection();						// Passive connect (listen)
 
 	virtual void TCPStartConnection();						// Active connect
-			void TLSStartConnection();						// Start TLS session
+	virtual	void TLSStartConnection();						// Start TLS session
 
     virtual void TCPCloseConnection();						// Close connect
             void TLSCloseConnection();						// Close TLS session

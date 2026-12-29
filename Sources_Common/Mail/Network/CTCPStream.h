@@ -34,6 +34,7 @@ public:
 
 	virtual void TCPOpen();
 	virtual void TCPCloseConnection();
+	virtual void TLSStartConnection();
 	int		is_open() const { return (TCPGetState() == TCPConnected); }
 
 protected :
