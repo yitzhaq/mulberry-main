@@ -3443,6 +3443,8 @@ void CMboxProtocol::GetQuotaRoot(CMbox* mbox)
 
 #pragma mark ____________________________Disconnected
 
+const char* cMailboxRecordName = "Record.mbr";
+
 void CMboxProtocol::InitDisconnect()
 {
 	// Do inherited to setup directory
@@ -3452,7 +3454,7 @@ void CMboxProtocol::InitDisconnect()
 	if (!mRecorder && !IsCloned())
 	{
 		mRecorder = new CMailRecord;
-		mRecorder->SetDescriptor(mOfflineCWD + "Record.mbr");
+		mRecorder->SetDescriptor(mOfflineCWD + cMailboxRecordName);
 		mRecorder->SetFullRecord();
 	}
 	if (mRecorder)
@@ -4375,6 +4377,61 @@ void CMboxProtocol::SwitchMailboxes(CMboxProtocol* local)
 		for(CMboxList::const_iterator iter2 = (*iter1)->begin(); iter2 != (*iter1)->end(); iter2++)
 			static_cast<CMbox*>(*iter2)->SwitchDisconnect(local);
 	}
+}
+
+// Look for changes recorded in an earlier session
+bool CMboxProtocol::HasPlayback()
+{
+	// Not once there are mailboxes as playing back replaces them
+	if (NeedsReconnect())
+		return false;
+	for(CHierarchies::const_iterator iter = mHierarchies.begin(); iter != mHierarchies.end(); iter++)
+	{
+		if ((*iter)->size() != 0)
+			return false;
+	}
+
+	if (!mRecorder)
+	{
+		// Only if there is something to read in
+		if (mOfflineCWD.empty())
+			InitOffline();
+		if (!::fileexists(mOfflineCWD + cMailboxRecordName))
+			return false;
+		InitDisconnect();
+	}
+
+	return mRecorder->size() != 0;
+}
+
+// Play back changes recorded in an earlier session before going online
+void CMboxProtocol::StartPlayback()
+{
+	// Changes refer to the disconnected mailboxes so use those until it is done
+	mFlags.Set(eForceDisconnect);
+	try
+	{
+		GoOffline(true, false);
+		Open();
+		Logon();
+		DoPlayback(NULL);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+	}
+
+	// Start again with the mailboxes on the server
+	mFlags.Set(eForceDisconnect, false);
+	Close();
+	GoOnline();
+	ClearList();
+}
+
+// Forget changes recorded in an earlier session
+void CMboxProtocol::DiscardPlayback()
+{
+	mRecorder->Discard();
 }
 
 bool CMboxProtocol::DoPlayback(CProgress* progress)

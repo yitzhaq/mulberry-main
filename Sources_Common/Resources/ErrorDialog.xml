@@ -24,6 +24,9 @@
 	<string id="ErrorDialog::Btn::Connected">Connected</string>
 	<string id="ErrorDialog::Btn::Wait">Wait</string>
 	<string id="ErrorDialog::Btn::Postpone">Postpone</string>
+	<string id="ErrorDialog::Btn::PlaybackSend">Send Now</string>
+	<string id="ErrorDialog::Btn::PlaybackLater">Later</string>
+	<string id="ErrorDialog::Btn::PlaybackDiscard">Discard</string>
 	<string id="ErrorDialog::Btn::Remove">Remove</string>
 	<string id="ErrorDialog::Btn::Delete">Delete</string>
 	<string id="ErrorDialog::Btn::Continue">Continue</string>
@@ -79,6 +82,7 @@
 	<string id="ErrorDialog::Text::CachedSort">Some information needed to sort all the messages is unavailable. Do you want to download the missing message information and then do a full sort, or just sort the currently available messages?</string>
 	<string id="ErrorDialog::Text::NoLocalDraftSave">Saving of drafts to local disks is not available. To keep a copy of this draft, click 'Cancel' then save it in a mailbox. To close the draft without saving it, click 'Close' - the contents of the draft will be lost.</string>
 	<string id="ErrorDialog::Text::PromptDisconnect">Do you want to start this session in disconnected mode?</string>
+	<string id="ErrorDialog::Text::PromptPlayback">The account '%s' has changes that were made while disconnected and have not been sent to the server. Do you want to send them now, keep them until later, or discard them?</string>
 	<string id="ErrorDialog::Text::PromptWaitPostpone">There are active messages waiting to be sent in the SMTP queues. Do you want to wait for these messages to be sent before quitting or postpone sending them until Mulberry is next used?</string>
 	<string id="ErrorDialog::Text::DeleteMboxOrFavourite">Do you want to delete the mailbox on the server, or just remove the selected cabinet items?</string>
 	<string id="ErrorDialog::Text::MailboxBusy">The mailbox '%s' is being used in another operation. Try again later.</string>

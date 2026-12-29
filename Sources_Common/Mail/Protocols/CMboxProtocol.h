@@ -272,6 +272,9 @@ public:
 	virtual const cdstring& GetOfflineDefaultDirectory();
 	virtual void	GoOffline(bool force, bool sync_list);
 	virtual void	GoOnline();
+			bool	HasPlayback();							// Changes recorded in an earlier session
+			void	StartPlayback();						// Play them back before going online
+			void	DiscardPlayback();						// Forget them
 			bool	DoPlayback(CProgress* progress);
 	virtual void	SetSynchronising();						// Set into synchronising mode
 

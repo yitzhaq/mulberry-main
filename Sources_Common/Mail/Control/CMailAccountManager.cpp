@@ -23,6 +23,7 @@
 #include "CAdminLock.h"
 #include "CConnectionManager.h"
 #include "CDisconnectDialog.h"
+#include "CErrorDialog.h"
 #include "CFilterManager.h"
 #include "CINETCommon.h"
 #include "CMailAccount.h"
@@ -474,6 +475,41 @@ void CMailAccountManager::StartProtocol(CMboxProtocol* proto, bool silent)
 
 	try
 	{
+		// Look for changes that were never sent before the last quit
+		if (!proto->IsOffline() && proto->CanDisconnect() && proto->HasPlayback())
+		{
+			CErrorDialog::EDialogResult result = CErrorDialog::PoseDialog(CErrorDialog::eErrDialog_Caution,
+																			"ErrorDialog::Btn::PlaybackSend",
+																			"ErrorDialog::Btn::PlaybackLater",
+																			"ErrorDialog::Btn::PlaybackDiscard",
+																			NULL,
+																			"ErrorDialog::Text::PromptPlayback",
+																			2, proto->GetAccountName());
+			if (result == CErrorDialog::eBtn1)
+			{
+				// Must stop any mail checks in progress as mailboxes are replaced
+				bool paused = CMailCheckThread::Pause(true);
+				mHaltCheck = true;
+				try
+				{
+					cdmutex::lock_cdmutex _lock(CMailCheckThread::RunLock());
+					proto->StartPlayback();
+				}
+				catch (...)
+				{
+					CLOG_LOGCATCH(...);
+
+					CMailCheckThread::Pause(paused);
+
+					CLOG_LOGRETHROW;
+					throw;
+				}
+				CMailCheckThread::Pause(paused);
+			}
+			else if (result == CErrorDialog::eBtn3)
+				proto->DiscardPlayback();
+		}
+
 		// Begin IMAP
 		if (CMulberryApp::sApp->BeginINET(proto))
 		{
