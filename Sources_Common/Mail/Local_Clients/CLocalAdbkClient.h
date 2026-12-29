@@ -152,6 +152,10 @@ protected:
 									CGroupList* grp_list);
 			void	ParseFetchAddress(cdstring& line);
 
+			void	CloseAfterRead();
+			void	WriteAddresses(cdfstream& out, CAddressBook* adbk, const CAddressList* addrs);
+			void	WriteGroups(cdfstream& out, CAddressBook* adbk, const CGroupList* grps);
+			void	SwapAdbkFile(const cdstring& temp_name, const cdstring& adbk_name);
 			void	Change(CAddressBook* adbk, const CAddressList* add_addrs, const CGroupList* add_grps,
 												const CAddressList* rmv_addrs, const CGroupList* rmv_grps);
 };

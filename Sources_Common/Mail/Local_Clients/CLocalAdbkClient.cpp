@@ -230,7 +230,7 @@ void CLocalAdbkClient::_CreateAdbk(const CAddressBook* adbk)
 
 	// Must ensure entire path exists
 	{
-		cdstring convert = LocalFileName(adbk->GetName(), '.', GetAdbkOwner()->IsDisconnected());
+		cdstring convert = LocalFileName(adbk->GetName(), GetAdbkOwner()->IsDisconnected() ? '.' : os_dir_delim, GetAdbkOwner()->IsDisconnected());
 		cdstring abdk_name = mCWD;
 		cdstring dir_delim = os_dir_delim;
 		char* dir = ::strtok(convert.c_str_mod(), dir_delim);
@@ -359,9 +359,16 @@ void CLocalAdbkClient::_RenameAdbk(const CAddressBook* old_adbk, const cdstring&
 	cdstring adbk_name_old;
 	GetFileName(old_adbk, adbk_name_old);
 
-	cdstring convert = LocalFileName(new_adbk, '.', GetAdbkOwner()->IsDisconnected());
+	cdstring convert = LocalFileName(new_adbk, GetAdbkOwner()->IsDisconnected() ? '.' : os_dir_delim, GetAdbkOwner()->IsDisconnected());
 	cdstring adbk_name_new;
 	GetFileName(convert, adbk_name_new);
+
+	// Make sure new does not already exist
+	if (::fileexists(adbk_name_new))
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 
 	// Rename mailbox
 	bool adbk_done = false;
@@ -447,7 +454,68 @@ void CLocalAdbkClient::_ReadFullAddressBook(CAddressBook* adbk)
 // Write all addresses in adbk
 void CLocalAdbkClient::_WriteFullAddressBook(CAddressBook* adbk)
 {
-	
+	StINETClientAction action(this, "Status::IMSP::StoreAddress", "Error::IMSP::OSErrStoreAddress", "Error::IMSP::NoBadStoreAddress");
+
+	// Cache actionable address book
+	mActionAdbk = adbk;
+
+	cdstring adbk_name;
+	GetFileName(adbk, adbk_name);
+
+	// Create a temporary file
+	cdstring temp_name = adbk_name;
+	temp_name += "~";
+
+	try
+	{
+#if __dest_os == __mac_os || __dest_os == __mac_os_x
+		StCreatorType file(cMulberryCreator, cAddressBookFileType);
+#endif
+		cdfstream temp_adbk(temp_name, std::ios::out | std::ios::binary);
+		CHECK_STREAM(temp_adbk)
+
+		WriteAddresses(temp_adbk, adbk, adbk->GetAddressList());
+		WriteGroups(temp_adbk, adbk, adbk->GetGroupList());
+
+		temp_adbk.close();
+		CHECK_STREAM(temp_adbk)
+
+		SwapAdbkFile(temp_name, adbk_name);
+	}
+	catch (std::exception& ex)
+	{
+		CLOG_LOGCATCH(std::exception&);
+
+		// Remove temp files
+		::remove_utf8(temp_name);
+
+		// Handle error
+		INETDisplayError(ex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Remove temp files
+		::remove_utf8(temp_name);
+
+		// Handle error
+		CGeneralException gex(-1);
+		INETDisplayError(gex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// Record action
+	if (mRecorder)
+	{
+		CAdbkRecord::StActionRecorder record(mRecorder, mRecordID);
+		mRecorder->Change(adbk);
+	}
 }
 
 // Find all addresses in adbk
@@ -464,9 +532,26 @@ void CLocalAdbkClient::_FindAllAddresses(CAddressBook* adbk)
 		// Fetch all addresses
 		ScanAddressBook(adbk);
 	}
+	catch (std::exception& ex)
+	{
+		CLOG_LOGCATCH(std::exception&);
+
+		// Handle error
+		INETDisplayError(ex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
+
+		// Handle error
+		CGeneralException gex(-1);
+		INETDisplayError(gex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 
 }
@@ -863,8 +948,21 @@ void CLocalAdbkClient::ScanAddressBook(CAddressBook* adbk)
 		ParseFetchAddress(line);
 	}
 
+	CloseAfterRead();
+}
+
+// Close address book and check that all of it was read
+void CLocalAdbkClient::CloseAfterRead()
+{
+	int err_no = mAdbk.bad() ? os_errno : 0;
+	bool complete = !mAdbk.bad();
 	mAdbk.clear();
 	mAdbk.close();
+	if (!complete)
+	{
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
 }
 
 // Scan address book for matching addresses
@@ -945,6 +1043,58 @@ void CLocalAdbkClient::ParseFetchAddress(cdstring& line)
 		mActionAdbk->ImportAddress(line.c_str_mod(), !mSearchMode, &mTempAddr, &mTempGrp, true);
 }
 
+// Write each address
+void CLocalAdbkClient::WriteAddresses(cdfstream& out, CAddressBook* adbk, const CAddressList* addrs)
+{
+	for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
+	{
+		const CAdbkAddress* addr = static_cast<const CAdbkAddress*>(*iter);
+		cdstring txt;
+		txt.steal(adbk->ExportAddress(addr));
+		out << txt;
+		
+		// Update entry to match new name
+		const_cast<CAdbkAddress*>(addr)->SetEntry(addr->GetName());
+	}
+}
+
+// Write each group
+void CLocalAdbkClient::WriteGroups(cdfstream& out, CAddressBook* adbk, const CGroupList* grps)
+{
+	for(CGroupList::const_iterator iter = grps->begin(); iter != grps->end(); iter++)
+	{
+		const CGroup* grp = static_cast<const CGroup*>(*iter);
+		cdstring txt;
+		txt.steal(adbk->ExportGroup(grp));
+		out << txt;
+		
+		// Update entry to match new name
+		const_cast<CGroup*>(grp)->SetEntry(grp->GetName());
+	}
+}
+
+// Put complete new file in place of the old one
+void CLocalAdbkClient::SwapAdbkFile(const cdstring& temp_name, const cdstring& adbk_name)
+{
+	cdstring old_name = adbk_name;
+	old_name += "~~";
+	if (::fileexists(adbk_name))
+		::remove_utf8(old_name);
+	::rename_utf8(adbk_name, old_name);
+
+	// Rename new ones
+	if (::rename_utf8(temp_name, adbk_name) != 0)
+	{
+		int err_no = os_errno;
+		::rename_utf8(old_name, adbk_name);
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
+
+	// Remove old ones
+	::remove_utf8(old_name);
+}
+
 void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs, const CGroupList* add_grps,
 												const CAddressList* rmv_addrs, const CGroupList* rmv_grps)
 {
@@ -955,20 +1105,19 @@ void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs,
 	// Create a temporary file
 	cdstring temp_name = adbk_name;
 	temp_name += "~";
-	cdstring old_name = adbk_name;
-	old_name += "~~";
 
 	try
 	{
-		// Now do removals
-		if (rmv_addrs || rmv_grps)
-		{
-			// Open temp address book
+		// Open temp address book
 	#if __dest_os == __mac_os || __dest_os == __mac_os_x
-			StCreatorType file(cMulberryCreator, cAddressBookFileType);
+		StCreatorType file(cMulberryCreator, cAddressBookFileType);
 	#endif
-			cdfstream temp_adbk(temp_name, std::ios::out | std::ios::binary);
+		cdfstream temp_adbk(temp_name, std::ios::out | std::ios::binary);
+		CHECK_STREAM(temp_adbk)
 
+		// Now copy existing items and do removals
+		if (rmv_addrs || rmv_grps || ::fileexists(adbk_name))
+		{
 			// Open address book
 			mAdbk.clear();
 			mAdbk.open(adbk_name, std::ios_base::in | std::ios_base::binary);
@@ -985,6 +1134,14 @@ void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs,
 				// Get a line - may end with any endl
 				cdstring line;
 				getline(mAdbk, line, 0);
+
+				// Just copy if there are no removals
+				if (!rmv_addrs && !rmv_grps)
+				{
+					if (!line.empty())
+						temp_adbk << line << os_endl;
+					continue;
+				}
 				
 				// Parse out an address
 				mTempAddr = NULL;
@@ -998,8 +1155,10 @@ void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs,
 					bool delete_it = false;
 					if (rmv_addrs)
 					{
-						CAddressList::const_iterator found = std::find_if(rmv_addrs->begin(), rmv_addrs->end(), CAdbkAddress::same_entry(mTempAddr));
-						delete_it = (found != rmv_addrs->end());
+						// NB Entry is not unique so also check email when deleting, but that may be what has changed when changing
+						CAdbkAddress::same_entry same(mTempAddr);
+						for(CAddressList::const_iterator iter = rmv_addrs->begin(); !delete_it && (iter != rmv_addrs->end()); iter++)
+							delete_it = same(*iter) && (add_addrs || ((*iter)->GetMailAddress() == mTempAddr->GetMailAddress()));
 					}
 
 					// Copy if not the same
@@ -1029,59 +1188,38 @@ void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs,
 				}
 			}
 
-			// Now close and rename old ones
-			mAdbk.clear();
-			mAdbk.close();
-			::rename_utf8(adbk_name, old_name);
-
-			// Rename new ones
-			temp_adbk.close();
-			::rename_utf8(temp_name, adbk_name);
-
-			// Remove old ones
-			::remove_utf8(old_name);
+			CloseAfterRead();
 		}
 
 		// Now do appends
 		if (add_addrs || add_grps)
 		{
-			mAdbk.clear();
-			mAdbk.open(adbk_name, std::ios_base::out | std::ios_base::app | std::ios_base::binary);
-			CHECK_STREAM(mAdbk)
-			
 			// Write the relevant ones
 			if (add_addrs)
-			{
-				for(CAddressList::const_iterator iter = add_addrs->begin(); iter != add_addrs->end(); iter++)
-				{
-					const CAdbkAddress* addr = static_cast<const CAdbkAddress*>(*iter);
-					cdstring out;
-					out.steal(adbk->ExportAddress(addr));
-					mAdbk << out;
-					
-					// Update entry to match new name
-					const_cast<CAdbkAddress*>(addr)->SetEntry(addr->GetName());
-				}
-			}
+				WriteAddresses(temp_adbk, adbk, add_addrs);
 			
 			// Write the relevant ones
 			if (add_grps)
-			{
-				for(CGroupList::const_iterator iter = add_grps->begin(); iter != add_grps->end(); iter++)
-				{
-					const CGroup* grp = static_cast<const CGroup*>(*iter);
-					cdstring out;
-					out.steal(adbk->ExportGroup(grp));
-					mAdbk << out;
-					
-					// Update entry to match new name
-					const_cast<CGroup*>(grp)->SetEntry(grp->GetName());
-				}
-			}
-
-			mAdbk.clear();
-			mAdbk.close();
+				WriteGroups(temp_adbk, adbk, add_grps);
 		}
+
+		// Now close and rename old ones
+		temp_adbk.close();
+		CHECK_STREAM(temp_adbk)
+		SwapAdbkFile(temp_name, adbk_name);
+	}
+	catch (std::exception& ex)
+	{
+		CLOG_LOGCATCH(std::exception&);
+
+		// Remove temp files
+		::remove_utf8(temp_name);
+
+		// Handle error
+		INETDisplayError(ex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 	catch (...)
 	{
@@ -1089,5 +1227,12 @@ void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs,
 
 		// Remove temp files
 		::remove_utf8(temp_name);
+
+		// Handle error
+		CGeneralException gex(-1);
+		INETDisplayError(gex, mErrorID, mNoBadID);
+
+		CLOG_LOGRETHROW;
+		throw;
 	}
 }

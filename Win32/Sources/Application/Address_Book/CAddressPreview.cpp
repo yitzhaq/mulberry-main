@@ -24,6 +24,7 @@
 #include "CAddressContactPanel.h"
 #include "CAddressNotesPanel.h"
 #include "CAddressPersonalPanel.h"
+#include "CLog.h"
 #include "CMulberryApp.h"
 #include "CUnicodeUtils.h"
 #include "C3PaneWindow.h"
@@ -139,7 +140,16 @@ void CAddressPreview::Close(void)
 			// will cause a refresh and make this close again
 			CAdbkAddress* temp = mAddress;
 			mAddress = NULL;
-			mAdbk->UpdateAddress(temp, true);
+			try
+			{
+				mAdbk->UpdateAddress(temp, true);
+			}
+			catch (...)
+			{
+				CLOG_LOGCATCH(...);
+
+				// Error has been reported and must not get out as the selection may be changing
+			}
 		}
 	}
 }

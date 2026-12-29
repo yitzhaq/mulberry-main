@@ -512,6 +512,17 @@ const cdstring&	CAdbkAddress::GetCalendar(EEmailType type) const
 	caladdrmap::const_iterator found = mCalendars.find(type);
 	if (found != mCalendars.end())
 		return (*found).second;
+
+	// Default type maps to home or work if default not present
+	else if (type == eDefaultEmailType)
+	{
+		if (mCalendars.count(eHomeEmailType) != 0)
+			return GetCalendar(eHomeEmailType);
+		else if (mCalendars.count(eWorkEmailType) != 0)
+			return GetCalendar(eWorkEmailType);
+		else if (mCalendars.count(eOtherEmailType) != 0)
+			return GetCalendar(eOtherEmailType);
+	}
     
 	return cdstring::null_str;
 }

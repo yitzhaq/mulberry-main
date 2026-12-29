@@ -571,6 +571,10 @@ void CAddressBook::Open()
 		
 		delete mVCardAdbk;
 		mVCardAdbk = NULL;
+
+		// Not open so allow another try
+		ClearContents();
+		CloseCount();
 	}
 }
 
@@ -802,7 +806,24 @@ void CAddressBook::AddAddress(CAddressList* addrs, bool sorted)
 		}
 	}
 
-	mProtocol->AddAddress(this, addrs);
+	try
+	{
+		mProtocol->AddAddress(this, addrs);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Not added so caller still owns them
+		if (IsOpen())
+		{
+			RemoveVCards(addrs);
+			mAddresses.RemoveAddress(addrs);
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 
 	// Do change notification
 	CMailControl::AddressAdded(this, addrs);
@@ -865,25 +886,42 @@ void CAddressBook::UpdateAddress(CAddressList* old_addrs, CAddressList* new_addr
 	// original item (now the new item). So we must get the use of old_addr and new_addr correct.
 	
 	// Switch pointer to old items to pointers to new items
-	for(CAddressList::iterator iter = old_addrs->begin(); iter != old_addrs->end(); iter++)
+	// Both lists are in the same order - the entry is not unique in a local address book
+	int ctr = 0;
+	for(CAddressList::iterator iter = old_addrs->begin(); iter != old_addrs->end(); iter++, ctr++)
 	{
-		// Find new one
-		CAddressList::iterator found = std::find_if(new_addrs->begin(), new_addrs->end(), CAdbkAddress::same_entry(static_cast<CAdbkAddress*>(*iter)));
-		if (found != new_addrs->end())
-		{
-			// Get index of old one and replace with new one
-			unsigned long index = mAddresses.FetchIndexOf(*iter);
-			if (index != 0)
-				mAddresses.at(index - 1) = *found;
-		}
+		// Get index of old one and replace with new one
+		unsigned long index = mAddresses.FetchIndexOf(*iter);
+		if (index != 0)
+			mAddresses.at(index - 1) = new_addrs->at(ctr);
 	}
 	
 	// Now do actual change
-	UpdateAddress(new_addrs, sorted);
+	try
+	{
+		UpdateAddress(new_addrs, sorted);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Not changed so go back to the old items
+		ctr = 0;
+		for(CAddressList::iterator iter = old_addrs->begin(); iter != old_addrs->end(); iter++, ctr++)
+		{
+			unsigned long index = mAddresses.FetchIndexOf(new_addrs->at(ctr));
+			if (index != 0)
+				mAddresses.at(index - 1) = *iter;
+			vcardstore::ChangeVCard(GetVCardAdbk(), static_cast<CAdbkAddress*>(*iter));
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 	
 	// Update the entries in the old ones to match those of the new ones
 	// This is needed with IMSP/LocalAdbk which use the full name as the key
-	int ctr = 0;
+	ctr = 0;
 	for(CAddressList::iterator iter = old_addrs->begin(); iter != old_addrs->end(); iter++, ctr++)
 		static_cast<CAdbkAddress*>(*iter) ->SetEntry(static_cast<CAdbkAddress*>(new_addrs->at(ctr))->GetEntry());
 }
@@ -903,11 +941,7 @@ void CAddressBook::RemoveAddress(CAddressList* addrs)
 	if (IsOpen())
 	{
 		// Always update the vCards
-		for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
-		{
-			// Remove the vCard
-			GetVCardAdbk()->RemoveCardByKey(static_cast<const CAdbkAddress*>(*iter)->GetEntry());
-		}
+		RemoveVCards(addrs);
 		
 		mAddresses.RemoveAddress(addrs);
 	}
@@ -916,6 +950,17 @@ void CAddressBook::RemoveAddress(CAddressList* addrs)
 
 	// Do change notification
 	CMailControl::AddressRemoved(this, addrs);
+}
+
+// Remove the vCards of addresses
+void CAddressBook::RemoveVCards(const CAddressList* addrs)
+{
+	for(CAddressList::const_iterator iter = addrs->begin(); iter != addrs->end(); iter++)
+	{
+		vCard::CVCardVCard* vcard = GetVCardAdbk()->GetCardByKey(static_cast<const CAdbkAddress*>(*iter)->GetEntry());
+		if (vcard != NULL)
+			GetVCardAdbk()->RemoveVCard(vcard);
+	}
 }
 
 void CAddressBook::AddGroup(CGroup* grp, bool sorted)
@@ -1001,7 +1046,26 @@ void CAddressBook::UpdateGroup(CGroupList* old_grps, CGroupList* new_grps, bool 
 	}
 	
 	// Now do actual change
-	UpdateGroup(new_grps, sorted);
+	try
+	{
+		UpdateGroup(new_grps, sorted);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Not changed so go back to the old items
+		int ctr = 0;
+		for(CGroupList::iterator iter = old_grps->begin(); iter != old_grps->end(); iter++, ctr++)
+		{
+			unsigned long index = mGroups.FetchIndexOf(new_grps->at(ctr));
+			if (index != 0)
+				mGroups.at(index - 1) = *iter;
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 }
 
 void CAddressBook::RemoveGroup(CGroup* grp)
@@ -1323,12 +1387,10 @@ char* CAddressBook::ExportAddress(const CAdbkAddress* addr) const
 		str = ANON;
 	else
 		str = addr->GetName();
-	char whole_name[256];
-	::strncpy(whole_name, str, sizeof(whole_name) - 1);
-	whole_name[sizeof(whole_name) - 1] = 0;
+	cdstring whole_name(str);
 
 	// Find last name
-	char* last_name = ::strrchr(whole_name, ' ');
+	char* last_name = ::strrchr(whole_name.c_str_mod(), ' ');
 	if (last_name)
 	{
 		// Tie it off and advance to last name
@@ -1396,6 +1458,13 @@ char* CAddressBook::ExportAddress(const CAdbkAddress* addr) const
 		str.FilterInEscapeChars(cCEscapeChar);
 		out << str;
 	}
+	out.put('\t');
+
+	// Write calendar address
+	str = addr->GetCalendar();
+	if (str.empty())
+		str = addr->GetCalendar(CAdbkAddress::eDefaultEmailType);
+	out << str;
 
 	out << os_endl << std::ends;
 	return out.str();

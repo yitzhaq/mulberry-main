@@ -21,6 +21,7 @@
 
 #include "CAddressBook.h"
 #include "CGroup.h"
+#include "CLog.h"
 #include "CMulberryApp.h"
 #include "CStringUtils.h"
 #include "CUnicodeUtils.h"
@@ -129,7 +130,16 @@ void CGroupPreview::Close(void)
 		// will generate cause a refresh and make this close again
 		CGroup* temp = mGroup;
 		mGroup = NULL;
-		mAdbk->UpdateGroup(temp, true);
+		try
+		{
+			mAdbk->UpdateGroup(temp, true);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Error has been reported and must not get out as the selection may be changing
+		}
 	}
 }
 
