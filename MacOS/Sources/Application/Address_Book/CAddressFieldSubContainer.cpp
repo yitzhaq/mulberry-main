@@ -115,6 +115,12 @@ void CAddressFieldSubContainer::SetAddress(const CAdbkAddress* addr)
         else if (mType == eEmail)
         {
             CAdbkAddress::emailmap emails = addr->GetEmails();
+            if (emails.empty())
+            {
+                // may be there is only a default address, look for it:
+                cdstring default_addr = addr->GetEmail(CAdbkAddress::eDefaultEmailType);
+                emails = addr->GetEmails();
+            }
             for(CAdbkAddress::emailmap::const_iterator iter = emails.begin(); iter != emails.end(); iter++)
             {
                 CAddressFieldText* field = static_cast<CAddressFieldText*>(AddField());
@@ -185,9 +191,10 @@ bool CAddressFieldSubContainer::GetAddress(CAdbkAddress* addr)
         else if (mType == eEmail)
         {
             CAdbkAddress::emailmap& emails = addr->GetEmails();
+            addr->CopyMailAddress(NULL);
             emails.clear();
             for(size_t i = 0; i < newtypes.size(); i++)
-                emails.insert(CAdbkAddress::emailmap::value_type(static_cast<CAdbkAddress::EEmailType>(newtypes[i]), newdatas[i]));
+                addr->SetEmail(newdatas[i], static_cast<CAdbkAddress::EEmailType>(newtypes[i]), true);
         }        
         else if (mType == eAddress)
         {

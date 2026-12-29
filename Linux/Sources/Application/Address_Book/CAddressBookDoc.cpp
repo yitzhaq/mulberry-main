@@ -162,10 +162,10 @@ void CAddressBookDoc::OnFileSave()
 void CAddressBookDoc::OnFileSaveAs()
 {
 	// Do inherited
-	SaveInNewFile();
+	bool saved = SaveInNewFile();
 	
 	// Check for name change
-	if (GetFileName() != GetAddressBook()->GetName())
+	if (saved && (GetFileName() != GetAddressBook()->GetName()))
 		GetAddressBook()->SetName(GetFileName().GetCString());
 }
 

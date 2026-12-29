@@ -29,6 +29,7 @@
 #include "CAddressBookManager.h"
 #include "CAddressBookWindow.h"
 #include "CAdminLock.h"
+#include "CConnectionManager.h"
 #include "CDrawUtils.h"
 #include "CEnvelope.h"
 #include "CFontCache.h"
@@ -72,6 +73,9 @@ BEGIN_MESSAGE_MAP(CAdbkManagerTable, CHierarchyTableDrag)
 
 	ON_UPDATE_COMMAND_UI(IDM_ADDR_LOGIN, OnUpdateLoggedOutSelection)
 	ON_COMMAND(IDM_ADDR_LOGIN, OnLogin)
+
+	ON_UPDATE_COMMAND_UI(IDM_ADDR_LOGOUT, OnUpdateLoggedInSelection)
+	ON_COMMAND(IDM_ADDR_LOGOUT, OnLogin)
 
 	ON_UPDATE_COMMAND_UI(IDM_ADDR_REFRESH, OnUpdateLoggedInSelection)
 	ON_COMMAND(IDM_ADDR_REFRESH, OnRefreshAddressBook)
@@ -182,7 +186,8 @@ void CAdbkManagerTable::OnUpdateLoggedInSelection(CCmdUI* pCmdUI)
 		STableCell aCell(0,0);
 		GetNextSelectedCell(aCell);
 		CAdbkProtocol* proto = GetCellAdbkProtocol(aCell.row);
-		pCmdUI->Enable((proto != nil) && proto->IsLoggedOn());
+		pCmdUI->Enable((proto != nil) && proto->IsLoggedOn() &&
+						((pCmdUI->m_nID != IDM_ADDR_LOGOUT) || (GetCellNode(aCell.row)->IsProtocol() && !proto->IsOffline())));
 	}
 	else
 		pCmdUI->Enable(false);
@@ -195,7 +200,8 @@ void CAdbkManagerTable::OnUpdateLoggedOutSelection(CCmdUI* pCmdUI)
 		STableCell aCell(0,0);
 		GetNextSelectedCell(aCell);
 		CAdbkProtocol* proto = GetCellAdbkProtocol(aCell.row);
-		pCmdUI->Enable((proto != nil) && !proto->IsLoggedOn());
+		pCmdUI->Enable((proto != nil) && GetCellNode(aCell.row)->IsProtocol() && (!proto->IsLoggedOn() ||
+						(proto->IsDisconnected() && CConnectionManager::sConnectionManager.IsConnected())));
 	}
 	else
 		pCmdUI->Enable(false);
@@ -243,7 +249,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, UINT nFlags)
 			case eAdbkColumnOpen:
 				set = !adbk->IsOpenOnStart();
 				adbk->SetFlags(CAddressBook::eOpenOnStart, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookOpenOnStart(adbk, set);
@@ -252,7 +258,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, UINT nFlags)
 			case eAdbkColumnResolve:
 				set = !adbk->IsLookup();
 				adbk->SetFlags(CAddressBook::eLookup, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookLookup(adbk, set);
@@ -261,7 +267,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, UINT nFlags)
 			case eAdbkColumnSearch:
 				set = !adbk->IsSearch();
 				adbk->SetFlags(CAddressBook::eSearch, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookSearch(adbk, set);
@@ -565,6 +571,8 @@ bool CAdbkManagerTable::DropDataIntoCell(unsigned int theFlavor, char* drag_data
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
 			CEnvelope* theEnv = theMsg->GetEnvelope();
+			if (!theEnv)
+				continue;
 
 			// Add From
 			if (theEnv->GetFrom()->size())

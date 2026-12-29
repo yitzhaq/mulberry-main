@@ -749,7 +749,7 @@ void CAddressTable::DoKeySelection(void)
 		break;
 
 	case eAddrColumnCompany:
-		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, mLastChars);
+		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, NULL, mLastChars);
 		break;
 
 	default:
@@ -924,6 +924,8 @@ bool CAddressTable::DropData(unsigned int theFlavor, char* drag_data, unsigned l
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
 			CEnvelope* theEnv = theMsg->GetEnvelope();
+			if (!theEnv)
+				continue;
 
 			// Add From
 			if (theEnv->GetFrom()->size())
@@ -1008,8 +1010,9 @@ bool CAddressTable::DropData(unsigned int theFlavor, char* drag_data, unsigned l
 			{
 				// Add to list
 				CAdbkAddress* copy = new CAdbkAddress(*theAddr);
-				added = new_addrs->InsertUniqueItem(copy);
-				if (!added)
+				if (new_addrs->InsertUniqueItem(copy))
+					added = true;
+				else
 					delete copy;
 			}
 		}

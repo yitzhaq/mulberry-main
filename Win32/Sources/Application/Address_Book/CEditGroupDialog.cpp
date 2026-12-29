@@ -78,6 +78,7 @@ bool comp_strnocase(const cdstring& str1, const cdstring& str2)
 void CEditGroupDialog::OnGroupEditSort() 
 {
 	cdstrvect list;
+	cdstring addrs;
 	
 	// Parse into list
 	cdstring txt = CUnicodeUtils::GetWindowTextUTF8(&mAddressListCtrl);
@@ -97,16 +98,15 @@ void CEditGroupDialog::OnGroupEditSort()
 		sort(list.begin(), list.end(), comp_strnocase);
 
 		// Put back in field
-		mOriginalListText.clear();
 		for(short i = 0; i < list.size(); i++)
 		{
 			const cdstring& aStr = list.at(i);
-			mOriginalListText += aStr;
-			mOriginalListText += "\r\n";
+			addrs += aStr;
+			addrs += "\r\n";
 		}
 	}
 
-	CUnicodeUtils::SetWindowTextUTF8(&mAddressListCtrl, mOriginalListText);
+	CUnicodeUtils::SetWindowTextUTF8(&mAddressListCtrl, addrs);
 }
 
 bool CEditGroupDialog::GetFields(CGroup* grp)
@@ -164,4 +164,5 @@ void CEditGroupDialog::SetFields(const CGroup* grp)
 		mAddressList += ((CGroup*) grp)->GetAddressList().at(i);
 		mAddressList += "\r\n";
 	}
+	mOriginalListText = mAddressList;
 }

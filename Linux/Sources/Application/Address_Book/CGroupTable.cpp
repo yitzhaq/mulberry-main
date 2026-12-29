@@ -1353,14 +1353,11 @@ bool CGroupTable::DropDataIntoCell(Atom theFlavor,
 	}
 	else if (theFlavor == CMulberryApp::sFlavorGrpList)
 	{
-		unsigned long count = *((unsigned long*) drag_data);
-		drag_data += sizeof(unsigned long);
-		for(unsigned long i = 0; i < count; i++)
+		CGroupList* grps = reinterpret_cast<CGroupList*>(drag_data);
+		for(CGroupList::const_iterator iter = grps->begin(); iter != grps->end(); iter++)
 		{
-			CGroup* theGrp = ((CGroup**) drag_data)[i];
-
 			// Add group to new group
-			new_grp->AddAddress(theGrp->GetNickName());
+			new_grp->AddAddress((*iter)->GetNickName());
 			added = true;
 		}
 	}

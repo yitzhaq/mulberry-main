@@ -108,7 +108,7 @@ bool CAddressFieldText::GetDetails(int& newtype, cdstring& newdata)
     if (mUsesType)
     {
         newtype = mType.GetValue() - IDM_ADDRESSADVANCED_TYPE_1 + 1;
-        if ((mOriginalType != 0) && (newtype != mOriginalType))
+        if (newtype != ((mOriginalType != 0) ? mOriginalType : 1))
 		{
             changed = true;
 		}

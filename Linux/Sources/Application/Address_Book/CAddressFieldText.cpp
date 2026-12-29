@@ -112,7 +112,7 @@ bool CAddressFieldText::GetDetails(int& newtype, cdstring& newdata)
     if (mUsesType)
     {
         newtype = mType->GetValue();
-        if (newtype != mOriginalType)
+        if (newtype != ((mOriginalType != 0) ? mOriginalType : 1))
             changed = true;
     }
     

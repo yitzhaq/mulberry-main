@@ -93,8 +93,7 @@ void CAdbkManagerTitleTable::OnRButtonDown(const JPoint& point,
 											 const JXKeyModifiers& modifiers)
 {
 	STableCell	hitCell;
-	JPoint		imagePt;
-	LocalToImagePoint(point, imagePt);
+	JPoint		imagePt = point;
 	if (!GetCellHitBy(imagePt, hitCell))
 	{
 		CTitleTableView::OnRButtonDown(point, buttonStates, modifiers);

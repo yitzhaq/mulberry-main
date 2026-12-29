@@ -405,7 +405,7 @@ void CAdbkManagerTable::ClickCell(const STableCell& inCell,
 			case eAdbkColumnOpen:
 				set = !adbk->IsOpenOnStart();
 				adbk->SetFlags(CAddressBook::eOpenOnStart, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookOpenOnStart(adbk, set);
@@ -414,7 +414,7 @@ void CAdbkManagerTable::ClickCell(const STableCell& inCell,
 			case eAdbkColumnResolve:
 				set = !adbk->IsLookup();
 				adbk->SetFlags(CAddressBook::eLookup, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookLookup(adbk, set);
@@ -423,7 +423,7 @@ void CAdbkManagerTable::ClickCell(const STableCell& inCell,
 			case eAdbkColumnSearch:
 				set = !adbk->IsSearch();
 				adbk->SetFlags(CAddressBook::eSearch, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookSearch(adbk, set);

@@ -166,7 +166,7 @@ void CPropAdbkGeneral::OnCheckOpenAtStart(bool set)
 	for(CAddressBookList::iterator iter = mAdbkList->begin(); iter != mAdbkList->end(); iter++)
 	{
 		(*iter)->SetFlags(CAddressBook::eOpenOnStart, set);
-		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, set);
+		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, true);
 
 		// Change prefs list
 		CPreferences::sPrefs->ChangeAddressBookOpenOnStart(*iter, set);
@@ -179,7 +179,7 @@ void CPropAdbkGeneral::OnCheckNickName(bool set)
 	for(CAddressBookList::iterator iter = mAdbkList->begin(); iter != mAdbkList->end(); iter++)
 	{
 		(*iter)->SetFlags(CAddressBook::eLookup, set);
-		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, set);
+		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, true);
 
 		// Change prefs list
 		CPreferences::sPrefs->ChangeAddressBookLookup(*iter, set);
@@ -192,7 +192,7 @@ void CPropAdbkGeneral::OnCheckSearch(bool set)
 	for(CAddressBookList::iterator iter = mAdbkList->begin(); iter != mAdbkList->end(); iter++)
 	{
 		(*iter)->SetFlags(CAddressBook::eSearch, set);
-		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, set);
+		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, true);
 
 		// Change prefs list
 		CPreferences::sPrefs->ChangeAddressBookSearch(*iter, set);
@@ -205,7 +205,7 @@ void CPropAdbkGeneral::OnCheckAutoSync(bool set)
 	for(CAddressBookList::iterator iter = mAdbkList->begin(); iter != mAdbkList->end(); iter++)
 	{
 		(*iter)->SetFlags(CAddressBook::eAutoSync, set);
-		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, set);
+		CAddressBookManager::sAddressBookManager->SyncAddressBook(*iter, true);
 
 		// Change prefs list
 		CPreferences::sPrefs->ChangeAddressBookAutoSync(*iter, set);

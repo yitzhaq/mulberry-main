@@ -637,6 +637,8 @@ void CAddressBookView::OnAddrImport(JXTextMenu* menu, JIndex item)
 			AddAddressList(&addrs);
 			AddGroupList(&grps);
 		}
+		else
+			CErrorHandler::PutStopAlertRsrc("Alerts::Adbk::ImportError");
 	}
 }
 

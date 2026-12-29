@@ -433,6 +433,8 @@ void CAddressBookView::OnAddrImport(UINT nID)
 			AddAddressList(addrs);
 			AddGroupList(grps);
 		}
+		else
+			CErrorHandler::PutStopAlertRsrc("Alerts::Adbk::ImportError");
 	}
 }
 

@@ -664,7 +664,7 @@ void CAddressTable::DoKeySelection()
 		break;
 
 	case eAddrColumnCompany:
-		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, mLastChars);
+		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, NULL, mLastChars);
 		break;
 
 	default:
@@ -1161,8 +1161,9 @@ void CAddressTable::DropData(FlavorType theFlavor, char* drag_data, Size data_si
 		{
 			// Add to list
 			CAdbkAddress* copy = new CAdbkAddress(*theAddr);
-			added = new_addrs->InsertUniqueItem(copy);
-			if (!added)
+			if (new_addrs->InsertUniqueItem(copy))
+				added = true;
+			else
 				delete copy;
 		}
 		break;

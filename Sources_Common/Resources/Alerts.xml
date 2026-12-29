@@ -262,6 +262,7 @@
     <string id="Alerts::Adbk::OpenError">The address book could not be opened because </string>
     <string id="Alerts::Adbk::RevertError">The address book could not be reverted because </string>
     <string id="Alerts::Adbk::SaveError">The address book could not be saved because </string>
+    <string id="Alerts::Adbk::ImportError">The address book could not be imported.</string>
     <string id="Alerts::Adbk::ExportError">The address book could not be exported because </string>
     <string id="Alerts::Adbk::RenameError">The address book could not be renamed because </string>
     <string id="Alerts::Adbk::DeleteError">The address book could not be deleted because </string>

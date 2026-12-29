@@ -1412,6 +1412,8 @@ bool CGroupTable::DropDataIntoCell(unsigned int theFlavor, char* drag_data,
 		{
 			CMessage* theMsg = ((CMessage**) drag_data)[i];
 			CEnvelope* theEnv = theMsg->GetEnvelope();
+			if (!theEnv)
+				continue;
 
 			// Add From
 			if (theEnv->GetFrom()->size())
@@ -1468,7 +1470,7 @@ bool CGroupTable::DropDataIntoCell(unsigned int theFlavor, char* drag_data,
 	else if (theFlavor == CMulberryApp::sFlavorGrpList)
 	{
 		int count = *((int*) drag_data);
-		drag_data += sizeof(int*);
+		drag_data += sizeof(int);
 		for(int i = 0; i < count; i++)
 		{
 			CGroup* theGrp = ((CGroup**) drag_data)[i];

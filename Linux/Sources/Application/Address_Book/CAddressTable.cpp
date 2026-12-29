@@ -680,7 +680,7 @@ void CAddressTable::DoKeySelection()
 		break;
 	
 	case eAddrColumnCompany:
-		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, mLastChars);
+		temp = new CAdbkAddress(NULL, NULL, NULL, NULL, NULL, mLastChars);
 		break;
 
 	default:
@@ -888,6 +888,8 @@ bool CAddressTable::DropData(Atom theFlavor, unsigned char* drag_data, unsigned 
 		for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 		{
 			CEnvelope* theEnv = (*iter)->GetEnvelope();
+			if (!theEnv)
+				continue;
 
 			// Add From
 			if (theEnv->GetFrom()->size())
@@ -965,8 +967,9 @@ bool CAddressTable::DropData(Atom theFlavor, unsigned char* drag_data, unsigned 
 			{
 				// Add to list
 				CAdbkAddress* copy = new CAdbkAddress(**iter);
-				added = new_addrs->InsertUniqueItem(copy);
-				if (!added)
+				if (new_addrs->InsertUniqueItem(copy))
+					added = true;
+				else
 					delete copy;
 			}
 		}

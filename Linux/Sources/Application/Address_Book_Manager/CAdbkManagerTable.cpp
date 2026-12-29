@@ -27,6 +27,7 @@
 #include "CAddressBookWindow.h"
 #include "CAdminLock.h"
 #include "CCommands.h"
+#include "CConnectionManager.h"
 #include "CIconLoader.h"
 #include "CMessage.h"
 #include "CMulberryApp.h"
@@ -157,6 +158,7 @@ bool CAdbkManagerTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		return true;
 		
 	case CCommand::eAddressesLogin:
+	case CCommand::eAddressesLogout:
 		OnLogin();
 		return true;
 		
@@ -291,7 +293,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, const JXKeyModifier
 			case eAdbkColumnOpen:
 				set = !adbk->IsOpenOnStart();
 				adbk->SetFlags(CAddressBook::eOpenOnStart, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookOpenOnStart(adbk, set);
@@ -300,7 +302,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, const JXKeyModifier
 			case eAdbkColumnResolve:
 				set = !adbk->IsLookup();
 				adbk->SetFlags(CAddressBook::eLookup, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookLookup(adbk, set);
@@ -309,7 +311,7 @@ void CAdbkManagerTable::LClickCell(const STableCell& inCell, const JXKeyModifier
 			case eAdbkColumnSearch:
 				set = !adbk->IsSearch();
 				adbk->SetFlags(CAddressBook::eSearch, set);
-				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, set);
+				CAddressBookManager::sAddressBookManager->SyncAddressBook(adbk, true);
 		
 				// Change prefs list
 				CPreferences::sPrefs->ChangeAddressBookSearch(adbk, set);
@@ -690,7 +692,8 @@ void CAdbkManagerTable::OnUpdateLoggedInSelection(CCmdUI* pCmdUI)
 		STableCell aCell(0,0);
 		GetNextSelectedCell(aCell);
 		CAdbkProtocol* proto = GetCellAdbkProtocol(aCell.row);
-		pCmdUI->Enable((proto != NULL) && proto->IsLoggedOn());
+		pCmdUI->Enable((proto != NULL) && proto->IsLoggedOn() &&
+						((pCmdUI->mCmd != CCommand::eAddressesLogout) || (GetCellNode(aCell.row)->IsProtocol() && !proto->IsOffline())));
 	}
 	else
 		pCmdUI->Enable(false);
@@ -703,7 +706,8 @@ void CAdbkManagerTable::OnUpdateLoggedOutSelection(CCmdUI* pCmdUI)
 		STableCell aCell(0,0);
 		GetNextSelectedCell(aCell);
 		CAdbkProtocol* proto = GetCellAdbkProtocol(aCell.row);
-		pCmdUI->Enable((proto != NULL) && !proto->IsLoggedOn());
+		pCmdUI->Enable((proto != NULL) && GetCellNode(aCell.row)->IsProtocol() && (!proto->IsLoggedOn() ||
+						(proto->IsDisconnected() && CConnectionManager::sConnectionManager.IsConnected())));
 	}
 	else
 		pCmdUI->Enable(false);

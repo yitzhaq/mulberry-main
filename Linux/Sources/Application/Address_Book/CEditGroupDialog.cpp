@@ -181,13 +181,14 @@ void CEditGroupDialog::OnGroupEditSort()
 	std::sort(list.begin(), list.end(), comp_strnocase);
 
 	// Put back in field
+	cdstring addrs;
 	for(unsigned long i = 0; i < list.size(); i++)
 	{
-		mOriginalListText += list.at(i);
-		mOriginalListText += os_endl;
+		addrs += list.at(i);
+		addrs += os_endl;
 	}
 
-	mAddressList->SetText(mOriginalListText);
+	mAddressList->SetText(addrs);
 }
 
 bool CEditGroupDialog::GetFields(CGroup* grp)
@@ -243,6 +244,7 @@ void CEditGroupDialog::SetFields(const CGroup* grp)
 		txt += os_endl;
 	}
 	mAddressList->SetText(txt);
+	mOriginalListText = txt;
 }
 
 bool CEditGroupDialog::PoseDialog(CGroup* grp)

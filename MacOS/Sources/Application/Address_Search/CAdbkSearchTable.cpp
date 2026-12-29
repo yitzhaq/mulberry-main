@@ -531,6 +531,9 @@ void CAdbkSearchTable::DoSearch(void)
 			cdstring lookup_name = mLookup->GetText();
 
 			CAdbkAddress::EAddressField field = (CAdbkAddress::EAddressField) (mCriteria->GetValue() - 1);
+			if (field >= CAdbkAddress::eCalendar)
+				// Calendar address is not in the menu
+				field = (CAdbkAddress::EAddressField) (field + 1);
 			cdstring field_name = ::GetPopupMenuItemTextUTF8(mCriteria);
 
 			try
@@ -556,6 +559,9 @@ void CAdbkSearchTable::DoSearch(void)
 			cdstring lookup_name = mLookup->GetText();
 
 			CAdbkAddress::EAddressField field = (CAdbkAddress::EAddressField) (mCriteria->GetValue() - 1);
+			if (field >= CAdbkAddress::eCalendar)
+				// Calendar address is not in the menu
+				field = (CAdbkAddress::EAddressField) (field + 1);
 
 			try
 			{
@@ -655,7 +661,10 @@ bool CAdbkSearchTable::DeleteAddress(TableIndexT row)
 			mLastParent -= count;
 		else if (woRow == mLastParent)
 		{
-			mLastParent = GetParentIndex(mCollapsableTree->CountNodes());
+			// Last row is its own parent if it has no addresses
+			mLastParent = mCollapsableTree->CountNodes();
+			if (mLastParent && GetNestingLevel(mLastParent))
+				mLastParent = GetParentIndex(mLastParent);
 		}
 	}
 

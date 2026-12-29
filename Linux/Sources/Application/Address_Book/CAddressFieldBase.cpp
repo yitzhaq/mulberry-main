@@ -45,7 +45,7 @@ CAddressFieldBase::CAddressFieldBase(JXContainer* enclosure,
 	mTitle = NULL;
 	mType = NULL;
 	mDataMove = NULL;
-	mUsesType = false;
+	mUsesType = true;
 	mOriginalType = 0;
 }
 

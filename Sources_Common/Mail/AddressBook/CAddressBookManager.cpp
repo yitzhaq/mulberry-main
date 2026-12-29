@@ -773,20 +773,18 @@ void CAddressBookManager::SyncAddressBook(CAddressBook* adbk, bool add)
 {
 	if (add)
 	{
-		if (adbk->IsLookup())
-		{
-			// Only add if not already present
-			CAddressBookList::iterator found = std::find(mAdbkNickName.begin(), mAdbkNickName.end(), adbk);
-			if (found == mAdbkNickName.end())
-				mAdbkNickName.push_back(adbk);
-		}
-		if (adbk->IsSearch())
-		{
-			// Only add if not already present
-			CAddressBookList::iterator found = std::find(mAdbkSearch.begin(), mAdbkSearch.end(), adbk);
-			if (found == mAdbkSearch.end())
-				mAdbkSearch.push_back(adbk);
-		}
+		// Only add if not already present and remove if it does not belong there any more
+		CAddressBookList::iterator found = std::find(mAdbkNickName.begin(), mAdbkNickName.end(), adbk);
+		if (adbk->IsLookup() && (found == mAdbkNickName.end()))
+			mAdbkNickName.push_back(adbk);
+		else if (!adbk->IsLookup() && (found != mAdbkNickName.end()))
+			mAdbkNickName.erase(found);
+
+		found = std::find(mAdbkSearch.begin(), mAdbkSearch.end(), adbk);
+		if (adbk->IsSearch() && (found == mAdbkSearch.end()))
+			mAdbkSearch.push_back(adbk);
+		else if (!adbk->IsSearch() && (found != mAdbkSearch.end()))
+			mAdbkSearch.erase(found);
 	}
 	else
 	{

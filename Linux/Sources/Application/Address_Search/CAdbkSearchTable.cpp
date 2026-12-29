@@ -280,6 +280,9 @@ void CAdbkSearchTable::OnSearch(void)
 			cdstring lookup_name = mWindow->mSearchText->GetText();
 			
 			CAdbkAddress::EAddressField field = (CAdbkAddress::EAddressField) (mWindow->mFieldPopup->GetValue() - 1);
+			if (field >= CAdbkAddress::eCalendar)
+				// Calendar address is not in the menu
+				field = (CAdbkAddress::EAddressField) (field + 1);
 			cdstring field_name = mWindow->mFieldPopup->GetCurrentItemText().GetCString();
 
 			try
@@ -309,6 +312,9 @@ void CAdbkSearchTable::OnSearch(void)
 			{
 				// Do a search
 				CAdbkAddress::EAddressField field = (CAdbkAddress::EAddressField) (mWindow->mFieldPopup->GetValue() - 1);
+				if (field >= CAdbkAddress::eCalendar)
+					// Calendar address is not in the menu
+					field = (CAdbkAddress::EAddressField) (field + 1);
 				CAdbkAddress::EAddressMatch match = (CAdbkAddress::EAddressMatch) mWindow->mMethodPopup->GetValue();
 				CAddressBookManager::sAddressBookManager->SearchAddress(CAddressBookManager::eLDAPLookup, false, lookup_name, match, field);
 				
@@ -399,7 +405,10 @@ bool CAdbkSearchTable::DeleteAddress(TableIndexT row)
 			mLastParent -= count;
 		else if (woRow == mLastParent)
 		{
-			mLastParent = GetParentIndex(mCollapsableTree->CountNodes());
+			// Last row is its own parent if it has no addresses
+			mLastParent = mCollapsableTree->CountNodes();
+			if (mLastParent && GetNestingLevel(mLastParent))
+				mLastParent = GetParentIndex(mLastParent);
 		}
 	}
 	
@@ -654,9 +663,6 @@ bool CAdbkSearchTable::RenderSelectionData(CMulSelectionData* seldata, Atom type
 			seldata->SetData(type, data, dataLength);
 			rendered = true;
 		}
-		
-		// Do not delete originals
-		addrs.clear_without_delete();
 	}
 	
 	return rendered;
