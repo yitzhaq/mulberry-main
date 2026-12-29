@@ -138,7 +138,8 @@ const char* CRFC822::RemoveMIMEHeaders(const char* header, bool no_subject)
 			if (beginLine &&
 			    ((::strncmpnocase(p, "MIME-Version:", 13) == 0) ||
 			     (::strncmpnocase(p, "Content", 7) == 0) ||
-			     (no_subject && (::strncmpnocase(p, "Subject", 7) == 0))))
+			     (no_subject && (::strncmpnocase(p, "Subject", 7) == 0)) ||
+			     (no_subject && (::strncmpnocase(p, "X-Mulberry", 10) == 0))))
 			{
 				record = false;
 			}
@@ -644,7 +645,7 @@ void CRFC822::SendHeader(CMessage* theMsg, CDSN& dsn, bool allow_content)
 
 			do_line = false;
 		}
-		else if (!::strncmpnocase(p, "bcc", 3))
+		else if (!::strncmpnocase(p, "bcc", 3) || !::strncmpnocase(p, cHDR_RESENT_BCC, sizeof(cHDR_RESENT_BCC) - 2))
 			do_line = false;
 
 		// Output current line
@@ -725,10 +726,11 @@ bool CRFC822::HeaderSearch(const char* hdr, const cdstring& field, cdstring& res
 {
 	const char* p = hdr;
 
-	// Make sure field ends with ": "
+	// Make sure field ends with ":" - space after it is optional
 	cdstring temp_field = field;
-	if (!temp_field.compare_end(": "))
-		temp_field += ": ";
+	temp_field.trimspace();
+	if (!temp_field.compare_end(":"))
+		temp_field += ":";
 	unsigned long field_length = temp_field.length();
 
 	// Look for unwanted headers
@@ -766,6 +768,7 @@ bool CRFC822::HeaderSearch(const char* hdr, const cdstring& field, cdstring& res
 					
 					// Now unfold it
 					UnfoldLines(result.c_str_mod());
+					result.trimspace();
 					
 					// Decode it
 					TextFrom1522(result);
@@ -801,8 +804,9 @@ bool CRFC822::HeaderSearchAll(const char* hdr, const cdstring& field, cdstrvect&
 	const char* p = hdr;
 
 	cdstring temp_field = field;
-	if (!temp_field.compare_end(": "))
-		temp_field += ": ";
+	temp_field.trimspace();
+	if (!temp_field.compare_end(":"))
+		temp_field += ":";
 	unsigned long field_length = temp_field.length();
 
 	while(*p)
@@ -832,6 +836,7 @@ bool CRFC822::HeaderSearchAll(const char* hdr, const cdstring& field, cdstrvect&
 					cdstring result;
 					result.assign(line_start, line_end - line_start);
 					UnfoldLines(result.c_str_mod());
+					result.trimspace();
 					TextFrom1522(result);
 					results.push_back(result);
 					p = snoop;
@@ -983,7 +988,7 @@ void CRFC822::FoldLines(cdstring& text, bool addr_phrase, unsigned long offset, 
 				((count + offset <= static_cast<unsigned long>(GetWrapLength())) || ((breakat != 0) && (lastBreak == -1) && (lastSpace == -1))) &&
 				(count < static_cast<unsigned long>(remaining)))
 		{
-			if (*endLine == ' ')
+			if ((*endLine == ' ') && (count > 0))
 				lastSpace = count;
 			if (breakat && (*endLine == breakat))
 				lastBreak = count;
@@ -1211,7 +1216,15 @@ bool CRFC822::TextTo1522(cdstring& str, bool addr_phrase, bool wrap, unsigned lo
 			}
 			
 			// Check for exceed of line length (account for possible encoding of next char if it exists)
-			if (*p && wrap && (line_length >= static_cast<unsigned long>(GetWrapLength())))
+			// NB Must not split the bytes of a UTF-8 character
+			unsigned long rest_length = 0;
+			if (charset == i18n::eUTF8)
+			{
+				for(const char* q = p + 1; *p && ((*q & 0xC0) == 0x80); q++)
+					rest_length += 3;
+			}
+			if (*p && wrap && ((charset != i18n::eUTF8) || ((*p & 0xC0) != 0x80)) &&
+				(line_length + rest_length >= static_cast<unsigned long>(GetWrapLength())))
 			{
 				// Must do wrap
 				out << cRFC1522_QUOTE_END << os_endl << " " << quote_start;
@@ -2002,6 +2015,11 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 		while(*p == ' ') p++;
 
 		// Check for days
+		if (::strlen(p) < 3)
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 		unsigned long dayOfWeek = GetDayOfWeek(p);
 
 		// Punt white space
@@ -2009,6 +2027,11 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 		while(*p == ' ') p++;
 
 		// Get month
+		if (::strlen(p) < 3)
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 		tms.tm_mon = GetMonth(p) - 1;
 
 		// Punt whitespace
@@ -2035,7 +2058,8 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 		}
 
 		// Get minutes
-		p++;
+		if (*p)
+			p++;
 		tms.tm_min = ::strtol(p, &p, 10);
 		if ((tms.tm_min < 0) || (tms.tm_min > 59))
 		{
@@ -2149,7 +2173,7 @@ cdstring CRFC822::GetTextDate(time_t date, long zone, bool for_display, bool lon
 			date -= 60 * (zone_mins + 60 * (zone_hours));
 			
 			// Now convert to local
-			date += GetLocalZone();
+			date += GetLocalZone(date);
 		}
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -2393,8 +2417,9 @@ long CRFC822::GetZone(char* zone)
 	// Look for +/- or digit
 	if ((*zone == '+') || (*zone == '-') || isdigit((unsigned char)*zone))
 	{
-		// Convert numeric value
-		return ::atol(zone);
+		// Convert numeric value - can only have four digits
+		long result = ::atol(zone);
+		return ((result >= -9999) && (result <= 9999)) ? result : 0;
 	}
 	
 	// Check for obsolete zone codes
@@ -2415,8 +2440,9 @@ long CRFC822::GetZone(char* zone)
 		return 0;
 }
 
+// NB Mac OS and Windows only give the current one
 // Get local timezone offset in secs
-long CRFC822::GetLocalZone()
+long CRFC822::GetLocalZone(time_t date)
 {
 	long diff = 0;
 
@@ -2448,7 +2474,7 @@ long CRFC822::GetLocalZone()
 	}
 #else
 	// Get struct tm's for local and UTC
-	time_t local = ::time(NULL);
+	time_t local = date ? date : ::time(NULL);
 	struct tm utc_now = *::gmtime(&local);
 	struct tm local_now = *::localtime(&local);
 

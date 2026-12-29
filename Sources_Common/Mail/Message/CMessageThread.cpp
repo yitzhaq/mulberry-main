@@ -319,6 +319,10 @@ void CMessageThread::PruneTree(CMessageThread* parent)
 	
 	for(; cur; prev = cur, cur = next, next = (cur ? cur->mNext : NULL))
 	{
+		// prune the children first as that may leave the container empty
+		if (cur->mChild)
+			PruneTree(cur);
+
 		// if we have an empty container with no children, delete it
 		if (!cur->mMsg && !cur->mChild)
 		{
@@ -370,10 +374,6 @@ void CMessageThread::PruneTree(CMessageThread* parent)
 			// Keep the same prev for the next pass
 			cur = prev;
 		}
-
-		// if we have a message with children, prune it's children
-		else if (cur->mChild)
-			PruneTree(cur);
 	}
 }
 
@@ -728,7 +728,8 @@ void CMessageThread::NormaliseID(char* msg_id)
 	// Punt to/past '@'
 	while(*p && (*p != '@'))
 		*q++ = *p++;
-	*q++ = *p++;
+	if (*p)
+		*q++ = *p++;
 	
 	// Check for '[...]'
 	if (*p == '[')

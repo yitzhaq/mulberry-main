@@ -179,6 +179,10 @@ bool CNamedAddressComparator::CompareNames(CMessage* inMsg1, CMessage* inMsg2, c
 	// Return if not equal or no more to compare
 	if (result || ((last1 == name1) || (last2 == name2)))
 	{
+		// Last name on its own comes first
+		if (!result)
+			result = ((last1 != name1) ? 1 : 0) - ((last2 != name2) ? 1 : 0);
+
 		// Make sure messages are unique
 		if (!result)
 			result = sNumDiff;
@@ -901,7 +905,7 @@ bool CMessageAttachmentComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	long key1 = 0;
 	long key2 = 0;
 
-	if (inMsg1->GetBody() && (inMsg1->GetBody()->CountParts() > 1))
+	if (inMsg1->GetBody())
 	{
 		bool is_styled = inMsg1->GetBody()->HasStyledText();
 		bool is_attach = inMsg1->GetBody()->HasNonText();
@@ -918,7 +922,7 @@ bool CMessageAttachmentComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 			key1 = 1;
 	}
 
-	if (inMsg2->GetBody() && (inMsg2->GetBody()->CountParts() > 1))
+	if (inMsg2->GetBody())
 	{
 		bool is_styled = inMsg2->GetBody()->HasStyledText();
 		bool is_attach = inMsg2->GetBody()->HasNonText();

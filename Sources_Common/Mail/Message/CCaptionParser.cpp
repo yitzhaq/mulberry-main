@@ -215,6 +215,7 @@ cdstring CCaptionParser::ParseCaption(const cdstring& caption, const CMessage* m
 			break;
 		  }
 		case '\r':
+		case '\n':
 			// End of line processing
 			if (caption_on_line && empty_caption)
 			{
@@ -222,13 +223,13 @@ cdstring CCaptionParser::ParseCaption(const cdstring& caption, const CMessage* m
 				out.seekp(line_pos);
 
 				// Punt past trailing LF
-				if (*p == '\n')
+				if ((c == '\r') && (*p == '\n'))
 					p++;
 			}
 			else
 			{
 				out << c;
-				if (*p == '\n')
+				if ((c == '\r') && (*p == '\n'))
 					out << *p++;
 			}
 

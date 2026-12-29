@@ -199,7 +199,7 @@ public:
 	static unsigned long GetMonth(char* month);										// Get month (Jan = 1)
 	
 	static long GetZone(char* zone);												// Get zone
-	static long GetLocalZone();														// Get local timezone offset in secs
+	static long GetLocalZone(time_t date = 0);														// Get local timezone offset in secs
 };
 
 #endif

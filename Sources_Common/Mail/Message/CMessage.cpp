@@ -1718,7 +1718,17 @@ void CMessage::SetBody(CAttachment* body, bool delete_it)
 {
 	// Delete then reset the main body part
 	if (delete_it)
-		delete mCache->mBody;
+	{
+		// Body of an embedded message is also in the parts list of its parent
+		CAttachment* parent = mCache->mBody ? mCache->mBody->GetParent() : NULL;
+		if (parent)
+		{
+			parent->RemovePart(mCache->mBody);
+			parent->AddPart(body);
+		}
+		else
+			delete mCache->mBody;
+	}
 	mCache->mBody = body;
 	
 	// Reset cached body data
@@ -2062,10 +2072,10 @@ void CMessage::GetMDNData(cdstring& mdn_to, cdstring& orcpt)
 		// Read in the required DSN params
 		cdstring return_path;
 		cdstring received_from;
-		cdstring received_for;
+		cdstring received_by;
 		cdstring received_date;
 		
-		GetDeliveryData(return_path, received_from, orcpt, received_for, received_date);
+		GetDeliveryData(return_path, received_from, received_by, orcpt, received_date);
 	}
 }
 
@@ -2235,7 +2245,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 	if (q)
 	{
 		c = *q;
-		*q++ = 0;
+		if (c) *q++ = 0;
 	
 		// Must have 'from'
 		if (::strcmpnocase(p, "from"))
@@ -2250,7 +2260,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 	if (q)
 	{
 		c = *q;
-		*q++ = 0;
+		if (c) *q++ = 0;
 		received_from = p;
 		p = q;
 	}
@@ -2265,7 +2275,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 	if (q)
 	{
 		c = *q;
-		*q++ = 0;
+		if (c) *q++ = 0;
 	
 		// Must have 'by'
 		if (::strcmpnocase(p, "by"))
@@ -2280,7 +2290,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 	if (q)
 	{
 		c = *q;
-		*q++ = 0;
+		if (c) *q++ = 0;
 		received_by = p;
 		p = q;
 	}
@@ -2297,7 +2307,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 		if (!q)
 			return;
 		c = *q;
-		*q++ = 0;
+		if (c) *q++ = 0;
 
 		// Via/With/ID - ignore atom
 		if (!::strcmpnocase(p, "via") ||
@@ -2309,7 +2319,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 			if (!q)
 				return;
 			c = *q;
-			*q++ = 0;
+			if (c) *q++ = 0;
 		}
 
 		// For - grab it!
@@ -2320,7 +2330,7 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 			if (!q)
 				return;
 			c = *q;
-			*q++ = 0;
+			if (c) *q++ = 0;
 			received_for = p;
 		}
 		else

@@ -429,7 +429,7 @@ cdstring CEnvelope::NormaliseSubject(bool matching) const
 				p++;
 			}
 		}
-		*p = 0;
+		*q = 0;
 		p = temp.c_str_mod();
 	}
 
@@ -489,6 +489,7 @@ cdstring CEnvelope::NormaliseSubject(bool matching) const
 				char* q = p;
 				while(*q == '[')
 				{
+					q++;
 					while(*q && (*q != '[') && (*q != ']')) q++;
 					if (*q == ']')
 						q++;
@@ -529,6 +530,7 @@ cdstring CEnvelope::NormaliseSubject(bool matching) const
 				char* q = p;
 				while(*q == '[')
 				{
+					q++;
 					while(*q && (*q != '[') && (*q != ']')) q++;
 					if (*q == ']')
 						q++;
