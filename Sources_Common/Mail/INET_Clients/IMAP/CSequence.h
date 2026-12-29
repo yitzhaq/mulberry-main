@@ -36,6 +36,7 @@ public:
 	const char*	GetSequenceText();						// Get text of this sequence
 
 	void	ParseSequence(const char** txt, unsigned long size_estimate = 0);			// Parse sequence text
+	void	ParseSequence(const char** txt, const ulmap& uids);						// Parse sequence text - only uids in the map
 
 private:
 	cdstring		mSequenceText;

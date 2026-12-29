@@ -119,7 +119,7 @@ private:
 	cdstring		mActiveComparator;				// Active comparator
 	bool			mSearchSaved;					// SEARCH RETURN (SAVE) issued this session
 	bool			mSortDollarBroken;				// $ in SORT search-key returned empty (server doesn't support it)
-	ulvector		mSavedSearchResults;			// UIDs from last SAVE search
+	ulvector		mSavedSearchResults;			// Message numbers from last SAVE search
 	unsigned long	mSearchCount;					// ESEARCH COUNT result
 	unsigned long	mSearchMin;						// ESEARCH MIN result
 	unsigned long	mSearchMax;						// ESEARCH MAX result
@@ -424,6 +424,7 @@ protected:
 	void	IMAPParseESearch(char** txt);					// Parse IMAP ESEARCH reply (RFC 4731)
 	void	IMAPParseStatus(char** txt);						// Parse IMAP STATUS reply
 	void	IMAPParseVanished(char** txt);					// Parse IMAP VANISHED reply (RFC 7162)
+	void	IMAPExpungeMessage(unsigned long num);			// Message has gone from current mailbox
 
 	void	IMAPParseFetch(char** txt);							// Parse IMAP FETCH reply
 	void	IMAPParseEnvelope(char** txt);						// Parse IMAP ENVELOPE reply

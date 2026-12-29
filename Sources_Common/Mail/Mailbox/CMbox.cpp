@@ -932,12 +932,12 @@ void CMbox::Recover()
 	// Ultimately we should do a UID sync on cached data
 	uint64_t savedHighestModSeq = GetHighestModSeq();
 	unsigned long savedUIDValidity = GetUIDValidity();
-	unsigned long savedCount = mOpenInfo->mMessages->size();
+	unsigned long savedCount = IsFullOpen() ? mOpenInfo->mMessages->size() : 0;
 	bool canIncremental = (savedHighestModSeq > 0) && (savedUIDValidity > 0) &&
-							mOpenInfo->mMsgMailer->HasCondstore() && IsFullOpen() && (savedCount > 0);
-	for(CMessageList::const_iterator iter = mOpenInfo->mMessages->begin(); canIncremental && (iter != mOpenInfo->mMessages->end()); iter++)
+							mOpenInfo->mMsgMailer->HasCondstore() && (savedCount > 0);
+	for(unsigned long i = 0; canIncremental && (i < savedCount); i++)
 	{
-		if (!(*iter)->GetUID())
+		if (!mOpenInfo->mMessages->at(i)->GetUID())
 			canIncremental = false;
 	}
 	unsigned long savedLastUID = canIncremental ? mOpenInfo->mMessages->back()->GetUID() : 0;
@@ -986,23 +986,24 @@ void CMbox::Recover()
 			{
 				// QRESYNC: server already sent VANISHED (EARLIER) and
 				// flag-change FETCHes during SELECT. VANISHED parser
-				// removed expunged UIDs via RemoveMessageUID.
+				// removed expunged UIDs via RemoveMessage.
 				// Just add placeholders for any new messages.
 				unsigned long newExists = GetNumberFound();
 				unsigned long oldCount = mOpenInfo->mMessages->size();
 
-				if (newExists > oldCount)
+				// Server did not report every expunged message
+				if (newExists < oldCount)
+					reload = true;
+
+				for(unsigned long i = oldCount + 1; i <= newExists; i++)
 				{
-					for(unsigned long i = oldCount + 1; i <= newExists; i++)
-					{
-						CMessage* aMsg = CreateMessage();
-						aMsg->SetMessageNumber(i);
-						mOpenInfo->mMessages->push_back(aMsg);
-						mOpenInfo->mSortedMessages->push_back(aMsg);
-					}
+					CMessage* aMsg = CreateMessage();
+					aMsg->SetMessageNumber(i);
+					mOpenInfo->mMessages->push_back(aMsg);
+					mOpenInfo->mSortedMessages->push_back(aMsg);
 				}
 
-				// RemoveMessageUID leaves gaps in sequence numbers
+				// RemoveMessage leaves gaps in sequence numbers
 				RenumberMessages();
 			}
 			else if (!reload)
@@ -3364,6 +3365,34 @@ CMessage* CMbox::GetMessageUID(unsigned long uid)
 	return NULL;
 }
 
+// Get the number of the message with the requested UID
+unsigned long CMbox::GetMessageNumberUID(unsigned long uid, bool& cached)
+{
+	cached = false;
+	if (!IsFullOpen())
+		return 0;
+
+	// Messages whose UID is not cached yet can only be told apart by the cached ones around them
+	unsigned long uncached = 0;
+	unsigned long msg_num = 0;
+	for(CMessageList::iterator iter = mOpenInfo->mMessages->begin(); iter != mOpenInfo->mMessages->end(); iter++)
+	{
+		msg_num++;
+		if ((*iter)->GetUID() == uid)
+		{
+			cached = true;
+			return msg_num;
+		}
+		else if ((*iter)->GetUID() > uid)
+			return uncached;
+		else
+			uncached = (*iter)->GetUID() ? 0 : msg_num;
+	}
+
+	// May be a newly arrived message that is not in the list yet
+	return (GetNumberFound() > msg_num) ? msg_num + 1 : uncached;
+}
+
 // Get the requested message
 CMessage* CMbox::GetMessageLocalUID(unsigned long uid)
 {
@@ -3717,7 +3746,7 @@ void CMbox::CopyAttachment(CMessage* msg, CAttachment* attach, costream* aStream
 }
 
 // Remove the specified message from mailbox
-void CMbox::RemoveMessage(unsigned long msg_num)
+void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 {
 	// Determine message or missing status
 	CMessage* theMsg = NULL;
@@ -3741,7 +3770,8 @@ void CMbox::RemoveMessage(unsigned long msg_num)
 		if (theMsg->IsUnseen())
 			mStatusInfo->mNumberUnseen--;
 	}
-	mStatusInfo->mNumberExists--;
+	if (counted)
+		mStatusInfo->mNumberExists--;
 
 	// Remove from sorted list BEFORE server list to ensure correct number
 	if (theMsg)
@@ -3790,41 +3820,6 @@ void CMbox::RemoveMessage(unsigned long msg_num)
 	}
 
 } // CMbox::RemoveMessage
-
-// Remove the specified message from mailbox
-void CMbox::RemoveMessageUID(unsigned long uid)
-{
-	// Look up by UID — may be NULL if server reports a UID we never cached
-	// (e.g. VANISHED EARLIER for messages expunged before we synced)
-	CMessage* theMsg = GetMessageUID(uid);
-	if (!theMsg)
-		return;
-
-	// Adjust flag counters
-	if (IsFullOpen() && theMsg->IsMboxRecent())
-		mOpenInfo->mMboxRecent--;
-	if (IsFullOpen() && theMsg->IsCheckRecent())
-		mOpenInfo->mCheckRecent--;
-#if 0	// NO! Recent count is controlled solely by server responses - do NOT adjust elsewhere
-	if (theMsg->IsRecent())
-		mStatusInfo->mNumberRecent--;
-#endif
-	if (theMsg->IsUnseen())
-		mStatusInfo->mNumberUnseen--;
-	mStatusInfo->mNumberExists--;
-
-	// Remove any GUI message
-	CMailControl::MessageRemoved(theMsg);
-
-	// Remove from sorted list BEFORE server list to ensure correct number
-	if (IsFullOpen())
-	{
-		mOpenInfo->mSortedMessages->RemoveMessage(theMsg);
-		mOpenInfo->mMessages->RemoveMessage(theMsg);
-	}
-
-	delete theMsg;
-}
 
 // Change the specified message uid on the server
 void CMbox::RemapUID(unsigned long local_uid, unsigned long new_uid)

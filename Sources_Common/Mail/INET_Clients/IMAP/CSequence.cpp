@@ -186,3 +186,39 @@ void CSequence::ParseSequence(const char** txt, unsigned long size_estimate)
 
 	*txt = p;
 }
+
+// Parse sequence text - only uids in the map
+void CSequence::ParseSequence(const char** txt, const ulmap& uids)
+{
+	const char* p = *txt;
+
+	while(*p == ' ') p++;
+
+	while(isdigit(*p))
+	{
+		unsigned long temp1 = ::strtoul(p, const_cast<char**>(&p), 10);
+		unsigned long temp2 = temp1;
+
+		// Process sequence range (handles both 10:12 and 12:10)
+		if (*p == ':')
+		{
+			p++;
+			temp2 = ::strtoul(p, const_cast<char**>(&p), 10);
+			if (temp2 < temp1)
+				std::swap(temp1, temp2);
+		}
+
+		// Messages whose uid is not known yet have zero
+		for(ulmap::const_iterator iter = uids.lower_bound(std::max(temp1, 1UL)); (iter != uids.end()) && ((*iter).first <= temp2); iter++)
+			push_back((*iter).first);
+
+		if (*p == ',')
+			// Item to follow
+			p++;
+		else
+			// Done
+			break;
+	}
+
+	*txt = p;
+}

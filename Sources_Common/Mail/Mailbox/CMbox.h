@@ -566,6 +566,8 @@ public:
 	CMessage*	GetMessage(unsigned long msg_num,
 							bool sorted = false);			// Get the specified message
 	CMessage*	GetMessageUID(unsigned long uid);			// Get the specified message
+	unsigned long	GetMessageNumberUID(unsigned long uid,	// Get the number of the specified message
+							bool& cached);
 	CMessage*	GetMessageLocalUID(unsigned long uid);		// Get the specified message
 	CMessage*	GetCacheMessage(unsigned long msg_num,
 							bool sorted = false);			// Get the specified message and force into cache
@@ -626,8 +628,8 @@ public:
 							unsigned long count = 0,
 							unsigned long start = 1);			// Get the specified message attachment
 
-	void	RemoveMessage(unsigned long msg_num);				// Remove the specified message
-	void	RemoveMessageUID(unsigned long uid);				// Remove the specified message
+	void	RemoveMessage(unsigned long msg_num,				// Remove the specified message
+							bool counted = true);
 
 	void	RemapUID(unsigned long local_uid,					// Set message UID from local UID
 							unsigned long new_uid);

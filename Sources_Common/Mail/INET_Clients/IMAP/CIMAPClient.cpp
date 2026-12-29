@@ -835,15 +835,15 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 				qresync += modseq_buf;
 
 				// Include known UIDs so server only reports relevant changes
-				if (mbox->IsFullOpen() && mbox->GetNumberCached() > 0)
+				if (mbox->IsFullOpen())
 				{
 					CSequence known_uids;
 					CSequence seq_set;
 					CSequence uid_set;
-					for(unsigned long i = 1; i <= mbox->GetNumberCached(); i++)
+					CMessage* msg = NULL;
+					for(unsigned long i = 1; (msg = mbox->GetMessage(i)) != NULL; i++)
 					{
-						CMessage* msg = mbox->GetMessage(i);
-						if (msg && msg->GetUID() > 0)
+						if (msg->GetUID() > 0)
 						{
 							known_uids.push_back(msg->GetUID());
 							seq_set.push_back(i);
@@ -4709,21 +4709,7 @@ void CIMAPClient::IMAPParseMessageResponse(char** txt, CINETClientResponse* resp
 			mMboxUpdate = true;
 
 			if (mMboxReset)
-			{
-				// RFC 5182: remove expunged message from saved search results
-				// and decrement subsequent sequence numbers (EXPUNGE shifts them)
-				if (mSearchSaved && !mSavedSearchResults.empty())
-				{
-					ulvector::iterator pos = std::lower_bound(
-						mSavedSearchResults.begin(), mSavedSearchResults.end(), num);
-					if (pos != mSavedSearchResults.end() && *pos == num)
-						pos = mSavedSearchResults.erase(pos);
-					for (; pos != mSavedSearchResults.end(); ++pos)
-						--(*pos);
-				}
-
-				GetCurrentMbox()->RemoveMessage(num);
-			}
+				IMAPExpungeMessage(num);
 		}
 		response->code = cMsgEXPUNGE;
 	}
@@ -5463,6 +5449,28 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 
 } // CIMAPClient::IMAPParseStatus
 
+// Message has gone from current mailbox
+void CIMAPClient::IMAPExpungeMessage(unsigned long num)
+{
+	// Ignore one that cannot exist
+	if (!num || (num > GetCurrentMbox()->GetNumberFound()))
+		return;
+
+	// RFC 5182: remove expunged message from saved search results
+	// and decrement subsequent sequence numbers (EXPUNGE shifts them)
+	if (mSearchSaved && !mSavedSearchResults.empty())
+	{
+		ulvector::iterator pos = std::lower_bound(
+			mSavedSearchResults.begin(), mSavedSearchResults.end(), num);
+		if (pos != mSavedSearchResults.end() && *pos == num)
+			pos = mSavedSearchResults.erase(pos);
+		for (; pos != mSavedSearchResults.end(); ++pos)
+			--(*pos);
+	}
+
+	GetCurrentMbox()->RemoveMessage(num);
+}
+
 // Parse VANISHED response (RFC 7162 §3.2.10)
 // Format: * VANISHED (EARLIER) <uid-set>
 //     or: * VANISHED <uid-set>
@@ -5472,16 +5480,7 @@ void CIMAPClient::IMAPParseVanished(char** txt)
 	while (*p == ' ') p++;
 
 	// Check for (EARLIER) tag — historical expunges from QRESYNC SELECT
-	bool earlier = false;
-	if (*p == '(')
-	{
-		p++;
-		if (::stradvtokcmp(&p, cEARLIER) == 0)
-		{
-			earlier = true;
-			while (*p == ' ' || *p == ')') p++;
-		}
-	}
+	bool earlier = ::CheckStrAdv(&p, cEARLIER);
 
 	if (!GetCurrentMbox())
 		return;
@@ -5489,22 +5488,38 @@ void CIMAPClient::IMAPParseVanished(char** txt)
 	// Parse uid-set
 	const char* cp = p;
 	CSequence vanished;
-	vanished.ParseSequence(&cp);
-
-	// Remove each vanished message by UID
-	for(CSequence::const_iterator iter = vanished.begin();
-		iter != vanished.end(); iter++)
+	if (earlier)
 	{
-		// RFC 5182: remove vanished UID from saved search results
-		if (mSearchSaved && !mSavedSearchResults.empty())
-		{
-			ulvector::iterator pos = std::lower_bound(
-				mSavedSearchResults.begin(), mSavedSearchResults.end(), *iter);
-			if (pos != mSavedSearchResults.end() && *pos == *iter)
-				mSavedSearchResults.erase(pos);
-		}
+		// May be everything up to the last UID the mailbox ever had
+		ulmap uids;
+		GetCurrentMbox()->GetUIDMap(uids);
+		vanished.ParseSequence(&cp, uids);
+	}
+	else
+		vanished.ParseSequence(&cp);
 
-		GetCurrentMbox()->RemoveMessageUID(*iter);
+	// Remove each vanished message
+	for(CSequence::const_iterator iter = vanished.begin(); iter != vanished.end(); iter++)
+	{
+		bool cached = false;
+		unsigned long num = GetCurrentMbox()->GetMessageNumberUID(*iter, cached);
+
+		if (earlier)
+		{
+			// Already left out of the EXISTS count and may never have been seen here
+			if (cached)
+				GetCurrentMbox()->RemoveMessage(num, false);
+		}
+		else if (num)
+		{
+			// Exact number is not known until the UID is cached
+			if (!cached)
+			{
+				mSearchSaved = false;
+				mSavedSearchResults.clear();
+			}
+			IMAPExpungeMessage(num);
+		}
 	}
 
 	if (!earlier)
