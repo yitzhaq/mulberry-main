@@ -241,6 +241,9 @@ int stradvtokcmp(char** s1, const char* s2)
 
 	size_t len2 = strlen(s2);
 
+	// Must have at least the length of the test string
+	if (::memchr(*s1, 0, len2)) return -1;
+
 	// Look for break character at end of test string
 	char c = *((*s1) + len2);
 	if ((c == ' ') || (c == '\r') || (c == '\n') || (c == 0))
@@ -1084,8 +1087,8 @@ void FilterOutEscapeChars(char* txt)
 					p--;
 					break;
 
-				default:
-					*q = '?';
+				default:			// not an escape - keep the character
+					*q++ = p[-1];
 			}
 		}
 		else

@@ -286,11 +286,11 @@ basic_cdfilebuf<charT, traits>::close()
 		return 0;
 	
 	// Must sync - don't let this fail otherwise we cannot close the file
-	sync();
+	bool synced = (sync() == 0);
 	//if (sync())
 	//	return 0;
 
-	basic_cdfilebuf<charT, traits>* result = this;
+	basic_cdfilebuf<charT, traits>* result = (synced ? this : 0);
 	if (fclose(file_) != 0)
 		result = 0;
 	file_ = 0;

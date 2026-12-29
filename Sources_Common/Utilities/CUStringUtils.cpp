@@ -987,8 +987,10 @@ long UTF8OffsetToUTF16Offset(const char* c, long offset)
 	long result = 0;
 	while(offset > 0)
 	{
-		result++;
 		int offset_char = cUTF8CharOffset[(unsigned char) *c];
+
+		// Two surrogates for those outside of the BMP
+		result += (offset_char == 4) ? 2 : 1;
 		offset -= offset_char;
 		c += offset_char;
 	}

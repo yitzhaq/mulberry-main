@@ -134,7 +134,7 @@ char* decrypt_cipher(const char* value, const char* key)
 		return 0L;
 	}
 
-	char* result = new char[rlen - 3];
+	char* result = new char[rlen + 1];
 
 	// Decrypt one-time key
 	memcpy(result, unbase64, 4);

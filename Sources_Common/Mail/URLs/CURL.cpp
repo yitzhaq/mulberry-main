@@ -21,6 +21,8 @@
 
 #include "CURL.h"
 
+#include "CStringUtils.h"
+
 const char cURLHierarchy = '/';
 const char* cURLMainScheme = "URL:";
 const long cURLMainSchemeLength = 4;
@@ -334,10 +336,10 @@ bool CURL::Equal(const CURL& comp) const
 	if (mScheme.compare(comp.mScheme, true) != 0)
 		return false;
 	
-	if (mUser.compare(comp.mUser, true) != 0)
+	if (::strcmpnocase(mUser.c_str(), comp.mUser.c_str()) != 0)
 		return false;
 	
-	if (mPassword.compare(comp.mPassword, true) != 0)
+	if (::strcmpnocase(mPassword.c_str(), comp.mPassword.c_str()) != 0)
 		return false;
 	
 	if (mServer.compare(comp.mServer, true) != 0)

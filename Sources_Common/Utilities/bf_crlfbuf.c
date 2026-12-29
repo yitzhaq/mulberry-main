@@ -344,7 +344,7 @@ static long crlfbuffer_callback_ctrl(BIO *b, int cmd, bio_info_cb *fp)
 static int crlfbuffer_gets(BIO *b, char *buf, int size)
 	{
 	BIO_CRLFBUFFER_CTX *ctx;
-	int num=0,i,flag;
+	int num=0,i,j,flag;
 	char *p;
 
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
@@ -361,7 +361,7 @@ static int crlfbuffer_gets(BIO *b, char *buf, int size)
 			{
 			p= &(ctx->ibuf[ctx->ibuf_off]);
 			flag=0;
-			for (i=0; (i<ctx->ibuf_len) && (num<size); i++)
+			for (i=0,j=0; (i<ctx->ibuf_len) && (j<size); i++)
 				{
 				if (ctx->got_cr && (p[i] == '\n'))
 					continue;
@@ -373,7 +373,7 @@ static int crlfbuffer_gets(BIO *b, char *buf, int size)
 				else
 					ctx->got_cr = false;
 				*(buf++)=p[i];
-				num++;
+				j++;
 				if (p[i] == '\n')
 					{
 					flag=1;
@@ -381,7 +381,8 @@ static int crlfbuffer_gets(BIO *b, char *buf, int size)
 					break;
 					}
 				}
-			size-=num;
+			num+=j;
+			size-=j;
 			ctx->ibuf_len-=i;
 			ctx->ibuf_off+=i;
 			if (flag || size == 0)

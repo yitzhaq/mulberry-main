@@ -943,8 +943,8 @@ void cdstring::FilterOutEscapeChars()
 				p--;
 				break;
 
-			default:
-				*q = '?';
+			default:			// not an escape - keep the character
+				*q++ = p[-1];
 			}
 		}
 		else
@@ -1251,8 +1251,9 @@ void cdstring::ParseSExpression(cdstrvect& list) const
 		while(*txt && (*txt != ')'))
 		{
 			char* p = ::strgettokenstr(&txt, " \t\r\n({})");
-			if (p)
-				list.push_back(p);
+			if (!p)
+				break;
+			list.push_back(p);
 		}
 	}
 }
@@ -1440,7 +1441,7 @@ void cdstring::ParseSExpression(cdstrmap& map) const
 	map.clear();
 	
 	// Add each vector pair to map
-	for(cdstrvect::const_iterator iter = temp.begin(); iter != temp.end(); iter += 2)
+	for(cdstrvect::const_iterator iter = temp.begin(); (iter != temp.end()) && (iter + 1 != temp.end()); iter += 2)
 		map.insert(cdstrmap::value_type(*iter, *(iter+1)));
 }
 
@@ -1454,7 +1455,7 @@ void cdstring::ParseSExpression(char_stream& txt, cdstrmap& map, bool convert)
 	map.clear();
 	
 	// Add each vector pair to map
-	for(cdstrvect::const_iterator iter = temp.begin(); iter != temp.end(); iter += 2)
+	for(cdstrvect::const_iterator iter = temp.begin(); (iter != temp.end()) && (iter + 1 != temp.end()); iter += 2)
 		map.insert(cdstrmap::value_type(*iter, *(iter+1)));
 }
 
@@ -2302,7 +2303,12 @@ void cdstring::FromUTF8ToISO()
 		if (charlen == 0)
 		{
 			// Determine length of utf8 encoded wchar_t
-			if ((*p & 0xf0 ) == 0xe0)
+			if ((*p & 0xf8 ) == 0xf0)
+			{
+				charlen = 4;
+				mask = 0x07;
+			}
+			else if ((*p & 0xf0 ) == 0xe0)
 			{
 				charlen = 3;
 				mask = 0x0f;
@@ -2415,7 +2421,12 @@ bool cdstring::IsISO_8859_15_Subset() const
 		if (charlen == 0)
 		{
 			// Determine length of utf8 encoded wchar_t
-			if ((*p & 0xf0 ) == 0xe0)
+			if ((*p & 0xf8 ) == 0xf0)
+			{
+				charlen = 4;
+				mask = 0x07;
+			}
+			else if ((*p & 0xf0 ) == 0xe0)
 			{
 				charlen = 3;
 				mask = 0x0f;
@@ -2469,9 +2480,15 @@ void cdstring::_allocate(const char* buf, size_type size)
 	_tidy();
 	if (buf != NULL)
 	{
-		size_type s = ::strlen(buf);
-		if ((size == npos) || (size > s))
-			size = s;
+		// NB buf need not be terminated when it has a size
+		if (size == npos)
+			size = ::strlen(buf);
+		else
+		{
+			const char* end = static_cast<const char*>(::memchr(buf, 0, size));
+			if (end != NULL)
+				size = end - buf;
+		}
 		if (size != 0)
 		{
 			_str = new char[size+1];
@@ -2498,9 +2515,15 @@ void cdstring::_append(const char* buf, size_type size)
 {
 	if (buf != NULL)
 	{
-		size_type s = ::strlen(buf);
-		if ((size == npos) || (size > s))
-			size = s;
+		// NB buf need not be terminated when it has a size
+		if (size == npos)
+			size = ::strlen(buf);
+		else
+		{
+			const char* end = static_cast<const char*>(::memchr(buf, 0, size));
+			if (end != NULL)
+				size = end - buf;
+		}
 		if (size != 0)
 		{
 			char* more = new char[length() + size + 1];
