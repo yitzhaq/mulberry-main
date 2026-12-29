@@ -304,10 +304,11 @@ void CSMTPAccountManager::SyncSMTPSenders(const CSMTPAccountList& accts)
 		RemoveOffline(mSMTPSenders.front());
 
 	// Check for change to offline mailbox path if queues in use
-	if (mUseQueue && (mOfflineCWD != GetOfflineWD(*accts.front())))
+	if (mUseQueue && accts.size() && (mOfflineCWD != GetOfflineWD(*accts.front())))
 	{
 		// Close out existing protocol
 		CloseOffline();
+		mUseQueue = true;
 		
 		// Now open it again - this will get the new path loaded
 		OpenOffline();
@@ -356,7 +357,7 @@ bool CSMTPAccountManager::PendingItems() const
 			mbox->Check();
 			
 			// If none then skip it
-			if (!mbox->GetNumberMessages())
+			if (!mbox->GetNumberFound())
 				continue;
 		
 			// Open using EXAMINE to keep it read-only - i.e. no flag changes
@@ -446,14 +447,13 @@ cdstring CSMTPAccountManager::GetOfflineWD(const CSMTPAccount& acct) const
 		else
 		{
 			// Determine absolute or relative path
-			cdstring wd;
 			if (IsRelativePath(account_wd))
 			{
 				// Prefix with CWD
 				wd = CConnectionManager::sConnectionManager.GetCWD();
 				::chkdir(wd);
 
-		#if __dest_os == __mac_os || __dest_os == __mac_os_x
+		#if __dest_os == __mac_os
 				wd += &account_wd.c_str()[1];
 		#elif __dest_os == __win32_os
 				wd += &account_wd.c_str()[1];
@@ -489,8 +489,8 @@ cdstring CSMTPAccountManager::GetOfflineWD(const CSMTPAccount& acct) const
 
 void CSMTPAccountManager::OpenOffline()
 {
-	// Check lock
-	if (!mUseQueue)
+	// Check lock and that there is an account
+	if (!mUseQueue || !CPreferences::sPrefs->mSMTPAccounts.GetValue().size())
 		return;
 
 	// Init account

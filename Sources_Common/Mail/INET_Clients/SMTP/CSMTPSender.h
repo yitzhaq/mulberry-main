@@ -81,6 +81,7 @@ enum SMTPSenderState
 	cSMTPErrorNoTLS
 };
 
+class CAddress;
 class CAttachment;
 class CMbox;
 class CMessage;
@@ -130,6 +131,8 @@ private:
 	bool				mBinaryMIME;					// BINARYMIME supported (RFC 3030)
 	bool				mBurl;							// BURL supported (RFC 4468)
 	bool				mBurlImap;						// BURL imap option present
+	cdstring			mRefusedRcpts;					// Refused recipients with the server's replies
+	char				mRefusedResponse;				// Response for refused recipients (permanent before temporary)
 	cdstring			mBurlUrl;						// BURL URL for current transaction (empty = use DATA/BDAT)
 	bool				mUseBinaryCTE;					// Use binary CTE for this transaction
 
@@ -215,6 +218,7 @@ private:
 
 	// R E C E I V E  D A T A
 	void SMTPReceiveData(char code = OK_RESPONSE);
+	void SMTPReceiveRcpt(const CAddress* addr);
 	void SMTPInitCapability();
 	void SMTPReceiveCapability(char code = OK_RESPONSE);
 	bool SMTPCheckResponse(char code);

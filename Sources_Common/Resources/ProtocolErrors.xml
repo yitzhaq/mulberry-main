@@ -204,6 +204,8 @@
 	<string id="Error::SMTP::NoBadMail">SMTP server 'MAIL' command reply: </string>
 	<string id="Error::SMTP::OSErrRcpt">while sending 'RCPT' command to SMTP server.</string>
 	<string id="Error::SMTP::NoBadRcpt">SMTP server 'RCPT' command reply: </string>
+	<string id="Error::SMTP::NoBadRcpts">The message was not sent. The SMTP server refused these recipients:\n\n</string>
+	<string id="Error::SMTP::NoBadBccRcpts">The message has been sent to the other recipients, but the blind copies were not sent. The SMTP server refused these recipients:\n\n</string>
 	<string id="Error::SMTP::OSErrData">while sending 'DATA' command to SMTP server.</string>
 	<string id="Error::SMTP::NoBadData">SMTP server 'DATA' command reply: </string>
 	<string id="Error::SMTP::OSErrQuit">while sending 'QUIT' command to SMTP server.</string>

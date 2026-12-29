@@ -21,6 +21,7 @@
 
 #include "CAddress.h"
 #include "CAddressList.h"
+#include "CAliasAttachment.h"
 #include "CAttachment.h"
 #include "CAttachmentList.h"
 #include "CAuthPlugin.h"
@@ -63,8 +64,9 @@
 #include <errno.h>
 #include <string.h>
 #include <stdio.h>
+#include <typeinfo>
 
-const int cSMTPBufferLen = 1024;
+const int cSMTPBufferLen = 8192;
 
 // C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
 
@@ -81,6 +83,7 @@ CSMTPSender::CSMTPSender(CINETAccount* account)
 	mToCtr = 0;
 	mCcCtr = 0;
 	mBccCtr = 0;
+	mRefusedResponse = 0;
 	mAllowLog = true;
 	mESMTP = false;
 	mSize = false;
@@ -140,6 +143,11 @@ bool CSMTPSender::SMTPStartAsync()
 		return false;
 	mQueueMbox->CacheAllMessages();
 
+	// Try again those that failed last time and are not on hold
+	CMessage* failed = NULL;
+	while((failed = mQueueMbox->GetNextFlagMessage(failed, NMessage::eSendError, static_cast<NMessage::EFlags>(NMessage::eDeleted | NMessage::eHold))) != NULL)
+		failed->ChangeFlags(NMessage::eSendError, false);
+
 	// Look for suitable messages in async mailbox
 	if (!SMTPAsyncMessage())
 	{
@@ -163,8 +171,12 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 
 	try
 	{
+		// Connection is closed after an error with the previous message
+		if (reset && (mMailState == cSMTPNotOpen))
+			SMTPBegin();
+
 		// Send RSET if required
-		if (reset)
+		else if (reset)
 		{
 			SMTPSendRset();
 			SMTPReceiveData();
@@ -502,6 +514,8 @@ void CSMTPSender::SMTPBegin()
 
 	// Clear any previous response
 	*mLineData = 0;
+	mRefusedRcpts = cdstring::null_str;
+	mRefusedResponse = 0;
 	bool auth_ok = true;
 
 	try
@@ -802,6 +816,8 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	mToCtr = 0;
 	mCcCtr = 0;
 	mBccCtr = 0;
+	mRefusedRcpts = cdstring::null_str;
+	mRefusedResponse = 0;
 
 	// Determine binary CTE usage for this transaction (RFC 3030)
 	bool is_queued = mMessage->GetMbox() && (mMessage->GetMbox() == mQueueMbox);
@@ -837,24 +853,20 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 			mMailState = cSMTPSendingMail;
 			SMTPSendMail();
 
-			unsigned long rcpt_count = 0;
 			for(mToCtr = 0; mToCtr < mMessage->GetEnvelope()->GetTo()->size(); mToCtr++)
 			{
 				mMailState = cSMTPSendingToRcpt;
 				SMTPSendToRcpt();
-				rcpt_count++;
 			}
 			for(mCcCtr = 0; mCcCtr < mMessage->GetEnvelope()->GetCC()->size(); mCcCtr++)
 			{
 				mMailState = cSMTPSendingCCRcpt;
 				SMTPSendCCRcpt();
-				rcpt_count++;
 			}
 			for(mBccCtr = 0; mBccCtr < mMessage->GetEnvelope()->GetBcc()->size(); mBccCtr++)
 			{
 				mMailState = cSMTPSendingBCCRcpt;
 				SMTPSendBCCRcpt();
-				rcpt_count++;
 			}
 			mStream << std::flush;
 
@@ -862,72 +874,54 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 			mMailState = cSMTPWaitingMailResponse;
 			SMTPReceiveData();
 
-			// Phase 3: Read all RCPT TO responses, track accepted
-			unsigned long accepted = 0;
+			// Phase 3: Read all RCPT TO responses
 			mMailState = cSMTPWaitingRcptResponse;
-			for(unsigned long i = 0; i < rcpt_count; i++)
-			{
-				mStream.qgetline(mLineData, cSMTPBufferLen);
-				while (SMTPContinuation())
-					mStream.qgetline(mLineData, cSMTPBufferLen);
-				if (*mLineData == OK_RESPONSE)
-					accepted++;
-			}
-
-			if (accepted == 0)
-			{
-				CLOG_LOGTHROW(CSMTPException, FAIL_RESPONSE);
-				throw CSMTPException(FAIL_RESPONSE);
-			}
+			for(mToCtr = 0; mToCtr < mMessage->GetEnvelope()->GetTo()->size(); mToCtr++)
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetTo()->at(mToCtr));
+			for(mCcCtr = 0; mCcCtr < mMessage->GetEnvelope()->GetCC()->size(); mCcCtr++)
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetCC()->at(mCcCtr));
+			for(mBccCtr = 0; mBccCtr < mMessage->GetEnvelope()->GetBcc()->size(); mBccCtr++)
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetBcc()->at(mBccCtr));
 		}
 		else
 		{
-			// Synchronous fallback — with partial failure handling
+			// Synchronous fallback
 			mMailState = cSMTPSendingMail;
 			SMTPSendMail();
 			mMailState = cSMTPWaitingMailResponse;
 			SMTPReceiveData();
 
-			unsigned long accepted = 0;
 			for(mToCtr = 0; mToCtr < mMessage->GetEnvelope()->GetTo()->size(); mToCtr++)
 			{
 				mMailState = cSMTPSendingToRcpt;
 				SMTPSendToRcpt();
 				mMailState = cSMTPWaitingRcptResponse;
-				mStream.qgetline(mLineData, cSMTPBufferLen);
-				while (SMTPContinuation())
-					mStream.qgetline(mLineData, cSMTPBufferLen);
-				if (*mLineData == OK_RESPONSE)
-					accepted++;
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetTo()->at(mToCtr));
 			}
 			for(mCcCtr = 0; mCcCtr < mMessage->GetEnvelope()->GetCC()->size(); mCcCtr++)
 			{
 				mMailState = cSMTPSendingCCRcpt;
 				SMTPSendCCRcpt();
 				mMailState = cSMTPWaitingRcptResponse;
-				mStream.qgetline(mLineData, cSMTPBufferLen);
-				while (SMTPContinuation())
-					mStream.qgetline(mLineData, cSMTPBufferLen);
-				if (*mLineData == OK_RESPONSE)
-					accepted++;
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetCC()->at(mCcCtr));
 			}
 			for(mBccCtr = 0; mBccCtr < mMessage->GetEnvelope()->GetBcc()->size(); mBccCtr++)
 			{
 				mMailState = cSMTPSendingBCCRcpt;
 				SMTPSendBCCRcpt();
 				mMailState = cSMTPWaitingRcptResponse;
-				mStream.qgetline(mLineData, cSMTPBufferLen);
-				while (SMTPContinuation())
-					mStream.qgetline(mLineData, cSMTPBufferLen);
-				if (*mLineData == OK_RESPONSE)
-					accepted++;
+				SMTPReceiveRcpt(mMessage->GetEnvelope()->GetBcc()->at(mBccCtr));
 			}
+		}
 
-			if (accepted == 0)
-			{
-				CLOG_LOGTHROW(CSMTPException, FAIL_RESPONSE);
-				throw CSMTPException(FAIL_RESPONSE);
-			}
+		// Do not send to only some of the recipients
+		if (!mRefusedRcpts.empty())
+		{
+			// Sending it in another way would not help
+			retry = false;
+
+			CLOG_LOGTHROW(CSMTPException, mRefusedResponse);
+			throw CSMTPException(mRefusedResponse);
 		}
 
 // -- BURL, BDAT, or DATA
@@ -938,7 +932,27 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 			// BURL path (RFC 4468) — message already on IMAP, submit via URL
 			cdstring url = mBurlUrl;
 			mBurlUrl = cdstring::null_str;
-			SMTPSendBurl(url, true);
+			try
+			{
+				SMTPSendBurl(url, true);
+			}
+			catch (CSMTPException&)
+			{
+				CLOG_LOGCATCH(CSMTPException&);
+				CLOG_LOGRETHROW;
+				throw;
+			}
+			catch (...)
+			{
+				CLOG_LOGCATCH(...);
+
+				// Server may have accepted it already so it must not be sent again
+				if (mMailState == cSMTPWaitingBurlResponse)
+					retry = false;
+
+				CLOG_LOGRETHROW;
+				throw;
+			}
 		}
 		else if (mChunking)
 		{
@@ -966,8 +980,9 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	{
 		CLOG_LOGCATCH(CGeneralException&);
 
-		// Handle it
-		SMTPHandleGeneralException(ex);
+		// Handle it unless it will be tried again
+		if (!retry)
+			SMTPHandleGeneralException(ex);
 
 		// Quit async operation with error
 		CLOG_LOGRETHROW;
@@ -977,8 +992,9 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	{
 		CLOG_LOGCATCH(CSMTPException&);
 
-		// Handle it
-		SMTPHandleSMTPException(ex, true);
+		// Handle it unless it will be tried again
+		if (!retry)
+			SMTPHandleSMTPException(ex, true);
 
 		// Quit async operation with error
 		CLOG_LOGRETHROW;
@@ -988,8 +1004,9 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	{
 		CLOG_LOGCATCH(CTCPException&);
 
-		// Handle it
-		SMTPHandleTCPException(ex);
+		// Handle it unless it will be tried again
+		if (!retry)
+			SMTPHandleTCPException(ex);
 
 		// Quit async operation with error
 		CLOG_LOGRETHROW;
@@ -1002,8 +1019,9 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	{
 		CLOG_LOGCATCH(CFileException*);
 
-		// Handle it
-		SMTPHandleFileException(ex);
+		// Handle it unless it will be tried again
+		if (!retry)
+			SMTPHandleFileException(ex);
 
 		// Quit async operation with error
 		CLOG_LOGRETHROW;
@@ -1016,8 +1034,9 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg, bool& retry)
 	{
 		CLOG_LOGCATCH(...);
 
-		// Handle it
-		SMTPHandleUnknownException();
+		// Handle it unless it will be tried again
+		if (!retry)
+			SMTPHandleUnknownException();
 
 		// Quit async operation with error
 		CLOG_LOGRETHROW;
@@ -1211,13 +1230,25 @@ void CSMTPSender::SMTPHandleSMTPException(CSMTPException& ex, bool do_quit)
 	SMTPMapErrorStr(err_id, nobad_id);
 
 	// Handle error
-	cdstring errtxt = mLineData;
-	cdstring enhanced = GetEnhancedStatusText();
-	if (!enhanced.empty())
+	cdstring errtxt;
+	if (!mRefusedRcpts.empty())
 	{
-		errtxt += "\n(";
-		errtxt += enhanced;
-		errtxt += ")";
+		// Blind copies may be sent on their own after the message itself
+		bool only_bcc = !mMessage->GetEnvelope()->GetTo()->size() && !mMessage->GetEnvelope()->GetCC()->size();
+		nobad_id = only_bcc ? "Error::SMTP::NoBadBccRcpts" : "Error::SMTP::NoBadRcpts";
+		errtxt = mRefusedRcpts;
+		mRefusedRcpts = cdstring::null_str;
+	}
+	else
+	{
+		errtxt = mLineData;
+		cdstring enhanced = GetEnhancedStatusText();
+		if (!enhanced.empty())
+		{
+			errtxt += "\n(";
+			errtxt += enhanced;
+			errtxt += ")";
+		}
 	}
 	errtxt += err_context;
 	CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask(nobad_id, errtxt);
@@ -1275,6 +1306,10 @@ void CSMTPSender::SMTPHandleTCPException(CTCPException& ex)
 		{
 			COSErrAlertRsrcTxtTask* task = new COSErrAlertRsrcTxtTask(err_id, ex.error(), err_context);
 			task->Go();
+
+			// Close SMTP
+			SMTPClose();
+			mMailState = cSMTPNotOpen;
 		}
 		return;
 	}
@@ -1471,12 +1506,53 @@ void CSMTPSender::SMTPReceiveData(char code)
 			*mLog.GetLog() << mLineData << os_endl << std::flush;
 		if (!SMTPCheckResponse(code))
 		{
+			// Get rest of response but report the first line
+			cdstring first_line = mLineData;
+			while(SMTPContinuation())
+			{
+				mStream.qgetline(mLineData, cSMTPBufferLen);
+				if (mAllowLog && mLog.DoLog())
+					*mLog.GetLog() << mLineData << os_endl << std::flush;
+			}
+			::strcpy(mLineData, first_line);
+
 			CLOG_LOGTHROW(CSMTPException, *mLineData);
 			throw CSMTPException(*mLineData);
 		}
 
 	} while (SMTPContinuation());
 
+}
+
+// Receive response to one recipient and keep it if refused
+void CSMTPSender::SMTPReceiveRcpt(const CAddress* addr)
+{
+	try
+	{
+		SMTPReceiveData();
+	}
+	catch (CSMTPException& ex)
+	{
+		CLOG_LOGCATCH(CSMTPException&);
+
+		// Keep it with the reply so that all of them can be reported
+		if (!mRefusedRcpts.empty())
+			mRefusedRcpts += "\n\n";
+		mRefusedRcpts += addr->GetMailAddress();
+		mRefusedRcpts += "\n";
+		mRefusedRcpts += mLineData;
+		cdstring enhanced = GetEnhancedStatusText();
+		if (!enhanced.empty())
+		{
+			mRefusedRcpts += " (";
+			mRefusedRcpts += enhanced;
+			mRefusedRcpts += ")";
+		}
+
+		// Another try later is only worthwhile if all of them are temporary
+		if (ex.IsPermanent() || (mRefusedResponse == 0))
+			mRefusedResponse = *mLineData;
+	}
 }
 
 // Initialise capability flags to empty set
@@ -1966,8 +2042,9 @@ void CSMTPSender::SMTPAuthenticate()
 				if (mAllowLog && mLog.DoLog())
 					*mLog.GetLog() << AUTHLOGIN << os_endl << std::flush;
 
-				try
-				{
+				// Do not allow logging of auth details
+				StValueChanger<bool> value(mAllowLog, CLog::AllowAuthenticationLog());
+
 				// Wait for data response
 				SMTPReceiveData(DATA_RESPONSE);
 
@@ -1995,15 +2072,6 @@ void CSMTPSender::SMTPAuthenticate()
 				
 				// Wait for success response
 				SMTPReceiveData();
-				}
-				catch(...)
-				{
-					CLOG_LOGCATCH(...);
-					// Cancel AUTH exchange (RFC 4954)
-					mStream << "*" << CRLF << std::flush;
-					CLOG_LOGRETHROW;
-					throw;
-				}
 			}
 		}
 		break;
@@ -2036,12 +2104,16 @@ void CSMTPSender::SMTPAuthenticate()
 
 			if (plugin)
 			{
+				// Check if server advertises -PLUS variant of the mechanism
+				cdstring plus_mech = plugin->GetAuthTypeID() + "-PLUS";
+				bool plus = (std::find(mAUTHTypes.begin(), mAUTHTypes.end(), plus_mech) != mAUTHTypes.end());
+
 				cdstring capability;
 				if (!plugin->DoAuthentication(&GetAccount()->GetAuthenticator(),
 											GetAccount()->GetServerType(),
 											GetAccount()->GetServerTypeString(),
 											mStream, mLog, mLineData, cSMTPBufferLen,
-											capability))
+											capability, plus))
 				{
 					const char* p = mLineData;
 
@@ -2480,6 +2552,7 @@ void CSMTPSender::SMTPSendBdat()
 				CLOG_LOGCATCH(CSMTPException&);
 
 				// Drain remaining pipelined BDAT responses
+				cdstring first_line = mLineData;
 				for(unsigned long j = i + 1; j < chunk_count; j++)
 				{
 					try
@@ -2498,6 +2571,9 @@ void CSMTPSender::SMTPSendBdat()
 					SMTPReceiveData();
 				}
 				catch(...) {}
+
+				// Report the first error
+				::strcpy(mLineData, first_line);
 
 				CLOG_LOGRETHROW;
 				throw;
@@ -2576,7 +2652,7 @@ void CSMTPSender::SMTPSetBinaryEncodings(CAttachment* attach)
 			SMTPSetBinaryEncodings(*iter);
 		}
 	}
-	else if (!attach->IsText() &&
+	else if (!attach->IsText() && (typeid(*attach) != typeid(CAliasAttachment)) &&
 		(attach->GetContent().GetTransferEncoding() == eBase64Encoding))
 	{
 		// Save original encoding and switch to binary
@@ -2611,7 +2687,7 @@ bool CSMTPSender::SMTPHasBase64Parts(const CAttachment* attach) const
 				return true;
 		}
 	}
-	else if (!attach->IsText() &&
+	else if (!attach->IsText() && (typeid(*attach) != typeid(CAliasAttachment)) &&
 		(attach->GetContent().GetTransferEncoding() == eBase64Encoding))
 	{
 		return true;

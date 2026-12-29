@@ -342,10 +342,11 @@ void CMbox::DetermineAllowedFlags()
 	{
 		NMessage::EFlags flags = NMessage::eNone;
 
-		// Special case support of labels/mdnsent/forwarded
+		// Special case support of labels/mdnsent/forwarded/submitpending
 		NMessage::EFlags mdnsent = ((GetAllowedFlags() & NMessage::eMDNSent) != 0) ? NMessage::eMDNSent : NMessage::eNone;
 		NMessage::EFlags forwarded = ((GetAllowedFlags() & NMessage::eForwarded) != 0) ? NMessage::eForwarded : NMessage::eNone;
 		NMessage::EFlags labels = ((GetAllowedFlags() & NMessage::eLabels) != 0) ? NMessage::eLabels : NMessage::eNone;
+		NMessage::EFlags submitpending = ((GetAllowedFlags() & NMessage::eSubmitPending) != 0) ? NMessage::eSubmitPending : NMessage::eNone;
 
 		// Check MYRIGHTS
 		CheckMyRights();
@@ -357,14 +358,14 @@ void CMbox::DetermineAllowedFlags()
 		if (myrights.HasRight(CMboxACL::eMboxACL_Seen))
 			flags = static_cast<NMessage::EFlags>(flags | NMessage::eSeen);
 
-		// w - \Answered \Flagged \Draft $MDNSent $Forwarded labels allowed
+		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $SubmitPending labels allowed
 		if (myrights.HasRight(CMboxACL::eMboxACL_Write))
 		{
 			if (IsLocalMbox())
 				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft |
-																mdnsent | forwarded | NMessage::ePartial | NMessage::eError | labels);
+																mdnsent | forwarded | submitpending | NMessage::ePartial | NMessage::eError | labels);
 			else
-				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | labels);
+				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | submitpending | labels);
 		}
 
 		// d - \Deleted allowed
