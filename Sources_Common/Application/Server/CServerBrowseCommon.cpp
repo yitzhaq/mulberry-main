@@ -173,7 +173,7 @@ CMboxProtocol* CServerBrowse::GetSingleServer(void) const
 
 	// Retrurn first (and only) server
 	CMboxProtocolList& protos = CMailAccountManager::sMailAccountManager->GetProtocolList();
-	return protos.at(0);
+	return protos.size() ? protos.at(0) : NULL;
 }
 
 // Set view state
@@ -421,7 +421,7 @@ bool CServerBrowse::IsCellINBOX(TableIndexT woRow) const
 }
 
 // Get text for row
-const char* CServerBrowse::GetRowText(UInt32 woRow)
+cdstring CServerBrowse::GetRowText(UInt32 woRow)
 {
 	EServerBrowseDataType type = GetCellDataType(woRow);
 
@@ -670,7 +670,7 @@ void CServerBrowse::DoRefreshHierarchy(void)
 {
 	if (IsSelectionValid())
 		DoToSelection((DoToSelectionPP) &CServerBrowse::RefreshHierarchy);
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 	{
 		GetSingleServer()->GetHierarchies().at(1)->Refresh();
 		GetSingleServer()->LoadList();
@@ -1007,7 +1007,7 @@ void CServerBrowse::DoCreateMailbox(bool selection)
 	}
 
 	// Handle flat WD
-	else if (mSingle && GetSingleServer()->FlatWD())
+	else if (mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 	{
 		list = GetSingleServer()->GetHierarchies().at(1);
 		proto = GetSingleServer();
@@ -1407,7 +1407,7 @@ void CServerBrowse::AddChildHierarchy(CTreeNodeList* list, unsigned long parent,
 		// Check whether decrease in level
 		else if (new_level < level)
 		{
-			while(new_level != level)
+			while((new_level != level) && !parents.empty())
 			{
 				// Get previous parent
 				parent = parents.back();
@@ -1418,6 +1418,9 @@ void CServerBrowse::AddChildHierarchy(CTreeNodeList* list, unsigned long parent,
 				// Decrease level
 				level--;
 			}
+
+			// First item can be deeper than the ones after it
+			level = new_level;
 		}
 		
 		// Determine if hierarchic
@@ -1483,7 +1486,7 @@ void CServerBrowse::AddSiblingHierarchy(CTreeNodeList* list, unsigned long sibli
 		// Check whether decrease in level
 		else if (new_level < level)
 		{
-			while(new_level != level)
+			while((new_level != level) && !parents.empty())
 			{
 				// Get previous parent
 				sibling = parents.back();
@@ -1494,6 +1497,11 @@ void CServerBrowse::AddSiblingHierarchy(CTreeNodeList* list, unsigned long sibli
 				// Decrease level
 				level--;
 			}
+
+			// First item can be deeper than the ones after it
+			level = new_level;
+			if (level < sibling_level)
+				sibling_level = level;
 		}
 		bool hierarchic = (*iter)->HasInferiors() || (*iter)->IsDirectory();
 		if (level == sibling_level)

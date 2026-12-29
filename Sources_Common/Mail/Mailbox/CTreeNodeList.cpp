@@ -835,6 +835,7 @@ void CTreeNodeList::AdjustHierarchy()
 			// Check for duplicate nodes here and delete the second
 			while(*next_node_name == *node_name)
 			{
+				delete *(iter + 1);
 				erase(iter + 1);
 				if (iter != (end() - 1))
 					next_node_name = &(*(iter+1))->GetName();

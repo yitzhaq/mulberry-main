@@ -120,7 +120,7 @@ void CServerBrowseTable::SelectionChanged(void)
 	if (!mOpenMode)
 	{
 		if (TestSelectionAnd((TestSelectionPP) &CServerBrowseTable::TestSelectionInferiors) && IsSingleSelection() ||
-			mSingle && GetSingleServer()->FlatWD())
+			mSingle && GetSingleServer() && GetSingleServer()->FlatWD())
 			mCreateButton->EnableWindow(true);
 		else
 			mCreateButton->EnableWindow(false);

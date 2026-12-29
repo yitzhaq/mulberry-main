@@ -189,7 +189,7 @@ protected:
 	CMboxProtocol*	ResolveCellServer(TableIndexT woRow,  // Get server from cell of any type
 																		bool mboxrefs = false) const;
 	bool			IsCellINBOX(TableIndexT woRow) const;			// Is it INBOX
-	virtual const char* GetRowText(TableIndexT inWideOpenIndex); // Get text for row
+	virtual cdstring GetRowText(TableIndexT inWideOpenIndex); // Get text for row
 
 
 	IconResIDT	GetPlotIcon(EServerBrowseDataType type, void* data);		// Get appropriate icon id

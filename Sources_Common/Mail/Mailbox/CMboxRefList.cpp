@@ -109,8 +109,7 @@ bool CMboxRefList::FindPos(const CMboxNode* node, unsigned long& pos) const
 		}
 		else if (ref)
 		{
-			if ((ref_comp && (*ref_comp == *ref)) ||
-				(wildref_comp && (*dynamic_cast<const CMboxRef*>(node) == *ref)))
+			if (ref_comp && (*ref_comp == *ref))
 				return true;
 		}
 		else if (wildref)

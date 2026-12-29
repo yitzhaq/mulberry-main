@@ -24,6 +24,7 @@
 
 #include <WIN_LHierarchyTable.h>
 
+#include "cdstring.h"
 #include "templs.h"
 
 #include <time.h>
@@ -40,7 +41,7 @@ public:
 
 	virtual void	Clear(void);							// Remove everything from table
 	
-	virtual const char* GetRowText(UInt32 inWideOpenIndex);	// Get text for row
+	virtual cdstring GetRowText(UInt32 inWideOpenIndex);	// Get text for row
 
 	virtual Boolean		HasSibling(
 								UInt32			inWideOpenIndex);

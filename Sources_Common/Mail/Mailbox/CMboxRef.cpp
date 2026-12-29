@@ -176,7 +176,10 @@ CMbox* CMboxRef::ResolveMbox(bool force) const
 			{
 				// Must be loaded, otherwise treat as logged off
 				if (!mbox_list->IsLoaded())
+				{
+					delete found;
 					return NULL;
+				}
 
 				CMbox* temp_found = NULL;
 

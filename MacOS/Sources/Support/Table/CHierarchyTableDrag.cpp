@@ -775,10 +775,10 @@ void CHierarchyTableDrag::DoKeySelection()
 	while(woRow)
 	{
 		selRow = woRow;
-		const char* text = GetRowText(woRow);
+		cdstring text = GetRowText(woRow);
 		
 		// Compare upto length of typed text
-		int result = (text ? ::strncmpnocase(mLastChars, text, type_len) : 0);
+		int result = (!text.empty() ? ::strncmpnocase(mLastChars, text, type_len) : 0);
 		
 		// If less or equal return current
 		if (result <= 0)
@@ -1428,7 +1428,7 @@ void CHierarchyTableDrag::Clear(void)
 }
 
 // Get text for row
-const char* CHierarchyTableDrag::GetRowText(UInt32 inWideOpenIndex)
+cdstring CHierarchyTableDrag::GetRowText(UInt32 inWideOpenIndex)
 {
 	return cdstring::null_str;
 }

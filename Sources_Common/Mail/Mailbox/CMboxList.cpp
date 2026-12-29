@@ -92,7 +92,7 @@ bool CMboxList::CanCreateInferiors() const
 		if ((c != *cWILDCARD) && (c != *cWILDCARD_NODIR))
 			return false;
 		else
-			return (*--p == GetDirDelim());
+			return (p != mName.c_str()) && (*--p == GetDirDelim());
 	}
 	else if (!mName.empty())
 	{
@@ -224,7 +224,7 @@ void CMboxList::RemoveDuplicates()
 			if (static_cast<CMbox*>(*iter1)->GetAccountName() == static_cast<CMbox*>(*iter2)->GetAccountName())
 				iter2 = erase(iter2);
 			else
-				iter2++;
+				iter1 = iter2++;
 		}
 	}
 }

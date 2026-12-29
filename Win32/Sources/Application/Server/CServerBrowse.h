@@ -188,7 +188,7 @@ protected:
 	CMboxProtocol*	ResolveCellServer(TableIndexT woRow,			// Get server from cell of any type
 										bool mboxrefs = false) const;
 	bool			IsCellINBOX(TableIndexT woRow) const;			// Is it INBOX
-	virtual const char* GetRowText(UInt32 inWideOpenIndex);			// Get text for row
+	virtual cdstring GetRowText(UInt32 inWideOpenIndex);			// Get text for row
 
 	ResIDT	GetPlotIcon(EServerBrowseDataType type, void* data);		// Get appropriate icon id
 	void	SetTextStyle(CDC* pDC, CMboxProtocol* proto, bool directory, CMbox* mbox, bool& strike);		// Get appropriate text style

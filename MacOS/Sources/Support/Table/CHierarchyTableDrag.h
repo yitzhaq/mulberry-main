@@ -26,6 +26,8 @@
 #include "CListener.h"
 #include "CHelpTags.h"
 
+#include "cdstring.h"
+
 // Types
 class CHierarchyTableDrag;
 class LArray;
@@ -189,7 +191,7 @@ public:
 
 	virtual void	Clear(void);							// Remove everything from table
 	
-	virtual const char* GetRowText(UInt32 inWideOpenIndex);	// Get text for row
+	virtual cdstring GetRowText(UInt32 inWideOpenIndex);	// Get text for row
 
 	virtual Boolean		HasSibling(
 								UInt32			inWideOpenIndex);
