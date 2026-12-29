@@ -153,6 +153,7 @@
 	<string id="UI::Message::NoSubject">No Subject</string>
 	<string id="UI::Message::PartsContentFlat">Content-Type (Flat)</string>
 	<string id="UI::Message::PartsContentHierarchic">Content-Type (Hierarchic)</string>
+	<string id="UI::Message::AwaitingReconnect">The connection to the server has been lost, so this text cannot be read now. It will be shown when Mulberry has reconnected.</string>
 	<string id="UI::Message::NoDisplayablePart">This message does not contain any parts that Mulberry can display.\n\nThe parts list above shows all the parts in this message, and these can be saved to disk and viewed externally if so desired.</string>
 	<string id="UI::Message::MessageVerifyOK">Signature verified as good.</string>
 

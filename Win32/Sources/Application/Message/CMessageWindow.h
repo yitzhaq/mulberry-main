@@ -141,6 +141,7 @@ public:
 							{ return mMsgs; }
 			void	PostSetMessage();						// Do post processing of message
 			void	MessageChanged();						// Someone else changed this message
+			void	ReadAgain();							// Read a message that could not be read before
 
 			const char* GetShowText()						// Get text showing
 						{ return mShowText; }
@@ -331,6 +332,8 @@ private:
 	static cdstring		sDigestString;					// sprintf string for digestive message
 
 			void	Text2UTF16(i18n::ECharsetCode charset);	// Convert text to utf16
+			void	ShowPartLater(CAttachment* attach);	// Show a note until the text can be read
+			bool	IsAwaitingReconnect() const;			// Message's mailbox has lost its connection
 			void	ResetText();						// Reset message text
 			void	ResetFontScale();					// Reset font scale text
 			void	UpdatePartsCaption();				// Update parts caption

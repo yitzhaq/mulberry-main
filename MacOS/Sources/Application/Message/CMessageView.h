@@ -230,6 +230,7 @@ public:
 			void	ClearMessage();									// Clear out the message
 			void	PostSetMessage(bool restore = false);			// Processing after message and display update
 			void	MessageChanged();								// Someone else changed this message
+			void	ReadAgain();							// Read a message that could not be read before
 			void	ShowPart(CAttachment* attach, bool restore = false);	// Show a particular part
 			void	ShowSubMessage(CAttachment* attach,
 							Rect zoom_from);					// Display a sub-message
@@ -242,6 +243,8 @@ public:
 
 	virtual void	SetPrintSpec(LPrintSpec* printSpec);	// Set a print spec
 			void	Text2UTF16(i18n::ECharsetCode charset);	// Convert text to utf16
+			void	ShowPartLater(CAttachment* attach);	// Show a note until the text can be read
+			bool	IsAwaitingReconnect() const;			// Message's mailbox has lost its connection
 			void	ResetText();							// Reset message text
 			void	ResetFontScale();						// Reset font scale text
 			void	ResetCaption();							// Reset message caption

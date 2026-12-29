@@ -52,6 +52,7 @@
 #include "CStaticText.h"
 #include "CStatusWindow.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 #include "CWaitCursor.h"
 #include "CWebKitControl.h"
 #include "C3PaneMailboxToolbar.h"
@@ -1339,6 +1340,15 @@ void CMessageView::MessageChanged()
 	// Do not process redisplay if blocked
 	if (mRedisplayBlock)
 		return;
+
+	// Text could not be read before
+	if (mItsMsg && mItsMsgError && !IsAwaitingReconnect())
+	{
+		// Read it via queued task
+		CMessageViewReadAgainTask* task = new CMessageViewReadAgainTask(this);
+		task->Go();
+		return;
+	}
 
 	// Disable parts area controls if no suitable message
 	if (mItsMsg && !mItsMsg->IsFake())

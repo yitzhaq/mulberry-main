@@ -145,6 +145,7 @@ public:
 
 			void	PostSetMessage(bool restore = false);		// Do post processing of message
 			void	MessageChanged();							// Someone else changed this message
+			void	ReadAgain();							// Read a message that could not be read before
 			void	ResetOptions();								// Mail view options changed
 
 			const char* GetShowText()							// Get text showing
@@ -348,6 +349,8 @@ private:
 	CCommanderProtect		mCmdProtect;				// Protect commands
 	
 			void	Text2UTF16(i18n::ECharsetCode charset);	// Convert text to utf16
+			void	ShowPartLater(CAttachment* attach);	// Show a note until the text can be read
+			bool	IsAwaitingReconnect() const;			// Message's mailbox has lost its connection
 			void	ResetText();						// Reset message text
 			void	ResetFontScale();					// Reset font scale text
 			void	ResetCaption();						// Reset caption text

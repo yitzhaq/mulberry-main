@@ -45,6 +45,7 @@
 #include "CSpeechSynthesis.h"
 #include "CSpellPlugin.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 #include "CUnicodeUtils.h"
 #include "C3PaneMailboxToolbar.h"
 #include "C3PaneWindow.h"
@@ -877,6 +878,15 @@ void CMessageView::MessageChanged()
 	// Prevent redisplay if blocked
 	if (mRedisplayBlock)
 		return;
+
+	// Text could not be read before
+	if (mItsMsg && mItsMsgError && !IsAwaitingReconnect())
+	{
+		// Read it via queued task
+		CMessageViewReadAgainTask* task = new CMessageViewReadAgainTask(this);
+		task->Go();
+		return;
+	}
 
 	// Clear it out if message deleted
 	if (!mAllowDeleted && mItsMsg && mItsMsg->IsDeleted() &&

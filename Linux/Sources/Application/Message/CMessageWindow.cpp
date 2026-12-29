@@ -756,6 +756,15 @@ void CMessageWindow::MessageChanged(void)
 	if (mRedisplayBlock)
 		return;
 
+	// Text could not be read before
+	if (mItsMsg && mItsMsgError && !IsAwaitingReconnect())
+	{
+		// Read it via queued task
+		CMessageWindowReadAgainTask* task = new CMessageWindowReadAgainTask(this);
+		task->Go();
+		return;
+	}
+
 	// Close window if message deleted
 	if (!mAllowDeleted && mItsMsg && mItsMsg->IsDeleted() &&
 		(!CPreferences::sPrefs->mOpenDeleted.GetValue() || CPreferences::sPrefs->mCloseDeleted.GetValue()))

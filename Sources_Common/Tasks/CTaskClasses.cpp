@@ -364,6 +364,24 @@ void CMessageWindowMessageChangedTask::Work()
 		mWindow->MessageChanged();
 }
 
+#pragma mark ____________________________CMessageViewReadAgainTask
+
+void CMessageViewReadAgainTask::Work()
+{
+	// Check that view still exists and update it
+	if (CMessageView::ViewExists(mView))
+		mView->ReadAgain();
+}
+
+#pragma mark ____________________________CMessageWindowReadAgainTask
+
+void CMessageWindowReadAgainTask::Work()
+{
+	// Check that window still exists and update it
+	if (CMessageWindow::WindowExists(mWindow))
+		mWindow->ReadAgain();
+}
+
 #pragma mark ____________________________CLetterWindowMessageRemovedTask
 
 void CLetterWindowMessageRemovedTask::Work()

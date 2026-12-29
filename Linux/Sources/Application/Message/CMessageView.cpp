@@ -54,6 +54,7 @@
 #include "CSplitterView.h"
 #include "CStringUtils.h"
 #include "CTableScrollbarSet.h"
+#include "CTaskClasses.h"
 #include "CToolbarButton.h"
 #include "CTwister.h"
 #include "CWaitCursor.h"
@@ -813,6 +814,15 @@ void CMessageView::MessageChanged()
 	// Do not process redisplay if blocked
 	if (mRedisplayBlock)
 		return;
+
+	// Text could not be read before
+	if (mItsMsg && mItsMsgError && !IsAwaitingReconnect())
+	{
+		// Read it via queued task
+		CMessageViewReadAgainTask* task = new CMessageViewReadAgainTask(this);
+		task->Go();
+		return;
+	}
 
 	// Disable parts area controls if no suitable message
 	if (mItsMsg && !mItsMsg->IsFake())

@@ -339,6 +339,30 @@ protected:
 	virtual void Work();
 };
 
+// Read message again always at idle time as a server answer may be being parsed now
+class CMessageViewReadAgainTask : public CTaskAlwaysQueued
+{
+public:
+	CMessageViewReadAgainTask(CMessageView* view) : mView(view) {}
+
+protected:
+	CMessageView* mView;
+
+	virtual void Work();
+};
+
+// Read message again always at idle time as a server answer may be being parsed now
+class CMessageWindowReadAgainTask : public CTaskAlwaysQueued
+{
+public:
+	CMessageWindowReadAgainTask(CMessageWindow* wnd) : mWindow(wnd) {}
+
+protected:
+	CMessageWindow* mWindow;
+
+	virtual void Work();
+};
+
 // Allow letter windows to remove cached message objects
 class CLetterWindowMessageRemovedTask : public CTaskAsync
 {

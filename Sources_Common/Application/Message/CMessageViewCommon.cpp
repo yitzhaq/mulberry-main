@@ -31,6 +31,7 @@
 #include "CMailboxWindow.h"
 #include "CMailControl.h"
 #include "CMbox.h"
+#include "CMboxProtocol.h"
 #include "CMessage.h"
 #include "CMulberryCommon.h"
 #include "CNetworkException.h"
@@ -118,7 +119,35 @@ void CMessageView::ShowPart(CAttachment* attach, bool restore)
 		if (!attach)
 			attach = mItsMsg->FirstDisplayPart();
 
-		mShowText = attach ? attach->ReadPart(mItsMsg, restore || (GetViewOptions().GetPreviewFlagging() != CMailViewOptions::eMarkSeen)) : NULL;
+		// Nothing can be read while the mailbox waits to reconnect
+		if (attach && attach->CanDisplay() && !attach->GetData() && IsAwaitingReconnect())
+		{
+			ShowPartLater(attach);
+			return;
+		}
+
+		// Try again if the connection was lost but is already back
+		mShowText = NULL;
+		unsigned long repeat = attach ? 2 : 0;
+		while(repeat--)
+		{
+			try
+			{
+				mShowText = attach->ReadPart(mItsMsg, restore || (GetViewOptions().GetPreviewFlagging() != CMailViewOptions::eMarkSeen));
+				repeat = 0;
+			}
+			catch(CNetworkException& ex)
+			{
+				CLOG_LOGCATCH(CNetworkException&);
+
+				// Message may have gone whilst reconnecting
+				if (!ex.reconnected() || !repeat || !mItsMsg)
+				{
+					CLOG_LOGRETHROW;
+					throw;
+				}
+			}
+		}
 
 		// Do charset conversion to utf8
 		Text2UTF16(attach ? attach->GetTextCharset() : i18n::eUSASCII);
@@ -145,6 +174,8 @@ void CMessageView::ShowPart(CAttachment* attach, bool restore)
 		// Must throw out if disconnected/reconnected and window close
 		if (ex.disconnected() || ex.reconnected())
 		{
+			ShowPartLater(attach);
+
 			CLOG_LOGRETHROW;
 			throw;
 		}
@@ -153,6 +184,41 @@ void CMessageView::ShowPart(CAttachment* attach, bool restore)
 	{
 		CLOG_LOGCATCH(...);
 	}
+}
+
+// Show a note in place of the text until the mailbox has reconnected
+void CMessageView::ShowPartLater(CAttachment* attach)
+{
+	// Only do if message exists
+	if (!mItsMsg)
+		return;
+
+	cdstring note;
+	note.FromResource("UI::Message::AwaitingReconnect");
+	cdustring note_utf16(note);
+
+	mShowText = NULL;
+	mUTF16Text.reset(note_utf16.grab_c_str());
+	mCurrentPart = attach;
+	MessageChanged();
+
+	// Message is set again when the mailbox is back
+	mItsMsgError = true;
+	ResetText();
+}
+
+// Read a message that could not be read before
+void CMessageView::ReadAgain()
+{
+	if (mItsMsg && mItsMsgError && !IsAwaitingReconnect())
+		SetMessage(mItsMsg);
+}
+
+// Check whether the message's mailbox has lost its connection
+bool CMessageView::IsAwaitingReconnect() const
+{
+	const CMbox* mbox = mItsMsg ? mItsMsg->GetMbox() : NULL;
+	return mbox && mbox->GetMsgProtocol() && mbox->GetMsgProtocol()->NeedsReconnect();
 }
 
 // Extract part to disk
