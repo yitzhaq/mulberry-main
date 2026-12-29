@@ -231,9 +231,9 @@ JSize CStyleToolbar::GetSize()
 	return mSize->GetFontSize();
 }
 
-void CStyleToolbar::SelectColor(JIndex color)
+bool CStyleToolbar::SelectColor(JIndex color)
 {
-	mColor->SelectColor(color);
+	return mColor->SelectColor(color);
 }
 
 void CStyleToolbar::SetColor(const RGBColor& color)

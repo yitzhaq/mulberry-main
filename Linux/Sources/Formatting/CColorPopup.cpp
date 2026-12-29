@@ -54,6 +54,7 @@ CColorPopup::CColorPopup(const JCharacter* title,
 	mCurrentColor = sBlack;
 	mDirector = NULL;
 	mChooser = NULL;
+	mChosen = false;
 }
 
 
@@ -69,7 +70,7 @@ void CColorPopup::OnCreate(JXWindowDirector* director)
 	SetUpdateAction(JXMenu::kDisableNone);
 }
 
-void CColorPopup::SelectColor(JIndex color)
+bool CColorPopup::SelectColor(JIndex color)
 {
 	bool different = (mValue != color);
 	mValue = color;
@@ -104,12 +105,13 @@ void CColorPopup::SelectColor(JIndex color)
 		mCurrentColor = sWhite;
 		break;
 	case eColorIndex_Other:
-		ChooseColor();
-		return;
+		return ChooseColor();
 	}
 			
 	if (different && (color != eColorIndex_Other))
 		Refresh();
+
+	return true;
 }
 
 
@@ -123,7 +125,10 @@ void CColorPopup::Receive(JBroadcaster* sender, const Message& message)
 	{
 		const JXDialogDirector::Deactivated* info = dynamic_cast<const JXDialogDirector::Deactivated*>(&message);
 		if (info->Successful())
+		{
 			SetColor(GetColormap()->JColormap::GetRGB(mChooser->GetColor()));
+			mChosen = true;
+		}
 		mChooser = NULL;
 		return;
 	}
@@ -210,8 +215,10 @@ void CColorPopup::Draw(JXWindowPainter& p, const JRect& rect)
 	p.RectInside(border);
 }
 
-void CColorPopup::ChooseColor()
+bool CColorPopup::ChooseColor()
 {
+	mChosen = false;
+
 	JColorIndex cindex;
 	GetColormap()->JColormap::AllocateStaticColor(mCurrentColor, &cindex);
 
@@ -230,4 +237,6 @@ void CColorPopup::ChooseColor()
 	JXWindow* window = mChooser->GetWindow();
 	while (mChooser)
 		app->HandleOneEventForWindow(window);
+
+	return mChosen;
 }

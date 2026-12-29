@@ -203,16 +203,30 @@ char* CHTMLUtils::ConvertToEnriched(const char* htmlText)
 		{
 			p++;
 			const char* start = p;
-			for(; (*p != 0) && (*p != ';') && (*p != ' ') && (*p != lendl1); p++)
+			for(; (*p != 0) && (*p != ';') && (*p != ' ') && (*p != '<') && (*p != lendl1); p++)
 			{
 			}
 			const char* stop = p;
-			if (*p == ';')
-				p++;
-
 			cdstring format(start, stop - start);
 
-			CParserHTML::HandleAmpCharUTF8(format, &output, NULL);
+			std::ostrstream converted;
+			if (CParserHTML::HandleAmpCharUTF8(format, &converted, NULL))
+			{
+				if (*p == ';')
+					p++;
+
+				converted << std::ends;
+				cdstring txt;
+				txt.steal(converted.str());
+
+				// A '<' must be doubled in enriched text
+				if (txt == "<")
+					txt = "<<";
+				output << txt;
+			}
+			else
+				// Not an entity so keep it as it is
+				output << '&' << format;
 
 			p--;
 
@@ -388,6 +402,11 @@ void CHTMLUtils::ConvertFontTag(std::ostrstream& output, const char* param, int&
 			output << "<color><param>";
 
 			long value = ::strtol(tmpString, NULL, 16);
+
+			// Each digit is doubled in the short form
+			if (::strlen(tmpString) == 3)
+				value = ((value & 0x0F00) * 0x1100) | ((value & 0x00F0) * 0x0110) | ((value & 0x000F) * 0x0011);
+
 			int r = (value & 0x00FF0000);
 			r = (r >> 8) | (r >> 16);
 			int g = (value & 0x0000FF00);
@@ -408,6 +427,12 @@ void CHTMLUtils::ConvertFontTag(std::ostrstream& output, const char* param, int&
 	{
 
 		int Amount = (int) ::strtol(sizeStr.c_str(), NULL, 10);
+
+		// HTML font sizes only go from 1 to 7
+		if ((sizeStr[0UL] == '+') || (sizeStr[0UL] == '-'))
+			Amount = std::max(-6, std::min(Amount, 6));
+		else
+			Amount = std::max(1, std::min(Amount, 7));
 
 		if (sizeStr[0UL] == '+')
 		{
@@ -450,16 +475,15 @@ void CHTMLUtils::ConvertFontTag(std::ostrstream& output, const char* param, int&
 		size += addSize;
 	}
 
-	if (!faceStr.empty())
+	const char* tmpStr = faceStr.empty() ? NULL : ::strtok(faceStr.c_str_mod(), ",");
+	if (tmpStr)
 	{
-		char* tmpStr = ::strtok((char*) faceStr.c_str(), ",");
-
 		output << "<fontfamily><param>";
 		output << tmpStr;
 		output << "</param>";
 	}
 
-	myStack.push_back(CHTMLUtils::SFontParam(!faceStr.empty(), addSize, !colorStr.empty()));
+	myStack.push_back(CHTMLUtils::SFontParam(tmpStr != NULL, addSize, !colorStr.empty()));
 }
 
 #pragma mark ________________________________CHTMLTransformer

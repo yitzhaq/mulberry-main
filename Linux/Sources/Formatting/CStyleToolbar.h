@@ -64,7 +64,7 @@ public:
 	void SetSizeItem(JIndex menuItem);
 	void SetSize(JSize size);
 
-	void SelectColor(JIndex color);
+	bool SelectColor(JIndex color);
 	void SetColor(const RGBColor& color);
 	RGBColor GetColor();
 

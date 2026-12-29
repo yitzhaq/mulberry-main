@@ -62,7 +62,7 @@ public:
 	virtual					~CColorPopup();
 	virtual void			OnCreate(JXWindowDirector* director);
 
-	void 					SelectColor(JIndex color);
+	bool 					SelectColor(JIndex color);
 	void 					Ambiguate();
 
 	void					SetColor(RGBColor color)
@@ -78,8 +78,9 @@ private:
 	RGBColor				mCurrentColor;
 	JXWindowDirector*		mDirector;
 	JXChooseColorDialog*	mChooser;
+	bool					mChosen;
 	
-	void	ChooseColor();
+	bool	ChooseColor();
 };
 
 #endif

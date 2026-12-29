@@ -260,7 +260,8 @@ char* CEnrichedUtils::ConvertToHTML(const char* enrichedText)
 				long green = 0;
 				long blue = 0;
 				const char* col;
-				if ((col = ::strtok((char*)color.c_str(), ",")) != NULL)
+				cdstring rgb(color);		// strtok changes it
+				if ((col = ::strtok(rgb.c_str_mod(), ",")) != NULL)
 					red = strtol(col, NULL, 16);
 				if ((col = ::strtok(NULL, ",")) != NULL)
 					green = strtol(col, NULL, 16);
@@ -437,10 +438,23 @@ void CEnrichedUtils::Write(std::ostrstream& sout, const unichar_t* string, size_
 			sout << os_endl2;
 			got_endl = true;
 		}
+		else if (*p >= 0x80)
+		{
+			// Do utf8 encoding of run of utf16 characters, as some take two of them
+			size_t run = 1;
+			while(length && (p[run] >= 0x80))
+			{
+				run++;
+				length--;
+			}
+			sout << cdustring(p, run).ToUTF8().c_str();
+			p += run - 1;
+			got_endl = false;
+		}
 		else
 		{
 			sout << (char)*p;
-			got_endl = false;
+			got_endl = (*p == lendl1);
 		}
 
 		p++;
@@ -456,6 +470,18 @@ void CEnrichedUtils::WriteNoEndlDouble(std::ostrstream& sout, const unichar_t* s
 	{
 		if (*p == '<')
 			sout << "<<";
+		else if (*p >= 0x80)
+		{
+			// Do utf8 encoding of run of utf16 characters, as some take two of them
+			size_t run = 1;
+			while(length && (p[run] >= 0x80))
+			{
+				run++;
+				length--;
+			}
+			sout << cdustring(p, run).ToUTF8().c_str();
+			p += run - 1;
+		}
 		else
 			sout << (char)*p;
 
@@ -653,10 +679,14 @@ void CEnrichedTransformer::ExamineStack(const JTextEditor16::Font& wRunInfo)
 		case E_BIGGER:
 			if (size < mCurrentSize)
 				matched = false;
+			else
+				mStack->push(currElement);
 			break;
 		case E_SMALLER:
 			if (size > mCurrentSize)
 				matched = false;
+			else
+				mStack->push(currElement);
 			break;
 		case E_FONT:
 			tempString = mTextPane->TEGetFontManager()->GetFontName(wRunInfo.id);
@@ -843,6 +873,10 @@ void CEnrichedTransformer::ExamineStack(const JTextEditor16::Font& wRunInfo)
 	while(currElement)
 	{
 		AddElement(currElement);
+		if (currElement->mTagid == E_BIGGER)
+			mCurrentSize += 2;
+		else if (currElement->mTagid == E_SMALLER)
+			mCurrentSize -= 2;
 		mStack->push(currElement);
 		currElement = Pile.pop();
 	}
@@ -896,9 +930,9 @@ void CEnrichedTransformer::ExamineStack(const JTextEditor16::Font& wRunInfo)
 		}
 	}
 
-	if (size < mCurrentSize)
+	else if (size < mCurrentSize)
 	{
-		for(;size > mCurrentSize; mCurrentSize -= 2)
+		for(;size < mCurrentSize; mCurrentSize -= 2)
 		{
 			currElement = new CParserEnrichedStackElement(E_SMALLER, -1);
 			AddElement(currElement);

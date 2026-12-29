@@ -252,7 +252,8 @@ char* CEnrichedUtils::ConvertToHTML(const char* enrichedText)
 				long green = 0;
 				long blue = 0;
 				const char* col;
-				if ((col = ::strtok((char*)color.c_str(), ",")) != NULL)
+				cdstring rgb(color);		// strtok changes it
+				if ((col = ::strtok(rgb.c_str_mod(), ",")) != NULL)
 					red = strtol(col, NULL, 16);
 				if ((col = ::strtok(NULL, ",")) != NULL)
 					green = strtol(col, NULL, 16);
@@ -318,7 +319,7 @@ char* CEnrichedUtils::ConvertToHTML(const char* enrichedText)
 		}
 		else
 		{
-			if ((*p == lendl1) && ((os_endl_len == 1) || (*p == lendl2)) && nofill <= 0)
+			if ((*p == lendl1) && ((os_endl_len == 1) || (p[1] == lendl2)) && nofill <= 0)
 			{
 				// If single CR output space, else drop if starting run
 				if (p[os_endl_len] != lendl1)
@@ -331,7 +332,7 @@ char* CEnrichedUtils::ConvertToHTML(const char* enrichedText)
 					spaced = false;
 					p += os_endl_len;
 
-					while((*p == lendl1) && ((os_endl_len == 1) || (*p == lendl2)))
+					while((*p == lendl1) && ((os_endl_len == 1) || (p[1] == lendl2)))
 					{
 						output << "<br>" << os_endl;
 						p += os_endl_len;
@@ -429,10 +430,23 @@ void CEnrichedUtils::Write(std::ostrstream& sout, const unichar_t* string, size_
 			sout << "\r\r";
 			got_endl = true;
 		}
+		else if (*p >= 0x80)
+		{
+			// Do utf8 encoding of run of utf16 characters, as some take two of them
+			size_t run = 1;
+			while(length && (p[run] >= 0x80))
+			{
+				run++;
+				length--;
+			}
+			sout << cdustring(p, run).ToUTF8().c_str();
+			p += run - 1;
+			got_endl = false;
+		}
 		else
 		{
 			sout << (char)*p;
-			got_endl = false;
+			got_endl = (*p == '\r');
 		}
 
 		p++;
@@ -448,6 +462,18 @@ void CEnrichedUtils::WriteNoEndlDouble(std::ostrstream& sout, const unichar_t* s
 	{
 		if (*p == '<')
 			sout << "<<";
+		else if (*p >= 0x80)
+		{
+			// Do utf8 encoding of run of utf16 characters, as some take two of them
+			size_t run = 1;
+			while(length && (p[run] >= 0x80))
+			{
+				run++;
+				length--;
+			}
+			sout << cdustring(p, run).ToUTF8().c_str();
+			p += run - 1;
+		}
 		else
 			sout << (char)*p;
 
@@ -673,10 +699,14 @@ void CEnrichedTransformer::ExamineStack(CHARFORMAT2 format, PARAFORMAT paraForma
 		case E_BIGGER:
 			if (size < mCurrentSize)
 				matched = false;
+			else
+				mStack->push(currElement);
 			break;
 		case E_SMALLER:
 			if (size > mCurrentSize)
 				matched = false;
+			else
+				mStack->push(currElement);
 			break;
 		case E_FONT:
 			tempString = format.szFaceName;
@@ -858,6 +888,10 @@ void CEnrichedTransformer::ExamineStack(CHARFORMAT2 format, PARAFORMAT paraForma
 	while(currElement)
 	{
 		AddElement(currElement);
+		if (currElement->mTagid == E_BIGGER)
+			mCurrentSize += 2;
+		else if (currElement->mTagid == E_SMALLER)
+			mCurrentSize -= 2;
 		mStack->push(currElement);
 		currElement = Pile.pop();
 	}
@@ -910,9 +944,9 @@ void CEnrichedTransformer::ExamineStack(CHARFORMAT2 format, PARAFORMAT paraForma
 		}
 	}
 
-	if (size < mCurrentSize)
+	else if (size < mCurrentSize)
 	{
-		for(;size > mCurrentSize; mCurrentSize -= 2)
+		for(;size < mCurrentSize; mCurrentSize -= 2)
 		{
 			currElement = new CParserEnrichedStackElement(E_SMALLER, -1);
 			AddElement(currElement);

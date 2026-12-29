@@ -67,7 +67,7 @@ void CEditFormattedTextDisplay::UpdateStyledToolbar()
 
 	mEnriched->SetHiliteState(CCommand::eStyleBold, style.bold);
 	mEnriched->SetHiliteState(CCommand::eStyleItalic, style.italic);
-	mEnriched->SetHiliteState(CCommand::eStyleUnderline, style.underlineCount != 0);
+	mEnriched->SetHiliteState(CCommand::eStyleUnderline, (style.underlineCount != 0) && (style.underlineType != JFontStyle::redwavy_Underline));
 
 	const AlignmentType align = GetCurrentFontAlign();
 
@@ -424,7 +424,9 @@ void CEditFormattedTextDisplay::DoColorItem(JIndex item)
 	if (!mEnriched)
 		return;
 
-	mEnriched->SelectColor(item);
+	// Do nothing if another colour was not chosen after all
+	if (!mEnriched->SelectColor(item))
+		return;
 	JRGB color = mEnriched->GetColor();
 
 	ColorFormat(color);
