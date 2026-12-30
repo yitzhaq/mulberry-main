@@ -282,6 +282,8 @@
 
 <!-- Calendar -->
 	<string id="Alerts::Calendar::ExportError">The calendar could not be exported.</string>
+	<string id="Alerts::Calendar::InviteNotConnected">The invitation was not sent, because there is no connection to the calendar server. Send it again when you are connected.</string>
+	<string id="Alerts::Calendar::InviteRefused">The server did not deliver the invitation to:%s</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Title">Choose Timezone</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Description">Choose a Timezone</string>
 	<string id="Alerts::Calendar::TimezoneChoice::Button">Use Timezone</string>

@@ -382,6 +382,10 @@ void CCalendarEventTableBase::OnInviteAttendees()
 	cdstring idname;
 	iCal::CITIPProcessor::GetRequestDetails(*vevents.front(), addrs, idname);
 	const CIdentity* id = CPreferences::sPrefs->mIdentities.GetValue().GetIdentity(idname);
+
+	// Use primary identity if no other identity found
+	if (id == NULL)
+		id = &CPreferences::sPrefs->mIdentities.GetValue().front();
 	
 	// Must have some addressees
 	if (addrs.size() == 0)
