@@ -241,7 +241,8 @@ BOOL CLetterTextEditView::OnPreparePrinting(CPrintInfo* pInfo)
 void CLetterTextEditView::OnBeginPrinting(CDC* pDC, CPrintInfo* pInfo)
 {
 	// reset main text font to printer font
-	if (mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain)
+	if (mLtrWindow->mCurrentPart &&
+		(mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain))
 	{
 		SetCtrlRedraw(false);
 		ResetFont(CFontCache::GetPrintFont(), true);
@@ -258,7 +259,8 @@ void CLetterTextEditView::OnEndPrinting(CDC* pDC, CPrintInfo* pInfo)
 	CCmdEditView::OnEndPrinting(pDC, pInfo);
 
 	// reset main text font to printer font
-	if (mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain)
+	if (mLtrWindow->mCurrentPart &&
+		(mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain))
 	{
 		ResetFont(CFontCache::GetDisplayFont(), true);
 		SetCtrlRedraw(true);

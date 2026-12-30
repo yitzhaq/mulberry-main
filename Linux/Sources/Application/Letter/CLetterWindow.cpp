@@ -2438,20 +2438,20 @@ void CLetterWindow::OnUpdateAllowStyled(CCmdUI* pCmdUI)
 
 void CLetterWindow::OnUpdatePasteIndented(CCmdUI* pCmdUI)
 {
-	// Only if text display active
+	// Only if text display active and text available
 	JXWidget* focussed = NULL;
 	if (GetWindow()->GetFocusWidget(&focussed) && (focussed == mText))
 	{
 		// JX always enables the Paste command irrecpective of whether there's any
 		// text in the clipboard. We might as well do the same!
-		pCmdUI->Enable(true);
+		pCmdUI->Enable(mCurrentPart != NULL);
 	}
 }
 
 void CLetterWindow::OnUpdateDraftInclude(CCmdUI* pCmdUI)
 {
-	// Only if in reply
-	pCmdUI->Enable(mMsgs && mMsgs->size() && mReply && !mExternalEdit);
+	// Only if in reply and text available
+	pCmdUI->Enable(mCurrentPart && mMsgs && mMsgs->size() && mReply && !mExternalEdit);
 }
 
 void CLetterWindow::OnUpdateDraftAddCc(CCmdUI* pCmdUI)

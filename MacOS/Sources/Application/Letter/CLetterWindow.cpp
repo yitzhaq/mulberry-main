@@ -637,7 +637,7 @@ void CLetterWindow::FindCommandStatus(
 		{
 		// Check if TEXT is in the Scrap and typing into letter area and not reject
 		case cmd_PasteQuote:
-			outEnabled = (UScrap::HasData(kScrapFlavorTypeText) || UScrap::HasData(kScrapFlavorTypeUnicode)) && mText->IsOnDuty() && !mReject;
+			outEnabled = mCurrentPart && (UScrap::HasData(kScrapFlavorTypeText) || UScrap::HasData(kScrapFlavorTypeUnicode)) && mText->IsOnDuty() && !mReject;
 			break;
 
 		case cmd_SpellCheck:
@@ -648,7 +648,7 @@ void CLetterWindow::FindCommandStatus(
 
 		// Must have a reply to be executable
 		case cmd_IncludeOriginal:
-			outEnabled = (mMsgs && mMsgs->size() && mReply);
+			outEnabled = (mCurrentPart && mMsgs && mMsgs->size() && mReply);
 			break;
 
 		case cmd_Send:
@@ -2921,8 +2921,8 @@ void CLetterWindow::ReceiveDragItem(
 					}
 				}
 
-				// Include the message's text
-				if (!utf8.empty())
+				// Include the message's text if there is a part for it
+				if (!utf8.empty() && mCurrentPart)
 					IncludeText(utf8, false);
 			}
 		}

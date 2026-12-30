@@ -2317,14 +2317,14 @@ void CLetterWindow::OnUpdateAllowStyled(CCmdUI* pCmdUI)
 
 void CLetterWindow::OnUpdatePasteIndented(CCmdUI* pCmdUI)
 {
-	// Check for text in clipboard and not reject
-	pCmdUI->Enable(::IsClipboardFormatAvailable(CF_UNICODETEXT) && (mText == GetFocus()) && !mReject);
+	// Check for text in clipboard, text available and not reject
+	pCmdUI->Enable(mCurrentPart && ::IsClipboardFormatAvailable(CF_UNICODETEXT) && (mText == GetFocus()) && !mReject);
 }
 
 void CLetterWindow::OnUpdateDraftInclude(CCmdUI* pCmdUI)
 {
-	// Only if in reply
-	pCmdUI->Enable(mMsgs && mMsgs->size() && mReply);
+	// Only if in reply and text available
+	pCmdUI->Enable(mCurrentPart && mMsgs && mMsgs->size() && mReply);
 }
 
 void CLetterWindow::OnUpdateDraftAddCc(CCmdUI* pCmdUI)

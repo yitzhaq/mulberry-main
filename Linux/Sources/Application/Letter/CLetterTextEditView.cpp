@@ -252,7 +252,8 @@ void CLetterTextEditView::CleanMessage()
 
 bool CLetterTextEditView::ChangePrintFont() const
 {
-	return mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain;
+	return mLtrWindow->mCurrentPart &&
+			(mLtrWindow->mCurrentPart->GetContent().GetContentSubtype() == eContentSubPlain);
 }
 
 // Temporarily add header summary for printing
