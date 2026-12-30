@@ -518,7 +518,7 @@ void CSIEVEClient::SIEVEParseResponseCode(char** txt, CINETClientResponse* respo
 		else if (!::stradvtokcmp(&p, cSIEVE_RESPONSECODE_SASL))
 		{
 			// Ignore string
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 
 			// Pretend that this is really an OK
 			response->code = cTagOK;
@@ -528,7 +528,7 @@ void CSIEVEClient::SIEVEParseResponseCode(char** txt, CINETClientResponse* respo
 		else if (!::stradvtokcmp(&p, cSIEVE_RESPONSECODE_REFERRAL))
 		{
 			// Ignore string
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 
 			// Pretend that this is really an OK
 			response->code = cTagOK;
@@ -539,7 +539,7 @@ void CSIEVEClient::SIEVEParseResponseCode(char** txt, CINETClientResponse* respo
 			// Unknown token
 			
 			// Ignore iana-token
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 			
 			// Look for extension data
 			while(*p == ' ')

@@ -1364,7 +1364,7 @@ void CIMSPClient::IMSPParseOption(char** txt)
 	if (**txt == ' ')
 	{
 		char* rw = INETParseString(txt);
-		delete rw;
+		delete[] rw;
 	}
 
 	// Check for single/multiple options
@@ -1388,8 +1388,8 @@ void CIMSPClient::IMSPParseOption(char** txt)
 			(*result.first).second = value;
 	}
 
-	delete prekey;
-	delete value;
+	delete[] prekey;
+	delete[] value;
 
 } // CIMSPClient::IMSPParseOption
 
@@ -1448,7 +1448,7 @@ void CIMSPClient::IMSPParseAddressBook(char** txt)
 	// Add adress book to list
 	CAddressBook* adbk = new CAddressBook(GetAdbkOwner(), GetAdbkOwner()->GetStoreRoot(), !noselect, !noinferiors, adbk_name);
 	GetAdbkOwner()->GetStoreRoot()->AddChildHierarchy(adbk);
-	delete adbk_name;
+	delete[] adbk_name;
 
 
 }
@@ -1473,7 +1473,7 @@ void CIMSPClient::IMSPParseFetchAddress(char** txt)
 
 	// Get adbk name (not used)
 	char* adbk = INETParseString(txt);
-	delete adbk;
+	delete[] adbk;
 
 	// Entries for address
 	cdstring temp;
@@ -1577,7 +1577,7 @@ void CIMSPClient::IMSPParseFetchAddress(char** txt)
 			phone_work = value;
 		else if (code == eCodePhoneWork)
 		{
-			delete phone_work;		// Hack for Simeon
+			delete[] phone_work;		// Hack for Simeon
 			phone_work = value;
 		}
 		else if (code == eCodePhoneHome)
@@ -1588,18 +1588,18 @@ void CIMSPClient::IMSPParseFetchAddress(char** txt)
 			urls = value;
 		else if (code == eCodeURLs)
 		{
-			delete urls;		// Hack for Simeon
+			delete[] urls;		// Hack for Simeon
 			urls = value;
 		}
 		else if (code == eCodeNotes)
 			notes = value;
 		else if (code == eCodeGroup)
 		{
-			delete value;
+			delete[] value;
 			group = true;
 		}
 		else
-			delete value;
+			delete[] value;
 
 		// Get next item
 		p = ::strgetquotestr(txt);
@@ -1679,19 +1679,19 @@ void CIMSPClient::IMSPParseFetchAddress(char** txt)
 	}
 
 	// delete all strings
-	delete name;
-	delete alias;
-	delete email;
-	delete members;
-	delete company;
-	delete address;
-	delete city;
-	delete calendar;
-	delete phone_work;
-	delete phone_home;
-	delete fax;
-	delete urls;
-	delete notes;
+	delete[] name;
+	delete[] alias;
+	delete[] email;
+	delete[] members;
+	delete[] company;
+	delete[] address;
+	delete[] city;
+	delete[] calendar;
+	delete[] phone_work;
+	delete[] phone_home;
+	delete[] fax;
+	delete[] urls;
+	delete[] notes;
 }
 
 // Parse IMSP ACL ADDRESSBOOK reply
@@ -1699,7 +1699,7 @@ void CIMSPClient::IMSPParseACLAddressBook(char** txt)
 {
 	// Get adbk name (not used)
 	char* adbk = INETParseString(txt);
-	delete adbk;
+	delete[] adbk;
 
 	// Add each uid/rights pair to ACL list in mailbox
 	char* uid = NULL;
@@ -1717,8 +1717,8 @@ void CIMSPClient::IMSPParseACLAddressBook(char** txt)
 		if (mActionAdbk)
 			mActionAdbk->AddACL(&acl);
 
-		delete uid;
-		delete rights;
+		delete[] uid;
+		delete[] rights;
 	}
 }
 
@@ -1727,7 +1727,7 @@ void CIMSPClient::IMSPParseMyRightsAddressBook(char** txt)
 {
 	// Get adbk name (not used)
 	char* adbk = INETParseString(txt);
-	delete adbk;
+	delete[] adbk;
 
 	// Get rights
 	char* rights = INETParseString(txt);
@@ -1735,7 +1735,7 @@ void CIMSPClient::IMSPParseMyRightsAddressBook(char** txt)
 	// Create temp ACL
 	CAdbkACL temp;
 	temp.SetRights(rights);
-	delete rights;
+	delete[] rights;
 
 	// Copy parsed rights into adbk
 	if (mActionAdbk)

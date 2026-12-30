@@ -1436,7 +1436,7 @@ void CACAPClient::ACAPParseResponseCode(char** txt, CINETClientResponse* respons
 		else if (!::stradvtokcmp(&p, cACAP_RESPONSE_NOEXIST))
 		{
 			// Ignore string
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 
 			// Pretend that this is really an OK
 			response->code = cTagOK;
@@ -1446,7 +1446,7 @@ void CACAPClient::ACAPParseResponseCode(char** txt, CINETClientResponse* respons
 				 !::stradvtokcmp(&p, cACAP_RESPONSE_TOOMANY))
 		{
 			// Ignore string
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 		}
 		else if (!::stradvtokcmp(&p, cACAP_RESPONSE_INVALID))
 		{
@@ -1469,19 +1469,19 @@ void CACAPClient::ACAPParseResponseCode(char** txt, CINETClientResponse* respons
 			}
 			
 			// Ignore dataset
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 			
 			// Option items
 			if (*p && (*p == ' '))
 			{
 				// Ignore attribute
-				delete INETParseString(&p);
+				delete[] INETParseString(&p);
 
 				// Optional items
 				if (*p && (*p == ' '))
 				{
 					// Ignore entry
-					delete INETParseString(&p);
+					delete[] INETParseString(&p);
 				}
 			}
 
@@ -1502,7 +1502,7 @@ void CACAPClient::ACAPParseResponseCode(char** txt, CINETClientResponse* respons
 			// Unknown token
 			
 			// Ignore iana-token
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 			
 			// Look for extension data
 			while(*p == ' ')

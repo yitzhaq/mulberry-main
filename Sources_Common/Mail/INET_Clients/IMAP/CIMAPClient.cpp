@@ -4885,7 +4885,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 				char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
 				if (decoded != NULL)
 				{
-					delete mbox_name;
+					delete[] mbox_name;
 					mbox_name = decoded;
 				}
 			}
@@ -4893,7 +4893,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 			if (old_mbox && !old_mbox->IsOpenSomewhere())
 				GetMboxOwner()->RemoveMbox(old_mbox);
 		}
-		delete mbox_name;
+		delete[] mbox_name;
 	}
 	else
 	{
@@ -4938,7 +4938,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 								char* decoded = cdstring::FromModifiedUTF7(old_name, true);
 								if (decoded != NULL)
 								{
-									delete old_name;
+									delete[] old_name;
 									old_name = decoded;
 								}
 							}
@@ -4948,10 +4948,10 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 							if (old_mbox && !old_mbox->IsOpenSomewhere())
 								GetMboxOwner()->RemoveMbox(old_mbox);
 
-							delete old_name;
+							delete[] old_name;
 						}
 						else
-							delete old_name;
+							delete[] old_name;
 
 						while (**txt == ' ') (*txt)++;
 						if (**txt == ')') (*txt)++;
@@ -5038,7 +5038,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 				())
 			{
 				if (dispose_str)
-					delete mbox_name;
+					delete[] mbox_name;
 				return NULL;
 			}
 			else
@@ -5047,7 +5047,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 			if (::strcmpnocase(mbox_name, cINBOX) == 0)
 			{
 				if (dispose_str)
-					delete mbox_name;
+					delete[] mbox_name;
 
 				CMbox* inbox = GetMboxOwner()->GetINBOX();
 
@@ -5071,7 +5071,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 			if (decoded != NULL)
 			{
 				if (dispose_str)
-					delete mbox_name;
+					delete[] mbox_name;
 				mbox_name = decoded;
 				dispose_str = true;
 			}
@@ -5103,7 +5103,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 	}
 
 	if (dispose_str)
-		delete mbox_name;
+		delete[] mbox_name;
 
 } // CIMAPClient::IMAPParseMailbox
 
@@ -5350,7 +5350,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 		char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
 		if (decoded != NULL)
 		{
-			delete mbox_name;
+			delete[] mbox_name;
 			mbox_name = decoded;
 		}
 	}
@@ -5360,7 +5360,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 	{
 		CMboxList list;
 		GetMboxOwner()->FindMbox(mbox_name, list);
-		delete mbox_name;
+		delete[] mbox_name;
 
 		// Only bother with those that have a status info already
 		for(CMboxList::iterator iter = list.begin(); iter != list.end(); iter++)
@@ -5778,9 +5778,9 @@ void CIMAPClient::IMAPParseEnvelope(char** txt)
 		}
 
 		// Strings not owned
-		delete date;
-		delete in_reply_to;
-		delete message_id;
+		delete[] date;
+		delete[] in_reply_to;
+		delete[] message_id;
 	}
 	catch (...)
 	{
@@ -5797,12 +5797,12 @@ void CIMAPClient::IMAPParseEnvelope(char** txt)
 			delete to_list;
 			delete cc_list;
 			delete bcc_list;
-			delete in_reply_to;
-			delete message_id;
+			delete[] in_reply_to;
+			delete[] message_id;
 		}
 
 		// Always delete date
-		delete date;
+		delete[] date;
 
 		// Warning this will have left a message without an envelope - dangerous must delete from cache
 		if (mCurrent_msg && mCurrent_msg->IsCached())
@@ -5911,22 +5911,22 @@ void CIMAPClient::IMAPParseAddress(char** txt, CAddress* addr)
 	q = INETParseString(&p);
 	addr->SetName(q);
 	CRFC822::TextFrom1522(addr->GetName());
-	delete q;
+	delete[] q;
 
 	// Get adl
 	q = INETParseString(&p);
 	addr->SetADL(q);
-	delete q;
+	delete[] q;
 
 	// Get mailbox
 	q = INETParseString(&p);
 	addr->SetMailbox(q);
-	delete q;
+	delete[] q;
 
 	// Get host
 	q = INETParseString(&p);
 	addr->SetHost(q);
-	delete q;
+	delete[] q;
 
 	// Step over remaining white space
 	while(*p == ' ') p++;
@@ -6020,7 +6020,7 @@ CAttachment* CIMAPClient::IMAPParseBodyItem(char** txt, CAttachment* parent)
 		// Get multipart subtype
 		char* parsed = INETParseString(&p);
 		multipart->GetContent().SetContentSubtype(parsed);
-		delete parsed;	// Not owned by content
+		delete[] parsed;	// Not owned by content
 
 		// Look for extended items
 		if (*p == ' ')
@@ -6215,7 +6215,7 @@ CAttachment* CIMAPClient::IMAPParseBodyContent(char** txt)
 				// Read in envelope and body into sub-message
 				IMAPParseEnvelope(&p);
 				IMAPParseBody(&p);
-				delete INETParseString(&p);	// Forget body line size
+				delete[] INETParseString(&p);	// Forget body line size
 #ifdef ASIP_FIX
 				}
 				else if (sub_message)
@@ -6237,7 +6237,7 @@ CAttachment* CIMAPClient::IMAPParseBodyContent(char** txt)
 
 		case eContentText:
 			// Discard line size
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 			break;
 
 		default:
@@ -6250,7 +6250,7 @@ CAttachment* CIMAPClient::IMAPParseBodyContent(char** txt)
 		p++;
 
 		// Get md5 - ignore
-		delete INETParseString(&p);
+		delete[] INETParseString(&p);
 
 		switch(mVersion)
 		{
@@ -6335,8 +6335,8 @@ void CIMAPClient::IMAPParseBodyParameter(char** txt, CMIMEContent& content, bool
 				p_orig = NULL;
 			}
 			
-			delete parsed1;	// Not owned by content
-			delete parsed2;	// Not owned by content
+			delete[] parsed1;	// Not owned by content
+			delete[] parsed2;	// Not owned by content
 
 			// Step over space
 			while(*p == ' ') p++;
@@ -6354,7 +6354,7 @@ void CIMAPClient::IMAPParseBodyParameter(char** txt, CMIMEContent& content, bool
 	else
 
 		// Must have NIL string
-		delete INETParseString(&p);
+		delete[] INETParseString(&p);
 
 	// Set to next bit
 	*txt = p;
@@ -6374,7 +6374,7 @@ void CIMAPClient::IMAPParseBodyDisposition(char** txt, CMIMEContent& content)
 		// Get disposition string
 		char* parsed = INETParseString(&p);
 		content.SetContentDisposition(parsed);
-		delete parsed;	// Not owned by content
+		delete[] parsed;	// Not owned by content
 
 		// Get parameter - will ignore for now
 		IMAPParseBodyParameter(&p, content, false, true);
@@ -6383,7 +6383,7 @@ void CIMAPClient::IMAPParseBodyDisposition(char** txt, CMIMEContent& content)
 	}
 	else
 		// Must have NIL string
-		delete INETParseString(&p);
+		delete[] INETParseString(&p);
 
 	// Set to next bit
 	*txt = p;
@@ -6404,7 +6404,7 @@ void CIMAPClient::IMAPParseBodyLanguage(char** txt, CMIMEContent& content)
 			char* p_orig = p;
 
 			// Must have string
-			delete INETParseString(&p);
+			delete[] INETParseString(&p);
 
 			// Step over space
 			while(*p == ' ') p++;
@@ -6420,7 +6420,7 @@ void CIMAPClient::IMAPParseBodyLanguage(char** txt, CMIMEContent& content)
 	}
 	else
 		// Must have nstring
-		delete INETParseString(&p);
+		delete[] INETParseString(&p);
 
 	// Set to next bit
 	*txt = p;
@@ -6460,7 +6460,7 @@ void CIMAPClient::IMAPParseBodyExtension(char** txt, CMIMEContent& content)
 	}
 	else
 		// Must have nstring / number
-		delete INETParseString(&p);
+		delete[] INETParseString(&p);
 
 	// Set to next bit
 	*txt = p;
@@ -6951,7 +6951,7 @@ void CIMAPClient::IMAPParseThreadItem(char** txt, unsigned long depth)
 void CIMAPClient::IMAPParseACL(char** txt)
 {
 	// Get mbox name (not used)
-	delete INETParseString(txt);
+	delete[] INETParseString(txt);
 
 	// Add each uid/rights pair to ACL list in mailbox
 	char* uid = NULL;
@@ -6969,8 +6969,8 @@ void CIMAPClient::IMAPParseACL(char** txt)
 		if (mTargetMbox)
 			mTargetMbox->AddACL(&acl);
 
-		delete uid;
-		delete rights;
+		delete[] uid;
+		delete[] rights;
 	}
 
 } // CIMAPClient::IMAPParseQuota
@@ -6979,11 +6979,11 @@ void CIMAPClient::IMAPParseACL(char** txt)
 void CIMAPClient::IMAPParseListRights(char** txt)
 {
 	// Get mbox name (not used)
-	delete INETParseString(txt);
+	delete[] INETParseString(txt);
 
 	// Get uid (not used)
 	char* uid = INETParseString(txt);
-	delete uid;
+	delete[] uid;
 
 	// Parse remainder of line
 	char* allowed = *txt;
@@ -6999,7 +6999,7 @@ void CIMAPClient::IMAPParseListRights(char** txt)
 void CIMAPClient::IMAPParseMyRights(char** txt)
 {
 	// Get mbox name (not used)
-	delete INETParseString(txt);
+	delete[] INETParseString(txt);
 
 	// Get rights
 	char* rights = INETParseString(txt);
@@ -7007,7 +7007,7 @@ void CIMAPClient::IMAPParseMyRights(char** txt)
 	// Create temp ACL
 	CMboxACL temp;
 	temp.SetRights(rights);
-	delete rights;
+	delete[] rights;
 
 	// Copy parsed rights into mailbox
 	if (mTargetMbox)
@@ -7026,7 +7026,7 @@ void CIMAPClient::IMAPParseQuota(char** txt)
 
 	// Create quotaroot in mbox and reparse
 	CQuotaRoot root(qroot ? qroot : "<<QUOTA>>");
-	delete qroot;
+	delete[] qroot;
 	root.ParseList(quota);
 
 	// Add to list
@@ -7044,14 +7044,14 @@ void CIMAPClient::IMAPParseQuotaRoot(char** txt)
 		char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
 		if (decoded != NULL)
 		{
-			delete mbox_name;
+			delete[] mbox_name;
 			mbox_name = decoded;
 		}
 	}
 
 	// Must match mailbox names to be safe
 	bool matched = mTargetMbox && (mTargetMbox->GetName() == mbox_name);
-	delete mbox_name;
+	delete[] mbox_name;
 
 	// Add each root to target mailbox if matched
 	char* root = NULL;
@@ -7061,7 +7061,7 @@ void CIMAPClient::IMAPParseQuotaRoot(char** txt)
 		root = INETParseListString(txt);
 		if (matched)
 			mTargetMbox->AddQuotaRoot(root ? root : "<<QUOTA>>");
-		delete root;
+		delete[] root;
 	}
 
 } // CIMAPClient::IMAPParseQuotaRoot
@@ -7114,7 +7114,7 @@ void CIMAPClient::IMAPParseNamespaceItem(cdstrpairvect* names, char** txt)
 			char* decoded = cdstring::FromModifiedUTF7(q, true);
 			if (decoded != NULL)
 			{
-				delete q;
+				delete[] q;
 				q = decoded;
 			}
 		}
@@ -7129,7 +7129,7 @@ void CIMAPClient::IMAPParseNamespaceItem(cdstrpairvect* names, char** txt)
 
 		// Add to list
 		names->push_back(cdstrpairvect::value_type((q ? q : cdstring::null_str.c_str()), (r ? r : cdstring::null_str.c_str())));
-		delete q;
+		delete[] q;
 
 		// Step over remaining white space
 		while(*p == ' ') p++;
@@ -7141,7 +7141,7 @@ void CIMAPClient::IMAPParseNamespaceItem(cdstrpairvect* names, char** txt)
 
 			// Read atom to nowhere
 			q = INETParseString(&p);
-			delete q;
+			delete[] q;
 
 			// Punt to bracket
 			while(*p == ' ') p++;
@@ -7154,7 +7154,7 @@ void CIMAPClient::IMAPParseNamespaceItem(cdstrpairvect* names, char** txt)
 					char* p_orig = p;
 
 					q = INETParseString(&p);
-					delete q;
+					delete[] q;
 					while(*p == ' ') p++;
 					
 					// If p has not moved we are in trouble and must break out of the loop with an exception
@@ -7207,7 +7207,7 @@ void CIMAPClient::IMAPParseLanguage(char** txt)
 			if (count == 0)
 				first_tag = tag;
 			count++;
-			delete tag;
+			delete[] tag;
 		}
 
 		while (**txt == ' ') (*txt)++;
@@ -7231,7 +7231,7 @@ void CIMAPClient::IMAPParseComparator(char** txt)
 	if (comp)
 	{
 		mActiveComparator = comp;
-		delete comp;
+		delete[] comp;
 	}
 
 	while (**txt == ' ') (*txt)++;
@@ -7246,7 +7246,7 @@ void CIMAPClient::IMAPParseComparator(char** txt)
 				break;
 
 			char* avail = INETParseListString(txt);
-			delete avail;
+			delete[] avail;
 
 			while (**txt == ' ') (*txt)++;
 		}
