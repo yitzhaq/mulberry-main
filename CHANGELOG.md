@@ -1026,6 +1026,40 @@ X11 bitmap fonts).
 - On Linux, "Logout" in the "Address" menu logs out.
 - On Linux, sorting the members of a group is saved, and sorting them
   twice no longer doubles them.
+- If a contact was changed offline and also on the server, both versions
+  are kept. The one changed offline is added as a second contact, with
+  the day of the change in front of its name, such as "(changed offline
+  2026-12-22) Alice Example", and an alert says so.
+- Invitations are sent by email if the calendar server cannot deliver
+  them. An alert names everyone the server did not accept.
+- A rule is not carried out if the identity it should send with has been
+  deleted, and an alert says so. It used the first identity instead.
+- If a rule could not forward, redirect or answer a message, its next
+  steps leave that message alone. Before, they could delete it.
+- Fix sizes in searches and rules on Linux and Windows. A size in bytes
+  was shown as KBytes when the search or rule was opened again.
+- On Linux and Windows, busy times from free/busy items are shown in the
+  day and week views.
+- Favourites get the right name when a folder above them is renamed.
+- The command for decoding the text of a message can also decode text
+  that starts with `begin-base64`.
+- If the new version of a mailbox, calendar, address book or keyring
+  file cannot take the place of the old one, the old file is kept and
+  the error is shown. A calendar or address book whose file cannot be
+  read completely is not opened, so that saving it cannot lose the rest.
+- Fix crashes when printing or quoting in a draft without text, closing
+  a draft for several messages that could not be set up, opening a
+  mailbox file with an impossible date, renaming a mailbox to a name its
+  cabinet still held, and starting with damaged settings for an account.
+- Fix crashes on very deeply nested HTML, threads and server answers.
+- On Windows and macOS, times shown in the local time zone follow the
+  summer time (daylight saving time) in force on the date of the
+  message. They used the offset of today, and could be an hour wrong.
+- On Linux, the date fields in searches and rules only take numbers that
+  can be a day, a month or a year.
+- On Linux, lists of accounts, address books and calendars can be shown
+  in strikethrough, and the settings for keys show the names of the
+  arrow and escape keys.
 
 ### Removed
 
@@ -1039,6 +1073,7 @@ X11 bitmap fonts).
   built dynamically).
 - Obsolete `lround()` polyfill that conflicted with modern C library
   headers.
+- The "Repeat" tab for tasks. What was chosen there was never saved.
 
 ## Prior history
 

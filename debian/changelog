@@ -42,6 +42,9 @@ mulberry (4.2.0a1) unstable; urgency=medium
     and when the disk is full
   * Fix invitations, single occurrences of repeating events and damaged
     calendar files
+  * Keep both versions of a contact changed offline and on the server
+  * Send invitations by email if the calendar server cannot deliver them
+  * Keep a message if a rule could not send it
   * Fix access rights being removed or set wrongly for mailboxes, address
     books and calendars
   * Harden the login plug-ins against damaged or hostile server answers
