@@ -1444,6 +1444,9 @@ bool CSecurityPlugin::VerifyDecryptPart(CMessage* msg, CAttachment* part, CMessa
 {
 	CSecurityPlugin* splugin = NULL;
 
+	// The user may be asked for a passphrase
+	StHoldMessage _hold(msg);
+
 	try
 	{
 		// Is message top part multipart/signed

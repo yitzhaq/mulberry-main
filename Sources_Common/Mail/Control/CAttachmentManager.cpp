@@ -149,7 +149,8 @@ bool CAttachmentManager::HandleInternal(CMessage* owner, CAttachment* attach) co
 		CPreferences::sPrefs->mHandleICS.GetValue() &&
 		!CAdminLock::sAdminLock.mPreventCalendars)
 	{
-		// Process the text/calendar object
+		// Process the text/calendar object - the user may be asked whether to accept it
+		StHoldMessage _hold(owner);
 		iCal::CITIPProcessor::ProcessAttachment(attach->ReadPart(owner), owner);
 		return true;
 	}

@@ -2353,3 +2353,21 @@ void CMessage::GetDeliveryData(cdstring& return_path, cdstring& received_from, c
 		received_for = GetEnvelope()->GetTo()->front()->GetMailAddress();
 	}
 }
+
+#pragma mark ____________________________StHoldMessage
+
+StHoldMessage::StHoldMessage(const CMessage* msg)
+{
+	mMutex = NULL;
+	if (msg && msg->GetMbox() && msg->GetMbox()->GetMsgProtocol())
+	{
+		mMutex = &const_cast<CMessage*>(msg)->GetMbox()->GetMsgProtocol()->_get_mutex();
+		mMutex->acquire();
+	}
+}
+
+StHoldMessage::~StHoldMessage()
+{
+	if (mMutex)
+		mMutex->release();
+}

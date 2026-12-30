@@ -40,6 +40,7 @@ class CMessageList;
 class CIdentity;
 class CProgress;
 class CStreamAttachment;
+class cdmutex;
 
 class CMessageCryptoInfo
 {
@@ -584,6 +585,22 @@ public:
 		{ return mCache ? mCache->mCryptoInfo : NULL; }
 	void MakeCryptoInfo()
 		{ if (mCache && (mCache->mCryptoInfo == NULL)) mCache->mCryptoInfo = new CMessageCryptoInfo(); }
+};
+
+// Stack class to keep a message whilst the user is asked something about it: idle time work leaves
+// a connection alone when its lock is held, so the server cannot report on it that the message is
+// removed - it does not keep the mailbox open if the account's own connection is lost
+class StHoldMessage
+{
+public:
+	explicit StHoldMessage(const CMessage* msg);
+	~StHoldMessage();
+
+private:
+	cdmutex*	mMutex;
+
+	StHoldMessage(const StHoldMessage&);				// Not copied
+	StHoldMessage& operator=(const StHoldMessage&);
 };
 
 #endif
