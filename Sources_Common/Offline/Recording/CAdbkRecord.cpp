@@ -219,12 +219,7 @@ bool CAdbkRecord::Playback(CAdbkProtocol* remote, CAdbkProtocol* local)
 	if (result)
 	{
 		// Clear it out
-		clear();
-		mNextID = 1;
-
-		// Close and delete record file
-		mStream.close();
-		::remove_utf8(mDescriptor);
+		Discard();
 
 		if (mLog)
 			*mLog << "Closed Playback log (cleared): " << mDescriptor << os_endl << std::flush;

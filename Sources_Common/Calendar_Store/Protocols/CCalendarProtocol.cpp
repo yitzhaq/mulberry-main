@@ -726,7 +726,21 @@ void CCalendarProtocol::SyncList()
 			if ((node != NULL) && !node->IsDirectory())
 			{
 				// Subcribe but without changing prefs
-				CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, true, true);
+				try
+				{
+					CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, true, true);
+				}
+				catch (...)
+				{
+					CLOG_LOGCATCH(...);
+
+					// A bad file must not prevent the other calendars from being opened
+					if (node->IsActive() && !IsLocalCalendar())
+					{
+						CLOG_LOGRETHROW;
+						throw;
+					}
+				}
 				Broadcast_Message(eBroadcast_RefreshNode, node);
 			}
 		}

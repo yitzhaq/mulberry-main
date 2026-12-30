@@ -4291,12 +4291,14 @@ void CMboxProtocol::DumpMailboxes(bool full_sync)
 		throw;
 	}
 
-	// Check if it exists and delete
-	if (::fileexists(list_name))
-		::remove_utf8(list_name);
-
 	// Rename temp to new
-	::rename_utf8(list_temp_name, list_name);
+	int err_no = ::replace_file(list_temp_name, list_name);
+	if (err_no != 0)
+	{
+		::remove_utf8(list_temp_name);
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
 }
 
 void CMboxProtocol::ReadMailboxes()

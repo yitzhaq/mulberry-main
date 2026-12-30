@@ -591,6 +591,14 @@ void CLocalVCardClient::_ReadFullAddressBook(CAddressBook* adbk)
 	cdifstream is(fpath);
 	adbk->GetVCardAdbk()->Parse(is);
 	
+	// Must have read all of it as the rest would be lost when it is written
+	if (!is.is_open() || is.rdbuf()->read_error())
+	{
+		int err_no = os_errno;
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
+
 	// Get read-only state
 	adbk->GetVCardAdbk()->SetReadOnly(!::filereadwriteable(fpath));
 	
@@ -666,10 +674,17 @@ void CLocalVCardClient::_WriteFullAddressBook(CAddressBook* adbk)
 	}
 
 	// Remove old and rename the new
-	::remove_utf8(fpath);
-	::rename_utf8(fpath_tmp, fpath);
-	::remove_utf8(cpath);
-	::rename_utf8(cpath_tmp, cpath);
+	int err_no = ::replace_file(fpath_tmp, fpath);
+	if ((err_no == 0) && IsCaching())
+		err_no = ::replace_file(cpath_tmp, cpath);
+	if (err_no != 0)
+	{
+		::remove_utf8(fpath_tmp);
+		if (IsCaching())
+			::remove_utf8(cpath_tmp);
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
 
 	// Record action
 	if (mRecorder)

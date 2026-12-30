@@ -76,6 +76,12 @@ public:
 		eBroadcast_RefreshNode = 'cprn'			// param = CCalendarStoreNode*
 	};
 
+	// Exceptions
+	enum
+	{
+		err_FileNotRead = '*FNR'					// A local file could not be read completely
+	};
+
 	CCalendarProtocol(CINETAccount* acct);
 	CCalendarProtocol(const CCalendarProtocol& copy,
 							bool force_local = false,

@@ -220,6 +220,34 @@ int count_dir_contents(const char* path)
 	return ctr;
 }
 
+// Put a complete new file in place of the old one - returns the error with the old one still there
+int replace_file(const char* temp_name, const char* name)
+{
+	cdstring old_name = name;
+	old_name += "~~";
+	if (::fileexists(name))
+	{
+		::remove_utf8(old_name);
+		if (::rename_utf8(name, old_name) != 0)
+		{
+			int err_no = os_errno;
+			return err_no ? err_no : -1;
+		}
+	}
+
+	// Rename new one
+	if (::rename_utf8(temp_name, name) != 0)
+	{
+		int err_no = os_errno;
+		::rename_utf8(old_name, name);
+		return err_no ? err_no : -1;
+	}
+
+	// Remove old one
+	::remove_utf8(old_name);
+	return 0;
+}
+
 int delete_dir(const char* path)
 {
 	// Delete entire directory and contents

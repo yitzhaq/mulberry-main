@@ -67,6 +67,7 @@ void addtopath(cdstring& path, const cdstring& name);
 
 int count_dir_contents(const char* path);
 int delete_dir(const char* path);
+int replace_file(const char* temp_name, const char* name);
 
 int moverename_file(const char * old_name, const char * new_name);
 #if __dest_os == __mac_os || __dest_os == __mac_os_x

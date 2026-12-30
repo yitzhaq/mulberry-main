@@ -333,7 +333,8 @@ bool CCertificateStoreDir::WriteCertificateFile(const CCertificate& cert, cdstri
 		}
 
 		// Close
-		::fclose(fp);
+		if (::fclose(fp) != 0)
+			ret = 0;
 
 		// Delete if error
 		if (ret == 0)

@@ -133,11 +133,12 @@ bool CActionRecorder::Rewrite()
 		os.write(reinterpret_cast<const char*>(&mNextID), sizeof(uint32_t));
 		WriteItemsToStream(os);
 
-		// Keep the existing file if this one could not be written
+		// Keep the existing file if this one could not be written, and try again with the next action
 		os.close();
 		if (os.fail())
 		{
 			::remove_utf8(temp);
+			mStream.setstate(std::ios_base::failbit);
 			return false;
 		}
 	}
@@ -145,12 +146,17 @@ bool CActionRecorder::Rewrite()
 	// Remove old and rename the new
 	if (mStream.is_open())
 		mStream.close();
-	::remove_utf8(mDescriptor);
-	::rename_utf8(temp, mDescriptor);
+	bool replaced = (::replace_file(temp, mDescriptor) == 0);
+	if (!replaced)
+		::remove_utf8(temp);
 
 	// Use the new one from now on
 	mStream.clear();
 	mStream.open(mDescriptor, std::ios_base::in | std::ios_base::out | std::ios_base::binary);
+
+	// Try again with the next action if that did not work
+	if (!replaced)
+		mStream.setstate(std::ios_base::failbit);
 	return !mStream.fail();
 }
 
@@ -165,7 +171,11 @@ void CActionRecorder::Discard()
 
 	// Close and delete record file
 	mStream.close();
-	::remove_utf8(mDescriptor);
+	if ((::remove_utf8(mDescriptor) != 0) && ::fileexists(mDescriptor))
+	{
+		// Empty it as the actions must not be played again
+		cdofstream os(mDescriptor, std::ios_base::out | std::ios_base::trunc | std::ios_base::binary);
+	}
 }
 
 // See whether name is one of these, inside one of them, or contains one of them

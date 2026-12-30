@@ -341,7 +341,12 @@ void CLocalAdbkClient::_DeleteAdbk(const CAddressBook* adbk)
 	GetFileName(adbk, adbk_name);
 
 	// Delete address book
-	::remove_utf8(adbk_name);
+	if (::fileexists(adbk_name) && (::remove_utf8(adbk_name) != 0))
+	{
+		int err_no = os_errno;
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
 
 	// Record action
 	if (mRecorder)
@@ -954,8 +959,8 @@ void CLocalAdbkClient::ScanAddressBook(CAddressBook* adbk)
 // Close address book and check that all of it was read
 void CLocalAdbkClient::CloseAfterRead()
 {
-	int err_no = mAdbk.bad() ? os_errno : 0;
-	bool complete = !mAdbk.bad();
+	bool complete = !mAdbk.bad() && !mAdbk.rdbuf()->read_error();
+	int err_no = complete ? 0 : os_errno;
 	mAdbk.clear();
 	mAdbk.close();
 	if (!complete)
@@ -1076,23 +1081,12 @@ void CLocalAdbkClient::WriteGroups(cdfstream& out, CAddressBook* adbk, const CGr
 // Put complete new file in place of the old one
 void CLocalAdbkClient::SwapAdbkFile(const cdstring& temp_name, const cdstring& adbk_name)
 {
-	cdstring old_name = adbk_name;
-	old_name += "~~";
-	if (::fileexists(adbk_name))
-		::remove_utf8(old_name);
-	::rename_utf8(adbk_name, old_name);
-
-	// Rename new ones
-	if (::rename_utf8(temp_name, adbk_name) != 0)
+	int err_no = ::replace_file(temp_name, adbk_name);
+	if (err_no != 0)
 	{
-		int err_no = os_errno;
-		::rename_utf8(old_name, adbk_name);
 		CLOG_LOGTHROW(CGeneralException, err_no);
 		throw CGeneralException(err_no);
 	}
-
-	// Remove old ones
-	::remove_utf8(old_name);
 }
 
 void CLocalAdbkClient::Change(CAddressBook* adbk, const CAddressList* add_addrs, const CGroupList* add_grps,

@@ -21,6 +21,7 @@
 #include "CConnectionManager.h"
 #include "CINETAccount.h"
 #include "CLocalCommon.h"
+#include "CTaskClasses.h"
 #include "base64.h"
 
 #include <fstream>
@@ -54,6 +55,7 @@ CPasswordManagerKeyring::CPasswordManagerKeyring()
 	mKeyringPath = CConnectionManager::sConnectionManager.GetUserCWD();
 	::addtopath(mKeyringPath, cKeyRing);
 	mActive = false;
+	mSaveError = false;
 }
 
 CPasswordManagerKeyring::~CPasswordManagerKeyring()
@@ -394,9 +396,8 @@ bool CPasswordManagerKeyring::WriteEncryptedMap(const cdstrmap& pswds) const
 		return false;
 	}
 
-	// Remove old and rename the new
-	::remove_utf8(mKeyringPath);
-	return ::rename_utf8(keyring_tmp, mKeyringPath) == 0;
+	// Replace old one
+	return ::replace_file(keyring_tmp, mKeyringPath) == 0;
 }
 
 bool CPasswordManagerKeyring::GetPassword(const CINETAccount* acct, cdstring& pswd)
@@ -425,8 +426,15 @@ void CPasswordManagerKeyring::AddPassword(const CINETAccount* acct, const cdstri
 	cdstring accturl = GetAccountURL(acct);
 
 	cdstrmap pswdmap;
-	if (!ReadEncryptedMap(pswdmap))
-		return;
-	pswdmap[accturl] = pswd;
-	WriteEncryptedMap(pswdmap);
+	bool saved = ReadEncryptedMap(pswdmap);
+	if (saved)
+	{
+		pswdmap[accturl] = pswd;
+		saved = WriteEncryptedMap(pswdmap);
+	}
+
+	// Tell the user once, but not while an account is being logged on
+	if (!saved && !mSaveError)
+		CTaskQueue::sTaskQueue.Enqueue(new CStopAlertRsrcTxtTask("Alerts::General::KeyringError"));
+	mSaveError = !saved;
 }

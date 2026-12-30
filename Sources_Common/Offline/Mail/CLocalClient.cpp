@@ -1026,7 +1026,12 @@ void CLocalClient::_DeleteMbox(CMbox* mbox)
 			if (delete_mbox)
 			{
 				// Delete mailbox
-				::remove_utf8(mbox_name);
+				if (::fileexists(mbox_name) && (::remove_utf8(mbox_name) != 0))
+				{
+					int err_no = os_errno;
+					CLOG_LOGTHROW(CGeneralException, err_no);
+					throw CGeneralException(err_no);
+				}
 				::remove_utf8(cache_name);
 				::remove_utf8(index_name);
 			}
@@ -3058,10 +3063,14 @@ void CLocalClient::Reconstruct(CMbox* mbox)
 		}
 
 		// Now both are complete replace the old ones
-		::remove_utf8(cache_name);
-		::rename_utf8(cache_temp, cache_name);
-		::remove_utf8(index_name);
-		::rename_utf8(index_temp, index_name);
+		int err_no = ::replace_file(cache_temp, cache_name);
+		if (err_no == 0)
+			err_no = ::replace_file(index_temp, index_name);
+		if (err_no != 0)
+		{
+			CLOG_LOGTHROW(CGeneralException, err_no);
+			throw CGeneralException(err_no);
+		}
 
 		// Sync header modtimes
 		cdfstream index(index_name, std::ios_base::in | std::ios_base::out | std::ios_base::binary);
@@ -3764,9 +3773,6 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 	cdstring mbox_temp = mbox_name + ".1";
 	cdstring cache_temp = cache_name + ".1";
 	cdstring index_temp = index_name + ".1";
-	cdstring mbox_old = mbox_name + ".2";
-	cdstring cache_old = cache_name + ".2";
-	cdstring index_old = index_name + ".2";
 
 	try
 	{
@@ -3916,19 +3922,16 @@ void CLocalClient::ExpungeMessage(ulvector& indices)
 		CHECK_STREAM(mCache)
 		mIndex.close();
 		CHECK_STREAM(mIndex)
-		::rename_utf8(mbox_name, mbox_old);
-		::rename_utf8(cache_name, cache_old);
-		::rename_utf8(index_name, index_old);
-
-		// Rename new ones
-		::rename_utf8(mbox_temp, mbox_name);
-		::rename_utf8(cache_temp, cache_name);
-		::rename_utf8(index_temp, index_name);
-
-		// Remove old ones
-		::remove_utf8(mbox_old);
-		::remove_utf8(cache_old);
-		::remove_utf8(index_old);
+		int err_no = ::replace_file(mbox_temp, mbox_name);
+		if (err_no == 0)
+			err_no = ::replace_file(cache_temp, cache_name);
+		if (err_no == 0)
+			err_no = ::replace_file(index_temp, index_name);
+		if (err_no != 0)
+		{
+			CLOG_LOGTHROW(CGeneralException, err_no);
+			throw CGeneralException(err_no);
+		}
 
 		// Force update of index header
 		mIndex.clear();
@@ -4284,7 +4287,6 @@ void CLocalClient::RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::
 	GetNames(mbox, mbox_name, cache_name, index_name);
 
 	cdstring mbox_temp = mbox_name + ".1";
-	cdstring mbox_old = mbox_name + ".2";
 
 	// Rollback append mailbox
 	try
@@ -4314,9 +4316,12 @@ void CLocalClient::RollbackAppend(CMbox* mbox, cdfstream* stream, std::istream::
 		CHECK_STREAM(temp_mbox)
 		
 		// Rename
-		::rename_utf8(mbox_name, mbox_old);
-		::rename_utf8(mbox_temp, mbox_name);
-		::remove_utf8(mbox_old);
+		int err_no = ::replace_file(mbox_temp, mbox_name);
+		if (err_no != 0)
+		{
+			CLOG_LOGTHROW(CGeneralException, err_no);
+			throw CGeneralException(err_no);
+		}
 		
 		// Now reopen the stream
 		stream->clear();

@@ -41,6 +41,7 @@
 	<string id="Alerts::General::ConnectionsRecover">Recovering active network connections...</string>
 	<string id="Alerts::General::FileError">accessing: </string>
 	<string id="Alerts::General::GetPassphrase">Enter your Encrypted Keyring Passphrase:</string>
+	<string id="Alerts::General::KeyringError">The password could not be saved in the encrypted keyring.</string>
 	<string id="Alerts::General::GetPassphrase_Title">Passphrase Dialog</string>
 
 <!-- Admin -->

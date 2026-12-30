@@ -69,6 +69,8 @@ public:
 
 	//  lib.filebuf.members Members:
 	bool is_open() const;
+	bool read_error() const			// Reading stopped at an error, not at the end of the file
+		{ return (file_ != 0) && (::ferror(file_) != 0); }
 	basic_cdfilebuf* open(const char* s, std::ios_base::openmode mode);
 	basic_cdfilebuf* close();
 

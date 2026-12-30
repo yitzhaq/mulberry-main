@@ -41,6 +41,7 @@ public:
 	{
 		mPassphrase = passphrase;
 		mActive = true;
+		mSaveError = false;
 	}
 	bool KeyringExists() const;
 
@@ -51,6 +52,7 @@ private:
 	cdstring	mKeyringPath;
 	cdstring	mPassphrase;
 	bool		mActive;
+	bool		mSaveError;						// User has been told about it
 
 	CPasswordManagerKeyring();
 	virtual ~CPasswordManagerKeyring();

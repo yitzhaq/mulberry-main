@@ -38,6 +38,7 @@
 #include "CPeriodicCheck.h"
 #endif
 #include "CPreferences.h"
+#include "CTaskClasses.h"
 #include "CTextListChoice.h"
 #include "CXStringResources.h"
 #include "C3PaneWindow.h"
@@ -1119,7 +1120,28 @@ void CCalendarStoreManager::ActivateNode(CCalendarStoreNode* node)
 	node->SetCalendar(cal);
 	
 	// Now read the calendar data
-	node->GetProtocol()->OpenCalendar(*node, *cal);
+	try
+	{
+		node->GetProtocol()->OpenCalendar(*node, *cal);
+	}
+	catch (CGeneralException& ex)
+	{
+		CLOG_LOGCATCH(CGeneralException&);
+
+		// Must not stay active as writing it would lose what was not read
+		if (ex.GetErrorCode() == CCalendarProtocol::err_FileNotRead)
+		{
+			cal->SetDirty(false);
+			DeactivateNode(node);
+			node->SetSubscribed(false);
+
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Calendar::NotRead", node->GetDisplayShortName());
+			task->Go();
+		}
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 	
 	if (CPreferences::sPrefs->mAutomaticEDST.GetValue())
 	{

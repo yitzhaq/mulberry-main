@@ -541,6 +541,14 @@ bool CLocalCalendarClient::_ReadFullCalendar(const CCalendarStoreNode& node, iCa
 	cdifstream is(fpath);
 	cal.Parse(is);
 	
+	// Must not be changed if only a part was read as the rest would be lost when it is written
+	if (!is.is_open() || is.rdbuf()->read_error())
+	{
+		cal.SetReadOnly(true);
+		CLOG_LOGTHROW(CGeneralException, CCalendarProtocol::err_FileNotRead);
+		throw CGeneralException(CCalendarProtocol::err_FileNotRead);
+	}
+
 	// Get read-only state
 	cal.SetReadOnly(!::filereadwriteable(fpath));
 	if (node.GetWebcal() && node.GetWebcal()->GetReadOnly())
@@ -616,10 +624,17 @@ void CLocalCalendarClient::_WriteFullCalendar(const CCalendarStoreNode& node, iC
 	}
 
 	// Remove old and rename the new
-	::remove_utf8(fpath);
-	::rename_utf8(fpath_tmp, fpath);
-	::remove_utf8(cpath);
-	::rename_utf8(cpath_tmp, cpath);
+	int err_no = ::replace_file(fpath_tmp, fpath);
+	if ((err_no == 0) && IsCaching())
+		err_no = ::replace_file(cpath_tmp, cpath);
+	if (err_no != 0)
+	{
+		::remove_utf8(fpath_tmp);
+		if (IsCaching())
+			::remove_utf8(cpath_tmp);
+		CLOG_LOGTHROW(CGeneralException, err_no);
+		throw CGeneralException(err_no);
+	}
 
 	// Record action
 	if (mRecorder)
