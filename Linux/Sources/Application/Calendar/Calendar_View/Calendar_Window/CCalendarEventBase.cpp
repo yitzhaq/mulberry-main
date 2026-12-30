@@ -246,7 +246,7 @@ void CCalendarEventBase::Draw(JXWindowPainter& p, const JRect& rect)
 	float blue = CCalendarUtils::GetBlue(mColour);
 	if (mIsSelected)
 	{
-		style.color = (red + green + blue > 2.5) ? p.GetColormap()->GetBlackColor() : p.GetColormap()->GetWhiteColor();
+		style.color = (IsFreeBusy() || (red + green + blue > 2.5)) ? p.GetColormap()->GetBlackColor() : p.GetColormap()->GetWhiteColor();
 	}
 	else
 	{

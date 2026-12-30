@@ -260,7 +260,7 @@ void CCalendarEventBase::OnPaint()
 	double blue = CCalendarUtils::GetBlue(mColour);
 	if (mIsSelected)
 	{
-		dc.SetTextColor((red + green + blue > 2.5) ? CDrawUtils::sBlackColor : CDrawUtils::sWhiteColor);
+		dc.SetTextColor((IsFreeBusy() || (red + green + blue > 2.5)) ? CDrawUtils::sBlackColor : CDrawUtils::sWhiteColor);
 	}
 	else
 	{

@@ -234,7 +234,7 @@ void CCalendarEventBase::DrawSelf()
 	float blue = CGUtils::GetCGBlue(mColour);
 	if (mIsSelected)
 	{
-		::CGContextSetGrayFillColor(inContext, (red + green + blue > 2.5) ? 0.0 : 1.0, 1.0);
+		::CGContextSetGrayFillColor(inContext, (IsFreeBusy() || (red + green + blue > 2.5)) ? 0.0 : 1.0, 1.0);
 	}
 	else
 	{
