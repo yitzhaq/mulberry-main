@@ -845,7 +845,8 @@ void CMailboxTable::DrawRow(TableIndexT row, TableIndexT start_col, TableIndexT 
 					theMsg = GetMbox()->GetCacheMessage(row, true);
 				}
 
-				UpdateItems();
+				if (theMsg && theMsg->IsFullyCached())
+					UpdateItems();
 
 				OutOfFocus(NULL);
 				FocusDraw();
@@ -853,6 +854,7 @@ void CMailboxTable::DrawRow(TableIndexT row, TableIndexT start_col, TableIndexT 
 
 			// If sorting by anything other than by message number, must do entire refresh
 			//if (GetMbox()->GetSortBy() != cSortMessageNumber)
+			if (theMsg && theMsg->IsFullyCached())
 			{
 				Refresh();
 				FocusDraw();
@@ -860,6 +862,10 @@ void CMailboxTable::DrawRow(TableIndexT row, TableIndexT start_col, TableIndexT 
 
 			// Reset to required text font (may have been changed during network background ops)
 			UTextTraits::SetPortTextTraits(&mTextTraits);
+
+			// Server may not have given all of it
+			if (!theMsg || !theMsg->IsFullyCached())
+				return;
 		}
 		else
 		{

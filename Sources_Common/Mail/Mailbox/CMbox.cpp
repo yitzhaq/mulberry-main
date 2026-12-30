@@ -1591,7 +1591,10 @@ void CMbox::DoInitialSearch()
 		unsigned long start = GetNumberFound() - GetNumberRecent() + 1;
 		unsigned long stop = GetNumberFound();
 		for(unsigned long num = start; num <= stop; num++)
-			GetMessage(num)->GetFlags().Set(NMessage::eRecent, true);
+		{
+			if (CMessage* msg = GetMessage(num))
+				msg->GetFlags().Set(NMessage::eRecent, true);
+		}
 	}
 
 	// To cope with broken IMAP servers that do not implement SEARCH we muct attempt failure recovery here

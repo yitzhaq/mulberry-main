@@ -832,7 +832,7 @@ void CMailboxTable::DrawRow(CDC* pDC, TableIndexT row, TableIndexT start_col, Ta
 
 					theMsg = NULL;
 				}
-				if (!theMsg) return;
+				if (!theMsg || !theMsg->IsFullyCached()) return;
 			}
 
 			UpdateItems();

@@ -325,7 +325,7 @@ void CMailboxTable::DrawRow(JPainter* pDC, TableIndexT row, TableIndexT start_co
 
 					theMsg = NULL;
 				}
-				if (!theMsg) return;
+				if (!theMsg || !theMsg->IsFullyCached()) return;
 			}
 
 			UpdateItems();
