@@ -4216,6 +4216,13 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 							// Must read in message cache from server in order to do copy
 							copy_from->ReadCache();
 
+							// Must throw if server did not give all of it
+							if (!copy_from->IsFullyCached())
+							{
+								CLOG_LOGTHROW(CGeneralException, -1L);
+								throw CGeneralException(-1L);
+							}
+
 							// Append new message to mbox
 							unsigned long new_uid = 0;
 							mbox_to->AppendMessage(copy_from, new_uid, false, !IsSynchronising());

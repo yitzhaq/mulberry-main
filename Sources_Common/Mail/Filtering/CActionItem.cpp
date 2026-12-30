@@ -155,7 +155,7 @@ void CActionItem::_tidy()
 	mData = NULL;
 }
 
-void CActionItem::Execute(CMbox* mbox, const ulvector& uids) const
+void CActionItem::Execute(CMbox* mbox, const ulvector& uids, ulvector& failed) const
 {
 	// Log
 	if (CPreferences::sPrefs->GetFilterManager()->DoLog())
@@ -177,16 +177,16 @@ void CActionItem::Execute(CMbox* mbox, const ulvector& uids) const
 		ExecuteCopyMove(mbox, uids, true);
 		return;
 	case eReplyMessage:
-		ExecuteReply(mbox, uids);
+		ExecuteReply(mbox, uids, failed);
 		return;
 	case eForwardMessage:
-		ExecuteForward(mbox, uids);
+		ExecuteForward(mbox, uids, failed);
 		return;
 	case eBounceMessage:
-		ExecuteBounce(mbox, uids);
+		ExecuteBounce(mbox, uids, failed);
 		return;
 	case eRejectMessage:
-		ExecuteReject(mbox, uids);
+		ExecuteReject(mbox, uids, failed);
 		return;
 	case eExpunge:
 		ExecuteExpunge(mbox, uids);
@@ -324,7 +324,21 @@ void CActionItem::ExecuteCopyMove(CMbox* mbox, const ulvector& uids, bool move) 
 	}
 }
 
-void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids) const
+CMessage* CActionItem::GetActionMessage(CMbox* mbox, unsigned long uid, ulvector& failed) const
+{
+	CMessage* msg = mbox->GetMessageUID(uid);
+
+	// For safety reasons subsequent actions must not act on a message that is not there or that the server did not give in full
+	if (!msg || !msg->IsFullyCached())
+	{
+		failed.push_back(uid);
+		return NULL;
+	}
+
+	return msg;
+}
+
+void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids, ulvector& failed) const
 {
 	// Must force messages into cache
 	mbox->CacheMessage(uids, true);
@@ -334,7 +348,7 @@ void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids) const
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
 		// Message may have gone in an earlier action
-		CMessage* msg = mbox->GetMessageUID(*iter);
+		CMessage* msg = GetActionMessage(mbox, *iter, failed);
 		if (!msg)
 			continue;
 
@@ -343,6 +357,8 @@ void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids) const
 		msgs.SetOwnership(false);
 
 		msgs.push_back(msg);
+
+		bool sent = true;
 
 		if (reply.CreateDraft())
 		{
@@ -357,16 +373,20 @@ void CActionItem::ExecuteReply(CMbox* mbox, const ulvector& uids) const
 		}
 		else
 			// Do reply action
-			CActionManager::ReplyMessages(msgs,	
+			sent = CActionManager::ReplyMessages(msgs,	
 										reply.Quote(), 
 										reply.GetReplyType(),
 										reply.GetText(),
 										reply.GetIdentity(),
 										reply.UseTiedIdentity());
+
+		// For safety reasons subsequent actions must not act on a message that was not sent
+		if (!sent)
+			failed.push_back(*iter);
 	}
 }
 
-void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids) const
+void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids, ulvector& failed) const
 {
 	// Must force messages into cache
 	mbox->CacheMessage(uids, true);
@@ -376,7 +396,7 @@ void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids) const
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
 		// Message may have gone in an earlier action
-		CMessage* msg = mbox->GetMessageUID(*iter);
+		CMessage* msg = GetActionMessage(mbox, *iter, failed);
 		if (!msg)
 			continue;
 
@@ -385,6 +405,8 @@ void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids) const
 		msgs.SetOwnership(false);
 
 		msgs.push_back(msg);
+
+		bool sent = true;
 
 		if (forward.CreateDraft())
 		{
@@ -400,17 +422,21 @@ void CActionItem::ExecuteForward(CMbox* mbox, const ulvector& uids) const
 		}
 		else
 			// Do forward action
-			CActionManager::ForwardMessages(msgs,	
+			sent = CActionManager::ForwardMessages(msgs,	
 											forward.Quote(), 
 											forward.Attach(), 
 											forward.Addrs(),
 											forward.GetText(),
 											forward.GetIdentity(),
 											forward.UseTiedIdentity());
+
+		// For safety reasons subsequent actions must not act on a message that was not sent
+		if (!sent)
+			failed.push_back(*iter);
 	}
 }
 
-void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids) const
+void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids, ulvector& failed) const
 {
 	// Must force messages into cache
 	mbox->CacheMessage(uids, true);
@@ -420,7 +446,7 @@ void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids) const
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
 		// Message may have gone in an earlier action
-		CMessage* msg = mbox->GetMessageUID(*iter);
+		CMessage* msg = GetActionMessage(mbox, *iter, failed);
 		if (!msg)
 			continue;
 
@@ -429,6 +455,8 @@ void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids) const
 		msgs.SetOwnership(false);
 
 		msgs.push_back(msg);
+
+		bool sent = true;
 
 		if (bounce.CreateDraft())
 		{
@@ -441,14 +469,18 @@ void CActionItem::ExecuteBounce(CMbox* mbox, const ulvector& uids) const
 		}
 		else
 			// Do bounce action
-			CActionManager::BounceMessages(msgs,
+			sent = CActionManager::BounceMessages(msgs,
 											bounce.Addrs(),
 											bounce.GetIdentity(),
 											bounce.UseTiedIdentity());
+
+		// For safety reasons subsequent actions must not act on a message that was not sent
+		if (!sent)
+			failed.push_back(*iter);
 	}
 }
 
-void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids) const
+void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids, ulvector& failed) const
 {
 	// Prevent reject if admin locks it out
 	if (!CAdminLock::sAdminLock.mAllowRejectCommand)
@@ -462,7 +494,7 @@ void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids) const
 	for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
 	{
 		// Message may have gone in an earlier action
-		CMessage* msg = mbox->GetMessageUID(*iter);
+		CMessage* msg = GetActionMessage(mbox, *iter, failed);
 		if (!msg)
 			continue;
 
@@ -487,6 +519,8 @@ void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids) const
 
 		msgs.push_back(msg);
 
+		bool sent = true;
+
 		if (reject.CreateDraft())
 		{
 			// Do reject action as a task as window needs to be created
@@ -498,10 +532,14 @@ void CActionItem::ExecuteReject(CMbox* mbox, const ulvector& uids) const
 		}
 		else
 			// Do reject action
-			CActionManager::RejectMessages(msgs,	
+			sent = CActionManager::RejectMessages(msgs,	
 										reject.ReturnMessage(), 
 										reject.GetIdentity(),
 										reject.UseTiedIdentity());
+
+		// For safety reasons subsequent actions must not act on a message that was not sent
+		if (!sent)
+			failed.push_back(*iter);
 	}
 }
 

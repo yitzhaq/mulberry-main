@@ -1246,13 +1246,19 @@ bool CActionManager::ReplyMessages(CMessageList& msgs, bool quote, NMessage::ERe
 		{
 			// Add all to message (cursor at top => in reverse)
 			for(CMessageList::reverse_iterator riter = msgs.rbegin(); riter != msgs.rend(); riter++)
-				IncludeMessage(**riter, false, body_txt);
+			{
+				if (!IncludeMessage(**riter, false, body_txt))
+					return false;
+			}
 		}
 		else
 		{
 			// Add all to message (cursor at bottom => normal)
 			for(CMessageList::iterator iter = msgs.begin(); iter != msgs.end(); iter++)
-				IncludeMessage(**iter, false, body_txt);
+			{
+				if (!IncludeMessage(**iter, false, body_txt))
+					return false;
+			}
 		}
 	}
 
@@ -1282,10 +1288,8 @@ bool CActionManager::ReplyMessages(CMessageList& msgs, bool quote, NMessage::ERe
 		std::unique_ptr<CMessage> msg(CreateMessage(to_list.release(), cc_list.release(), bcc_list.release(), subject, body.get(), id, &id->GetDSN(true), &msgs, NULL));
 		
 		// Now send it
-		SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftReply, &msgs);
+		return SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftReply, &msgs);
 	}
-
-	return true;
 }
 
 bool CActionManager::CreateReplyMessages(CMessageList& msgs, bool quote, NMessage::EReplyType reply,
@@ -1492,13 +1496,19 @@ bool CActionManager::ForwardMessages(CMessageList& msgs, bool quote, bool attach
 		{
 			// Add all to message (cursor at top => in reverse)
 			for(CMessageList::reverse_iterator riter = msgs.rbegin(); riter != msgs.rend(); riter++)
-				IncludeMessage(**riter, true, body_txt);
+			{
+				if (!IncludeMessage(**riter, true, body_txt))
+					return false;
+			}
 		}
 		else
 		{
 			// Add all to message (cursor at bottom => normal)
 			for(CMessageList::iterator iter = msgs.begin(); iter != msgs.end(); iter++)
-				IncludeMessage(**iter, true, body_txt);
+			{
+				if (!IncludeMessage(**iter, true, body_txt))
+					return false;
+			}
 		}
 	}
 
@@ -1546,10 +1556,8 @@ bool CActionManager::ForwardMessages(CMessageList& msgs, bool quote, bool attach
 		std::unique_ptr<CMessage> msg(CreateMessage(to_list.release(), cc_list.release(), bcc_list.release(), subject, body.get(), id, &id->GetDSN(true), &msgs, NULL));
 		
 		// Now send it
-		SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftForward, &msgs);
+		return SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftForward, &msgs);
 	}
-
-	return true;
 }
 
 bool CActionManager::CreateForwardMessages(CMessageList& msgs, bool quote, bool attach, NMessage::SAddressing addresses,
@@ -1712,10 +1720,8 @@ bool CActionManager::BounceMessages(CMessageList& msgs, NMessage::SAddressing ad
 		std::unique_ptr<CMessage> msg(CreateMessage(to_list.release(), cc_list.release(), bcc_list.release(), subject, body.get(), id, &id->GetDSN(true), &msgs, bounce.get()));
 		
 		// Now send it
-		SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftForward, &msgs, bounce.get());
+		return SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftForward, &msgs, bounce.get());
 	}
-
-	return true;
 }
 	
 bool CActionManager::CreateBounceMessages(CMessageList& msgs, NMessage::SAddressing addresses, const cdstring& identity, bool tied)
@@ -1798,10 +1804,8 @@ bool CActionManager::RejectMessages(CMessageList& msgs, bool return_msg, const c
 		std::unique_ptr<CMessage> msg(CreateMessage(to_list.release(), cc_list.release(), bcc_list.release(), subject, body.get(), id, &id->GetDSN(true), &msgs, NULL));
 		
 		// Now send it
-		SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftReply, &msgs);
+		return SendMessage(*msg.get(), id, &id->GetDSN(true), NMessage::eDraftReply, &msgs);
 	}
-
-	return true;
 }
 
 bool CActionManager::CreateRejectMessages(CMessageList& msgs, bool return_msg, const cdstring& identity, bool tied)
@@ -2172,15 +2176,15 @@ void CActionManager::SetIdentity(CAddressList* to_list, CAddressList* cc_list, C
 	bcc_list->MergeList(&bcc_addrs);
 }
 
-void CActionManager::IncludeMessage(CMessage& theMsg, bool forward, cdstring& text)
+bool CActionManager::IncludeMessage(CMessage& theMsg, bool forward, cdstring& text)
 {
 	// Only do if text available
 	if (!theMsg.HasText())
-		return;
+		return true;
 
 	// Check message size first
 	if (!CMailControl::CheckSizeWarning(&theMsg))
-		return;
+		return false;
 
 	// Read it in
 	const char* msg_txt = NULL;
@@ -2205,12 +2209,20 @@ void CActionManager::IncludeMessage(CMessage& theMsg, bool forward, cdstring& te
 			
 			if (msg_txt)
 				IncludeMessageText(theMsg, msg_txt, forward, attach->GetContent().GetContentSubtype(), attach->GetContent().IsFlowed(), text);
+
+			// Must have the text unless the part is empty
+			else if (attach->GetSize())
+				return false;
 		}
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
+
+		return false;
 	}
+
+	return true;
 }
 
 void CActionManager::IncludeMessageText(CMessage& theMsg,

@@ -121,7 +121,7 @@ private:
 	static const CIdentity* GetIdentity(CMessageList& msgs, const cdstring& identity, bool tied);
 	static void SetIdentity(CAddressList* to_list, CAddressList* cc_list, CAddressList* bcc_list, const CIdentity* identity);
 
-	static void IncludeMessage(CMessage& theMsg, bool forward, cdstring& text);
+	static bool IncludeMessage(CMessage& theMsg, bool forward, cdstring& text);
 	static void IncludeMessageText(CMessage& theMsg,
 							const char* msg_txt,
 							bool forward,

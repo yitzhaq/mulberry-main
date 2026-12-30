@@ -307,8 +307,36 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 	// Execute each action
 	try
 	{
-		for(CActionItemList::const_iterator iter = mActions->begin(); iter != mActions->end(); iter++)
-			(*iter)->Execute(mbox, process);
+		for(CActionItemList::const_iterator iter = mActions->begin(); (iter != mActions->end()) && !process.empty(); iter++)
+		{
+			ulvector failed;
+			(*iter)->Execute(mbox, process, failed);
+
+			// Later actions and rules must not act on messages that failed
+			if (!failed.empty())
+			{
+				ulvector remaining;
+				std::set_difference(process.begin(), process.end(), failed.begin(), failed.end(), std::back_inserter<ulvector>(remaining));
+				process = remaining;
+
+				ulvector temp;
+				std::set_union(failed.begin(), failed.end(), exclude.begin(), exclude.end(), std::back_inserter<ulvector>(temp));
+				exclude = temp;
+
+				// Log
+				if (CPreferences::sPrefs->GetFilterManager()->DoLog())
+				{
+					cdstring what("    Failed for message UIDs: ");
+					for(ulvector::const_iterator iter2 = failed.begin(); iter2 != failed.end(); iter2++)
+					{
+						if (iter2 != failed.begin())
+							what += ",";
+						what += cdstring(*iter2);
+					}
+					CPreferences::sPrefs->GetFilterManager()->Log(what);
+				}
+			}
+		}
 	}
 	catch (...)
 	{

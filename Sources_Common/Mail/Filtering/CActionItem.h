@@ -33,6 +33,7 @@ class CActionItem;
 typedef prefsptrvector<CActionItem> CActionItemList;
 
 class char_stream;
+class CMessage;
 class CMbox;
 
 class CActionItem
@@ -395,7 +396,7 @@ public:
 	void clear()															// Clear out existing data
 		{ _tidy(); }
 
-	void Execute(CMbox* mbox, const ulvector& uids) const;
+	void Execute(CMbox* mbox, const ulvector& uids, ulvector& failed) const;
 
 	bool CheckAction() const;
 
@@ -459,10 +460,11 @@ protected:
 
 	void ExecuteFlags(CMbox* mbox, const ulvector& uids) const;
 	void ExecuteCopyMove(CMbox* mbox, const ulvector& uids, bool move) const;
-	void ExecuteReply(CMbox* mbox, const ulvector& uids) const;
-	void ExecuteForward(CMbox* mbox, const ulvector& uids) const;
-	void ExecuteBounce(CMbox* mbox, const ulvector& uids) const;
-	void ExecuteReject(CMbox* mbox, const ulvector& uids) const;
+	CMessage* GetActionMessage(CMbox* mbox, unsigned long uid, ulvector& failed) const;
+	void ExecuteReply(CMbox* mbox, const ulvector& uids, ulvector& failed) const;
+	void ExecuteForward(CMbox* mbox, const ulvector& uids, ulvector& failed) const;
+	void ExecuteBounce(CMbox* mbox, const ulvector& uids, ulvector& failed) const;
+	void ExecuteReject(CMbox* mbox, const ulvector& uids, ulvector& failed) const;
 	void ExecuteExpunge(CMbox* mbox, const ulvector& uids) const;
 	void ExecutePrint(CMbox* mbox, const ulvector& uids) const;
 	void ExecuteSave(CMbox* mbox, const ulvector& uids) const;
