@@ -1095,6 +1095,7 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Larger;
 			long size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
+			popup3 = eSize_Bytes;
 			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;
@@ -1187,6 +1188,7 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup1 = eCriteria_Size;
 			popup2 = eSizeMethod_Smaller;
 			long size = static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData()));
+			popup3 = eSize_Bytes;
 			if ((size >= 1024L * 1024L) && (size % (1024L * 1024L) == 0))
 			{
 				size /= 1024L * 1024L;

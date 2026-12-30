@@ -398,9 +398,10 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 				{
 					// Add next item into previous which is an AND
 					CSearchItemList* and_list = const_cast<CSearchItemList*>(static_cast<const CSearchItemList*>((*prev)->GetData()));
-					and_list->push_back(new CSearchItem(**next));
+					and_list->push_back(*next);
 					
 					// Delete the current item and the next item
+					delete *iter;
 					flat_list.erase(iter, next + 1);
 					
 					// Adjust iter to previous item so it will point to the new item after cycling through the loop
@@ -410,8 +411,8 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 				{
 					// Add previous and next to the AND list
 					CSearchItemList* and_list = const_cast<CSearchItemList*>(static_cast<const CSearchItemList*>((*iter)->GetData()));
-					and_list->push_back(new CSearchItem(**prev));
-					and_list->push_back(new CSearchItem(**next));
+					and_list->push_back(*prev);
+					and_list->push_back(*next);
 					
 					// Save index before iterators are invalidated
 					const CSearchItemList::difference_type index = prev - flat_list.begin();
@@ -443,9 +444,10 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 				{
 					// Add next item into previous which is an OR
 					CSearchItemList* and_list = const_cast<CSearchItemList*>(static_cast<const CSearchItemList*>((*prev)->GetData()));
-					and_list->push_back(new CSearchItem(**next));
+					and_list->push_back(*next);
 
 					// Delete the current item and the next item
+					delete *iter;
 					flat_list.erase(iter, next + 1);
 
 					// Adjust iter to previous item so it will point to the new item after cycling through the loop
@@ -455,8 +457,8 @@ CSearchItem* CSearchCriteriaContainer::ConstructSearch() const
 				{
 					// Add previous and next to the OR list
 					CSearchItemList* and_list = const_cast<CSearchItemList*>(static_cast<const CSearchItemList*>((*iter)->GetData()));
-					and_list->push_back(new CSearchItem(**prev));
-					and_list->push_back(new CSearchItem(**next));
+					and_list->push_back(*prev);
+					and_list->push_back(*next);
 
 					// Save index before iterators are invalidated
 					const CSearchItemList::difference_type index = prev - flat_list.begin();

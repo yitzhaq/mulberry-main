@@ -611,6 +611,10 @@ void CSearchWindow::OnSearch()
 	if (!mMailboxListPanel->mMailboxList->GetItemCount())
 		return;
 
+	// Must have valid input
+	if (!GetWindow()->OKToUnfocusCurrentWidget())
+		return;
+
 	CSearchItem* spec = ConstructSearch();
 	if (spec == NULL)
 		return;
@@ -642,6 +646,10 @@ void CSearchWindow::InitStyles()
 
 void CSearchWindow::SaveStyleAs()
 {
+	// Must have valid input
+	if (!GetWindow()->OKToUnfocusCurrentWidget())
+		return;
+
 	// Must have something to save
 	std::unique_ptr<CSearchItem> spec(ConstructSearch());
 	if (spec.get() == NULL)
