@@ -21,9 +21,11 @@
 
 #include "CActionItem.h"
 #include "CFilterManager.h"
+#include "CGeneralException.h"
 #include "CMbox.h"
 #include "CPreferences.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 
 #include "char_stream.h"
 
@@ -307,6 +309,18 @@ void CFilterItem::Execute(CMbox* mbox, const ulvector* selected, const CSearchIt
 	// Execute each action
 	try
 	{
+		// Do nothing at all if an identity has been deleted
+		for(CActionItemList::const_iterator iter = mActions->begin(); iter != mActions->end(); iter++)
+		{
+			if (!(*iter)->HasIdentity())
+			{
+				CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Rules::NoIdentity", mName);
+				task->Go();
+				CLOG_LOGTHROW(CGeneralException, -1L);
+				throw CGeneralException(-1L);
+			}
+		}
+
 		for(CActionItemList::const_iterator iter = mActions->begin(); (iter != mActions->end()) && !process.empty(); iter++)
 		{
 			ulvector failed;

@@ -445,6 +445,7 @@ public:
 	// Identity management
 	bool	RenameIdentity(const cdstring& old_id, const cdstring& new_id);				// Identity change
 	bool	DeleteIdentity(const cdstring& old_id);										// Identity deleted
+	bool	HasIdentity() const;														// Identity to send with still exists
 
 	// SIEVE items
 	void	GetSIEVEExtensions(CFilterProtocol::EExtension& ext) const;

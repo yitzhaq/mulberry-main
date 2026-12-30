@@ -195,6 +195,7 @@
 	<string id="Alerts::Rules::SCRIPT_WRITEERROR">The script file could not be written.</string>
 	<string id="Alerts::Rules::ImportError">The rules could not be imported.</string>
 	<string id="Alerts::Rules::ExportError">The rules could not be exported.</string>
+	<string id="Alerts::Rules::NoIdentity">This rule was not carried out, because the identity it should send with no longer exists. Edit the rule and choose another identity:\n\n</string>
 	<string id="Alerts::Rules::RULES_TITLE">Rules</string>
 	<string id="Alerts::Rules::TARGETS_TITLE">Triggers</string>
 	<string id="Alerts::Rules::SCRIPTS_TITLE">Scripts</string>

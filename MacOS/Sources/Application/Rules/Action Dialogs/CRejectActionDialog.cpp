@@ -134,6 +134,9 @@ void CRejectActionDialog::SetDetails(CActionItem::CActionReject& details)
 	mCurrentIdentity = details.GetIdentity();
 	mIdentityPopup->SetIdentity(CPreferences::sPrefs, mCurrentIdentity);
 
+	// Use what is shown if the identity no longer exists
+	mCurrentIdentity = mIdentityPopup->GetIdentity(CPreferences::sPrefs).GetIdentity();
+
 	mCreateDraft->SetValue(details.CreateDraft());
 }
 

@@ -81,6 +81,9 @@ BOOL CForwardActionDialog::OnInitDialog()
 
 	// Set identity items
 	mIdentityPopup.SetIdentity(CPreferences::sPrefs, mCurrentIdentity);
+
+	// Use what is shown if the identity no longer exists
+	mCurrentIdentity = mIdentityPopup.GetIdentity(CPreferences::sPrefs).GetIdentity();
 	mIdentityPopup.EnableWindow(mUseStandard == 1);
 
 	return true;

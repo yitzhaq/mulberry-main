@@ -808,6 +808,36 @@ bool CActionItem::DeleteIdentity(const cdstring& old_id)
 	return false;
 }
 
+// Identity to send with still exists
+bool CActionItem::HasIdentity() const
+{
+	cdstring id;
+	bool tied = false;
+
+	switch(mType)
+	{
+	case eReplyMessage:
+		id = GetReplyData()->GetData().GetIdentity();
+		tied = GetReplyData()->GetData().UseTiedIdentity();
+		break;
+	case eForwardMessage:
+		id = GetForwardData()->GetData().GetIdentity();
+		tied = GetForwardData()->GetData().UseTiedIdentity();
+		break;
+	case eBounceMessage:
+		id = GetBounceData()->GetData().GetIdentity();
+		tied = GetBounceData()->GetData().UseTiedIdentity();
+		break;
+	case eRejectMessage:
+		id = GetRejectData()->GetData().GetIdentity();
+		tied = GetRejectData()->GetData().UseTiedIdentity();
+		break;
+	default:;
+	}
+
+	return tied || id.empty() || (CPreferences::sPrefs->mIdentities.GetValue().GetIdentity(id) != NULL);
+}
+
 void CActionItem::GetSIEVEExtensions(CFilterProtocol::EExtension& ext) const
 {
 	switch(mType)

@@ -272,6 +272,9 @@ void CForwardActionDialog::SetDetails(CActionItem::CActionForward& details)
 	mCurrentIdentity = details.GetIdentity();
 	mIdentityPopup->SetIdentity(CPreferences::sPrefs, mCurrentIdentity);
 
+	// Use what is shown if the identity no longer exists
+	mCurrentIdentity = mIdentityPopup->GetIdentity(CPreferences::sPrefs).GetIdentity();
+
 	mCreateDraft->SetState(JBoolean(details.CreateDraft()));
 }
 
