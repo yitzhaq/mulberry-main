@@ -245,9 +245,9 @@ void CEditMappingsTable::NewMap(void)
 	if (CEditMapDialog::PoseDialog(new_map))
 	{
 		CMIMEMapVector::iterator iter = lower_bound(mItsMap->begin(), mItsMap->end(), new_map);
-		int pos = (iter - mItsMap->begin())/sizeof(CMIMEMap);
+		int pos = iter - mItsMap->begin();
 		mItsMap->insert(iter, new_map);
-		InsertRows(1, 1);
+		InsertRows(1, pos);
 	}
 }
 

@@ -1157,11 +1157,11 @@ void CAddressBookManager::CaptureAddress(CAddressList& addrs)
 			if (proto)
 			{
 				// Check for valid address book list in protocol
-				adbk = proto->GetStoreRoot();
-				if ((adbk != NULL) && adbk->HasInferiors())
+				CAddressBook* root = proto->GetStoreRoot();
+				if ((root != NULL) && root->HasInferiors())
 				{
 					// Get the first valid address book
-					for(CAddressBookList::iterator iter = adbk->GetChildren()->begin(); iter != adbk->GetChildren()->end(); iter++)
+					for(CAddressBookList::iterator iter = root->GetChildren()->begin(); iter != root->GetChildren()->end(); iter++)
 					{
 						if ((*iter)->IsAdbk())
 						{

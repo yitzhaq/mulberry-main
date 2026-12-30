@@ -161,6 +161,36 @@ bool direxists(const char* path)
 	return (::stat_utf8(temp, &info) == 0) && S_ISDIR(info.st_mode);
 }
 
+// Whether a link has led back to one of the directories in the path
+bool dirloops(const char* path)
+{
+#if __dest_os == __win32_os
+	// Directories cannot be told apart by stat here
+	return false;
+#else
+	cdstring temp(path);
+	if (temp[temp.length() - 1] == os_dir_delim)
+		temp[temp.length() - 1] = 0;
+
+	struct stat info;
+	if (::stat_utf8(temp, &info) != 0)
+		return false;
+
+	// Look at each directory above it
+	char* p = ::strrchr(temp.c_str_mod(), os_dir_delim);
+	while(p && (p != temp.c_str()))
+	{
+		*p = 0;
+		struct stat parent;
+		if ((::stat_utf8(temp, &parent) == 0) && (parent.st_dev == info.st_dev) && (parent.st_ino == info.st_ino))
+			return true;
+		p = ::strrchr(temp.c_str_mod(), os_dir_delim);
+	}
+
+	return false;
+#endif
+}
+
 bool dirreadable(const char* path)
 {
 	return ::direxists(path) && (::access_utf8(path, R_OK) == 0);

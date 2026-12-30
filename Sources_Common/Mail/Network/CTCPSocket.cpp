@@ -911,6 +911,9 @@ void CTCPSocket::TCPCreateSocket()
 			throw CTCPException(CTCPException::err_TCPFailed);
 		}
 
+		// Update status now so that the socket is closed after an error
+		mTCPState = TCPOpenSocket;
+
 		// Set socket options
 		int result;
 
@@ -1065,15 +1068,13 @@ void CTCPSocket::TCPCreateSocket()
 			throw CTCPException(err);
 		}
 
-		// Update status if no errors
-		mTCPState = TCPOpenSocket;
 	}
 	catch (CTCPException& ex)
 	{
 		CLOG_LOGCATCH(CTCPException&);
 
 		if (mSocket != INVALID_SOCKET)
-			TCPAbort();
+			TCPAbort(true);
 
 		// Update status if no errors
 		mTCPState = TCPOpenNoSocket;

@@ -58,6 +58,7 @@ int __mkdir(const char* path, int mode);
 
 int chkdir(const char* path);
 bool direxists(const char* path);
+bool dirloops(const char* path);
 bool dirreadable(const char* path);
 bool dirreadwriteable(const char* path);
 bool fileexists(const char* path);

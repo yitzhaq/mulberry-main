@@ -213,6 +213,10 @@ void CBodyTable::SetRowShow(CAttachment* attach)
 
 CAttachment* CBodyTable::GetPartShow()
 {
+	// May not be showing any
+	if (mRowShow == 0)
+		return NULL;
+
 	STableCell	woCell(mRowShow, 1);
 	CAttachment* attach = NULL;
 	UInt32 dataSize = sizeof(CAttachment*);

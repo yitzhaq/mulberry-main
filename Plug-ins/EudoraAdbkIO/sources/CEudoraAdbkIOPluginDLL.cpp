@@ -494,7 +494,7 @@ CAdbkIOPluginDLL::SAdbkIOPluginAddress* CEudoraAdbkIOPluginDLL::AddressListParse
 				}
 
 				// Strip leading space, CR's, LF's & ','s and point to next bit
-				while((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ',')) p++;
+				while(more && ((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ','))) p++;
 				q = p;
 
 				// Wipe name

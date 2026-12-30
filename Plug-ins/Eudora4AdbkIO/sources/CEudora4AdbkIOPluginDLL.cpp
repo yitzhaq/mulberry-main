@@ -252,6 +252,10 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 
 			// Give address to application
 			(*mImportCallback)(&list[0], 0);
+
+			// These were created from the notes
+			delete[] list[0].mAddress;
+			delete[] list[0].mNotes;
 		}
 		else if (list)
 		{
@@ -279,6 +283,10 @@ long CEudora4AdbkIOPluginDLL::ImportAddresses(char* data)
 			
 		// Give group to application
 			(*mImportCallback)(grp.GetGroupData(), 1);
+
+			// These were created from the notes
+			delete[] grp_notes.mAddress.mAddress;
+			delete[] grp_notes.mAddress.mNotes;
 		}
 		
 		if (list)
@@ -727,7 +735,7 @@ CAdbkIOPluginDLL::SAdbkIOPluginAddress* CEudora4AdbkIOPluginDLL::AddressListPars
 			}
 
 			// Strip leading space, CR's, LF's & ','s and point to next bit
-			while((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ',')) p++;
+			while(more && ((*p == ' ') || (*p == '\r') || (*p == '\n') || (*p == ','))) p++;
 			q = p;
 
 			// Wipe name
@@ -904,10 +912,11 @@ void CEudora4AdbkIOPluginDLL::ParseNotes(SAdbkIOPluginAddress* addr, const char*
 			{
 				p += cEudoraAddressLen;
 				while(*p == ' ') p++;
-				addr->mAddress = p;
+				const char* address = p;
 				while(*p && (*p != '>')) p++;
 				if (*p) *p++ = 0;
-				addr->mAddress = ConvertToCRLF(addr->mAddress);
+				delete[] addr->mAddress;
+				addr->mAddress = ConvertToCRLF(address);
 			}
 			if (::strncmp(p, cEudoraPhone, cEudoraPhoneLen) == 0)
 			{
@@ -929,10 +938,11 @@ void CEudora4AdbkIOPluginDLL::ParseNotes(SAdbkIOPluginAddress* addr, const char*
 		else
 		{
 			// Have a note
-			addr->mNotes = p;
+			const char* text = p;
 			while(*p && (*p != '\r')) p++;
 			if (*p) *p++ = 0;
-			addr->mNotes = ConvertToCRLF(addr->mNotes);
+			delete[] addr->mNotes;
+			addr->mNotes = ConvertToCRLF(text);
 		}
 	}
 }

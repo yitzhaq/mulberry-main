@@ -1869,13 +1869,10 @@ void CLetterWindow::InsertSignature(const cdstring& signature)
 	bool char2 = false;
 	if (keepChecking)
 	{
-		if (selStart >= 2)
-		{
-			char1 = (sel_text[1UL] == '\n');
-			char2 = (sel_text[0UL] == '\n');
-		}
-		else if (selStart >= 1)
-			char1 = (sel_text[0UL] == '\n');
+		// The text is UTF-8 so count from its end
+		cdstring::size_type len = sel_text.length();
+		char1 = (len >= 1) && (sel_text[len - 1] == '\n');
+		char2 = (len >= 2) && (sel_text[len - 2] == '\n');
 	}
 
 	// Accumulate chages into one operation (for undo)

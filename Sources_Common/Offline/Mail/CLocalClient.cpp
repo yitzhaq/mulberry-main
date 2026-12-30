@@ -3669,7 +3669,8 @@ void CLocalClient::ScanDirectory(const char* path, const cdstring& pattern, CMbo
 			// Now recurse after adding directory suffix
 			cdstring temp_path = *iter;
 			temp_path += os_dir_delim;
-			ScanDirectory(temp_path, pattern, mbox_list);
+			if (!::dirloops(temp_path))
+				ScanDirectory(temp_path, pattern, mbox_list);
 		}
 	}
 
@@ -3683,7 +3684,8 @@ void CLocalClient::ScanDirectory(const char* path, const cdstring& pattern, CMbo
 		// Now recurse after adding directory suffix
 		cdstring temp_path = *iter;
 		temp_path += os_dir_delim;
-		ScanDirectory(temp_path, pattern, mbox_list);
+		if (!::dirloops(temp_path))
+			ScanDirectory(temp_path, pattern, mbox_list);
 	}
 }
 

@@ -80,7 +80,8 @@ void CAdbkServerPopup::SetValue(SInt32 inValue)
 	short pos = inValue - 1;
 
 	CAddressAccountList::const_iterator iter = CPreferences::sPrefs->mAddressAccounts.GetValue().begin();
-	while(pos || ((*iter)->GetServerType() != mType))
+	CAddressAccountList::const_iterator last = CPreferences::sPrefs->mAddressAccounts.GetValue().end();
+	while((iter != last) && (pos || ((*iter)->GetServerType() != mType)))
 	{
 		if ((*iter)->GetServerType() != mType)
 			iter++;
@@ -90,6 +91,10 @@ void CAdbkServerPopup::SetValue(SInt32 inValue)
 			pos--;
 		}
 	}
+
+	// Account may have been removed
+	if (iter == last)
+		return;
 	(*iter)->SetLDAPSearch(!(*iter)->GetLDAPSearch());
 	CPreferences::sPrefs->mAddressAccounts.SetDirty();
 }
@@ -136,9 +141,8 @@ void CAdbkServerPopup::SetupCurrentMenuItem(MenuHandle inMenuH, SInt16 inCurrent
 	// also involves removing the mark from any old
 	if ( inMenuH )
 	{
-		// Check dirty state and resync
-		if (mDirty)
-			SyncMenu();
+		// Always resync as accounts may have changed
+		SyncMenu();
 
 		short index = 1;
 		for(CAddressAccountList::const_iterator iter = CPreferences::sPrefs->mAddressAccounts.GetValue().begin();

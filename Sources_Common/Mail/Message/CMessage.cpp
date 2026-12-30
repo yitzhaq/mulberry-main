@@ -1216,7 +1216,12 @@ void CMessage::ReadHeader()
 				out << std::ends;
 				cdstring temp(out.str());
 				out.freeze(false);
-				SetHeader(temp.grab_c_str());
+
+				// Only the body was replaced if there is no header in the stream
+				if (temp.empty() && (GetOwner() == NULL) && (GetMbox() != NULL))
+					GetMbox()->ReadHeader(this);
+				else
+					SetHeader(temp.grab_c_str());
 			}
 			else
 				GetMbox()->ReadHeader(this);

@@ -1846,18 +1846,10 @@ void CLetterWindow::InsertSignature(const cdstring& signature)
 		sel_text.ConvertEndl(eEndl_CR);
 	}
 
-	bool char1 = false;
-	bool char2 = false;
-	// Get current text and lock while dereferences
-	if (selStart > 0)
-	{
-		if (selStart == 1)
-			char1 = (sel_text[(cdstring::size_type)0] == '\r');
-		{
-			char1 = (sel_text[(cdstring::size_type)1] == '\r');
-			char2 = (sel_text[(cdstring::size_type)0] == '\r');
-		}
-	}
+	// The text is UTF-8 so count from its end
+	cdstring::size_type len = sel_text.length();
+	bool char1 = (len >= 1) && (sel_text[len - 1] == '\r');
+	bool char2 = (len >= 2) && (sel_text[len - 2] == '\r');
 
 	// Accumulate chages into one operation (for undo)
 	cdstring replace_with;

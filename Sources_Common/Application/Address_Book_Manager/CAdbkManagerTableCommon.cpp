@@ -563,8 +563,8 @@ void CAdbkManagerTable::OnNewAddressBook(void)
 			if (create.use_wd)
 			{
 				new_name = create.parent;
-				if (node->GetProtocol()->GetDirDelim() && !new_name.compare_end(cdstring(node->GetProtocol()->GetDirDelim())))
-					new_name += node->GetProtocol()->GetDirDelim();
+				if (proto->GetDirDelim() && !new_name.compare_end(cdstring(proto->GetDirDelim())))
+					new_name += proto->GetDirDelim();
 				new_name += create.name;
 			}
 			else
