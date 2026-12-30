@@ -215,7 +215,6 @@ jobs:
       with:
         sarif_file: codechecker.sarif
         category: codechecker
-      continue-on-error: true
 
     - name: Upload HTML reports
       if: always()
@@ -333,7 +332,6 @@ jobs:
       with:
         sarif_file: pvs-report.sarif
         category: PVS-Studio
-      continue-on-error: true
 
   # ============================================================
   # SonarCloud: technical debt and quality tracking

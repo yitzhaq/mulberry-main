@@ -5,6 +5,10 @@
     "-e",
     "infer",
     "-e",
-    "gcc-analyzer"
+    "gcc-analyzer",
+    "-d",
+    "gcc-analyzer-too-complex",
+    "-d",
+    "gcc-analyzer-symbol-too-complex"
   ]
 }
