@@ -132,6 +132,7 @@ void CMboxRefList::RenamedMbox(const cdstring& old_name, const cdstring& new_nam
 	size_t old_name_len = old_name.length();
 
 	CMboxRefList renames;
+	cdstrvect old_names;
 
 	// Look at every node!
 	for(const_iterator iter = begin(); iter != end(); iter++)
@@ -143,16 +144,25 @@ void CMboxRefList::RenamedMbox(const cdstring& old_name, const cdstring& new_nam
 			// or a proper child
 			if (((*iter)->GetName().length() == old_name_len) ||
 				((*iter)->GetName()[old_name_len] == (*iter)->GetDirDelim()))
+			{
 				renames.push_back(*iter);
+				old_names.push_back((*iter)->GetName());
+			}
 		}
 	}
 
 	// Now rename the ones that match
-	for(iterator iter = renames.begin(); iter != renames.end(); iter++)
+	cdstrvect::const_iterator old_iter = old_names.begin();
+	for(iterator iter = renames.begin(); iter != renames.end(); iter++, old_iter++)
 	{
 		cdstring rename = new_name;
-		rename += &(*iter)->GetName().c_str()[old_name_len];
-		CMailAccountManager::sMailAccountManager->RenameFavouriteItem(this, static_cast<CMboxRef*>(*iter), rename);
+		rename += &(*old_iter).c_str()[old_name_len];
+
+		// Children in a hierarchic list have already been renamed with their parent, or removed if the new name was already there
+		if ((std::find(begin(), end(), *iter) != end()) && ((*iter)->GetName() == *old_iter))
+			CMailAccountManager::sMailAccountManager->RenameFavouriteItem(this, static_cast<CMboxRef*>(*iter), rename);
+		else
+			CMailAccountManager::sMailAccountManager->RenameStoredFavourite(this, *old_iter, rename);
 	}
 }
 

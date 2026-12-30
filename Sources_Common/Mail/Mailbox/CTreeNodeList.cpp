@@ -463,10 +463,7 @@ void CTreeNodeList::NodeRenamed(CTreeNode* node, const cdstring& new_name)
 
 	// If not hierarchic append a dir delim for comparison
 	if (!IsHierarchic())
-	{
 		old_name += mDirDelim;
-		old_name_len++;
-	}
 
 	while(++found != end())
 	{
@@ -487,7 +484,7 @@ void CTreeNodeList::NodeRenamed(CTreeNode* node, const cdstring& new_name)
 		else
 		{
 			// Do string compare of old name
-			if (!::strncmp((*found)->GetName(), old_name, old_name_len))
+			if (!::strncmp((*found)->GetName(), old_name, old_name_len + 1))
 			{
 				cdstring rename = new_name;
 				rename += &(*found)->GetName().c_str()[old_name_len];
@@ -1034,13 +1031,8 @@ size_t CTreeNodeList::AdjustNodeStructure(iterator& iter, cdstring& stack, size_
 				const char* p = rest;
 
 				// Punt over account name at start
-				if (account_prefix && !stack_len)
-				{
-					while(*p && (*p != cMailAccountSeparator))
-						p++;
-					if (*p == cMailAccountSeparator)
-						p++;
-				}
+				if (account_prefix && !stack_len && ::strchr(p, cMailAccountSeparator))
+					p = ::strchr(p, cMailAccountSeparator) + 1;
 
 				// Find start of next hierachy level
 				while(*p != dir)

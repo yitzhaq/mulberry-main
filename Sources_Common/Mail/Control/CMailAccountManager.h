@@ -210,6 +210,7 @@ public:
 
 	void ChangeFavouriteItem(CMboxNode* mbox, EFavourite type, bool add);
 	void RenameFavouriteItem(CMboxRefList* list, CMboxRef* mbox_ref, const cdstring& new_name);
+	void RenameStoredFavourite(CMboxRefList* list, const cdstring& old_name, const cdstring& new_name);
 
 	void SetHierarchic(CMboxList* list, bool hier);
 	void SetFlag(CMboxRefList* list, CTreeNodeList::ETreeNodeListFlags flag, bool set);

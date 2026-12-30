@@ -2024,9 +2024,6 @@ void CMailAccountManager::ChangeFavouriteItem(CMboxNode* node, EFavourite type, 
 
 void CMailAccountManager::RenameFavouriteItem(CMboxRefList* list, CMboxRef* mboxref, const cdstring& new_name)
 {
-	// Determine type of list to drop into
-	EFavourite type = GetFavouriteType(list);
-
 	CMboxRefList::iterator found = std::find(list->begin(), list->end(), mboxref);
 
 	// Must exist
@@ -2045,8 +2042,18 @@ void CMailAccountManager::RenameFavouriteItem(CMboxRefList* list, CMboxRef* mbox
 	// Do visual notifcation
 	list->NodeRenamed(mboxref, new_name);
 
-	// Now add cabinet setting to new matching mailboxes
-	ProcessFavouriteItem(list, mboxref, true, false);
+	// Now add cabinet setting to new matching mailboxes - it is gone if the new name was already there
+	if (std::find(list->begin(), list->end(), mboxref) != list->end())
+		ProcessFavouriteItem(list, mboxref, true, false);
+
+	// Adjust preferences for stored favourites
+	RenameStoredFavourite(list, old_name, new_name);
+}
+
+void CMailAccountManager::RenameStoredFavourite(CMboxRefList* list, const cdstring& old_name, const cdstring& new_name)
+{
+	// Determine type of list
+	EFavourite type = GetFavouriteType(list);
 
 	// Adjust preferences for stored favourites
 	if (IsFavouriteStored(type))
@@ -2054,11 +2061,10 @@ void CMailAccountManager::RenameFavouriteItem(CMboxRefList* list, CMboxRef* mbox
 		// Get favourite item
 		CFavouriteItemList& prefs_list = CPreferences::sPrefs->mFavourites.Value();
 		CFavouriteItem& item = prefs_list.at(type);
-		cdstrpair test = cdstrpair(old_name, mboxref->GetDirDelim());
 
 		// Find match comparing only the mailbox names - NOT the dir delims
 		cdstrpairvect::iterator found = item.GetItems().begin();
-		while (found != item.GetItems().end() && !((*found).first == test.first))
+		while (found != item.GetItems().end() && !((*found).first == old_name))
 			++found;
 
 		// Change entry if found
