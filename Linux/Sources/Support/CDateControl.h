@@ -24,7 +24,7 @@
 
 // Classes
 template <class T> class CInputField;
-class JXInputField;
+class JXIntegerInput;
 class JXStaticText;
 
 class CDateControl : public JXWidgetSet
@@ -39,19 +39,21 @@ public:
 	void SetDate(time_t date);
 	time_t GetDate() const;
 
+	virtual void	Hide();
+
 protected:
 // begin JXLayout1
 
-    CInputField<JXInputField>* mText1;
+    CInputField<JXIntegerInput>* mText1;
     JXStaticText*              mSeparator1;
-    CInputField<JXInputField>* mText2;
+    CInputField<JXIntegerInput>* mText2;
     JXStaticText*              mSeparator2;
-    CInputField<JXInputField>* mText3;
+    CInputField<JXIntegerInput>* mText3;
 
 // end JXLayout1
 	bool						mDayFirst;
-	CInputField<JXInputField>*	mDay;
-	CInputField<JXInputField>*	mMonth;
+	CInputField<JXIntegerInput>*	mDay;
+	CInputField<JXIntegerInput>*	mMonth;
 
 	void OnCreate();					// Do odds & ends
 

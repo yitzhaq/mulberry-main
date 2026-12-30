@@ -959,6 +959,14 @@ cdstring CSearchItem::GenerateDate(bool expand_me) const
 
 	// Turn into string (without localised month name)
 	struct tm* date_spec = ::localtime(&date);
+
+	// Windows only has dates from 1970 to 3000
+	if (!date_spec)
+	{
+		date = 0;
+		date_spec = ::localtime(&date);
+	}
+
 	cdstring temp;
 	temp.reserve(32);
 	::strftime(temp.c_str_mod(), 31, "%d-%%s-%Y", date_spec);

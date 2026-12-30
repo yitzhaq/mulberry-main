@@ -22,7 +22,7 @@
 #include "CDateTimeControl.h"
 #include "CRFC822.h"
 
-#include <JXInputField.h>
+#include <JXIntegerInput.h>
 #include "CInputField.h"
 #include <JXStaticText.h>
 
@@ -56,7 +56,7 @@ void CDateControl::OnCreate()
 // begin JXLayout1
 
     mText1 =
-        new CInputField<JXInputField>(this,
+        new CInputField<JXIntegerInput>(this,
                     JXWidget::kFixedLeft, JXWidget::kFixedTop,
                     JXWidget::ScaleLayout(0),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(0,25),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText1 != NULL );
@@ -68,7 +68,7 @@ void CDateControl::OnCreate()
     assert( mSeparator1 != NULL );
 
     mText2 =
-        new CInputField<JXInputField>(this,
+        new CInputField<JXIntegerInput>(this,
                     JXWidget::kFixedLeft, JXWidget::kFixedTop,
                     JXWidget::ScaleLayout(45),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(45,25),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText2 != NULL );
@@ -80,7 +80,7 @@ void CDateControl::OnCreate()
     assert( mSeparator2 != NULL );
 
     mText3 =
-        new CInputField<JXInputField>(this,
+        new CInputField<JXIntegerInput>(this,
                     JXWidget::kFixedLeft, JXWidget::kFixedTop,
                     JXWidget::ScaleLayout(90),JXWidget::ScaleLayout(0), JXWidget::ScaleLayoutSpan(90,40),JXWidget::ScaleLayoutSpan(0,20));
     assert( mText3 != NULL );
@@ -110,13 +110,33 @@ void CDateControl::InitDate()
 		mDay = mText2;
 		mMonth = mText1;
 	}
+	mDay->SetLimits(1, 31);
+	mMonth->SetLimits(1, 12);
+	mText3->SetLimits(1900, 9999);
 	
 	SetDate(::time(NULL));
+}
+
+// A hidden field must not keep a value that prevents the focus from leaving it
+void CDateControl::Hide()
+{
+	JInteger value;
+	if (!mDay->GetValue(&value) || !mMonth->GetValue(&value) || !mText3->GetValue(&value))
+		SetDate(::time(NULL));
+
+	JXWidgetSet::Hide();
 }
 
 void CDateControl::SetDate(time_t date)
 {
 	struct tm* tms = ::localtime(&date);
+
+	// Use today if the date is outside the range of the calendar
+	if (!tms)
+	{
+		time_t now = ::time(NULL);
+		tms = ::localtime(&now);
+	}
 	
 	cdstring str;
 	str = static_cast<long>(tms->tm_mday);

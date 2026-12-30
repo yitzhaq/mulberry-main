@@ -75,6 +75,14 @@ time_t CDateControl::GetDateEx() const
 void CDateControl::SetDateOld(time_t date)
 {
 	struct tm* now_tm = ::localtime(&date);
+
+	// Use today if the date is outside the range of the calendar
+	if (!now_tm)
+	{
+		time_t now = ::time(NULL);
+		now_tm = ::localtime(&now);
+	}
+
 	SYSTEMTIME sys;
 	sys.wYear = now_tm->tm_year + 1900;
 	sys.wMonth = now_tm->tm_mon + 1;		// Adjust for month offset

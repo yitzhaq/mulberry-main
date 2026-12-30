@@ -1898,8 +1898,9 @@ void CRFC822::SetDate(char* theDate, time_t& date, long& zone)
 			throw CGeneralException(-1L);
 		}
 
+		// Can only have four digits
 		tms.tm_year = ::atoi(p);
-		if (tms.tm_year < 0)
+		if ((tms.tm_year < 0) || (tms.tm_year > 9999))
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -1966,12 +1967,19 @@ void CRFC822::SetDate(char* theDate, time_t& date, long& zone)
 #if __dest_os == __mac_os_x
 		date = ::timegm(&tms);
 #else
-#if __dest_os == __linux_os
+#if __dest_os == __linux_os || __dest_os == __win32_os
 		// DST correction for mktime
 		tms.tm_isdst = -1;
 #endif
 		date = ::mktime(&tms);
 #endif
+
+		// Windows only has dates from 1970 to 3000
+		if (date == -1)
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 	}
 	catch (...)
 	{
@@ -2090,9 +2098,9 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 		// Look for year or zone here
 		if (isdigit(*p))
 		{
-			// Get year
+			// Get year - can only have four digits
 			tms.tm_year = ::strtol(p, &p, 10) - 1900;
-			if (tms.tm_year < 0)
+			if ((tms.tm_year < 0) || (tms.tm_year > 9999 - 1900))
 			{
 				CLOG_LOGTHROW(CGeneralException, -1L);
 				throw CGeneralException(-1L);
@@ -2126,9 +2134,9 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 			// Punt whitespace
 			while(*p == ' ') p++;
 
-			// Get year
+			// Get year - can only have four digits
 			tms.tm_year = ::strtol(p, &p, 10) - 1900;
-			if (tms.tm_year < 0)
+			if ((tms.tm_year < 0) || (tms.tm_year > 9999 - 1900))
 			{
 				CLOG_LOGTHROW(CGeneralException, -1L);
 				throw CGeneralException(-1L);
@@ -2138,13 +2146,19 @@ void CRFC822::SetUNIXDate(char* theDate, time_t& date, long& zone)
 #if __dest_os == __mac_os_x
 		date = ::timegm(&tms);
 #else
-#if __dest_os == __linux_os
+#if __dest_os == __linux_os || __dest_os == __win32_os
 		// DST correction for mktime
 		tms.tm_isdst = -1;
 #endif
 		date = ::mktime(&tms);
 #endif
-		
+
+		// Windows only has dates from 1970 to 3000
+		if (date == -1)
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 	}
 	catch (...)
 	{
@@ -2235,6 +2249,10 @@ cdstring CRFC822::GetTextDate(time_t date, long zone, bool for_display, bool lon
 		}
 #elif __dest_os == __win32_os
 		struct tm* now_tm = ::localtime(&date);
+
+		// May be before 1970 after the change to local time
+		if (now_tm == NULL)
+			return result;
 
 		SYSTEMTIME sys;
 		sys.wYear = now_tm->tm_year + 1900;
@@ -2327,7 +2345,7 @@ unsigned long CRFC822::ParseDate(char* txt)
 #if __dest_os == __mac_os_x
 		return ::timegm(&tms);
 #else
-#if __dest_os == __linux_os
+#if __dest_os == __linux_os || __dest_os == __win32_os
 		// DST correction for mktime
 		tms.tm_isdst = -1;
 #endif
@@ -2443,7 +2461,6 @@ long CRFC822::GetZone(char* zone)
 		return 0;
 }
 
-// NB Mac OS and Windows only give the current one
 // Get local timezone offset in secs
 long CRFC822::GetLocalZone(time_t date)
 {
@@ -2451,29 +2468,33 @@ long CRFC822::GetLocalZone(time_t date)
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 	// Must correct for daylight savings as MSL does not
-	MachineLocation loc;
-	ReadLocation(&loc);
-
-	diff = loc.u.gmtDelta & 0x00FFFFFF;
-	if (diff & 0x00800000)
-		diff |= 0xFF000000;
-#elif __dest_os == __win32_os
-	// Replacement code reads time zone info direct from OS (code copied from MSL)
-	// Note this is still wrong as Win32s does not support this API call
-	TIME_ZONE_INFORMATION tzi;
-	DWORD result = ::GetTimeZoneInformation(&tzi);
-	switch(result)
+	CFAbsoluteTime when = date ? (date - kCFAbsoluteTimeIntervalSince1970) : ::CFAbsoluteTimeGetCurrent();
+	CFTimeZoneRef zone = ::CFTimeZoneCopySystem();
+	if (zone)
 	{
-	case TIME_ZONE_ID_UNKNOWN:
-		diff = -(tzi.Bias * 60);
-		break;
-	case TIME_ZONE_ID_STANDARD:
-		diff = -((tzi.Bias + tzi.StandardBias) * 60);
-		break;
-	case TIME_ZONE_ID_DAYLIGHT:
-		diff = -((tzi.Bias + tzi.DaylightBias) * 60);
-		break;
-	default:;
+		diff = (long) ::CFTimeZoneGetSecondsFromGMT(zone, when);
+		::CFRelease(zone);
+	}
+#elif __dest_os == __win32_os
+	// Let the OS convert the date, as the offset depends on it (FILETIME counts 100ns from 1601)
+	ULARGE_INTEGER utc_time;
+	utc_time.QuadPart = (static_cast<ULONGLONG>(date ? date : ::time(NULL)) + 11644473600ULL) * 10000000ULL;
+
+	FILETIME utc_file;
+	utc_file.dwLowDateTime = utc_time.LowPart;
+	utc_file.dwHighDateTime = utc_time.HighPart;
+
+	SYSTEMTIME utc_sys;
+	SYSTEMTIME local_sys;
+	FILETIME local_file;
+	if (::FileTimeToSystemTime(&utc_file, &utc_sys) &&
+		::SystemTimeToTzSpecificLocalTime(NULL, &utc_sys, &local_sys) &&
+		::SystemTimeToFileTime(&local_sys, &local_file))
+	{
+		ULARGE_INTEGER local_time;
+		local_time.LowPart = local_file.dwLowDateTime;
+		local_time.HighPart = local_file.dwHighDateTime;
+		diff = (long) (static_cast<LONGLONG>(local_time.QuadPart - utc_time.QuadPart) / 10000000);
 	}
 #else
 	// Get struct tm's for local and UTC
