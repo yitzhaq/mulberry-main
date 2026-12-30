@@ -1090,14 +1090,9 @@ void CMailboxInfoTable::OnUpdateFlags(CCmdUI* pCmdUI, NMessage::EFlags flag)
 	pCmdUI->Enable(enabled);
 	if (enabled)
 	{
-		// Use mark if at least one deleted
-		if (TestSelectionIgnore1Or(&CMailboxInfoTable::TestSelectionFlag, flag))
-		{
-			// Use check mark if all deleted
-			pCmdUI->SetCheck(TestSelectionIgnore1And(&CMailboxInfoTable::TestSelectionFlag, flag) ? 1 : 2);
-		}
-		else
-			pCmdUI->SetCheck(0);
+		// Use check mark if all deleted - there is no other mark for some of them
+		pCmdUI->SetCheck(TestSelectionIgnore1Or(&CMailboxInfoTable::TestSelectionFlag, flag) &&
+							TestSelectionIgnore1And(&CMailboxInfoTable::TestSelectionFlag, flag));
 	}
 }
 

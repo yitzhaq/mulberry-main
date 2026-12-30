@@ -1069,9 +1069,13 @@ void CMailboxTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	case CCommand::eFileOpenMessage:
 	case CCommand::eFileSave:
 	case CCommand::eToolbarFileSaveBtn:
+		OnUpdateSelectionUndeleted(cmdui);
+		return;
+
 	case CCommand::eFilePrint:
 	case CCommand::eToolbarMessagePrintBtn:
-		OnUpdateSelectionUndeleted(cmdui);
+		// PrintMailMessage is not done yet
+		cmdui->Enable(false);
 		return;
 
 	case CCommand::eFileSaveAs:

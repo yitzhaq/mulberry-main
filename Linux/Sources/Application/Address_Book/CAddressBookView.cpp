@@ -444,16 +444,20 @@ void CAddressBookView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 
 void CAddressBookView::OnUpdateDisconnectedSelection(CCmdUI* pCmdUI)
 {
-	pCmdUI->Enable((mAdbk != NULL) &&
-					mAdbk->GetProtocol()->CanDisconnect() &&
-					!mAdbk->GetProtocol()->IsDisconnected());
+	// Not done for address books yet
+	pCmdUI->Enable(false);
+	//pCmdUI->Enable((mAdbk != NULL) &&
+	//				mAdbk->GetProtocol()->CanDisconnect() &&
+	//				!mAdbk->GetProtocol()->IsDisconnected());
 }
 
 void CAddressBookView::OnUpdateClearDisconnectedSelection(CCmdUI* pCmdUI)
 {
-	pCmdUI->Enable((mAdbk != NULL) &&
-					mAdbk->GetProtocol()->CanDisconnect() &&
-					mAdbk->GetProtocol()->IsDisconnected());
+	// Not done for address books yet
+	pCmdUI->Enable(false);
+	//pCmdUI->Enable((mAdbk != NULL) &&
+	//				mAdbk->GetProtocol()->CanDisconnect() &&
+	//				mAdbk->GetProtocol()->IsDisconnected());
 }
 
 // New address

@@ -1144,27 +1144,29 @@ bool CAdbkManagerTable::TestSelectionAdbk(TableIndexT row)
 // Test for selected adbk
 bool CAdbkManagerTable::TestSelectionAdbkDisconnected(TableIndexT row)
 {
-	// This is an adbk
-	CAddressBook* adbk = GetCellNode(row, false);
-	if (!adbk->IsProtocol())
-	{
-		return adbk->GetProtocol()->CanDisconnect() && !adbk->GetProtocol()->IsDisconnected();
-	}
-	
+	// Not done for address books yet
 	return false;
+
+	// This is an adbk
+	//CAddressBook* adbk = GetCellNode(row, false);
+	//if (!adbk->IsProtocol())
+	//{
+	//	return adbk->GetProtocol()->CanDisconnect() && !adbk->GetProtocol()->IsDisconnected();
+	//}
 }
 
 // Test for selected adbk
 bool CAdbkManagerTable::TestSelectionAdbkClearDisconnected(TableIndexT row)
 {
-	// This is an adbk
-	CAddressBook* adbk = GetCellNode(row, false);
-	if (!adbk->IsProtocol())
-	{
-		return adbk->GetProtocol()->CanDisconnect();
-	}
-	
+	// Not done for address books yet
 	return false;
+
+	// This is an adbk
+	//CAddressBook* adbk = GetCellNode(row, false);
+	//if (!adbk->IsProtocol())
+	//{
+	//	return adbk->GetProtocol()->CanDisconnect();
+	//}
 }
 
 // Test for selected hierarchies only

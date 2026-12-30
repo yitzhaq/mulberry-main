@@ -253,13 +253,17 @@ void CAddressBookView::FindCommandStatus(
 			break;
 
 		case cmd_SynchroniseAddressBook:
-			outEnabled = (mAdbk != NULL) && mAdbk->GetProtocol()->CanDisconnect() &&
-							mAdbk->GetProtocol()->IsDisconnected();
+			// Not done for address books yet
+			outEnabled = false;
+			//outEnabled = (mAdbk != NULL) && mAdbk->GetProtocol()->CanDisconnect() &&
+			//				mAdbk->GetProtocol()->IsDisconnected();
 			break;
 
 		case cmd_ClearDisconnectAddressBook:
-			outEnabled = (mAdbk != NULL) && mAdbk->GetProtocol()->CanDisconnect() &&
-							!mAdbk->GetProtocol()->IsDisconnected();
+			// Not done for address books yet
+			outEnabled = false;
+			//outEnabled = (mAdbk != NULL) && mAdbk->GetProtocol()->CanDisconnect() &&
+			//				!mAdbk->GetProtocol()->IsDisconnected();
 			break;
 
 		default:
