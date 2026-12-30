@@ -1376,7 +1376,9 @@ bool CCalendarProtocol::SyncComponentsFromServerFast(const CCalendarStoreNode& n
 				{
 					if (tried.insert(cache_comp->GetUID()).second)
 					{
-						mClient->_ChangeComponent(node, cal, *cache_comp);
+						if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+							// Look at it again next time
+							all_read = false;
 						changes_made = true;
 						result = true;
 					}
@@ -1756,7 +1758,9 @@ bool CCalendarProtocol::SyncComponentsFromServerSlow(const CCalendarStoreNode& n
 				{
 					if (tried.insert(cache_comp->GetUID()).second)
 					{
-						mClient->_ChangeComponent(node, cal, *cache_comp);
+						if (!mClient->_ChangeComponent(node, cal, *cache_comp))
+							// Look at it again next time
+							all_read = false;
 						if (!cache_comp->GetRURL().empty() && (comps.count(cache_comp->GetRURL()) == 0))
 							cache_added.insert(cdstrmap::value_type(cache_comp->GetRURL(), cache_comp->GetETag()));
 						changes_made = true;

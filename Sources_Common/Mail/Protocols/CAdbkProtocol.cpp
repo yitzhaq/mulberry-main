@@ -1320,7 +1320,9 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 				{
 					if (tried.insert(cache_comp->GetMapKey()).second)
 					{
-						cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+						if (!cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp))
+							// Look at it again next time
+							all_read = false;
 						changes_made = true;
 					}
 					continue;
@@ -1615,7 +1617,11 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 				if (cache_rurl.empty())
 				{
 					if (tried.insert(cache_comp->GetMapKey()).second)
-						cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp);
+					{
+						if (!cardclient->_ChangeComponent(adbk, *vadbk, *cache_comp))
+							// Look at it again next time
+							all_read = false;
+					}
 					continue;
 				}
 				
