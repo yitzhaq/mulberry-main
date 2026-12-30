@@ -67,6 +67,9 @@
 	<string id="CCalendarStoreTable::NewWebCalendar">Enter the URL for a Web Calendar:</string>
 	<string id="CCalendarStoreTable::DuplicateWebCalendar">The Web Calendar at "%s" is already loaded.</string>
 
+<!-- Address Book Bits -->
+	<string id="CAdbkProtocol::OfflineChange">(changed offline %s)</string>
+
 <!-- ICS File Import -->
 	<string id="Alerts::Calendar::NoImportFile">The calendar file could not be opened.</string>
 	<string id="Alerts::Calendar::NotRead">This calendar could not be opened, because its file could not be read. The file has not been changed:\n\n</string>

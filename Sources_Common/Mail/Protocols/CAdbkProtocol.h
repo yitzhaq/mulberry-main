@@ -28,6 +28,12 @@
 #include "CAddressBook.h"
 
 // Classes
+namespace vCard
+{
+class CVCardAddressBook;
+class CVCardVCard;
+}
+
 class CACL;
 class CAdbkClient;
 class CAddressBook;
@@ -163,6 +169,10 @@ public:
 			void	SyncComponentsFromServer(CAddressBook* adbk);
 			void	SyncComponentsFromServerSlow(CAddressBook* adbk);
 			void	SyncComponentsFromServerFast(CAddressBook* adbk);
+			vCard::CVCardVCard*	KeepOfflineChange(vCard::CVCardAddressBook& vadbk,
+													const vCard::CVCardVCard& cache_comp,
+													const vCard::CVCardVCard& server_comp,
+													cdstring& kept);	// Keep a change that lost against the server
 			void	CloseAdbk(CAddressBook* adbk);			// Close existing mailbox
 			void	SizeAdbk(CAddressBook* adbk);
 

@@ -45,9 +45,13 @@
 #include "CVCardStoreXML.h"					// Share XML defintions with calendar store
 
 #include "CVCardAddressBook.h"
+#include "CVCardDateTime.h"
+#include "CVCardDefinitions.h"
 #include "CVCardMapper.h"
+#include "CVCardN.h"
 #include "CVCardSync.h"
 #include "CVCardVCard.h"
+#include "CXStringResources.h"
 
 #include "cdfstream.h"
 
@@ -58,6 +62,8 @@
 
 #include <algorithm>
 #include <memory>
+#include <sstream>
+#include <stdio.h>
 
 // LPO #define USE_LOCAL_VCARDS
 
@@ -1209,6 +1215,7 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 		cdstrmap both_changed;
 		cdstrset tried;
 		cdstrset unsent;
+		cdstring kept;
 		vCard::CVCardComponentRecordDB recording(vadbk->GetRecording());
 		for(vCard::CVCardComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
@@ -1379,7 +1386,8 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 								}
 								else if (result == -1)
 								{
-									// Cache is older than server - server overwrites cache
+									// Cache is older than server - server overwrites cache, but the change made here is kept as a new address
+									vCard::CVCardVCard* offline_comp = KeepOfflineChange(*vadbk, *cache_comp, *server_comp, kept);
 									
 									// Remove the cached component first
 									vadbk->RemoveCardByKey(cache_comp->GetMapKey());
@@ -1389,6 +1397,15 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 									vCard::CVCardComponent* new_comp = server_comp->clone();
 									new_comp->SetAddressBook(vadbk->GetRef());
 									vadbk->AddCard(new_comp);
+
+									// It is sent again next time if it was not accepted
+									if (offline_comp != NULL)
+									{
+										tried.insert(offline_comp->GetMapKey());
+										if (!cardclient->_ChangeComponent(adbk, *vadbk, *offline_comp))
+											all_read = false;
+										changes_made = true;
+									}
 								}
 							}
 							else
@@ -1451,6 +1468,13 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 		
 		// Now map VCards into internal addresses
 		vcardstore::MapFromVCards(adbk);
+
+		// Tell the user why there are two of these now
+		if (!kept.empty())
+		{
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Adbk::OfflineChangeKept", kept);
+			task->Go();
+		}
 	}
 	catch(...)
 	{
@@ -1459,6 +1483,67 @@ void CAdbkProtocol::SyncComponentsFromServerFast(CAddressBook* adbk)
 		CLOG_LOGRETHROW;
 		throw;
 	}
+}
+
+// Keep a change that lost against the server as a new address that can be told apart by its name
+vCard::CVCardVCard* CAdbkProtocol::KeepOfflineChange(vCard::CVCardAddressBook& vadbk, const vCard::CVCardVCard& cache_comp, const vCard::CVCardVCard& server_comp, cdstring& kept)
+{
+	// Nothing is lost if both have the same content
+	std::unique_ptr<vCard::CVCardVCard> offline_comp(static_cast<vCard::CVCardVCard*>(cache_comp.clone()));
+	std::unique_ptr<vCard::CVCardVCard> temp_comp(static_cast<vCard::CVCardVCard*>(server_comp.clone()));
+	vCard::CVCardDateTime changed;
+	bool has_revision = offline_comp->GetProperty(vCard::cVCardProperty_REV, changed);
+	if (!has_revision)
+		changed = vCard::CVCardDateTime::GetNowUTC();
+	offline_comp->RemoveProperties(vCard::cVCardProperty_REV);
+	offline_comp->RemoveProperties(vCard::cVCardProperty_PRODID);
+	temp_comp->RemoveProperties(vCard::cVCardProperty_REV);
+	temp_comp->RemoveProperties(vCard::cVCardProperty_PRODID);
+	std::ostringstream offline_text;
+	std::ostringstream server_text;
+	offline_comp->Generate(offline_text);
+	temp_comp->Generate(server_text);
+	if (offline_text.str() == server_text.str())
+		return NULL;
+
+	// Put the date of the change in front of the name - it is still sorted next to the other one
+	char date[32];
+	::snprintf(date, 32, "%04d-%02d-%02d", changed.GetYear(), changed.GetMonth(), changed.GetDay());
+	cdstring prefix = rsrc::GetString("CAdbkProtocol::OfflineChange");
+	prefix.Substitute(cdstring(date));
+	cdstring name;
+	offline_comp->GetProperty(vCard::cVCardProperty_FN, name);
+	vCard::CVCardN full_name(name);
+	full_name.SetPrefix(prefix);
+	cdstring new_name = prefix;
+	new_name += " ";
+	new_name += name;
+	offline_comp->RemoveProperties(vCard::cVCardProperty_FN);
+	offline_comp->RemoveProperties(vCard::cVCardProperty_N);
+	offline_comp->AddProperty(vCard::CVCardProperty(vCard::cVCardProperty_FN, new_name));
+	offline_comp->AddProperty(vCard::CVCardProperty(vCard::cVCardProperty_N, full_name));
+
+	// Make it a new address - the same change always gets the same UID and revision, so that
+	// it is recognised if it was sent already by a sync that did not finish
+	cdstring key;
+	cdstring content(cache_comp.GetMapKey());
+	content += ":";
+	content += offline_text.str();
+	content.md5(key);
+	if (vadbk.GetCardByKey(key) != NULL)
+		return NULL;
+	offline_comp->SetUID(key);
+	offline_comp->SetRURL(cdstring::null_str);
+	offline_comp->SetETag(cdstring::null_str);
+	if (has_revision)
+		offline_comp->AddProperty(vCard::CVCardProperty(vCard::cVCardProperty_REV, changed));
+	offline_comp->SetAddressBook(vadbk.GetRef());
+
+	kept += "\n";
+	kept += new_name;
+
+	vadbk.AddCard(offline_comp.release());
+	return vadbk.GetCardByKey(key);
 }
 
 void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
@@ -1513,6 +1598,7 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 		cdstrmap cache_changed;
 		cdstrset tried;
 		cdstrset unsent;
+		cdstring kept;
 		vCard::CVCardComponentRecordDB recording(vadbk->GetRecording());
 		for(vCard::CVCardComponentRecordDB::const_iterator iter = recording.begin(); iter != recording.end(); iter++)
 		{
@@ -1659,7 +1745,8 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 							}
 							else if (result == -1)
 							{
-								// Cache is older than server - server overwrites cache
+								// Cache is older than server - server overwrites cache, but the change made here is kept as a new address
+								vCard::CVCardVCard* offline_comp = KeepOfflineChange(*vadbk, *cache_comp, *server_comp, kept);
 
 								// Remove the cached component first
 								vadbk->RemoveCardByKey(cache_comp->GetMapKey());
@@ -1669,6 +1756,14 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 								vCard::CVCardComponent* new_comp = server_comp->clone();
 								new_comp->SetAddressBook(vadbk->GetRef());
 								vadbk->AddCard(new_comp);
+
+								// It is sent again next time if it was not accepted
+								if (offline_comp != NULL)
+								{
+									tried.insert(offline_comp->GetMapKey());
+									if (!cardclient->_ChangeComponent(adbk, *vadbk, *offline_comp))
+										all_read = false;
+								}
 							}
 						}
 						else
@@ -1750,6 +1845,13 @@ void CAdbkProtocol::SyncComponentsFromServerSlow(CAddressBook* adbk)
 	
 		// Now map VCards into internal addresses
 		vcardstore::MapFromVCards(adbk);
+
+		// Tell the user why there are two of these now
+		if (!kept.empty())
+		{
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Adbk::OfflineChangeKept", kept);
+			task->Go();
+		}
 	}
 	catch(...)
 	{
