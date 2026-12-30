@@ -266,7 +266,9 @@ bool CActionManager::ForwardMessages(CMessageList* msgs, bool use_dialog)
 	try
 	{
 		// Give it the message
-		newWindow->SetForwardMessages(msgs, forward);
+		CMessageList* pmsgs = new CMessageList(*msgs);
+		pmsgs->SetOwnership(false);
+		newWindow->SetForwardMessages(pmsgs, forward);
 
 		// Now look for possible quote
 		if ((forward & eForwardQuote) && (quote_option == eQuoteAll))
@@ -399,7 +401,9 @@ bool CActionManager::CreateDigest(CMessageList* msgs)
 	try
 	{
 		// Give it the message
-		newWindow->SetDigestMessages(msgs);
+		CMessageList* pmsgs = new CMessageList(*msgs);
+		pmsgs->SetOwnership(false);
+		newWindow->SetDigestMessages(pmsgs);
 		newWindow->PostSetMessage();
 	}
 	catch (...)

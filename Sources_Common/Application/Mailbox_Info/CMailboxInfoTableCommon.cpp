@@ -897,9 +897,7 @@ void CMailboxInfoTable::DoMessageForward(bool option_key)
 		}
 
 		// Create the letter window and give it the message
-		if (CActionManager::ForwardMessages(msgs.get(), option_key))
-			// Window 'owns' message list
-			msgs.release();
+		CActionManager::ForwardMessages(msgs.get(), option_key);
 	}
 }
 
@@ -1050,9 +1048,7 @@ void CMailboxInfoTable::OnMessageCreateDigest(void)
 	DoToSelection1((DoToSelection1PP) &CMailboxInfoTable::AddSelectionToList, msgs.get(), GetMbox()->GetShowBy() == cShowMessageAscending);
 
 	// Create the letter window and give it the message
-	if (CActionManager::CreateDigest(msgs.get()))
-		// List 'owned' by letter
-		msgs.release();
+	CActionManager::CreateDigest(msgs.get());
 }
 
 #pragma mark ____________________________View Operations

@@ -323,8 +323,10 @@ void CReplyChooseDialog::ProcessChoice(CMessageList* msgs, EReplyTo reply_to, bo
 		{
 			if (dlog_result == 1)
 			{
-				newWindow->SetReplyMessages(msgs, to_list, cc_list, bcc_list);
+				// Draft owns the list even if this fails
+				CMessageList* pmsgs = msgs;
 				msgs = NULL;
+				newWindow->SetReplyMessages(pmsgs, to_list, cc_list, bcc_list);
 			}
 			else
 			{
@@ -347,8 +349,10 @@ void CReplyChooseDialog::ProcessChoice(CMessageList* msgs, EReplyTo reply_to, bo
 		}
 		else
 		{
-			newWindow->SetReplyMessages(msgs, reply_to);
+			// Draft owns the list even if this fails
+			CMessageList* pmsgs = msgs;
 			msgs = NULL;
+			newWindow->SetReplyMessages(pmsgs, reply_to);
 		}
 	
 		// Quote whole message if requested

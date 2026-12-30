@@ -296,6 +296,8 @@ void CLetterWindow::SetReplyMessage(CMessage* msg,
 void CLetterWindow::SetReplyMessages(CMessageList* msgs,
 									EReplyTo reply_to)
 {
+	mMsgs = msgs;
+
 	if (msgs->size())
 	{
 		CEnvelope*	theEnv = msgs->front()->GetEnvelope();
