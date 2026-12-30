@@ -354,6 +354,24 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			break;
 			}
 		case eGetCount:
+			// There is no count byte in base64, which ends with a line of padding
+			if (mUUBase64)
+			{
+				if (*p == '=')
+					mDecodeStatus = eDecodeClose;
+				else if ((*p == '\r') || (*p == '\n'))
+				{
+					p++;
+					total++;
+				}
+				else
+				{
+					mLineLength = inByteCount;
+					mDecodeStatus = eDecode;
+				}
+				break;
+			}
+
 			// Get count byte
 			mLineLength = mDecodeLookup[*p++];
 			total++;
@@ -368,8 +386,12 @@ ExceptionCode CUUFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 			c = *p++;
 			total++;
 
+			// Padding completes the last bytes in base64
+			if (mUUBase64 && (c == '='))
+				mAtomPos = 0;
+
 			// Do not decode CRLF's
-			if ((c != '\r') && (c != '\n'))
+			else if ((c != '\r') && (c != '\n'))
 			{
 				switch(mAtomPos)
 				{
