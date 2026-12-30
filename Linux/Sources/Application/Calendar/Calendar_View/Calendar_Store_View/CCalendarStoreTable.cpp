@@ -612,7 +612,8 @@ void CCalendarStoreTable::SetTextStyle(JPainter* pDC, const calstore::CCalendarS
 	text_style.bold = JBoolean(style & bold);
 	text_style.italic = JBoolean(style & italic);
 	text_style.underlineCount = JBoolean((style & underline) ? 1 : 0);
-	text_style.strike = JBoolean(style & strike);
+	strike = ((style & ::strike) != 0);
+	text_style.strike = JBoolean(strike);
 
 	if (color_set)
 		pDC->SetPenColor(text_style.color);

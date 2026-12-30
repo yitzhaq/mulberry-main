@@ -494,7 +494,8 @@ void CAdbkManagerTable::SetTextStyle(JPainter* pDC, const CAddressBook* adbk, CA
 	text_style.bold = JBoolean(style & bold);
 	text_style.italic = JBoolean(style & italic);
 	text_style.underlineCount = JBoolean((style & underline) ? 1 : 0);
-	text_style.strike = JBoolean(style & strike);
+	strike = ((style & ::strike) != 0);
+	text_style.strike = JBoolean(strike);
 
 	pDC->SetPenColor(text_style.color);
 
