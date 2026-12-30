@@ -42,10 +42,11 @@ CParserHTMLStack::~CParserHTMLStack()
 
 void CParserHTMLStack::deleteStack(CParserHTMLStackElement *member)
 {
-	if (member)
+	while (member)
 	{
-		deleteStack(member->mNext);
+		CParserHTMLStackElement* next = member->mNext;
 		delete member;
+		member = next;
 	}
 }
 

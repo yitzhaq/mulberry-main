@@ -437,6 +437,7 @@ protected:
 	void	IMAPParseBody(char** txt);							// Parse IMAP BODY/BODYSTRUCTURE reply
 	CAttachment* IMAPParseBodyItem(char** txt,
 										CAttachment* parent);	// Parse IMAP BODY/BODYSTRUCTURE item
+	void	IMAPSkipBodyItem(char** txt);						// Step over IMAP BODY/BODYSTRUCTURE item
 	CAttachment* IMAPParseBodyContent(char** txt);				// Parse IMAP BODY/BODYSTRUCTURE content
 	void	IMAPParseBodyParameter(char** txt,
 										CMIMEContent& content,

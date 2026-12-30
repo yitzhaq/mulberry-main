@@ -592,9 +592,18 @@ void CSIEVEClient::SIEVEParseGETSCRIPTResponse(char** txt, CINETClientResponse* 
 		mStringResult->steal(str1.release());
 }
 
+// Limit on nesting as that is chosen by the server
+const unsigned long cMaxExtensionDepth = 100;
+
 // Parse SIEVE extension items
-void CSIEVEClient::SIEVEParseExtensionItem(char** txt)
+void CSIEVEClient::SIEVEParseExtensionItem(char** txt, unsigned long depth)
 {
+	if (depth > cMaxExtensionDepth)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
 	char* p = *txt;
 
 	// Punt on any space
@@ -605,7 +614,7 @@ void CSIEVEClient::SIEVEParseExtensionItem(char** txt)
 	{
 		p++;
 		while(*p && (*p != ')'))
-			SIEVEParseExtensionItem(&p);
+			SIEVEParseExtensionItem(&p, depth + 1);
 		
 		if (*p) p++;
 	}

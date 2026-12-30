@@ -229,7 +229,7 @@ protected:
 										CAdbkAddress* addr);
 
 	void	ACAPParseReferral(char** txt, cdstrvect* urls);		// Parse ACAP url referral list
-	void	ACAPParseExtensionItem(char** txt);					// Parse ACAP extension items
+	void	ACAPParseExtensionItem(char** txt, unsigned long depth = 0);					// Parse ACAP extension items
 
 	virtual const char* INETGetAtomSpecials() const;					// Get ATOM special characters for parsing
 

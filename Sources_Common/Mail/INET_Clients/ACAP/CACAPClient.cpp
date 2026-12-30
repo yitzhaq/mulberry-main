@@ -1850,9 +1850,18 @@ void CACAPClient::ACAPParseReferral(char** txt, cdstrvect* urls)
 	*txt = p;
 }
 
+// Limit on nesting as that is chosen by the server
+const unsigned long cMaxExtensionDepth = 100;
+
 // Parse ACAP extension items
-void CACAPClient::ACAPParseExtensionItem(char** txt)
+void CACAPClient::ACAPParseExtensionItem(char** txt, unsigned long depth)
 {
+	if (depth > cMaxExtensionDepth)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
 	char* p = *txt;
 
 	// Punt on any space
@@ -1863,7 +1872,7 @@ void CACAPClient::ACAPParseExtensionItem(char** txt)
 	{
 		p++;
 		while(*p && (*p != ')'))
-			ACAPParseExtensionItem(&p);
+			ACAPParseExtensionItem(&p, depth + 1);
 		
 		if (*p) p++;
 	}

@@ -130,7 +130,7 @@ protected:
 							CINETClientResponse* response);		// Parse text sent by server
 			void	SIEVEParseGETSCRIPTResponse(char** txt,
 							CINETClientResponse* response);		// Parse text sent by server
-			void	SIEVEParseExtensionItem(char** txt);		// Parse SIEVE extension items
+			void	SIEVEParseExtensionItem(char** txt, unsigned long depth = 0);		// Parse SIEVE extension items
 };
 
 #endif

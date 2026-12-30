@@ -5983,8 +5983,11 @@ CAttachment* CIMAPClient::IMAPParseBodyItem(char** txt, CAttachment* parent)
 	StValueChanger<unsigned long> _change(mBodyDepth, mBodyDepth + 1);
 	if (mBodyDepth > cMaxBodyDepth)
 	{
-		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
-		throw CINETException(CINETException::err_BadParse);
+		// Too deep - make this part text/plain
+		IMAPSkipBodyItem(txt);
+		CAttachment* attach = new CAttachment(parent);
+		attach->GetContent().SetContent(eContentText, eContentSubPlain);
+		return attach;
 	}
 
 	char* p = *txt;
@@ -6096,6 +6099,47 @@ CAttachment* CIMAPClient::IMAPParseBodyItem(char** txt, CAttachment* parent)
 			parent->AddPart(attach);
 		return attach;
 	}
+}
+
+// Step over IMAP BODY/BODYSTRUCTURE item up to its closing bracket
+void CIMAPClient::IMAPSkipBodyItem(char** txt)
+{
+	char* p = *txt;
+	unsigned long depth = 0;
+
+	while(*p && (depth || (*p != ')')))
+	{
+		if (*p == '(')
+		{
+			depth++;
+			p++;
+		}
+		else if (*p == ')')
+		{
+			depth--;
+			p++;
+		}
+		else if (*p == ' ')
+			p++;
+		else
+		{
+			// Parse it as it may be a literal
+			char* p_orig = p;
+			char* parsed = INETParseString(&p);
+			bool stuck = !parsed && (p == p_orig);
+			delete[] parsed;
+
+			// If p has not moved we are in trouble and must break out of the loop with an exception
+			if (stuck)
+			{
+				CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+				throw CINETException(CINETException::err_BadParse);
+			}
+		}
+	}
+
+	// Set to next bit
+	*txt = p;
 }
 
 // Parse IMAP BODY/BODYSTRUCTURE content
@@ -6805,9 +6849,19 @@ void CIMAPClient::IMAPParseThread(char** txt)
 	IMAPParseThreadItem(&p, 0);
 }
 
+// Limit on nesting of brackets as that is chosen by the server
+const unsigned long cMaxThreadNesting = 1000;
+
 // Parse IMAP THREAD reply
 void CIMAPClient::IMAPParseThreadItem(char** txt, unsigned long depth)
 {
+	StValueChanger<unsigned long> _change(mBodyDepth, mBodyDepth + 1);
+	if (mBodyDepth > cMaxThreadNesting)
+	{
+		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
+		throw CINETException(CINETException::err_BadParse);
+	}
+
 	// Punt over paren
 	char* p = *txt;
 
@@ -6851,7 +6905,9 @@ void CIMAPClient::IMAPParseThreadItem(char** txt, unsigned long depth)
 				// Check for nested item
 				if (isdigit(*p))
 				{
-					working_depth++;
+					// More levels than the limit are shown at the last one
+					if (working_depth < cMaxThreadNesting)
+						working_depth++;
 
 					msg_num = ::strtoul(p, &p, 10);
 					if (!msg_num)

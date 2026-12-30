@@ -30,6 +30,9 @@
 #include <algorithm>
 #include <memory>
 
+// Limit on references as that is chosen by the sender
+const cdstrvect::size_type cMaxReferences = 100;
+
 #pragma mark ____________________________CMessageThread
 
 // Default constructor
@@ -235,6 +238,10 @@ CMessageThread::CThreadMap* CMessageThread::RefLinkMessages(const CMessageList* 
 		cdstrvect refs;
 		if (!refshdr.empty())
 			ExplodeReferencesHeader(refshdr, refs);
+
+		// The first one is the start of the thread and the last ones are the nearest
+		if (refs.size() > cMaxReferences)
+			refs.erase(refs.begin() + 1, refs.end() - (cMaxReferences - 1));
 
 		// If no references, use In-Reply-To
 		if (refs.empty())
@@ -766,14 +773,10 @@ void CMessageThread::NormaliseID(char* msg_id)
 // Check whether child is a descendent of this
 bool CMessageThread::HasChild(const CMessageThread* child) const
 {
-	// self
-	if (child == this)
-		return true;
-
-	// search each child's decendents
-	for(const CMessageThread* cid = mChild; cid; cid = cid->mNext)
+	// Look for this in child and its ancestors
+	for(const CMessageThread* cur = child; cur; cur = cur->mParent)
 	{
-		if (cid->HasChild(child))
+		if (cur == this)
 			return true;
 	}
 	
