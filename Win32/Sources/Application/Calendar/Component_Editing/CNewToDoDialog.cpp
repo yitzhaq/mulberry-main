@@ -96,8 +96,9 @@ void CNewToDoDialog::InitPanels()
 	mPanels.push_back(new CNewComponentDetails);
 	mTabs.AddPanel(mPanels.back());
 
-	mPanels.push_back(new CNewComponentRepeat);
-	mTabs.AddPanel(mPanels.back());
+	// No repeat panel until the repeat of a task is stored
+	//mPanels.push_back(new CNewComponentRepeat);
+	//mTabs.AddPanel(mPanels.back());
 
 	mPanels.push_back(new CNewComponentAlarm);
 	mTabs.AddPanel(mPanels.back());

@@ -113,8 +113,9 @@ void CNewToDoDialog::InitPanels()
 	mPanels.push_back(new CNewComponentDetails(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Details");
 
-	mPanels.push_back(new CNewComponentRepeat(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
-	mTabs->AppendCard(mPanels.back(), "Repeat");
+	// No repeat panel until the repeat of a task is stored
+	//mPanels.push_back(new CNewComponentRepeat(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
+	//mTabs->AppendCard(mPanels.back(), "Repeat");
 
 	mPanels.push_back(new CNewComponentAlarm(mTabs->GetCardEnclosure(), JXWidget::kFixedLeft, JXWidget::kFixedTop, 0,0, JXWidget::ScaleLayout(500),JXWidget::ScaleLayout(300)));
 	mTabs->AppendCard(mPanels.back(), "Alarms");

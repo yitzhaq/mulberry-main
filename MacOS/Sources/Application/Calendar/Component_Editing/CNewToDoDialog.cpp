@@ -104,6 +104,9 @@ void CNewToDoDialog::InitPanels()
 	mPanels.push_back(static_cast<CNewComponentAttendees*>(UReanimator::CreateView(CNewComponentAttendees::pane_ID, mTabView, defCommander)));
 	mTabView->ExpandSubPane(mPanels.back(), true, true);
 	mPanels.back()->SetVisible(false);
+
+	// No repeat until the repeat of a task is stored
+	mTabs->EnableTab(2, false);
 }
 
 // Handle controls
