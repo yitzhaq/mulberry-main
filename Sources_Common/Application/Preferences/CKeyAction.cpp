@@ -25,6 +25,7 @@
 
 #if __dest_os == __linux_os
 #include "JXKeyModifiers.h"
+#include <jASCIIConstants.h>
 #endif
 
 extern const char* cSpace;
@@ -195,6 +196,7 @@ cdstring CKeyAction::GetKeyDescriptor(const CKeyAction& key)
 #elif __dest_os == __win32_os
 		case VK_ESCAPE:
 #elif __dest_os == __linux_os
+		case kJEscapeKey:
 #endif
 			keyname += "escape";
 			break;
@@ -204,6 +206,7 @@ cdstring CKeyAction::GetKeyDescriptor(const CKeyAction& key)
 #elif __dest_os == __win32_os
 		case VK_LEFT:
 #elif __dest_os == __linux_os
+		case kJLeftArrow:
 #endif
 			keyname += "left-arrow";
 			break;
@@ -213,6 +216,7 @@ cdstring CKeyAction::GetKeyDescriptor(const CKeyAction& key)
 #elif __dest_os == __win32_os
 		case VK_RIGHT:
 #elif __dest_os == __linux_os
+		case kJRightArrow:
 #endif
 			keyname += "right-arrow";
 			break;
@@ -222,6 +226,7 @@ cdstring CKeyAction::GetKeyDescriptor(const CKeyAction& key)
 #elif __dest_os == __win32_os
 		case VK_UP:
 #elif __dest_os == __linux_os
+		case kJUpArrow:
 #endif
 			keyname += "up-arrow";
 			break;
@@ -231,6 +236,7 @@ cdstring CKeyAction::GetKeyDescriptor(const CKeyAction& key)
 #elif __dest_os == __win32_os
 		case VK_DOWN:
 #elif __dest_os == __linux_os
+		case kJDownArrow:
 #endif
 			keyname += "down-arrow";
 			break;
