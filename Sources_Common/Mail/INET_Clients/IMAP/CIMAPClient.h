@@ -76,6 +76,7 @@ private:
 	bool			mHasUnselect;					// Supports UNSELECT
 	bool			mHasIdle;						// Supports IDLE (RFC 2177)
 	bool			mHasBinary;						// Supports BINARY (RFC 3516)
+	bool			mRetryBinary;					// Refused BINARY will be tried again without it
 	bool			mHasSort;						// Supports SORT
 	bool			mHasSortDisplay;				// Supports SORT=DISPLAY (RFC 5957)
 	bool			mHasESort;						// Supports ESORT (RFC 5267)

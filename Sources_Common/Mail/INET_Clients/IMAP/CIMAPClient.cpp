@@ -133,6 +133,7 @@ void CIMAPClient::InitIMAPClient()
 	mHasUnselect = false;
 	mHasIdle = false;
 	mHasBinary = false;
+	mRetryBinary = false;
 	mIdleState = eIdleOff;
 	mIdleStartTime = 0;
 	mIdleTag[0] = 0;
@@ -227,6 +228,7 @@ void CIMAPClient::_InitCapability()
 	mHasUnselect = false;
 	mHasIdle = false;
 	mHasBinary = false;
+	mRetryBinary = false;
 	mIdleState = eIdleOff;
 	mIdleStartTime = 0;
 	mIdleTag[0] = 0;
@@ -3030,30 +3032,36 @@ void CIMAPClient::_ReadAttachment(unsigned long msg_num, CAttachment* attach,
 	cdstring attach_spec;
 	attach->GetPartNumber(attach_spec);
 
-	// Read in from section description
-	try
+	// Servers only have to decode the standard encodings (RFC 3516 §4.3)
+	if (!mHasBinary || (attach->GetContent().GetTransferEncoding() != eXtokenEncoding))
 	{
-		_ReadAttachment(msg_num, attach_spec, aStream, peek, count, start);
-	}
-	catch (CINETException& ex)
-	{
-		CLOG_LOGCATCH(CINETException&);
-
-		if (!mHasBinary || (ex.error() != CINETException::err_NoResponse))
+		// Read in from section description
+		try
 		{
-			CLOG_LOGRETHROW;
-			throw;
+			StValueChanger<bool> _retry(mRetryBinary, mHasBinary);
+			_ReadAttachment(msg_num, attach_spec, aStream, peek, count, start);
+			return;
 		}
+		catch (CINETException& ex)
+		{
+			CLOG_LOGCATCH(CINETException&);
 
-		// BINARY may fail with NO [PARSE] on malformed MIME parts.
-		// Retry with BODY[] and decode the CTE here as the stream expects decoded data.
-		std::unique_ptr<CFilter> filter(CMIMESupport::GetFilter(attach, true, false, true));
-		filter->SetStream(aStream);
-		filter->SetForNetwork(lendl);
-
-		StValueChanger<bool> _binary(mHasBinary, false);
-		_ReadAttachment(msg_num, attach_spec, filter.get(), peek, count, start);
+			// BINARY may fail with NO [PARSE] on malformed MIME parts.
+			if (!mHasBinary || (ex.error() != CINETException::err_NoResponse))
+			{
+				CLOG_LOGRETHROW;
+				throw;
+			}
+		}
 	}
+
+	// Read with BODY[] and decode the CTE here as the stream expects decoded data.
+	std::unique_ptr<CFilter> filter(CMIMESupport::GetFilter(attach, true, false, true));
+	filter->SetStream(aStream);
+	filter->SetForNetwork(lendl);
+
+	StValueChanger<bool> _binary(mHasBinary, false);
+	_ReadAttachment(msg_num, attach_spec, filter.get(), peek, count, start);
 }
 
 // Get attachment data into stream
@@ -4299,6 +4307,11 @@ void CIMAPClient::INETDisplayError(std::exception& ex, const char* err_id, const
 {
 	// A connection waiting to reconnect expects network failures - only report server responses
 	if (GetMboxOwner() && GetMboxOwner()->NeedsReconnect() && !dynamic_cast<CINETException*>(&ex))
+		return;
+
+	// Nothing to report yet if there is another way to read it
+	CINETException* iex = dynamic_cast<CINETException*>(&ex);
+	if (mRetryBinary && iex && (iex->error() == CINETException::err_NoResponse))
 		return;
 
 	CINETClient::INETDisplayError(ex, err_id, nobad_id);
