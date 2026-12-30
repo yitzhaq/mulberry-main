@@ -157,13 +157,16 @@ template<> bool CScreenDimensions<Rect>::SetInfo(char_stream& txt, NumVersion ve
 	txt.get(mWidth);
 	txt.get(mHeight);
 
-	long ltemp;
+	long ltemp = mData.left;
 	txt.get(ltemp);
 	mData.left = ltemp;
+	ltemp = mData.top;
 	txt.get(ltemp);
 	mData.top = ltemp;
+	ltemp = mData.right;
 	txt.get(ltemp);
 	mData.right = ltemp;
+	ltemp = mData.bottom;
 	txt.get(ltemp);
 	mData.bottom = ltemp;
 

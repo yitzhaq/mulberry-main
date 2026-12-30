@@ -95,6 +95,7 @@ CPreferencesDialog::CPreferencesDialog(JXDirector* supervisor)
 	mCurrentPrefsFile = NULL;
 	mLoadedNewPrefs = false;
 	mWindowsReset = false;
+	mForceMenuListReset = false;
 	mAccountNew = false;
 	mAccountRename = false;
 	mLocal = true;

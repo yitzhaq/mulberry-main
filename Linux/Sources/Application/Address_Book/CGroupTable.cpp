@@ -75,6 +75,7 @@ CGroupTable::CGroupTable(JXScrollbarSet* scrollbarSet,
 	mTableView = NULL;
 	mEditAction = NULL;
 	mReplaceAction = NULL;
+	mDirty = false;
 
 	mTableGeometry = new CTableRowGeometry(this, ScaleLayout(128), ScaleLayout(18));
 	mTableSelector = new CTableRowSelector(this);

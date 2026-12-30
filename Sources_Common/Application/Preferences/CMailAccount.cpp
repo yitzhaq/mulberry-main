@@ -239,6 +239,10 @@ void CMailAccount::SetServerType(EINETServerType type)
 	if (IsLocal() && ((type == eIMAP) || (type == ePOP3)))
 		GetAuthenticator().ResetAuthenticatorType(CAuthenticator::ePlainText);
 
+	// Use IMAP for a type that is not known, as its account cannot work without items
+	if ((type != eIMAP) && (type != ePOP3) && (type != eLocal))
+		type = eIMAP;
+
 	CINETAccount::SetServerType(type);
 
 	delete mItems;

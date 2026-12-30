@@ -112,6 +112,7 @@ void CMailboxTable::InitMailboxTable(void)
 	mCopyFromMbox = NULL;
 	mMboxError = false;
 	mListChanging = false;
+	mUpdateRequired = false;
 	mSelectionPreserved = false;
 	mDeferSelectionChanged = false;
 	mResetTable = false;

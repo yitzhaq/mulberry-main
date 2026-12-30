@@ -66,6 +66,7 @@ CDayWeekTable::CDayWeekTable(JXScrollbarSet* scrollbarSet,
 	mTitles = NULL;
 
 	mNowCell.SetCell(0, 0);
+	mNowMarker = 0xFFFFFFFF;
 	mScaleRows = 0;
 	mStartHour = 0;
 	mEndHour = 24;

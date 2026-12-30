@@ -84,6 +84,7 @@ CPreferencesDialog::CPreferencesDialog(CWnd* pParent /*=NULL*/)
 	mCurrentPrefsFile = NULL;
 	mLoadedNewPrefs = false;
 	mWindowsReset = false;
+	mForceMenuListReset = false;
 	mAccountNew = false;
 	mAccountRename = false;
 

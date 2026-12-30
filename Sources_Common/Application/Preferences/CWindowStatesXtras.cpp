@@ -1481,9 +1481,10 @@ bool CAddressBookWindowState::SetInfo(char_stream& txt, NumVersion vers_prefs)
 
 	CWindowState::SetInfo(txt, vers_prefs);
 
-	long temp;
+	long temp = mSort;
 	txt.get(temp);
 	mSort = (ESortAddressBy) temp;
+	temp = mShow;
 	txt.get(temp);
 	mShow = (EShowAddressBy) temp;
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -1729,7 +1730,7 @@ bool CNewAddressBookWindowState::SetInfo(char_stream& txt, NumVersion vers_prefs
 	SColumnInfo::s_max_value = eAddrColumnName;
 	CTableWindowState::SetInfo(txt, vers_prefs);
 
-	long temp;
+	long temp = mSort;
 	txt.get(temp);
 	mSort = (ESortAddressBy) temp;
 	txt.get(mAddressSize);

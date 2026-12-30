@@ -71,20 +71,23 @@ bool SStyleTraits2::SetInfo(char_stream& txt, NumVersion vers_prefs)
 {
 	style = normal;
 
-	unsigned long temp;
+	unsigned long temp = 0;
 
 	txt.get(temp);
 	if (temp)
 		style |= bold;
 
+	temp = 0;
 	txt.get(temp);
 	if (temp)
 		style |= italic;
 
+	temp = 0;
 	txt.get(temp);
 	if (temp)
 		style |= underline;
 
+	temp = 0;
 	txt.get(temp);
 	if (temp)
 		style |= strike_through;

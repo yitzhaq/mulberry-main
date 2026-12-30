@@ -710,7 +710,7 @@ bool cdstring::compare_start(const char* comp, bool casei) const
 {
 	// Length of this must be >= comp length
 	size_type len1 = length();
-	size_type len2 = ::strlen(comp);
+	size_type len2 = (comp ? ::strlen(comp) : 0);
 	if ((len1 < len2) || !len1 || !len2)
 		return 0;
 
@@ -723,7 +723,7 @@ bool cdstring::compare_end(const char* comp, bool casei) const
 {
 	// Length of this must be >= comp length
 	size_type len1 = length();
-	size_type len2 = ::strlen(comp);
+	size_type len2 = (comp ? ::strlen(comp) : 0);
 	if ((len1 < len2) || !len1 || !len2)
 		return 0;
 

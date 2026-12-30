@@ -118,6 +118,7 @@ void CPreferencesDialog::InitPreferencesDialog(void)
 
 	mLoadedNewPrefs = false;
 	mWindowsReset = false;
+	mForceMenuListReset = false;
 	mAccountNew = false;
 	mAccountRename = false;
 }

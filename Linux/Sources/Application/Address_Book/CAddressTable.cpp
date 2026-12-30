@@ -74,6 +74,7 @@ CAddressTable::CAddressTable(JXScrollbarSet* scrollbarSet,
 	mTableView = NULL;
 	mAdbk = NULL;
 	mEditAction = NULL;
+	mDirty = false;
 	
 	mLastTyping = 0UL;
 	mLastChars[0] = 0;

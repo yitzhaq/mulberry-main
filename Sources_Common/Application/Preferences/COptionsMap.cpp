@@ -533,7 +533,7 @@ bool COptionsMap::ReadValue(const cdstring& key, SStyleTraits& value, NumVersion
 		int italic_style = 0;
 		int underline_style = 0;
 		int strike_style = 0;
-		int red, green, blue;
+		int red = 0, green = 0, blue = 0;
 
 		// Count items
 		char* p = str_value;
@@ -1059,9 +1059,10 @@ bool COptionsMap::ReadValue(const cdstring& key, SFontInfo& value, NumVersion ve
 	bool result = ReadKeyValue(key, str_value);
 	if (result)
 	{
-		char fontname[512];
+		char fontname[512] = "";
 		sscanf(str_value, "%lu, %511[^,]", &value.size, fontname);
-		value.fontname = fontname;
+		if (*fontname)
+			value.fontname = fontname;
 	}
 	return result;
 }

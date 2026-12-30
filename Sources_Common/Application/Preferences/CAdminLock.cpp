@@ -77,6 +77,11 @@ void CAdminLock::ReadFromMap(COptionsMap* theMap)
 	theMap->ReadValue(cLockServerDomainKey, mLockServerDomain, vers_prefs);
 	theMap->ReadValue(cNoLockSMTPKey, mNoLockSMTP, vers_prefs);
 	theMap->ReadValue(cLockedDomainKey, mLockedDomain, vers_prefs);
+
+	// Cannot lock to a domain that is not given
+	if (mLockedDomain.empty())
+		mLockServerDomain = false;
+
 	theMap->ReadValue(cLockSMTPSendKey, mLockSMTPSend, vers_prefs);
 	theMap->ReadValue(cLockReturnAddressKey, mLockReturnAddress, vers_prefs);
 	theMap->ReadValue(cLockPersonalICKey, mLockPersonalIC, vers_prefs);
