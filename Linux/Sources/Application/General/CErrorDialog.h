@@ -90,6 +90,7 @@ protected:
 
 	virtual void OnCreate();
 	virtual void Receive(JBroadcaster* sender, const Message& message);
+	virtual JBoolean Deactivate();
 
 protected:
 	static bool sOnScreen;

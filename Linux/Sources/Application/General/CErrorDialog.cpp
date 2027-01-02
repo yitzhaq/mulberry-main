@@ -84,7 +84,6 @@ void CErrorDialog::OnCreate()
                     JXWidget::kFixedRight, JXWidget::kFixedBottom,
                     JXWidget::ScaleLayout(215),JXWidget::ScaleLayout(115), JXWidget::ScaleLayoutSpan(215,80),JXWidget::ScaleLayoutSpan(115,25));
     assert( mBtn2Ctrl != NULL );
-    mBtn2Ctrl->SetShortcuts("^[");
 
     mBtn3Ctrl =
         new JXTextButton("btn3", container,
@@ -170,6 +169,15 @@ void CErrorDialog::Receive (JBroadcaster* sender, const Message&	message)
 	}
 
 	CDialogDirector::Receive(sender, message);
+}
+
+// Closing the window is the same as the button that cancels
+JBoolean CErrorDialog::Deactivate()
+{
+	if (IsActive() && Cancelled() && (mClosed == kDialogContinue))
+		mClosed = mCancelBtn;
+
+	return CDialogDirector::Deactivate();
 }
 
 void CErrorDialog::BuildWindow(CErrorDialog::EErrDialogType type,

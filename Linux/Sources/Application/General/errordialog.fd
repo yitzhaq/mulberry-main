@@ -59,7 +59,7 @@ style: FL_NORMAL_STYLE
 size: FL_NORMAL_SIZE
 lcol: FL_BLACK
 label: btn2
-shortcut: ^[
+shortcut: 
 resize: FL_RESIZE_ALL
 gravity: FL_NoGravity FL_SouthEast
 name: mBtn2Ctrl
