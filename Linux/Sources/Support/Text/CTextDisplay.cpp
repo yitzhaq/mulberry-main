@@ -1171,7 +1171,12 @@ void CTextDisplay::SpellContext(JIndex item)
 
 bool CTextDisplay::IsMisspelled(JIndex sel_start, JIndex sel_end) const
 {
-	return (sel_start < GetTextLength()) && (GetFontStyle(sel_start + 1).underlineType == JFontStyle::redwavy_Underline);
+	if (sel_start >= GetTextLength())
+		return false;
+
+	// Text that has its own underline is only marked by the background
+	JFontStyle style = GetFontStyle(sel_start + 1);
+	return (style.underlineType == JFontStyle::redwavy_Underline) || ((style.underlineCount > 0) && (style.backcolor != 0));
 }
 
 // Definitions from ssce.h etc
@@ -1352,14 +1357,20 @@ bool CTextDisplay::GetMisspelled(JIndex pos, cdustring& word, JIndex& word_start
 
 void CTextDisplay::MarkMisspelled(JIndex sel_start, JIndex sel_end, bool misspelled)
 {
-	// Determine whether current item has a plain underline
-	JFontStyle style = GetFontStyle(sel_start + 1);
-	bool reset_underline = (style.underlineCount > 0) && (style.underlineType == JFontStyle::plain_Underline);
-
-	// Do red-wave hilite of text
-	SetRangeFontUnderlineType(sel_start + 1, sel_end, misspelled ? JFontStyle::redwavy_Underline : JFontStyle::plain_Underline);
-	if (!misspelled && reset_underline)
-		SetRangeFontUnderline(sel_start + 1, sel_end, 1);
+	// Do red-wave hilite of text, but not where it has a plain underline as the wave would replace that
+	JIndex wave_start = sel_start;
+	for(JIndex pos = sel_start; pos < sel_end; pos++)
+	{
+		JFontStyle style = GetFontStyle(pos + 1);
+		if ((style.underlineCount > 0) && (style.underlineType == JFontStyle::plain_Underline))
+		{
+			if (wave_start < pos)
+				SetRangeFontUnderlineType(wave_start + 1, pos, misspelled ? JFontStyle::redwavy_Underline : JFontStyle::plain_Underline);
+			wave_start = pos + 1;
+		}
+	}
+	if (wave_start < sel_end)
+		SetRangeFontUnderlineType(wave_start + 1, sel_end, misspelled ? JFontStyle::redwavy_Underline : JFontStyle::plain_Underline);
 	if (misspelled)
 		SetRangeFontBackColor(sel_start + 1, sel_end, CPluginManager::sPluginManager.GetSpelling()->SpellBackgroundColour());
 	else
