@@ -24,10 +24,15 @@
    documentation and/or software.
    */
 
+#ifdef __APPLE__
+#define __STDC_WANT_LIB_EXT1__ 1
+#endif
 #include <string.h>
 #ifdef _WIN32
 #include <windows.h>
 #define secure_zero(p, n) SecureZeroMemory(p, n)
+#elif defined(__APPLE__)
+#define secure_zero(p, n) memset_s(p, n, 0, n)
 #else
 #define secure_zero(p, n) explicit_bzero(p, n)
 #endif

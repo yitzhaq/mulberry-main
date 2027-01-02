@@ -29,6 +29,9 @@
 // 04-May-1998: Created initial header and implementation.
 //
 
+#ifdef __APPLE__
+#define __STDC_WANT_LIB_EXT1__ 1
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -182,6 +185,8 @@ public:
 		{
 #if __dest_os == __win32_os
 			SecureZeroMemory(mBuf, mLen);
+#elif __dest_os == __mac_os_x
+			memset_s(mBuf, mLen, 0, mLen);
 #else
 			explicit_bzero(mBuf, mLen);
 #endif

@@ -64,6 +64,13 @@ CPasswordManagerKeyring::~CPasswordManagerKeyring()
 
 void CPasswordManagerKeyring::MakePasswordManagerKeyring()
 {
+	// Must be done once before any thread uses libsodium
+	if (::sodium_init() < 0)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
+
 	if (sPasswordManager == NULL)
 		sPasswordManager = new CPasswordManagerKeyring();
 }
