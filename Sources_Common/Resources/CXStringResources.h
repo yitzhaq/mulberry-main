@@ -56,6 +56,8 @@ public:
 	const cdstring& GetString(const char* rsrc_id) const;
 	const cdstring& GetIndexedString(const char* rsrc_id, uint32_t index) const;
 
+	static cdstring GetLocaleName();
+
 private:
 	static cdstring sEmptyString;
 	bool			mInitialised;

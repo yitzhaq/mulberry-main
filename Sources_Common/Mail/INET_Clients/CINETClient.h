@@ -302,6 +302,7 @@ protected:
 	virtual void	_NoCapability() {}						// Handle failed capability response
 			bool	_TryParseResponseCapability(const cdstring& text);	// Parse [CAPABILITY ...] from response code
 	virtual void	_Authenticate();						// Authenticate with server
+	virtual void	_PreAuthenticate() {}					// Set up session before authentication
 	virtual void	_PostAuthenticate() {}					// Set up session after authentication
 
 	virtual void	_PreProcess() {}						// About to start processing input

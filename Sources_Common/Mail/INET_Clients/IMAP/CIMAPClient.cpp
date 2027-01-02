@@ -1339,6 +1339,13 @@ void CIMAPClient::_Namespace(CMboxProtocol::SNamespace* names)
 	}
 }
 
+// Set up session extensions before authentication
+void CIMAPClient::_PreAuthenticate()
+{
+	// A refused logon is explained in the user's language, too
+	_Language();
+}
+
 // Set up session extensions after authentication
 void CIMAPClient::_PostAuthenticate()
 {
@@ -1573,18 +1580,47 @@ void CIMAPClient::_Enable()
 	}
 }
 
-// Send RFC 5255 LANGUAGE command (query available languages)
-// RFC 5255 §3.1/§7: post-TLS re-issue MUST is satisfied by post-login placement;
-// if pre-auth LANGUAGE-set is ever added, explicit re-issue after TLS/SASL is required
+// Get language of the user, e.g. "en" - empty if there is none such as with locale "C"
+static cdstring GetUserLanguage(cdstring& country)
+{
+	cdstring locale = rsrc::CXStringResources::GetLocaleName();
+	cdstring::size_type pos = locale.find_first_of('_');
+	cdstring language = locale;
+	country.clear();
+	if (pos != cdstring::npos)
+	{
+		country = locale.c_str() + pos + 1;
+		language.erase(pos);
+	}
+
+	if ((language.length() < 2) || (language.length() > 3) || !::isalpha((unsigned char) language[1]))
+		language.clear();
+	return language;
+}
+
+// Send RFC 5255 LANGUAGE command (ask for text in the user's language)
+// NB Must be sent again after authentication, as that may add a security layer (§3.1)
 void CIMAPClient::_Language()
 {
 	if (!mHasLanguage)
+		return;
+
+	cdstring country;
+	cdstring language = GetUserLanguage(country);
+	if (language.empty())
 		return;
 
 	try
 	{
 		INETStartSend("Status::IMAP::Language", "Error::IMAP::OSErrLanguage", "Error::IMAP::NoBadLanguage", cdstring::null_str, false);
 		INETSendString(cLANGUAGE, eQueueNoFlags, false);
+		if (!country.empty())
+		{
+			INETSendString(cSpace, eQueueNoFlags, false);
+			INETSendString(language + "-" + country, eQueueNoFlags, false);
+		}
+		INETSendString(cSpace, eQueueNoFlags, false);
+		INETSendString(language, eQueueNoFlags, false);
 		INETFinishSend(false);
 	}
 	catch(CINETException& ex)
@@ -1602,7 +1638,7 @@ void CIMAPClient::_Language()
 	}
 }
 
-// Send RFC 5255 COMPARATOR command (query active comparator)
+// Send RFC 5255 COMPARATOR command (ask for sort order of the user's language)
 void CIMAPClient::_Comparator()
 {
 	if (!mHasI18NLevel2)
@@ -1612,6 +1648,18 @@ void CIMAPClient::_Comparator()
 	{
 		INETStartSend("Status::IMAP::Comparator", "Error::IMAP::OSErrComparator", "Error::IMAP::NoBadComparator", cdstring::null_str, false);
 		INETSendString(cCOMPARATOR, eQueueNoFlags, false);
+
+		cdstring country;
+		cdstring language = GetUserLanguage(country);
+		if (!language.empty())
+		{
+			INETSendString(" \"", eQueueNoFlags, false);
+			INETSendString(language, eQueueNoFlags, false);
+			INETSendString(";*\"", eQueueNoFlags, false);
+		}
+
+		// Otherwise the one that every server has
+		INETSendString(" i;unicode-casemap", eQueueNoFlags, false);
 		INETFinishSend(false);
 	}
 	catch(CINETException& ex)

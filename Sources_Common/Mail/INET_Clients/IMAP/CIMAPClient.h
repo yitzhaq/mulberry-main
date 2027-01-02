@@ -180,6 +180,7 @@ protected:
 	// P R O T O C O L
 	virtual void	_InitCapability();					// Initialise capability flags to empty set
 	virtual void	_ProcessCapability();				// Handle capability response
+	virtual void	_PreAuthenticate();					// Set up session extensions before authentication
 	virtual void	_PostAuthenticate();				// Set up session extensions after authentication
 	virtual void	_NoCapability();					// Handle failed capability response
 			void	SetRev2FoldedInCapabilities();		// Set folded-in capability flags for rev2

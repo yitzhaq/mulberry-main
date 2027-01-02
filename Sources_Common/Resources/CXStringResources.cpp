@@ -207,6 +207,45 @@ const cdstring& CXStringResources::GetIndexedString(const char* rsrc_id, uint32_
 	return sEmptyString;
 }
 
+// Name of the user's locale, e.g. en_GB
+cdstring CXStringResources::GetLocaleName()
+{
+	cdstring locale;
+#if __dest_os == __mac_os || __dest_os == __mac_os_x
+	CFLocaleRef cflocale = ::CFLocaleCopyCurrent();
+	if (cflocale != NULL)
+	{
+		MyCFString cfstr(::CFLocaleGetIdentifier(cflocale));
+		locale = cfstr.GetString();
+		
+		::CFRelease(cflocale);
+	}
+
+#elif __dest_os == __win32_os
+	char lang[16];
+	char country[16];
+	if (::GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SISO639LANGNAME, lang, 16) &&
+		::GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SISO3166CTRYNAME, country, 16))
+	{
+		locale = lang;
+		locale += "_";
+		locale += country;
+	}
+
+#elif __dest_os == __linux_os
+
+	// Use $LANG for locale, but strip off ".UTF8" etc
+	const char* lang = ::getenv("LANG");
+	if (lang != NULL)
+	{
+		locale.assign(lang, std::min(::strlen(lang), (size_t)5));
+	}
+	
+#endif
+
+	return locale;
+}
+
 // Get the full  path to the required resoyurce file
 // Each OS will do this differently based on the appropriate paths
 void CXStringResources::InitRsrcPaths()
@@ -276,29 +315,7 @@ void CXStringResources::InitRsrcPaths()
 #endif
 
 		// Determine the name of the locale
-		cdstring locale;
-#if __dest_os == __mac_os || __dest_os == __mac_os_x
-		CFLocaleRef cflocale = ::CFLocaleCopyCurrent();
-		if (cflocale != NULL)
-		{
-			MyCFString cfstr(::CFLocaleGetIdentifier(cflocale));
-			locale = cfstr.GetString();
-			
-			::CFRelease(cflocale);
-		}
-
-#elif __dest_os == __win32_os
-
-#elif __dest_os == __linux_os
-
-		// Use $LANG for locale, but strip off ".UTF8" etc
-		const char* lang = ::getenv("LANG");
-		if (lang != NULL)
-		{
-			locale.assign(lang, std::min(::strlen(lang), (size_t)5));
-		}
-		
-#endif
+		cdstring locale = GetLocaleName();
 
 		// Now add paths for most specific to least specific locales
 		while(!locale.empty())

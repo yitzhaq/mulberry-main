@@ -782,7 +782,10 @@ void CINETClient::Logon()
 
 		// Only logon if not aleady
 		if (!pre_auth)
+		{
+			_PreAuthenticate();
 			auth_done = DoAuthentication();
+		}
 		else
 			auth_done = true;
 		mAuthenticated = auth_done;
