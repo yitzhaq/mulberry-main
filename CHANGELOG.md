@@ -612,10 +612,12 @@ X11 bitmap fonts).
   Limited to characters available in ISO 8859-1 (Western European) due
   to JX toolkit constraints; Eastern European and other accented
   characters beyond Latin-1 are not supported via compose sequences.
-- Fix clipboard on Linux. Ctrl+V and context menu paste now read
-  from the CLIPBOARD X11 selection (what Ctrl+C writes) instead of
-  PRIMARY (mouse-highlighted text). Middle-click paste still reads
-  PRIMARY. Non-ASCII text (accented characters, CJK, etc.) is
+- Fix clipboard on Linux. What is copied and what is selected with the
+  mouse are kept apart, as is usual on Linux: Cut, Copy and Paste by
+  key or menu use the CLIPBOARD X11 selection, selecting and the
+  middle mouse button use PRIMARY. Selecting text no longer replaces
+  what was copied. Paste in the menus of a draft also works if "Smart
+  URL Paste" is off. Non-ASCII text (accented characters, CJK, etc.) is
   handled correctly via UTF8_STRING negotiation, with automatic
   UTF-8 detection for sources that return UTF-8 data as XA_STRING.
   CRLF line endings from external clipboard sources are normalized.
