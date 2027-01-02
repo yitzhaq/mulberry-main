@@ -1024,6 +1024,9 @@ void CAddressBook::UpdateGroup(CGroupList* grps, bool sorted)
 	// Remove it then add it
 	mProtocol->ChangeGroup(this, grps);
 
+	// The name may have changed
+	mGroups.Sort();
+
 	// Do change notification
 	CMailControl::GroupChanged(this, grps);
 }

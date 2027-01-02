@@ -508,6 +508,19 @@ protected:
 	virtual void Work();
 };
 
+// Sort addresses in view - always at idle time as the selection may be changing
+class CAddressBookViewSortTask : public CTaskAlwaysQueued
+{
+public:
+	CAddressBookViewSortTask(CAddressBookView* view)
+		: mView(view) {}
+
+protected:
+	CAddressBookView*	mView;
+
+	virtual void Work();
+};
+
 // Close address book view
 class CAddressBookViewClosedTask : public CTaskAlwaysQueued
 {

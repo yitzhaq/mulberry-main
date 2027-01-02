@@ -112,6 +112,7 @@ public:
 	CGroupTable* GetGroupTable() const
 		{ return mGroupTable; }
 	virtual void	ResetTable();								// Reset the table
+	void			SortAddresses();							// Put changed addresses in their place
 	virtual void	ClearTable();								// Clear the entire table
 
 	virtual void	InitColumns();								// Init columns and text

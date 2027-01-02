@@ -689,6 +689,7 @@ void CMailControl::AddressChanged(CAddressBook* adbk, CAddressList* addrs)
 	}
 
 	// Reset all address book views containing address book
+	bool in_view = false;
 	{
 		cdmutexprotect<CAddressBookView::CAddressBookViewList>::lock _lock(CAddressBookView::sAddressBookViews);
 		for(CAddressBookView::CAddressBookViewList::iterator iter = CAddressBookView::sAddressBookViews->begin();
@@ -698,9 +699,18 @@ void CMailControl::AddressChanged(CAddressBook* adbk, CAddressList* addrs)
 			{
 				CAddressBookViewChangedTask* task = new CAddressBookViewChangedTask(*iter);
 				task->Go();
+
+				// A new name may belong in another place
+				CAddressBookViewSortTask* sort = new CAddressBookViewSortTask(*iter);
+				sort->Go();
+				in_view = true;
 			}
 		}
 	}
+
+	// No view that shows the order
+	if (!in_view)
+		adbk->GetAddressList()->Sort();
 }
 
 void CMailControl::AddressRemoved(CAddressBook* adbk, CAddressList* addrs)

@@ -531,6 +531,15 @@ void CAddressBookViewChangedTask::Work()
 	}
 }
 
+#pragma mark ____________________________CAddressBookViewSortTask
+
+void CAddressBookViewSortTask::Work()
+{
+	// Check that view still exists
+	if (CAddressBookView::ViewExists(mView))
+		mView->SortAddresses();
+}
+
 #pragma mark ____________________________CAddressBookViewClosedTask
 
 void CAddressBookViewClosedTask::Work()

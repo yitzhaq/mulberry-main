@@ -40,6 +40,8 @@
 #endif
 
 #include <algorithm>
+#include <map>
+#include <vector>
 
 void CAddressBookView::ListenTo_Message(long msg, void* param)
 {
@@ -441,6 +443,53 @@ void CAddressBookView::SetSortBy(int sort)
 	
 	// Redisplay
 	FRAMEWORK_REFRESH_WINDOW(this);
+}
+
+// Put changed addresses in their place
+void CAddressBookView::SortAddresses()
+{
+	// Must have valid address book
+	CAddressBook* adbk = GetAddressBook();
+	if (!adbk)
+		return;
+
+	// Same addresses must stay selected in all views of the address book as they share its list
+	typedef std::map<CAddressTable*, std::vector<CAddress*> > CSelectedAddresses;
+	CSelectedAddresses selected;
+	{
+		cdmutexprotect<CAddressBookViewList>::lock _lock(sAddressBookViews);
+		for(CAddressBookViewList::iterator iter = sAddressBookViews->begin(); iter != sAddressBookViews->end(); iter++)
+		{
+			if ((*iter)->GetAddressBook() != adbk)
+				continue;
+
+			CAddressTable* table = (*iter)->GetAddressTable();
+			CAddressList addrs;
+			addrs.set_delete_data(false);
+			table->DoToSelection1((CAddressTable::DoToSelection1PP) &CAddressTable::AddEntryToList, &addrs);
+			selected[table].assign(addrs.begin(), addrs.end());
+		}
+	}
+
+	std::vector<CAddress*> old_order(adbk->GetAddressList()->begin(), adbk->GetAddressList()->end());
+	adbk->GetAddressList()->Sort();
+	if (std::equal(old_order.begin(), old_order.end(), adbk->GetAddressList()->begin()))
+		return;
+
+	for(CSelectedAddresses::const_iterator iter1 = selected.begin(); iter1 != selected.end(); iter1++)
+	{
+		CAddressTable* table = (*iter1).first;
+		{
+			CAddressTable::StDeferSelectionChanged _defer(table);
+
+			table->UnselectAllCells();
+			for(std::vector<CAddress*>::const_iterator iter2 = (*iter1).second.begin(); iter2 != (*iter1).second.end(); iter2++)
+				table->SelectRow(adbk->GetAddressList()->FetchIndexOf(*iter2));
+		}
+
+		// Redisplay
+		FRAMEWORK_REFRESH_WINDOW(table)
+	}
 }
 
 // Get sort type
