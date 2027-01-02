@@ -139,7 +139,7 @@ protected:
 			void	DoPOP3(CMbox* mbox);
 			void	DoMD5(unsigned char [16], const cdstring& value) const;
 			void	DoMD5Hex(cdstring& digest, const cdstring& value) const;
-			void	NewUIDLs(const ulvector& uidls, ulvector& msgs, ulvector& deletes);
+			void	NewUIDLs(const ulvector& uidls, const ulvector& old_uidls, ulvector& msgs, ulvector& deletes);
 			void	PopMessages(CMbox* mbox, const ulvector& msgs, const ulvector& uidls, const ulvector& sizes);
 
 			void	GetRecorderName(const CMbox* mbox, cdstring& record_name) const;
@@ -150,7 +150,7 @@ protected:
 			void	DoRETR(unsigned long msg);
 			void	DoDELE(unsigned long msg);
 			void	DoTOP(unsigned long msg);
-			void	DoUIDL(ulvector& uidls);
+			void	DoUIDL(ulvector& uidls, ulvector& old_uidls);
 			void	DoUSER(const cdstring& user);
 			void	DoPASS(const cdstring& pass);
 			void	DoAPOP(const cdstring& user, const cdstring& pass);

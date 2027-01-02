@@ -559,15 +559,16 @@ void CPOP3Client::DoPOP3(CMbox* mbox)
 
 		// Get UIDLs
 		ulvector uidls;
+		ulvector old_uidls;
 		if (mDoesUIDL)
-			DoUIDL(uidls);
+			DoUIDL(uidls, old_uidls);
 		
 		// If UIDL supported then map UIDLs
 		ulvector msgs;
 		ulvector deletes;
 		if (mDoesUIDL)
 			// Find new messages on server
-			NewUIDLs(uidls, msgs, deletes);
+			NewUIDLs(uidls, old_uidls, msgs, deletes);
 		else
 		{
 			// Do STAT to get number of new messages
@@ -741,16 +742,25 @@ void CPOP3Client::DoPOP3(CMbox* mbox)
 	}
 }
 
-void CPOP3Client::NewUIDLs(const ulvector& uidls, ulvector& msgs, ulvector& deletes)
+void CPOP3Client::NewUIDLs(const ulvector& uidls, const ulvector& old_uidls, ulvector& msgs, ulvector& deletes)
 {
 	// Look at each UIDL
 	unsigned long msg = 1;
 	for(ulvector::const_iterator iter1 = uidls.begin(); iter1 != uidls.end(); iter1++, msg++)
 	{
+		unsigned long old_uidl = old_uidls[msg - 1];
+
 		// Does it appear in the mailboxes index?
 		bool found = false;
-		for(SIndexList::const_iterator iter2 = mIndexList.begin(); iter2 != mIndexList.end(); iter2++)
+		for(SIndexList::iterator iter2 = mIndexList.begin(); iter2 != mIndexList.end(); iter2++)
 		{
+			// Change one from an earlier version to the current hash
+			if ((*iter2).LocalUID() == old_uidl)
+			{
+				(*iter2).LocalUID() = *iter1;
+				WriteIndex(mIndex, iter2 - mIndexList.begin());
+			}
+
 			if ((*iter2).LocalUID() == *iter1)
 			{
 				// Mark as found
@@ -790,7 +800,7 @@ void CPOP3Client::NewUIDLs(const ulvector& uidls, ulvector& msgs, ulvector& dele
 				GetMboxOwner()->GetMailAccount()->GetDeleteExpunged())
 			{
 				// Is this local UID in the list of expunged items
-				if (mRecorder && mRecorder->ExpungedUID(*iter1, true))
+				if (mRecorder && (mRecorder->ExpungedUID(*iter1, true) || mRecorder->ExpungedUID(old_uidl, true)))
 					deletes.push_back(msg);
 				else
 					msgs.push_back(msg);
@@ -1045,7 +1055,7 @@ void CPOP3Client::DoTOP(unsigned long msg)
 	INETFinishSend();
 }
 
-void CPOP3Client::DoUIDL(ulvector& uidls)
+void CPOP3Client::DoUIDL(ulvector& uidls, ulvector& old_uidls)
 {
 	StCommandState state(eUIDL, this);
 
@@ -1076,6 +1086,11 @@ void CPOP3Client::DoUIDL(ulvector& uidls)
 			::memcpy(&hash, hash_bytes, sizeof hash);
 			// The local index only holds 32 bits
 			uidls.push_back(static_cast<uint32_t>(hash));
+
+			// Versions before 4.2 used an MD5 hash
+			unsigned long old_hash;
+			uidl.md5(old_hash);
+			old_uidls.push_back(old_hash);
 		}
 	}
 	catch (CINETException& /*ex*/)
