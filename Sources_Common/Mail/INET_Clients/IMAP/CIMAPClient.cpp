@@ -4707,10 +4707,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		}
 
 		else if (CheckStrAdv(&p, cMBOXFLAGNONEXISTENT))
-		{
-			new_flags = (NMbox::EFlags) (new_flags | NMbox::eNoSelect);
 			nonexistent = true;
-		}
 
 		else if (CheckStrAdv(&p, cMBOXFLAGREMOTE))
 			new_flags = (NMbox::EFlags) (new_flags | NMbox::eNoSelect);
@@ -4741,6 +4738,10 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		}
 	}
 
+	// NB One that is still subscribed must not look like a directory, as those are not added to the subscribed list
+	if (nonexistent && !(new_flags & NMbox::eSubscribed))
+		new_flags = (NMbox::EFlags) (new_flags | NMbox::eNoSelect);
+
 	// Now get directory delim - remove special quote
 	char* delim = ::strgetquotestr(txt);
 
@@ -4753,21 +4754,33 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		*delim = 0;
 
 	// Now get rest of name as mailbox
+	cdstring new_name;
 	// \Subscribed flag from LIST-EXTENDED sets mFindingSubs in flag loop;
 	// only fall back to the lsub parameter if \Subscribed was not seen.
 	if (!(new_flags & NMbox::eSubscribed))
 		mFindingSubs = lsub;
 
 	// RFC 5465 §5.4: \NonExistent means mailbox was deleted — remove from hierarchy
-	if (nonexistent)
+	// NB One that is still subscribed stays so that the user can unsubscribe it, and one with children stays as a directory
+	if (nonexistent && !(new_flags & (NMbox::eSubscribed | NMbox::eHasInferiors)))
 	{
 		char* mbox_name = INETParseString(txt);
 		if (mbox_name && *mbox_name)
 		{
 			DecodeMailboxName(mbox_name);
-			CMbox* old_mbox = GetMboxOwner()->FindMbox(mbox_name);
-			if (old_mbox && !old_mbox->IsOpenSomewhere())
-				GetMboxOwner()->RemoveMbox(old_mbox);
+
+			// Cannot be selected any more - the flag goes again if the server creates it anew before the task runs
+			CMboxList mboxlist;
+			GetMboxOwner()->FindMbox(mbox_name, mboxlist);
+			for(CMboxList::iterator iter = mboxlist.begin(); iter != mboxlist.end(); iter++)
+			{
+				if (!static_cast<CMbox*>(*iter)->IsOpenSomewhere())
+					static_cast<CMbox*>(*iter)->SetFlags(NMbox::eNoSelect);
+			}
+
+			// The mailbox may be in use further up so remove it later
+			CServerRemovedMailboxTask* task = new CServerRemovedMailboxTask(GetMboxOwner()->GetAccountName(), mbox_name);
+			task->Go();
 		}
 		delete[] mbox_name;
 	}
@@ -4776,8 +4789,8 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		// During NOTIFY IDLE, mCurrentWD is stale — force AddMbox
 		// to use FindMatchingList for correct hierarchy placement
 		StValueChanger<CMboxList*> _wd(mCurrentWD,
-			(mNotifyActive && mIdleState == eIdleActive) ? (CMboxList*) NULL : mCurrentWD);
-		IMAPParseMailbox(txt, *delim, new_flags, special_use);
+			(mNotifyActive && mIdleState != eIdleOff) ? (CMboxList*) NULL : mCurrentWD);
+		new_name = IMAPParseMailbox(txt, *delim, new_flags, special_use);
 	}
 
 	// Parse extended data items after mailbox name (RFC 5258 / RFC 9051 §6.3.9.7)
@@ -4811,10 +4824,9 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 							// Decode modified UTF-7 if needed
 							DecodeMailboxName(old_name);
 
-							// Find and remove the old mailbox from the hierarchy
-							CMbox* old_mbox = GetMboxOwner()->FindMbox(old_name);
-							if (old_mbox && !old_mbox->IsOpenSomewhere())
-								GetMboxOwner()->RemoveMbox(old_mbox);
+							// The mailbox may be in use further up so rename it later
+							CServerRenamedMailboxTask* task = new CServerRenamedMailboxTask(GetMboxOwner()->GetAccountName(), old_name, new_name);
+							task->Go();
 
 							delete[] old_name;
 						}
@@ -4849,9 +4861,10 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 } // CIMAPClient::IMAPParseList
 
 // Parse mailbox message
-void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_flags, unsigned char special_use)
+cdstring CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_flags, unsigned char special_use)
 {
 	CMbox* mbox = NULL;
+	cdstring result;
 	bool isWDMbox = false;
 	bool dispose_str = false;
 
@@ -4925,7 +4938,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 				if (special_use)
 					inbox->SetSpecialUse(special_use);
 
-				return;
+				return cINBOX;
 			}
 		}
 
@@ -4935,6 +4948,7 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 		// Decode modified UTF-7 (not needed when UTF-8 is active or rev2)
 		if (DecodeMailboxName(mbox_name, dispose_str))
 			dispose_str = true;
+		result = mbox_name;
 
 		// Always reset directory delimiter in mailbox lists
 		if (mCurrentWD)
@@ -4963,6 +4977,8 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 
 	if (dispose_str)
 		delete[] mbox_name;
+
+	return result;
 
 } // CIMAPClient::IMAPParseMailbox
 

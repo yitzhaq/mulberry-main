@@ -425,7 +425,7 @@ protected:
 
 	// P A R S I N G  I M A P  I N F O
 	void	IMAPParseListLsub(char** txt, bool lsub);			// Parse IMAP LIST/LSUB reply
-	void	IMAPParseMailbox(char** txt,
+	cdstring	IMAPParseMailbox(char** txt,
 								char delim,
 								NMbox::EFlags mbox_flags,
 								unsigned char special_use = 0);		// Parse IMAP MAILBOX reply

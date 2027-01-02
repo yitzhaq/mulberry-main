@@ -2595,27 +2595,42 @@ void CMboxProtocol::DeleteMbox(CMbox* mbox, bool remove)
 		return;
 
 	// Need name later after object delete
-	cdstring acct_name = mbox->GetAccountName();
+	cdstring mbox_name = mbox->GetName();
 
 	// Send DELETE message to server
 	mClient->_DeleteMbox(mbox);
 
 	// Remove from lists if requested
 	if (remove)
-	{
-		// Now find all matching mailboxes in all hierarchies
-		CMboxList mboxlist;
-		FindMbox(mbox->GetName(), mboxlist);
-
-		// Remove from all lists
-		for(CMboxList::iterator iter = mboxlist.begin(); iter != mboxlist.end(); iter++)
-			RemoveMbox(static_cast<CMbox*>(*iter));
-
-		// Must delete any cabinet references
-		CMailAccountManager::sMailAccountManager->RemovedMailbox(acct_name);
-	}
+		RemovedMbox(mbox_name);
 
 } // CMboxProtocol::DeleteMbox
+
+// Mbox deleted on server - remove from all lists
+void CMboxProtocol::RemovedMbox(const cdstring& mbox_name)
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	// Verify its still active because mutex wait could have resulted in closure
+	if (!IsLoggedOn())
+		return;
+
+	// Now find all matching mailboxes in all hierarchies
+	CMboxList mboxlist;
+	FindMbox(mbox_name, mboxlist);
+
+	// Remove from all lists
+	for(CMboxList::iterator iter = mboxlist.begin(); iter != mboxlist.end(); iter++)
+		RemoveMbox(static_cast<CMbox*>(*iter));
+
+	// Must delete any cabinet references
+	cdstring acct_name = GetAccountName();
+	acct_name += cMailAccountSeparator;
+	acct_name += mbox_name;
+	CMailAccountManager::sMailAccountManager->RemovedMailbox(acct_name);
+
+} // CMboxProtocol::RemovedMbox
 
 // Remove mbox from list
 void CMboxProtocol::RemoveMbox(CMbox* mbox)
@@ -2653,14 +2668,32 @@ void CMboxProtocol::RenameMbox(CMbox* mbox,const char* mbox_new)
 		return;
 
 	// Need name later after object change
-	cdstring old_acct_name = mbox->GetAccountName();
+	cdstring mbox_old = mbox->GetName();
 
 	// Send RENAME message to server
 	mClient->_RenameMbox(mbox, mbox_new);
 
+	RenamedMbox(mbox_old, mbox_new);
+
+} // CMboxProtocol::RenameMbox
+
+// Mbox renamed on server - rename in all lists
+void CMboxProtocol::RenamedMbox(const cdstring& mbox_old, const cdstring& mbox_new)
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	// Verify its still active because mutex wait could have resulted in closure
+	if (!IsLoggedOn())
+		return;
+
+	// INBOX always keeps its name - only its messages are moved
+	if (!::strcmpnocase(mbox_old, cINBOX))
+		return;
+
 	// Now find all matching mailboxes in all hierarchies
 	CMboxList mboxlist;
-	FindMbox(mbox->GetName(), mboxlist);
+	FindMbox(mbox_old, mboxlist);
 
 	// Rename in all lists
 	for(CMboxList::iterator iter = mboxlist.begin(); iter != mboxlist.end(); iter++)
@@ -2671,9 +2704,11 @@ void CMboxProtocol::RenameMbox(CMbox* mbox,const char* mbox_new)
 	}
 
 	// Must rename any cabinet references
-	CMailAccountManager::sMailAccountManager->RenamedMailbox(old_acct_name, mbox->GetAccountName());
+	cdstring acct_name = GetAccountName();
+	acct_name += cMailAccountSeparator;
+	CMailAccountManager::sMailAccountManager->RenamedMailbox(acct_name + mbox_old, acct_name + mbox_new);
 
-} // CMboxProtocol::RenameMbox
+} // CMboxProtocol::RenamedMbox
 
 // Subscribe mbox
 void CMboxProtocol::SubscribeMbox(CMbox* mbox, bool update)

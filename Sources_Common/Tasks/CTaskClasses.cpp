@@ -287,6 +287,51 @@ void CDeleteMailboxTask::Work()
 	}
 }
 
+#pragma mark ____________________________CServerRemovedMailboxTask
+
+void CServerRemovedMailboxTask::Work()
+{
+	// Account must still exist
+	CMboxProtocol* proto = CMailAccountManager::sMailAccountManager->GetProtocol(mAccountName);
+	if (!proto)
+		return;
+
+	// Cannot remove if its open, or if it was created again
+	CMboxList mboxlist;
+	proto->FindMbox(mMboxName, mboxlist);
+	for(CMboxList::iterator iter = mboxlist.begin(); iter != mboxlist.end(); iter++)
+	{
+		if (static_cast<CMbox*>(*iter)->IsOpenSomewhere() || !static_cast<CMbox*>(*iter)->NoSelect())
+			return;
+	}
+
+	proto->RemovedMbox(mMboxName);
+}
+
+#pragma mark ____________________________CServerRenamedMailboxTask
+
+void CServerRenamedMailboxTask::Work()
+{
+	// Account must still exist
+	CMboxProtocol* proto = CMailAccountManager::sMailAccountManager->GetProtocol(mAccountName);
+	if (!proto)
+		return;
+
+	proto->RenamedMbox(mOldName, mNewName);
+
+	// Inform each mailbox view if its open
+	CMbox* mbox = proto->FindOpenMbox(mNewName);
+	if (mbox)
+	{
+		cdmutexprotect<CMailboxView::CMailboxViewList>::lock _lock(CMailboxView::sMailboxViews);
+		for(CMailboxView::CMailboxViewList::iterator iter = CMailboxView::sMailboxViews->begin(); iter != CMailboxView::sMailboxViews->end(); iter++)
+		{
+			if ((*iter)->IsOpen() && (*iter)->ContainsMailbox(mbox))
+				(*iter)->RenamedMailbox(mbox);
+		}
+	}
+}
+
 #pragma mark ____________________________CRemoveSingletonMailboxTask
 
 void CRemoveSingletonMailboxTask::Work()

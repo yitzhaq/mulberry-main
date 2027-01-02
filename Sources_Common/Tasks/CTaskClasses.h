@@ -246,6 +246,41 @@ protected:
 	virtual void Work();
 };
 
+// Remove a mailbox that was deleted by another client always at idle time
+class CServerRemovedMailboxTask : public CTaskAlwaysQueued
+{
+public:
+	CServerRemovedMailboxTask(const cdstring& acct_name, const cdstring& mbox_name)
+		: mAccountName(acct_name), mMboxName(mbox_name) {}
+
+protected:
+	cdstring	mAccountName;
+	cdstring	mMboxName;
+
+	// Protect to ensure it cannot be created on the stack
+	virtual ~CServerRemovedMailboxTask() {}
+
+	virtual void Work();
+};
+
+// Rename a mailbox that was renamed by another client always at idle time
+class CServerRenamedMailboxTask : public CTaskAlwaysQueued
+{
+public:
+	CServerRenamedMailboxTask(const cdstring& acct_name, const cdstring& old_name, const cdstring& new_name)
+		: mAccountName(acct_name), mOldName(old_name), mNewName(new_name) {}
+
+protected:
+	cdstring	mAccountName;
+	cdstring	mOldName;
+	cdstring	mNewName;
+
+	// Protect to ensure it cannot be created on the stack
+	virtual ~CServerRenamedMailboxTask() {}
+
+	virtual void Work();
+};
+
 // Remove a singleton mailbox always at idle time
 class CRemoveSingletonMailboxTask : public CTaskAlwaysQueued
 {

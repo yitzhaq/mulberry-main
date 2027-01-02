@@ -68,6 +68,8 @@ class CMboxProtocol : public CINETProtocol
 	friend class CPOP3Client;
 	friend class CLocalClient;
 	friend class CMailRecord;
+	friend class CServerRemovedMailboxTask;
+	friend class CServerRenamedMailboxTask;
 
 public:
 	// Flags
@@ -424,9 +426,12 @@ protected:
 
 			void	DeleteMbox(CMbox* mbox, bool remove = true);	// Delete mbox
 			void	RemoveMbox(CMbox* mbox);						// Remove mbox from list
+			void	RemovedMbox(const cdstring& mbox_name);			// Mbox deleted on server - remove from all lists
 
 			void	RenameMbox(CMbox* mbox,
 								const char* mbox_new);		// Rename mbox
+			void	RenamedMbox(const cdstring& mbox_old,
+								const cdstring& mbox_new);	// Mbox renamed on server - rename in all lists
 
 			void	SubscribeMbox(CMbox* mbox,
 									bool update = true);	// Subscribe mbox

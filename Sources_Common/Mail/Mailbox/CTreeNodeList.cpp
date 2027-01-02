@@ -500,6 +500,28 @@ void CTreeNodeList::NodeRenamed(CTreeNode* node, const cdstring& new_name)
 
 	// As a quick fix do : resort and list reset
 	Sort();
+
+	// The new name may already be in the list - keep the one that is open, or the renamed one
+	for(size_t i = 1; i < size(); )
+	{
+		CTreeNode* first = at(i - 1);
+		CTreeNode* second = at(i);
+		if (first->IsWildcard() || (first->GetName() != second->GetName()))
+		{
+			i++;
+			continue;
+		}
+
+		// NB The renamed one is still in use by the caller
+		CMbox* mbox1 = dynamic_cast<CMbox*>(first);
+		CMbox* mbox2 = dynamic_cast<CMbox*>(second);
+		bool keep_second = (mbox2 && mbox2->IsOpenSomewhere());
+		if (!keep_second && (!mbox1 || !mbox1->IsOpenSomewhere()))
+			keep_second = (second == node) || ((first != node) && first->IsDirectory() && !second->IsDirectory());
+		delete (keep_second ? first : second);
+		erase(begin() + (keep_second ? i - 1 : i));
+	}
+
 	AdjustDirectories();
 
 #if 0
