@@ -2097,7 +2097,9 @@ bool CMbox::ReSort()
 	//	CacheAllMessages();
 
 	// Check for server-side sort/threading and handle differently
-	if (mOpenInfo->mMsgMailer->DoesSort(mOpenInfo->mSortBy))
+	// NB The server cannot sort by From or To depending on the message, so only use it for that if some are not cached
+	if (mOpenInfo->mMsgMailer->DoesSort(mOpenInfo->mSortBy) &&
+		((mOpenInfo->mSortBy != cSortMessageSmart) || !FullyCached()))
 	{
 		// May need to use view results as search criteria to maintain semi-dynamic view
 		CSearchItem input_window;

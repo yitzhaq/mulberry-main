@@ -60,10 +60,8 @@ public:
 	virtual ~CNamedAddressComparator();
 
 protected:
-	static bool	CompareNames(CMessage* inMsg1,
-								CMessage* inMsg2,
-								char* name1,
-								char* name2);			// Compare chosen names
+	static bool	CompareNames(const cdstring& name1, const cdstring& name2);		// Compare chosen names
+	static cdstring	GetCollationKey(const cdstring& name);
 };
 
 class CMessageToComparator : public CNamedAddressComparator

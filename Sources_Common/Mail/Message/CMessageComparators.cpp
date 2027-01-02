@@ -30,6 +30,11 @@
 #include <string.h>
 
 #include <algorithm>
+#include <memory>
+
+#include <unicase.h>
+#include <uninorm.h>
+#include <unistr.h>
 
 #pragma mark ____________________________Specializations
 
@@ -149,63 +154,44 @@ CNamedAddressComparator::~CNamedAddressComparator()
 {
 } // CNamedAddressComparator::~CNamedAddressComparator
 
-bool CNamedAddressComparator::CompareNames(CMessage* inMsg1, CMessage* inMsg2, char* name1, char* name2)
+// Get text to compare in the same way as i;unicode-casemap (RFC 5051)
+cdstring CNamedAddressComparator::GetCollationKey(const cdstring& name)
 {
-	// Handle zero length case
-	size_t len1 = ::strlen(name1);
-	size_t len2 = ::strlen(name2);
-	if (!len1 && !len2)
-		return (sOrder * sNumDiff < 0);
-	else if (!len1) return (sOrder < 0);
-	else if (!len2) return (-sOrder < 0);
-
-	// Get pointer to last name for compare
-	char* last1 = ::strrchr(name1, ' ');
-	char* last2 = ::strrchr(name2, ' ');
-
-	// Make sure somethings found
-	if (!last1)
-		last1 = name1;
-	else
-		last1++;
-	if (!last2)
-		last2 = name2;
-	else
-		last2++;
-
-	// Do compare
-	long result = ::strcmpnocase(last1, last2);
-
-	// Return if not equal or no more to compare
-	if (result || ((last1 == name1) || (last2 == name2)))
+	// Convert each character to title case (this may need more bytes)
+	size_t size = 2 * name.length() + 1;
+	std::unique_ptr<uint8_t[]> title(new uint8_t[size]);
+	size_t length = 0;
+	const uint8_t* p = reinterpret_cast<const uint8_t*>(name.c_str());
+	size_t remaining = name.length();
+	while(remaining)
 	{
-		// Last name on its own comes first
-		if (!result)
-			result = ((last1 != name1) ? 1 : 0) - ((last2 != name2) ? 1 : 0);
-
-		// Make sure messages are unique
-		if (!result)
-			result = sNumDiff;
-		return (sOrder * result < 0);
+		ucs4_t c;
+		int count = u8_mbtouc(&c, p, remaining);
+		p += count;
+		remaining -= count;
+		int added = u8_uctomb(title.get() + length, uc_totitle(c), size - length);
+		if (added > 0)
+			length += added;
 	}
 
-	// Tie off
-	*(--last1) = '\0';
-	*(--last2) = '\0';
+	// Split characters into base character and accents
+	size_t result_length = 0;
+	uint8_t* decomposed = u8_normalize(UNINORM_NFKD, title.get(), length, NULL, &result_length);
+	if (!decomposed)
+		return name;
 
-	// Do remaining compare
-	result = ::strcmpnocase(name1, name2);
+	cdstring result(reinterpret_cast<const char*>(decomposed), result_length);
+	free(decomposed);
+	return result;
+}
 
-	// Untie
-	*last1 = ' ';
-	*last2 = ' ';
+// Compare in the same way as a server that sorts by name (RFC 5957)
+bool CNamedAddressComparator::CompareNames(const cdstring& name1, const cdstring& name2)
+{
+	int result = ::strcmp(GetCollationKey(name1), GetCollationKey(name2));
 
-	// Make sure messages are unique
-	if (!result)
-		result = sNumDiff;
-
-	// Return result
-	return (sOrder * result < 0);
+	// Messages with the same name are in the order of the mailbox
+	return (result ? (sOrder * result < 0) : (sOrder * sNumDiff < 0));
 }
 
 #pragma mark -
@@ -247,7 +233,7 @@ bool CMessageToComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	if (theEnv2 && theEnv2->GetTo()->size())
 		name2 = theEnv2->GetTo()->front()->GetNamedAddress();
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
@@ -289,7 +275,7 @@ bool CMessageFromComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	if (theEnv2 && theEnv2->GetFrom()->size())
 		name2 = theEnv2->GetFrom()->front()->GetNamedAddress();
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
@@ -331,7 +317,7 @@ bool CMessageSenderComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	if (theEnv2 && theEnv2->GetSender()->size())
 		name2 = theEnv2->GetSender()->front()->GetNamedAddress();
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
@@ -373,7 +359,7 @@ bool CMessageReplyToComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	if (theEnv2 && theEnv2->GetReplyTo()->size())
 		name2 = theEnv2->GetReplyTo()->front()->GetNamedAddress();
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
@@ -415,7 +401,7 @@ bool CMessageCcComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 	if (theEnv2 && theEnv2->GetCC()->size())
 		name2 = theEnv2->GetCC()->front()->GetNamedAddress();
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
@@ -486,7 +472,7 @@ bool CMessageSmartComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
 		}
 	}
 
-	return CompareNames(inMsg1, inMsg2, name1, name2);
+	return CompareNames(name1, name2);
 }
 
 #pragma mark -
