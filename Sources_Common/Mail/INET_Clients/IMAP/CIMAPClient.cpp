@@ -824,6 +824,9 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 			// Updates of search results stop with SELECT/EXAMINE (RFC 5267)
 			mContextTag.clear();
 
+			// Server reports this again for each SELECT/EXAMINE
+			mbox->SetFlags(NMbox::eUIDNoSticky, false);
+
 			// Issue SELECT/EXAMINE call — suppress error dialog so we can
 			// offer to create the mailbox if it was deleted by another client
 			INETStartSend("Status::IMAP::Selecting", "Error::IMAP::OSErrSelect", "Error::IMAP::NoBadSelect", mbox->GetName(), false);

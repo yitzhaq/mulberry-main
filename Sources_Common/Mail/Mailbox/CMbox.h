@@ -274,6 +274,8 @@ public:
 				{ return mFlags.IsSet(eAppendTo);}
 	bool	IsPuntOnClose() const
 				{ return mFlags.IsSet(ePuntOnClose);}
+	bool	IsUIDNoSticky() const							// Get UIDs not persistent state
+				{ return mFlags.IsSet(eUIDNoSticky);}
 	bool	IsAutoSync() const
 				{ return mFlags.IsSet(eAutoSync);}
 	bool	IsLocalMbox() const

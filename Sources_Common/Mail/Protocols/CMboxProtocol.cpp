@@ -3650,9 +3650,6 @@ void CMboxProtocol::SynchroniseRemote(CMbox* mbox, bool fast, bool partial, unsi
 		// Local mailbox is given local protocol
 		temp->SetProtocol(clone.get());
 
-		// Make sure local item exists
-		clone->TouchMbox(temp.get());
-
 		// Now sync them both
 		SyncRemote(mbox, temp.get(), fast, partial, size, uids);
 	}
@@ -3674,8 +3671,8 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 {
 	//StProfileSection profile("\pSyncRemote Profile", 200, 20);
 
-	// Special tricks for fast mode:
-	if (fast)
+	// Special tricks for fast mode - there is nothing to compare with the first time:
+	if (fast && local->GetProtocol()->TestMbox(local))
 	{
 		try
 		{
@@ -3768,6 +3765,26 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 			}
 			remote->Open(reuse, false, true);
 		}
+
+		// Local copy is useless if UIDs are different each time (RFC 9051)
+		if (remote->IsUIDNoSticky())
+		{
+			if (remote_open)
+				remote->SetFlags(NMbox::eSynchronising, false);
+			else
+			{
+				remote->CloseSilent();
+				CMailAccountManager::sMailAccountManager->SetReusableProto(NULL);
+			}
+
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Mailbox::NoSynchronise", remote->GetAccountName());
+			task->Go();
+			return;
+		}
+
+		// Make sure local item exists
+		local->GetProtocol()->TouchMbox(local);
+
 		local->SetFlags(NMbox::eSynchronising);
 		local->Open(NULL, false);
 

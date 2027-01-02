@@ -169,6 +169,7 @@
 	<string id="Alerts::Mailbox::NotViewedMessageNum">The message with number %s is not in the current set of messages on view. To see this message, switch the view mode to 'All' and then try again.</string>
 	<string id="Alerts::Mailbox::NotConnected">The connection to the server of a mailbox has been lost, so its messages cannot be read, copied, saved or synchronised at the moment. Mulberry will reconnect when the server can be reached. Please try again then.\n\nMailbox: </string>
 	<string id="Alerts::Mailbox::MailboxBusy">The mailbox '%s' is being used in another operation. Try again later.</string>
+	<string id="Alerts::Mailbox::NoSynchronise">This mailbox cannot be synchronised, because its server gives the messages new numbers each time the mailbox is opened. Its messages are not available while disconnected:\n\n</string>
 	<string id="Alerts::Mailbox::RenameSubstitute">Change Mailbox Display Name:</string>
 
 <!-- SMTP Window -->
