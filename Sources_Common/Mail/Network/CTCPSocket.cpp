@@ -210,9 +210,6 @@ CTCPSocket::~CTCPSocket()
 {
 	try
 	{
-		// Must be closed
-		TCPClose();
-
 		// Remove from global list of sockets
 		{
 			cdmutex::lock_cdmutex _lock(sLock);
@@ -220,6 +217,9 @@ CTCPSocket::~CTCPSocket()
 			if (found != sSockets.end())
 				sSockets.erase(found);
 		}
+
+		// Must be closed
+		TCPClose();
 	}
 	catch(...)
 	{

@@ -367,6 +367,7 @@ protected:
 
 			void	RetryReconnect();						// Try to reconnect a lost connection
 			void	LengthenReconnectDelay();				// Wait a little longer after each failed reconnect
+			void	Reconnected();							// Connection is back
 			void	CancelReconnect();						// Stop waiting to reconnect
 
 			void	FindAllSubsMbox(CMboxList* mboxes);		// Find subscribed mboxes

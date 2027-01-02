@@ -121,6 +121,8 @@ public:
 			{ _class = class_ID; }
 	};
 
+	static	bool	INETIsRefused(std::exception& ex);			// Error that trying again does not cure
+
 protected:
 	class StINETClientAction
 	{

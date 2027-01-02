@@ -306,7 +306,7 @@ void CMailAccountManager::SyncAccounts(const CMailAccountList& accts)
 				(*iter1)->SetAccount(*iter2);
 
 				// Do login at start if required
-				if ((*iter2)->GetLogonAtStart() && !(*iter1)->IsLoggedOn())
+				if ((*iter2)->GetLogonAtStart() && !(*iter1)->IsLogonIntended())
 					started.push_back(*iter1);
 			}
 		}

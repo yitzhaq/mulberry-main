@@ -4309,8 +4309,8 @@ bool CIMAPClient::INETRecoverWait()
 // Handle an error condition
 void CIMAPClient::INETDisplayError(std::exception& ex, const char* err_id, const char* nobad_id)
 {
-	// A connection waiting to reconnect expects network failures - only report server responses
-	if (GetMboxOwner() && GetMboxOwner()->NeedsReconnect() && !dynamic_cast<CINETException*>(&ex))
+	// A connection waiting to reconnect expects network failures - only report refusals
+	if (GetMboxOwner() && GetMboxOwner()->NeedsReconnect() && !INETIsRefused(ex))
 		return;
 
 	// Nothing to report yet if there is another way to read it

@@ -2135,14 +2135,15 @@ void CINETClient::INETHandleError(std::exception& ex, const char* err_id, const 
 			
 			recovered = true;
 		}
-		catch(CINETException&)
+		catch(std::exception& rex)
 		{
-			CLOG_LOGCATCH(CINETException&);
-
-			// Server refused the recovery (e.g. logon rejected)
+			CLOG_LOGCATCH(std::exception&);
 
 			// use this to force the recover disconnect
 			failed_recovery = true;
+
+			// Connection could not be re-established yet, unless recovery was refused (e.g. logon rejected)
+			connection_lost = !INETIsRefused(rex) && INETIsConnectionLost(*nex);
 		}
 		catch(...)
 		{
@@ -2481,9 +2482,36 @@ bool CINETClient::INETIsConnectionLost(CNetworkException& ex) const
 	case CINETException::err_BadResponse:
 	case CINETException::err_BadParse:
 	case CTCPException::err_TCPFailed:
+	case CTCPException::err_TCPNoSSLPlugin:
+	case CTCPException::err_TCPSSLCertError:
+	case CTCPException::err_TCPSSLCertNoAccept:
+	case CTCPException::err_TCPSSLClientCertLoad:
 		return false;
 	default:
 		return true;
+	}
+}
+
+// Is this an answer of the server, or a security failure, that trying again does not cure
+// NB err_TCPSSLError is not one as it also happens when the network goes during the handshake
+bool CINETClient::INETIsRefused(std::exception& ex)
+{
+	if (dynamic_cast<CINETException*>(&ex))
+		return true;
+
+	CTCPException* tex = dynamic_cast<CTCPException*>(&ex);
+	if (!tex)
+		return false;
+
+	switch(tex->error())
+	{
+	case CTCPException::err_TCPNoSSLPlugin:
+	case CTCPException::err_TCPSSLCertError:
+	case CTCPException::err_TCPSSLCertNoAccept:
+	case CTCPException::err_TCPSSLClientCertLoad:
+		return true;
+	default:
+		return false;
 	}
 }
 

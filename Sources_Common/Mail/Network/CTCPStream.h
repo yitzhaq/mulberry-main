@@ -30,7 +30,7 @@ class CTCPStreamBuf :  public std::streambuf, public CTLSSocket
 public:
 		CTCPStreamBuf();
 		CTCPStreamBuf(const CTCPStreamBuf& copy);
-		~CTCPStreamBuf() {};
+		~CTCPStreamBuf() { CompressStop(); }
 
 	virtual void TCPOpen();
 	virtual void TCPCloseConnection();

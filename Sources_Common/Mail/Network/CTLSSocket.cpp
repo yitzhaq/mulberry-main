@@ -784,8 +784,8 @@ void CTLSSocket::TLSStartConnection()
 				// Connection may have been closed during yield
 				if (!m_tls)
 				{
-					CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPSSLError);
-					throw CTCPException(CTCPException::err_TCPSSLError);
+					CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+					throw CTCPException(CTCPException::err_TCPAbort);
 				}
 			}
 
@@ -1035,8 +1035,8 @@ void CTLSSocket::TLSReceiveData(char* buf, long* len)
 	// Connection may have been closed during pre-yield
 	if (!m_tls)
 	{
-		CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPSSLError);
-		throw CTCPException(CTCPException::err_TCPSSLError);
+		CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+		throw CTCPException(CTCPException::err_TCPAbort);
 	}
 
 	// Get any data present at the moment
@@ -1054,8 +1054,8 @@ void CTLSSocket::TLSReceiveData(char* buf, long* len)
 
 			if (!m_tls)
 			{
-				CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPSSLError);
-				throw CTCPException(CTCPException::err_TCPSSLError);
+				CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+				throw CTCPException(CTCPException::err_TCPAbort);
 			}
 		}
 
@@ -1143,8 +1143,8 @@ void CTLSSocket::TLSSendData(char* buf, long len)
 	{
 		if (!m_tls)
 		{
-			CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPSSLError);
-			throw CTCPException(CTCPException::err_TCPSSLError);
+			CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+			throw CTCPException(CTCPException::err_TCPAbort);
 		}
 
 		::ERR_clear_error();
@@ -1162,8 +1162,8 @@ void CTLSSocket::TLSSendData(char* buf, long len)
 
 				if (!m_tls)
 				{
-					CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPSSLError);
-					throw CTCPException(CTCPException::err_TCPSSLError);
+					CLOG_LOGTHROW(CTCPException, CTCPException::err_TCPAbort);
+					throw CTCPException(CTCPException::err_TCPAbort);
 				}
 			}
 

@@ -646,6 +646,9 @@ void CMboxProtocol::Close()
 		// Do inherited
 		CINETProtocol::Close();
 
+		// No longer waiting to reconnect
+		CancelReconnect();
+
 		// Clear current items
 		mCurrent_mbox = NULL;
 
@@ -655,6 +658,9 @@ void CMboxProtocol::Close()
 		CLOG_LOGCATCH(...);
 
 		// Clean up and throw up
+
+		// No longer waiting to reconnect
+		CancelReconnect();
 
 		// Clear current items
 		mCurrent_mbox = NULL;
@@ -675,6 +681,10 @@ void CMboxProtocol::Logon()
 
 	// Do inherited
 	CINETProtocol::Logon();
+
+	// User did not wait for it to reconnect
+	if (IsLoggedOn())
+		Reconnected();
 
 	// Do not reset current mbox for clone
 	if (!IsCloned())
@@ -763,9 +773,7 @@ void CMboxProtocol::Forceon()
 	// Do inherited
 	CINETProtocol::Forceon();
 
-	// Connection is back
-	mFlags.Set(eNeedsReconnect, false);
-	CMailControl::ShowIdleStatus();
+	Reconnected();
 }
 
 // Forced off server
@@ -900,18 +908,23 @@ void CMboxProtocol::RetryReconnect()
 		_mutex.release();
 	}
 
-	// Server refused the reconnect which has already been reported
-	catch (CINETClient::CINETException&)
+	catch (std::exception& ex)
 	{
-		CLOG_LOGCATCH(CINETException&);
+		CLOG_LOGCATCH(std::exception&);
 
 		_mutex.release();
 
-		// Give up with a clean disconnect
-		CMailControl::MboxServerDisconnect(this);
-	}
+		// Refused which has already been reported - give up with a clean disconnect
+		if (CINETClient::INETIsRefused(ex))
+			CMailControl::MboxServerDisconnect(this);
 
-	// Still no connection
+		// Still no connection - keep waiting, a little longer each time
+		else
+		{
+			LengthenReconnectDelay();
+			AwaitReconnect();
+		}
+	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
@@ -940,9 +953,22 @@ void CMboxProtocol::ReconnectSoon()
 		mReconnectTime = 0;
 }
 
+// Connection is back
+void CMboxProtocol::Reconnected()
+{
+	if (!NeedsReconnect())
+		return;
+
+	mFlags.Set(eNeedsReconnect, false);
+	CMailControl::ShowIdleStatus();
+}
+
 // Stop waiting to reconnect
 void CMboxProtocol::CancelReconnect()
 {
+	if (!NeedsReconnect())
+		return;
+
 	mFlags.Set(eNeedsReconnect, false);
 	CMailControl::RegisterPeriodic(this, false);
 	CMailControl::ShowIdleStatus();
@@ -3478,7 +3504,22 @@ void CMboxProtocol::GoOffline(bool force, bool sync_list)
 		DumpMailboxes(sync_list);
 
 	// Now do inherited connection switch
+	bool reconnecting = NeedsReconnect();
 	CINETProtocol::GoOffline();
+
+	// Account that was waiting to reconnect is logged on to the user
+	if (reconnecting)
+	{
+		try
+		{
+			Open();
+			Logon();
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+		}
+	}
 
 	// If not being dumped, read previous list from disk
 	// Do this AFTER changing to local protocol
