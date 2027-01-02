@@ -26,6 +26,7 @@
 
 #include "CAddress.h"
 #include "CAddressList.h"
+#include "CAttachment.h"
 #include "CCharsetManager.h"
 #include "CCharSpecials.h"
 #include "CEnvelope.h"
@@ -69,11 +70,13 @@
 #endif
 
 #include "ctrbuf.h"
+#include "partrefbuf.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <strstream>
+#include <typeinfo>
 
 #pragma mark -
 
@@ -106,6 +109,8 @@ CIMAPClient::~CIMAPClient()
 {
 	mCurrentWD = NULL;
 	mProcessMessage = NULL;
+	mProcessText = NULL;
+	mCatenateParts = NULL;
 	mThreadResults = NULL;
 }
 
@@ -126,6 +131,8 @@ void CIMAPClient::InitIMAPClient()
 	mDummyFiles = false;
 
 	mProcessMessage = NULL;
+	mProcessText = NULL;
+	mCatenateParts = NULL;
 
 	mLogType = CLog::eLogIMAP;
 
@@ -2253,7 +2260,14 @@ void CIMAPClient::CheckAppendLimit(CMbox* mbox)
 		append_limit = GetMboxOwner()->GetAppendLimit();
 	if (append_limit != UINT64_MAX)
 	{
-		unsigned long msg_size = GetManualLiteralLength();
+		unsigned long msg_size = 0;
+		if (!mCatenateParts)
+			msg_size = GetManualLiteralLength();
+		else
+		{
+			for(SCatenatePartList::const_iterator iter = mCatenateParts->begin(); iter != mCatenateParts->end(); iter++)
+				msg_size += (*iter).mSize;
+		}
 		if ((append_limit == 0) || ((uint64_t)msg_size > append_limit))
 		{
 			mProcessMessage = NULL;
@@ -2268,6 +2282,95 @@ void CIMAPClient::CheckAppendLimit(CMbox* mbox)
 			throw ex;
 		}
 	}
+}
+
+// Buffer that divides a message into text and URLs (RFC 4469)
+class catenatebuf : public partrefbuf
+{
+public:
+	catenatebuf(const CMboxProtocol* proto, SCatenatePartList& parts)
+		: mProtocol(proto), mParts(parts) {}
+
+	virtual bool AddPart(const CMessage* msg, const CAttachment* attach);
+	void AddText();
+
+private:
+	const CMboxProtocol*	mProtocol;
+	SCatenatePartList&		mParts;
+};
+
+// Refer to part if this server has it
+bool catenatebuf::AddPart(const CMessage* msg, const CAttachment* attach)
+{
+	unsigned long size = attach ? attach->GetSize() : msg->GetSize();
+
+	// Embedded messages are parts of the message in the mailbox
+	if (!attach && msg->IsSubMessage())
+		attach = msg->GetBody()->GetParent();
+	while(msg->IsSubMessage())
+		msg = msg->GetOwner();
+
+	// Data may be held here, e.g. when it was decrypted
+	const CMbox* mbox = msg->GetMbox();
+	if (!mbox || !size || !msg->GetUID() || !mbox->GetUIDValidity() ||
+		(mbox->GetProtocol()->GetAccount() != mProtocol->GetAccount()) ||
+		(attach && (typeid(*attach) != typeid(CAttachment))))
+		return false;
+
+	CIMAPUrl url;
+	url.SetMailbox(mbox->GetName());
+	url.SetUIDValidity(mbox->GetUIDValidity());
+	url.SetUID(msg->GetUID());
+	if (attach)
+	{
+		cdstring section;
+		attach->GetPartNumber(section);
+		url.SetSection(section);
+	}
+
+	AddText();
+	SCatenatePart part;
+	part.mIsUrl = true;
+	part.mData = url.ToRelativeUrl();
+	part.mSize = size;
+	mParts.push_back(part);
+	return true;
+}
+
+// Add what was written since the last part
+void catenatebuf::AddText()
+{
+	std::string text = str();
+	if (text.empty())
+		return;
+
+	SCatenatePart part;
+	part.mIsUrl = false;
+	part.mData.assign(text.data(), text.length());
+	part.mSize = text.length();
+	mParts.push_back(part);
+	str("");
+}
+
+// Get the pieces of a message, with URLs for parts this server already has (RFC 4469)
+void CIMAPClient::GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts)
+{
+	parts.clear();
+
+	// Complete messages in mailboxes are copied by other means
+	if (!mHasCatenate || mDummyFiles || theMsg->GetMbox())
+		return;
+
+	catenatebuf buf(GetMboxOwner(), parts);
+	std::ostream out(&buf);
+
+	// Make sure right line endings are used
+	costream stream_out(&out, eEndl_CRLF);
+	theMsg->WriteToStream(stream_out, false, NULL, true);
+
+	// Send all of it as one literal if there is nothing to refer to
+	if (!parts.empty())
+		buf.AddText();
 }
 
 // Send flags, date, and literal for one message in an APPEND command
@@ -2285,7 +2388,31 @@ void CIMAPClient::SendAppendMessage(CMessage* theMsg, const cdstring& flags, con
 		INETSendString(cSpace, eQueueNoFlags);
 	}
 	mProcessMessage = theMsg;
-	INETSendString(NULL, eQueueManualLiteral);
+	if (!mCatenateParts)
+		INETSendString(NULL, eQueueManualLiteral);
+	else
+	{
+		INETSendString(cIMAP_CATENATE, eQueueNoFlags);
+		const char* separator = " (";
+		for(SCatenatePartList::const_iterator iter = mCatenateParts->begin(); iter != mCatenateParts->end(); iter++)
+		{
+			INETSendString(separator, eQueueNoFlags);
+			if ((*iter).mIsUrl)
+			{
+				INETSendString("URL \"", eQueueNoFlags);
+				INETSendString((*iter).mData, eQueueNoFlags);
+				INETSendString("\"", eQueueNoFlags);
+			}
+			else
+			{
+				INETSendString("TEXT ", eQueueNoFlags);
+				StValueChanger<const cdstring*> _text(mProcessText, &(*iter).mData);
+				INETSendString(NULL, eQueueManualLiteral);
+			}
+			separator = cSpace;
+		}
+		INETSendString(")", eQueueNoFlags);
+	}
 }
 
 // Append to mbox
@@ -2302,6 +2429,12 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 	cdstring internaldate;
 	BuildAppendFlags(theMsg, flags);
 	BuildAppendDate(theMsg, internaldate);
+
+	// See if server can use parts it already has
+	SCatenatePartList parts;
+	if (!mMultiAppending)
+		GetCatenateParts(theMsg, parts);
+	StValueChanger<const SCatenatePartList*> _parts(mCatenateParts, parts.empty() ? NULL : &parts);
 
 	// Check APPENDLIMIT (RFC 7889) before sending
 	mProcessMessage = theMsg;
@@ -2362,6 +2495,11 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 				CLOG_LOGCATCH(CINETException&);
 				if (repeat && HandleCopyCreate(mbox))
 					continue;
+				if (HandleCatenateRefused())
+				{
+					repeat++;
+					continue;
+				}
 				CLOG_LOGRETHROW;
 				throw;
 			}
@@ -2383,107 +2521,22 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 
 } // CIMAPClient::_AppendMbox
 
-// Append via CATENATE (RFC 4469)
-void CIMAPClient::_AppendCatenate(CMbox* mbox,
-								   const cdstring& flags,
-								   const cdstring& internaldate,
-								   const SCatenatePartList& parts,
-								   unsigned long& new_uid)
-{
-	new_uid = 0;
-	unsigned long repeat = 2;
-	while(repeat--)
-	{
-		try
-		{
-			cdstring wd_name = mbox->GetName();
-			EncodeMailboxName(wd_name);
-
-			INETStartSend("Status::IMAP::Appending", "Error::IMAP::OSErrAppend",
-						  "Error::IMAP::NoBadAppend", mbox->GetName());
-			INETSendString(cAPPEND, eQueueNoFlags);
-			INETSendString(cSpace, eQueueNoFlags);
-			INETSendString(wd_name, eQueueProcess);
-
-			if (flags.length())
-			{
-				INETSendString(cSpace, eQueueNoFlags);
-				INETSendString(flags, eQueueNoFlags);
-			}
-			if (internaldate.length())
-			{
-				INETSendString(cSpace, eQueueNoFlags);
-				INETSendString(internaldate, eQueueNoFlags);
-			}
-
-			INETSendString(" CATENATE (", eQueueNoFlags);
-
-			for (size_t i = 0; i < parts.size(); i++)
-			{
-				if (i > 0)
-					INETSendString(cSpace, eQueueNoFlags);
-
-				if (parts[i].mIsUrl)
-				{
-					cdstring url_part = "URL ";
-					url_part += "\"";
-					url_part += parts[i].mData;
-					url_part += "\"";
-					INETSendString(url_part, eQueueNoFlags);
-				}
-				else
-				{
-					INETSendString("TEXT ", eQueueNoFlags);
-					INETSendString(parts[i].mData, eQueueLiteral);
-				}
-			}
-
-			INETSendString(")", eQueueNoFlags);
-			INETFinishSend();
-
-			ulvector uids;
-			GetAppendUIDs(mbox, 1, uids);
-			if (!uids.empty())
-				new_uid = uids.front();
-
-			repeat = 0;
-		}
-		catch (CINETException& ex)
-		{
-			CLOG_LOGCATCH(CINETException&);
-			if (mLastResponse.FindTagged(cBADURL))
-			{
-				repeat = 0;
-				CLOG_LOGRETHROW;
-				throw;
-			}
-			if (repeat && HandleCopyCreate(mbox))
-				continue;
-			CLOG_LOGRETHROW;
-			throw;
-		}
-		catch(CNetworkException& ex)
-		{
-			CLOG_LOGCATCH(CNetworkException&);
-			if (!ex.reconnected() || !repeat)
-			{
-				CLOG_LOGRETHROW;
-				throw;
-			}
-		}
-	}
-}
-
 // Atomic message replacement (RFC 8508)
 void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* theMsg, unsigned long& new_uid, bool dummy_files)
 {
+	mDummyFiles = dummy_files;
+
+	// See if server can use parts it already has
+	SCatenatePartList parts;
+	GetCatenateParts(theMsg, parts);
+	StValueChanger<const SCatenatePartList*> _parts(mCatenateParts, parts.empty() ? NULL : &parts);
+
 	unsigned long repeat = 2;
 	while(repeat--)
 	{
 		try
 		{
 			new_uid = 0;
-			mDummyFiles = dummy_files;
 
 			cdstring flags;
 			cdstring internaldate;
@@ -2523,6 +2576,11 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 			CLOG_LOGCATCH(CINETException&);
 			if (repeat && HandleCopyCreate(mbox))
 				continue;
+			if (HandleCatenateRefused())
+			{
+				repeat++;
+				continue;
+			}
 			CLOG_LOGRETHROW;
 			throw;
 		}
@@ -3598,6 +3656,16 @@ bool CIMAPClient::HandleCopyCreate(CMbox* mbox_to)
 			HandleTryCreate(mbox_to, "Error::IMAP::TryCreateCopy");
 }
 
+// Send the data as well if server would not use the parts it has
+bool CIMAPClient::HandleCatenateRefused()
+{
+	if (!mCatenateParts || mLastResponse.FindTagged(cTRYCREATE))
+		return false;
+
+	mCatenateParts = NULL;
+	return true;
+}
+
 // Mailbox to open does not exist, e.g. because another client deleted it
 // NB Not all servers say so with a code, but any other code gives another reason
 bool CIMAPClient::HandleSelectCreate(CMbox* mbox)
@@ -3613,7 +3681,7 @@ void CIMAPClient::INETHandleError(std::exception& ex, const char* err_id, const 
 {
 	bool is_inet = dynamic_cast<CINETException*>(&ex) != NULL;
 	bool has_trycreate = mLastResponse.FindTagged(cTRYCREATE);
-	if (is_inet && has_trycreate)
+	if (is_inet && (has_trycreate || mCatenateParts))
 		return;
 
 	CINETClient::INETHandleError(ex, err_id, nobad_id);
@@ -4171,6 +4239,10 @@ void CIMAPClient::_GetQuotaRoot(CMbox* mbox)
 // Get length of manually processed literal
 int CIMAPClient::GetManualLiteralLength()
 {
+	// Check for piece of a message
+	if (mProcessText)
+		return mProcessText->length();
+
 	// Check for cached mbox message and one that is not local
 	if (mProcessMessage->GetMbox() &&
 		!mProcessMessage->IsSubMessage() &&
@@ -4196,6 +4268,13 @@ int CIMAPClient::GetManualLiteralLength()
 // Send manual literal
 void CIMAPClient::SendManualLiteral()
 {
+	// Check for piece of a message
+	if (mProcessText)
+	{
+		mStream->write(mProcessText->c_str(), mProcessText->length());
+		return;
+	}
+
 	// Write message to network stream
 	CNetworkAttachProgress progress;
 

@@ -24,6 +24,9 @@
 #include "CMessage.h"
 #include "CMessageAttachment.h"
 #include "CPreferences.h"
+#include "CProgress.h"
+#include "CStreamType.h"
+#include "partrefbuf.h"
 
 #if __dest_os == __win32_os
 #include <WIN_LDataStream.h>
@@ -144,6 +147,16 @@ bool CAliasAttachment::ContainsMessage(const CMessage* msg) const
 void CAliasAttachment::WriteDataToStream(costream& stream, bool dummy_files, CProgress* progress, CMessage* owner,
 											unsigned long count, unsigned long start) const
 {
+	// Data is not needed if it can be taken from where the original is
+	partrefbuf* refs = dummy_files ? NULL : dynamic_cast<partrefbuf*>(stream.Stream().rdbuf());
+	if (refs && mOwner && !mOriginal->IsNotCached() && !count && refs->AddPart(mOwner, mOriginal))
+	{
+		// Bump progress counter
+		if (progress)
+			progress->BumpCount();
+		return;
+	}
+
 	// Just use original message and attachment
 	mOriginal->WriteDataToStream(stream, dummy_files, progress, mOwner, count, start);
 }

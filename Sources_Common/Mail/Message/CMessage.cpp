@@ -44,6 +44,7 @@
 #include "CXStringResources.h"
 
 #include "ctrbuf.h"
+#include "partrefbuf.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1697,7 +1698,11 @@ void CMessage::WriteToStream(costream& stream, bool dummy_files, CProgress* prog
 		{
 			// Make sure partial flag gets turned off
 			GetFlags().Set(ePartial, false);
-			GetMbox()->CopyMessage(this, &stream);
+
+			// Data is not needed if it can be taken from the mailbox
+			partrefbuf* refs = dynamic_cast<partrefbuf*>(stream.Stream().rdbuf());
+			if (!refs || !refs->AddPart(this, NULL))
+				GetMbox()->CopyMessage(this, &stream);
 		}
 	}
 	else

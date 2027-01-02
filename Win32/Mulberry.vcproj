@@ -2359,7 +2359,7 @@
 				>
 			</File>
 			<File
-				RelativePath="..\sources_common\mail\protocols\CForwardWithoutDownload.h"
+				RelativePath="..\sources_common\mail\attachments\partrefbuf.h"
 				>
 			</File>
 			<File
@@ -7716,10 +7716,6 @@
 			</File>
 			<File
 				RelativePath="..\sources_common\mail\mailbox\CMboxList.cpp"
-				>
-			</File>
-			<File
-				RelativePath="..\sources_common\mail\protocols\CForwardWithoutDownload.cpp"
 				>
 			</File>
 			<File

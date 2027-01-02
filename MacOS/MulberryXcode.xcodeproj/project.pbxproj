@@ -961,7 +961,6 @@
 		AFCDE3910AE176E300E30447 /* CAddressBookManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF600AE176DD00E30447 /* CAddressBookManager.cpp */; };
 		AFCDE3920AE176E300E30447 /* CAttachmentManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF620AE176DD00E30447 /* CAttachmentManager.cpp */; };
 		AFCDE3930AE176E300E30447 /* CINETProtocol.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF650AE176DD00E30447 /* CINETProtocol.cpp */; };
-		872B09DCAF40A14A10CD79EB /* CForwardWithoutDownload.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 63CCF94FBC2884F3D0162E0E /* CForwardWithoutDownload.cpp */; };
 		AFCDE3940AE176E300E30447 /* CMboxProtocol.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF670AE176DE00E30447 /* CMboxProtocol.cpp */; };
 		AFCDE3950AE176E300E30447 /* COptionsProtocol.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF690AE176DE00E30447 /* COptionsProtocol.cpp */; };
 		AFCDE3960AE176E300E30447 /* CAdbkProtocol.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AFCDDF6B0AE176DE00E30447 /* CAdbkProtocol.cpp */; };
@@ -3425,8 +3424,7 @@
 		AFCDDF620AE176DD00E30447 /* CAttachmentManager.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CAttachmentManager.cpp; path = ../Sources_Common/Mail/Control/CAttachmentManager.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDDF640AE176DD00E30447 /* CINETProtocol.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CINETProtocol.h; path = ../Sources_Common/Mail/Protocols/CINETProtocol.h; sourceTree = SOURCE_ROOT; };
 		AFCDDF650AE176DD00E30447 /* CINETProtocol.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CINETProtocol.cpp; path = ../Sources_Common/Mail/Protocols/CINETProtocol.cpp; sourceTree = SOURCE_ROOT; };
-		AFBF2BF799590F49FC38566D /* CForwardWithoutDownload.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CForwardWithoutDownload.h; path = ../Sources_Common/Mail/Protocols/CForwardWithoutDownload.h; sourceTree = SOURCE_ROOT; };
-		63CCF94FBC2884F3D0162E0E /* CForwardWithoutDownload.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CForwardWithoutDownload.cpp; path = ../Sources_Common/Mail/Protocols/CForwardWithoutDownload.cpp; sourceTree = SOURCE_ROOT; };
+		AFBF2BF799590F49FC38566D /* partrefbuf.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = partrefbuf.h; path = ../Sources_Common/Mail/Attachments/partrefbuf.h; sourceTree = SOURCE_ROOT; };
 		AFCDDF660AE176DD00E30447 /* CMboxProtocol.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = CMboxProtocol.h; path = ../Sources_Common/Mail/Protocols/CMboxProtocol.h; sourceTree = SOURCE_ROOT; };
 		AFCDDF670AE176DE00E30447 /* CMboxProtocol.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = CMboxProtocol.cpp; path = ../Sources_Common/Mail/Protocols/CMboxProtocol.cpp; sourceTree = SOURCE_ROOT; };
 		AFCDDF680AE176DE00E30447 /* COptionsProtocol.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = COptionsProtocol.h; path = ../Sources_Common/Mail/Protocols/COptionsProtocol.h; sourceTree = SOURCE_ROOT; };
@@ -7149,8 +7147,7 @@
 			children = (
 				AFCDDF640AE176DD00E30447 /* CINETProtocol.h */,
 				AFCDDF650AE176DD00E30447 /* CINETProtocol.cpp */,
-				AFBF2BF799590F49FC38566D /* CForwardWithoutDownload.h */,
-				63CCF94FBC2884F3D0162E0E /* CForwardWithoutDownload.cpp */,
+				AFBF2BF799590F49FC38566D /* partrefbuf.h */,
 				AFCDDF660AE176DD00E30447 /* CMboxProtocol.h */,
 				AFCDDF670AE176DE00E30447 /* CMboxProtocol.cpp */,
 				AFCDDF680AE176DE00E30447 /* COptionsProtocol.h */,
@@ -9105,7 +9102,6 @@
 				AFCDE3910AE176E300E30447 /* CAddressBookManager.cpp in Sources */,
 				AFCDE3920AE176E300E30447 /* CAttachmentManager.cpp in Sources */,
 				AFCDE3930AE176E300E30447 /* CINETProtocol.cpp in Sources */,
-				872B09DCAF40A14A10CD79EB /* CForwardWithoutDownload.cpp in Sources */,
 				AFCDE3940AE176E300E30447 /* CMboxProtocol.cpp in Sources */,
 				AFCDE3950AE176E300E30447 /* COptionsProtocol.cpp in Sources */,
 				AFCDE3960AE176E300E30447 /* CAdbkProtocol.cpp in Sources */,

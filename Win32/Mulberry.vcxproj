@@ -588,7 +588,7 @@
     <ClInclude Include="..\sources_common\mail\protocols\CFilterProtocol.h" />
     <ClInclude Include="..\sources_common\mail\protocols\CINETProtocol.h" />
     <ClInclude Include="..\sources_common\mail\protocols\CMboxACLProtocol.h" />
-    <ClInclude Include="..\sources_common\mail\protocols\CForwardWithoutDownload.h" />
+    <ClInclude Include="..\sources_common\mail\attachments\partrefbuf.h" />
     <ClInclude Include="..\sources_common\mail\protocols\CMboxProtocol.h" />
     <ClInclude Include="..\sources_common\mail\protocols\COptionsProtocol.h" />
     <ClInclude Include="..\sources_common\mail\protocols\CQuotaProtocol.h" />
@@ -1765,7 +1765,6 @@
     <None Include="..\sources_common\mail\protocols\CFilterProtocol.cpp" />
     <None Include="..\sources_common\mail\protocols\CINETProtocol.cpp" />
     <None Include="..\sources_common\mail\protocols\CMboxACLProtocol.cpp" />
-    <None Include="..\sources_common\mail\protocols\CForwardWithoutDownload.cpp" />
     <None Include="..\sources_common\mail\protocols\CMboxProtocol.cpp" />
     <None Include="..\sources_common\mail\protocols\COptionsProtocol.cpp" />
     <None Include="..\sources_common\mail\protocols\CQuotaProtocol.cpp" />

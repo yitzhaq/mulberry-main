@@ -73,6 +73,8 @@ private:
 	bool			mMboxReload;					// Flag to indicate mbox needs to be reread
 	bool			mDummyFiles;					// Indicates that file attachments will not be processed
 	CMessage*		mProcessMessage;				// Message being appended
+	const cdstring*	mProcessText;					// Piece of message being appended
+	const SCatenatePartList*	mCatenateParts;		// Pieces of message being appended
 	bool			mHasNamespace;					// Supports NAMESPACE extension
 	bool			mHasUIDPlus;					// Supports UIDPLUS/LITERAL+ extension
 	bool			mHasUnselect;					// Supports UNSELECT
@@ -253,6 +255,7 @@ protected:
 			void	BuildAppendFlags(CMessage* theMsg, cdstring& flags);
 			void	BuildAppendDate(CMessage* theMsg, cdstring& internaldate);
 			void	CheckAppendLimit(CMbox* mbox);
+			void	GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts);
 			void	SendAppendMessage(CMessage* theMsg, const cdstring& flags, const cdstring& internaldate);
 			void	GetAppendUIDs(const CMbox* mbox, unsigned long count, ulvector& uids);
 			void	UpdateHighestModSeq();
@@ -349,6 +352,7 @@ protected:
 	void			SendCreate(const cdstring& name, bool directory, char dir_delim);	// Send CREATE
 	bool			HandleTryCreate(CMbox* mbox, const char* rsrcid);	// Offer to create mailbox
 	bool			HandleCopyCreate(CMbox* mbox_to);				// Handle [TRYCREATE] response
+	bool			HandleCatenateRefused();						// Send the data as well
 	bool			HandleSelectCreate(CMbox* mbox);				// Handle missing mailbox on SELECT
 	virtual void	INETHandleError(std::exception& ex,
 									const char* err_id,
@@ -506,14 +510,6 @@ protected:
 	bool	_HasUrlAuth() const { return mHasUrlAuth; }
 	bool	_HasUrlAuthBinary() const { return mHasUrlAuthBinary; }
 	bool	_HasUrlPartial() const { return mHasUrlPartial; }
-	bool	_HasCatenate() const { return mHasCatenate; }
-
-	// CATENATE (RFC 4469)
-	void	_AppendCatenate(CMbox* mbox,
-							const cdstring& flags,
-							const cdstring& internaldate,
-							const ::SCatenatePartList& parts,
-							unsigned long& new_uid);
 	const cdstrvect& _GetUrlMechanisms() const { return mUrlMechanisms; }
 
 	void	IMAPParseUrlMech();							// Parse [URLMECH ...] from tagged OK

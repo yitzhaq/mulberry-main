@@ -39,8 +39,9 @@ enum EIMAPUrlAccess
 // CATENATE part (RFC 4469)
 struct SCatenatePart
 {
-	bool		mIsUrl;
-	cdstring	mData;
+	bool			mIsUrl;
+	cdstring		mData;
+	unsigned long	mSize;
 };
 typedef std::vector<SCatenatePart> SCatenatePartList;
 
