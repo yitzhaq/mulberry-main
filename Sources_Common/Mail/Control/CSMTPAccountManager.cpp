@@ -21,6 +21,7 @@
 
 #include "CAdminLock.h"
 #include "CConnectionManager.h"
+#include "CErrorHandler.h"
 #include "CIdentity.h"
 #include "CLocalCommon.h"
 #include "CMailboxWindow.h"
@@ -191,6 +192,23 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 		smtp->SMTPSend(msg, false, fcc_mbox, fcc_done);
 
 	return held;
+}
+
+// Ask server of identity about addresses
+void CSMTPAccountManager::VerifyAddresses(const cdstrvect& addrs, const CIdentity& id, cdstrvect& replies)
+{
+	// Get matching sender
+	CSMTPSender* smtp = GetSMTPSender(id.GetSMTPAccount(true));
+	if (!smtp)
+	{
+		CErrorHandler::PutStopAlertRsrc("Alerts::Preferences::Invalid_SMTPAccount");
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
+
+	// Use another connection as the thread may be sending on this one
+	CSMTPSender verify(smtp->GetAccount());
+	verify.SMTPVerify(addrs, replies);
 }
 
 void CSMTPAccountManager::SetConnected(bool connected, bool wait_disconnect)

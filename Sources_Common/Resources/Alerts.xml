@@ -237,6 +237,7 @@
 
 	<string id="Alerts::Letter::AddressDisplay_Title">Choose an Address</string>
 	<string id="Alerts::Letter::AddressDisplay_Desc">Choose an Address:</string>
+	<string id="Alerts::Letter::VerifyAddress">The outgoing mail server was asked whether the address exists. Many servers do not tell, and answer with the number 252. The server's answer:</string>
 
 	<string id="Alerts::Letter::EmptyAddr">No addresses are specified in either the 'To:', 'Cc:' or 'Bcc' fields. Please specify at least one email address in any of these fields.</string>
 	<string id="Alerts::Letter::EmptySubject">The 'Subject:' field is empty. Do you want to send the message?</string>

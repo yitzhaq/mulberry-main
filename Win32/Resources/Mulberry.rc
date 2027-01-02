@@ -4225,6 +4225,7 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "E&xpand Address",             IDM_ADDR_EXPAND
         MENUITEM "Ca&pture Address",            IDM_ADDR_CAPTURE
+        MENUITEM "&Verify Address",             IDM_ADDR_VERIFY
     END
 END
 

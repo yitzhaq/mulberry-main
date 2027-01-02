@@ -245,6 +245,7 @@ enum
 	DECLARE_ENUM(AddressesClearDisconnected)
 	DECLARE_ENUM(AddressesExpandAddresses)
 	DECLARE_ENUM(AddressesCaptureAddress)
+	DECLARE_ENUM(AddressesVerifyAddress)
 	DECLARE_ENUM(AddressSearch)
 
 	DECLARE_ENUM(CalendarManager)
@@ -662,6 +663,7 @@ enum
 	DECLARE_STR(AddressesClearDisconnected)
 	DECLARE_STR(AddressesExpandAddresses)
 	DECLARE_STR(AddressesCaptureAddress)
+	DECLARE_STR(AddressesVerifyAddress)
 	DECLARE_STR(AddressSearch)
 
 	DECLARE_STR(CalendarManager)

@@ -215,6 +215,7 @@ public:
 			void	OnChangeIdentity(UINT nID);							// Handle identities popup command
 			void	OnEditCustom();										// Edit custom identity
 			const CIdentity* GetIdentity() const;						// Get current identity
+			void VerifyAddresses(const cdstring& text);					// Ask server about addresses
 			void	SetIdentity(const CIdentity* identity,				// Change identity
 								bool custom = false,
 								bool add_signature = true);

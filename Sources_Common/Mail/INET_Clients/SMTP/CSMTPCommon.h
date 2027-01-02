@@ -37,6 +37,7 @@
 #define AUTHLOGIN			"AUTH LOGIN"
 #define AUTHEXTERNAL		"AUTH EXTERNAL "
 #define RSET				"RSET"
+#define VRFY				"VRFY "
 #define MAILFROM			"MAIL FROM:<"
 #define RCPTTO				"RCPT TO:<"
 #define DATA				"DATA"

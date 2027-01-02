@@ -153,6 +153,7 @@ const SMenuBuilder cLetterAddrContext[] =
 	{"Select All %l", CCommand::cEditSelectAll},
 	{"Expand Addresses...", CCommand::cAddressesExpandAddresses},
 	{"Capture Address", CCommand::cAddressesCaptureAddress},
+	{"Verify Address", CCommand::cAddressesVerifyAddress},
 	{NULL, NULL}
 };
 

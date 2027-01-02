@@ -60,6 +60,8 @@ enum SMTPSenderState
 	cSMTPSendingStartTLS,
 	cSMTPWaitingStartTLSResponse,
 	cSMTPTLSClientCert,
+	cSMTPSendingVerify,
+	cSMTPWaitingVerifyResponse,
 	cSMTPSendingMail,
 	cSMTPWaitingMailResponse,
 	cSMTPSendingToRcpt,
@@ -183,7 +185,7 @@ public:
 	static bool SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid);	// Store the copy that queued message is sent from
 	static void SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sent);
 
-	bool SMTPVerifyAddress(const cdstring& addr, cdstring& result);
+	void SMTPVerify(const cdstrvect& addrs, cdstrvect& replies);	// Ask server about addresses
 
 	bool SMTPStartAsync();
 	bool SMTPNextAsync(bool reset = true);
@@ -231,6 +233,7 @@ private:
 	void SMTPSendEHello()
 		{ SMTPSendHello(true); }
 	void SMTPSendHello(bool extend = false);
+	void SMTPVerifyAddress(const cdstring& addr, cdstring& reply);
 	void SMTPSendRset();
 	void SMTPSendMail();
 	void SMTPSendRcpt(const cdstring& addr);

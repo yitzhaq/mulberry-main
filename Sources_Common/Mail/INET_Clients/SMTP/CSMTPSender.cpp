@@ -506,6 +506,37 @@ bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid, cdstrin
 	return true;
 }
 
+// Ask server about addresses
+void CSMTPSender::SMTPVerify(const cdstrvect& addrs, cdstrvect& replies)
+{
+	SMTPBegin();
+
+	try
+	{
+		for(cdstrvect::const_iterator iter = addrs.begin(); iter != addrs.end(); iter++)
+		{
+			cdstring reply;
+			SMTPVerifyAddress(*iter, reply);
+			replies.push_back(reply);
+		}
+	}
+	catch (CTCPException& ex)
+	{
+		CLOG_LOGCATCH(CTCPException&);
+
+		// Handle it
+		SMTPHandleTCPException(ex);
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// All replies are here so errors on closing do not matter
+	SMTPQuitClose();
+	mMailState = cSMTPNotOpen;
+	SMTPSetStatus("Status::IDLE");
+}
+
 // Send mail with specified information
 void CSMTPSender::SMTPBegin()
 {
@@ -1762,6 +1793,12 @@ void CSMTPSender::SMTPMapErrorStr(const char*& syserr_id, const char*& protobad_
 			protobad_id = "Error::SMTP::NoBadTLSClientCert";
 			break;
 
+		case cSMTPSendingVerify:
+		case cSMTPWaitingVerifyResponse:
+			syserr_id = "Error::SMTP::OSErrVerify";
+			protobad_id = "Error::SMTP::NoBadVerify";
+			break;
+
 		case cSMTPSendingMail:
 		case cSMTPWaitingMailResponse:
 			syserr_id = "Error::SMTP::OSErrMail";
@@ -2147,28 +2184,29 @@ void CSMTPSender::SMTPAuthenticate()
 	}
 }
 
-bool CSMTPSender::SMTPVerifyAddress(const cdstring& addr, cdstring& result)
+// Send 'VRFY' and get all of the reply
+void CSMTPSender::SMTPVerifyAddress(const cdstring& addr, cdstring& reply)
 {
-	mStream << "VRFY " << addr << CRLF << std::flush;
+	mMailState = cSMTPSendingVerify;
+	mStream << VRFY << addr << CRLF << std::flush;
 
+	// Write to log file
 	if (mAllowLog && mLog.DoLog())
-		*mLog.GetLog() << "VRFY " << addr << os_endl << std::flush;
+		*mLog.GetLog() << VRFY << addr << os_endl << std::flush;
 
-	mStream.qgetline(mLineData, cSMTPBufferLen);
-	while (SMTPContinuation())
-		mStream.qgetline(mLineData, cSMTPBufferLen);
-
-	if (mAllowLog && mLog.DoLog())
-		*mLog.GetLog() << mLineData << os_endl << std::flush;
-
-	if (*mLineData == OK_RESPONSE)
+	mMailState = cSMTPWaitingVerifyResponse;
+	reply = cdstring::null_str;
+	do
 	{
-		result = mLineData + 4;
-		return true;
-	}
+		mStream.qgetline(mLineData, cSMTPBufferLen);
+		if (mAllowLog && mLog.DoLog())
+			*mLog.GetLog() << mLineData << os_endl << std::flush;
 
-	result = cdstring::null_str;
-	return false;
+		if (!reply.empty())
+			reply += os_endl;
+		reply += mLineData;
+
+	} while (SMTPContinuation());
 }
 
 // Send 'RSET' from

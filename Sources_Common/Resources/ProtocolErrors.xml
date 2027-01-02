@@ -205,6 +205,8 @@
 	<string id="Error::SMTP::NoBadStartTLS">SMTP server 'STARTTLS' command reply: </string>
 	<string id="Error::SMTP::OSErrTLSClientCert">while loading client certificate for TLS.</string>
 	<string id="Error::SMTP::NoBadTLSClientCert">Could load client certificate for TLS:</string>
+	<string id="Error::SMTP::OSErrVerify">while sending 'VRFY' command to SMTP server.</string>
+	<string id="Error::SMTP::NoBadVerify">SMTP server 'VRFY' command reply: </string>
 	<string id="Error::SMTP::OSErrMail">while sending 'MAIL' command to SMTP server.</string>
 	<string id="Error::SMTP::NoBadMail">SMTP server 'MAIL' command reply: </string>
 	<string id="Error::SMTP::OSErrRcpt">while sending 'RCPT' command to SMTP server.</string>

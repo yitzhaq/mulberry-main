@@ -51,6 +51,7 @@ public:
 	bool CanSendDisconnected(const CIdentity& identity) const;
 	bool SendMessage(CMessage* msg, const CIdentity& identity, bool bouncing,
 					 CMbox* fcc_mbox = NULL, bool* fcc_done = NULL);
+	void VerifyAddresses(const cdstrvect& addrs, const CIdentity& identity, cdstrvect& replies);
 
 	// Connection
 	bool GetConnected() const

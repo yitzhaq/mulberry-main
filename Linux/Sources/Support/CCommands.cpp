@@ -239,6 +239,7 @@ DECLARE_CMD(AddressesSynchronise)
 DECLARE_CMD(AddressesClearDisconnected)
 DECLARE_CMD(AddressesExpandAddresses)
 DECLARE_CMD(AddressesCaptureAddress)
+DECLARE_CMD(AddressesVerifyAddress)
 DECLARE_CMD(AddressSearch)
 
 DECLARE_CMD(CalendarManager)
@@ -659,6 +660,7 @@ static SCommandMap sCmdMap[] =
 	DECLARE_MAP(AddressesClearDisconnected)
 	DECLARE_MAP(AddressesExpandAddresses)
 	DECLARE_MAP(AddressesCaptureAddress)
+	DECLARE_MAP(AddressesVerifyAddress)
 	DECLARE_MAP(AddressSearch)
 
 	DECLARE_MAP(CalendarManager)

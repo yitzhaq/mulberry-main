@@ -23,6 +23,7 @@
 
 #include "CAddressBookManager.h"
 #include "CAddressList.h"
+#include "CConnectionManager.h"
 #include "CLetterWindow.h"
 #include "CLog.h"
 #include "CPreferences.h"
@@ -61,6 +62,8 @@ BEGIN_MESSAGE_MAP(CAddressDisplay, CCmdEdit)
 	ON_WM_CHAR()
 	ON_COMMAND(IDM_ADDR_EXPAND, OnExpandAddress)
 	ON_COMMAND(IDM_ADDR_CAPTURE, OnCaptureAddress)
+	ON_UPDATE_COMMAND_UI(IDM_ADDR_VERIFY, OnUpdateVerifyAddress)
+	ON_COMMAND(IDM_ADDR_VERIFY, OnVerifyAddress)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -323,6 +326,23 @@ void CAddressDisplay::OnCaptureAddress()
 	// Do capture if address capability available
 	if (CAddressBookManager::sAddressBookManager)
 		CAddressBookManager::sAddressBookManager->CaptureAddress(selection);
+}
+
+// Verifying needs a server
+void CAddressDisplay::OnUpdateVerifyAddress(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(mWindow && (GetWindowTextLength() > 0) && CConnectionManager::sConnectionManager.IsConnected());
+}
+
+// Ask server about selected text or everything if there is none
+void CAddressDisplay::OnVerifyAddress()
+{
+	cdstring text;
+	GetSelectedText(text);
+	if (text.empty())
+		GetText(text);
+
+	mWindow->VerifyAddresses(text);
 }
 
 void CAddressDisplay::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags)

@@ -68,6 +68,8 @@ protected:
 	afx_msg void OnChar(UINT nChar, UINT nRepCnt, UINT nFlags);
 	afx_msg void OnExpandAddress();
 	afx_msg void OnCaptureAddress();
+	afx_msg void OnUpdateVerifyAddress(CCmdUI* pCmdUI);
+	afx_msg void OnVerifyAddress();
 	//}}AFX_MSG
 
 			void	ResolveAddressList(CWnd* pNewWnd, bool qualify = true);

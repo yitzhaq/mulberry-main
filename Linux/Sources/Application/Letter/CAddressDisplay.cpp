@@ -24,6 +24,7 @@
 #include "CAddressBookManager.h"
 #include "CAddressList.h"
 #include "CCommands.h"
+#include "CConnectionManager.h"
 #include "CLetterWindow.h"
 #include "CMainMenu.h"
 #include "CMulberryCommon.h"
@@ -274,6 +275,19 @@ bool CAddressDisplay::ExpandAddressText(cdstring& expand, cdstrvect& results)
 	return results.size();
 }
 
+void CAddressDisplay::OnVerifyAddress()
+{
+	// Use selection or everything if there is none
+	cdstring text;
+	GetSelectedText(text);
+	if (text.empty())
+		text = GetText();
+
+	CLetterWindow* window = dynamic_cast<CLetterWindow*>(GetWindow()->GetDirector());
+	if (window)
+		window->VerifyAddresses(text);
+}
+
 bool CAddressDisplay::HandleChar(const int key, const JXKeyModifiers& modifiers)
 {
 	// Force resolution
@@ -316,6 +330,9 @@ bool CAddressDisplay::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 	case CCommand::eAddressesExpandAddresses:
 		OnExpandAddress();
 		return true;
+	case CCommand::eAddressesVerifyAddress:
+		OnVerifyAddress();
+		return true;
 	}
 
 	return super::ObeyCommand(cmd, menu);
@@ -330,6 +347,9 @@ void CAddressDisplay::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		return;
 	case CCommand::eAddressesCaptureAddress:
 		cmdui->Enable(true);
+		return;
+	case CCommand::eAddressesVerifyAddress:
+		cmdui->Enable((GetTextLength() > 0) && CConnectionManager::sConnectionManager.IsConnected());
 		return;
 	default:;
 	}

@@ -2093,6 +2093,46 @@ void CLetterWindow::SyncIdentities(const CIdentityList& ids)
 	LayoutHeader();
 }
 
+// Ask server about addresses
+void CLetterWindow::VerifyAddresses(const cdstring& text)
+{
+	CAddressList list(text, text.length());
+	list.QualifyAddresses(CPreferences::sPrefs->mMailDomain.GetValue());
+
+	cdstrvect addrs;
+	for(CAddressList::const_iterator iter = list.begin(); iter != list.end(); iter++)
+	{
+		if (!(*iter)->GetMailbox().empty())
+			addrs.push_back((*iter)->GetMailAddress());
+	}
+	if (addrs.empty())
+		return;
+
+	cdstrvect replies;
+	try
+	{
+		CSMTPAccountManager::sSMTPAccountManager->VerifyAddresses(addrs, *GetIdentity(), replies);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// User has been told already
+		return;
+	}
+
+	// Show the replies in the server's own words
+	cdstring txt;
+	for(cdstrvect::const_iterator iter1 = addrs.begin(), iter2 = replies.begin(); iter2 != replies.end(); iter1++, iter2++)
+	{
+		txt += os_endl2;
+		txt += *iter1;
+		txt += os_endl;
+		txt += *iter2;
+	}
+	CErrorHandler::PutNoteAlertRsrcTxt("Alerts::Letter::VerifyAddress", txt);
+}
+
 // Get current identity
 const CIdentity* CLetterWindow::GetIdentity() const
 {

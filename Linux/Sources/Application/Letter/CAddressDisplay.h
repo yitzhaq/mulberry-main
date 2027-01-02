@@ -58,6 +58,7 @@ protected:
 
 	JBoolean OKToUnfocus();
 	void OnExpandAddress();
+	void OnVerifyAddress();
 
 	void	ResolveAddressList(bool qualify = true);
 	bool	ExpandAddressText(cdstring& expand, cdstrvect& results);
