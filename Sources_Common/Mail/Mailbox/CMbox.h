@@ -87,6 +87,7 @@ protected:
 		bool				mAutoViewMode;				// Automatic view mode in use
 		CSearchItem			mViewCurrent;				// Current view specification
 		ulvector			mViewSearchResults;			// View search results
+		ulvector			mViewNewMatches;			// Matches reported by server but not yet in view
 		ESortMessageBy		mSortBy;					// Value of sort by
 		EShowMessageBy		mShowBy;					// Value of show by
 		unsigned long		mFirstNew;					// First new message
@@ -419,16 +420,15 @@ public:
 	const CSearchItem* GetViewSearch() const
 		{ return (mOpenInfo != NULL) ? &mOpenInfo->mViewCurrent : NULL; }
 
-	void	Search(const CSearchItem* spec, ulvector* results = NULL, bool uids = false, bool no_flags = false, bool save = false, bool context_update = false);
+	void	Search(const CSearchItem* spec, ulvector* results = NULL, bool uids = false, bool no_flags = false, bool save = false, bool update = false);
 	
 	bool	OpenSearch();
 	bool	TransferSearch();
 	void	SetSearchFlags(const ulvector& matches);
 	const ulvector& GetSearchResults() const					// Warning this is NOT protected against NULL mStatusInfo
 		{ return mStatusInfo->mSearchResults; }
-	void	ClearSearchContext();								// Clear CONTEXT=SEARCH state (RFC 5267)
-	void	AddToSearchResults(const ulvector& nums);			// Incremental add (RFC 5267 ADDTO)
-	void	RemoveFromSearchResults(const ulvector& nums);		// Incremental remove (RFC 5267 REMOVEFROM)
+	bool	AddViewMatches(const ulvector& nums);				// Now match the view (RFC 5267 ADDTO)
+	void	RemoveViewMatches(const ulvector& nums);			// No longer match the view (RFC 5267 REMOVEFROM)
 
 	// Access Control
 	void	SetMyRights(SACLRight rights)						// Set user's rights to this mailbox
@@ -731,6 +731,9 @@ public:
 
 private:
 	bool	GetViewWindow(CSearchItem& input_window) const;		// Get messages in view for server sort
+	void	CancelViewUpdate();									// Stop reports from server about view
+	static void	RemoveFromResults(ulvector& results,
+									unsigned long msg_num);		// Adjust results for message removal
 
 protected:
 	virtual CMessage* CreateMessage();							// Create message suitable for this mailbox

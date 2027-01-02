@@ -259,18 +259,11 @@ protected:
 	virtual void	_SearchMbox(const CSearchItem* spec,	// Search messages on the server
 								ulvector* results,
 								bool uids,
-								bool save = false);
-	virtual void	_SearchMboxContext(const CSearchItem* spec,	// Search with CONTEXT=SEARCH (RFC 5267)
-								ulvector* results,
-								bool uids,
-								bool save,
-								bool context_update);
-	virtual void	_CancelUpdate(const cdstring& tag);			// Cancel UPDATE context (RFC 5267)
-	virtual bool	_HasContextUpdate() const					// Has active UPDATE context? (RFC 5267)
+								bool save = false,
+								bool update = false);
+	virtual void	_CancelUpdate();							// Stop updates of search results (RFC 5267)
+	virtual bool	_HasContextUpdate() const					// Is server updating search results? (RFC 5267)
 		{ return !mContextTag.empty(); }
-	virtual void	_ClearContextTag()							// Clear context state without sending command
-		{ mContextTag.clear(); }
-			void	_CancelAllUpdates();						// Cancel all active UPDATE contexts
 
 			unsigned long GetSearchCount() const { return mSearchCount; }
 			unsigned long GetSearchMin() const { return mSearchMin; }

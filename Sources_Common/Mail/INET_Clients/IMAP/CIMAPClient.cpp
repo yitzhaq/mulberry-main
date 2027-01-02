@@ -518,6 +518,21 @@ void CIMAPClient::_PostProcess()
 		}
 	}
 
+	// Server no longer updates the results of the search (RFC 5267)
+	if (mLastResponse.CheckUntagged(cNOUPDATE))
+	{
+		const cdstring& tag_txt = mLastResponse.GetUntagged(cNOUPDATE);
+
+		const char* p = ::strstrnocase(tag_txt, cNOUPDATE);
+		if (p)
+		{
+			p += ::strlen(cNOUPDATE);
+			if (!mContextTag.empty() && (::strncmp(p, mContextTag.c_str(), mContextTag.length()) == 0) &&
+				(p[mContextTag.length()] == '"'))
+				mContextTag.clear();
+		}
+	}
+
 	if (mLastResponse.CheckUntagged(cNOMODSEQ))
 	{
 		if (GetCurrentMbox())
@@ -806,6 +821,9 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 			cdstring wd_name = mbox->GetName();
 			EncodeMailboxName(wd_name);
 
+			// Updates of search results stop with SELECT/EXAMINE (RFC 5267)
+			mContextTag.clear();
+
 			// Issue SELECT/EXAMINE call — suppress error dialog so we can
 			// offer to create the mailbox if it was deleted by another client
 			INETStartSend("Status::IMAP::Selecting", "Error::IMAP::OSErrSelect", "Error::IMAP::NoBadSelect", mbox->GetName(), false);
@@ -932,8 +950,8 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 // Deselect mbox
 void CIMAPClient::_Deselect(CMbox* mbox)
 {
-	// Cancel any active UPDATE contexts before deselecting
-	_CancelAllUpdates();
+	// Updates of search results stop when the mailbox is deselected (RFC 5267)
+	mContextTag.clear();
 
 	// This will only be required if the mailbox is already selected
 	try
@@ -2414,7 +2432,7 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 }
 
 // Search messages on the server
-void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool uids, bool save)
+void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool uids, bool save, bool update)
 {
 	// IMAP2bis can't do UID SEARCH
 	if (uids && (mVersion == eIMAP2bis))
@@ -2426,6 +2444,9 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 	ulvector prevSavedResults;
 	if (save && mHasSearchRes)
 		prevSavedResults = mSavedSearchResults;
+
+	// Server reports changes to the results using message numbers (RFC 5267)
+	bool context_update = update && mHasContextSearch && !uids;
 
 	try
 	{
@@ -2444,7 +2465,12 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 		// Issue SEARCH call
 		INETStartSend("Status::IMAP::Searching", "Error::IMAP::OSErrSearch", "Error::IMAP::NoBadSearch", GetCurrentMbox()->GetName());
 		INETSendString(uids ? cUIDSEARCH : cSEARCH);
-		if (mHasESearch)
+		if (context_update)
+		{
+			mContextTag = mTag;
+			INETSendString((save && mHasSearchRes) ? cRETURN_UPDATE_SAVE_ALL : cRETURN_UPDATE_ALL);
+		}
+		else if (mHasESearch)
 			INETSendString((save && mHasSearchRes) ? cRETURN_SAVE_ALL : cRETURN_ALL);
 
 		// Parse out search hierarchy!
@@ -2468,6 +2494,8 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 
 		// Clean up and throw up
 		mCurrentResults = NULL;
+		if (context_update)
+			mContextTag.clear();
 
 		// RFC 5182: BAD must not change the search result variable
 		if (save && mHasSearchRes && mLastResponse.code == cTagBAD)
@@ -2489,140 +2517,20 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 
 } // CIMAPClient::_SearchMbox
 
-// Search with CONTEXT=SEARCH support (RFC 5267)
-void CIMAPClient::_SearchMboxContext(const CSearchItem* spec, ulvector* results,
-									 bool uids, bool save, bool context_update)
+// Stop the server from updating the results of a search (RFC 5267)
+void CIMAPClient::_CancelUpdate()
 {
-	// CONTEXT=SEARCH UPDATE requires non-UID SEARCH — ADDTO/REMOVEFROM
-	// values are processed as message sequence numbers by SetSearchFlags
-	if (!mHasContextSearch || !context_update || uids)
-	{
-		_SearchMbox(spec, results, uids, save);
-		return;
-	}
+	// Drop anything the server still reports for it
+	cdstring tag = mContextTag;
+	mContextTag.clear();
 
-	if (mVersion == eIMAP2bis)
-		return;
-
-	// If we already have an active UPDATE context, the server is maintaining
-	// results via ADDTO/REMOVEFROM — no need to cancel and recreate
-	if (!mContextTag.empty())
-		return;
-
-	// Cancel any existing UPDATE context before starting a new one
-	_CancelAllUpdates();
-
-	// Save previous SEARCHRES state for BAD response restoration (RFC 5182)
-	bool prevSearchSaved = mSearchSaved;
-	ulvector prevSavedResults;
-	if (save && mHasSearchRes)
-		prevSavedResults = mSavedSearchResults;
-
-	try
-	{
-		mCurrentResults = results;
-
-		// Pre-clear SEARCHRES state (RFC 5182: NO sets variable to empty)
-		if (save && mHasSearchRes)
-		{
-			mSearchSaved = false;
-			mSavedSearchResults.clear();
-		}
-
-		INETStartSend("Status::IMAP::Searching", "Error::IMAP::OSErrSearch", "Error::IMAP::NoBadSearch", GetCurrentMbox()->GetName());
-
-		// Save the tag for UPDATE context tracking
-		cdstring searchTag = mTag;
-
-		INETSendString(cSEARCH);
-
-		// Build RETURN clause: CONTEXT UPDATE + SAVE if requested + ALL COUNT MIN MAX
-		cdstring returnOpt = " RETURN (CONTEXT UPDATE";
-		if (save && mHasSearchRes)
-			returnOpt += " SAVE";
-		returnOpt += " ALL COUNT MIN MAX)";
-		INETSendString(returnOpt);
-
-		AddSearchItem(spec);
-		INETFinishSend();
-
-		// Check for NOUPDATE: appears as [NOUPDATE "tag"] in * NO response
-		const cdstring& noResponse = mLastResponse.GetUntagged("NOUPDATE");
-		bool noupdate = !noResponse.empty() &&
-			(::strstrnocase(noResponse, "[NOUPDATE") != NULL);
-
-		if (!noupdate)
-			mContextTag = searchTag;
-
-		// Store saved search results if SAVE was requested
-		if (save && mHasSearchRes && results)
-		{
-			mSavedSearchResults = *results;
-			std::sort(mSavedSearchResults.begin(), mSavedSearchResults.end());
-			mSearchSaved = true;
-		}
-
-		mCurrentResults = NULL;
-	}
-	catch (...)
-	{
-		CLOG_LOGCATCH(...);
-		mCurrentResults = NULL;
-
-		// RFC 5182: BAD must not change the search result variable
-		if (save && mHasSearchRes && mLastResponse.code == cTagBAD)
-		{
-			mSearchSaved = prevSearchSaved;
-			mSavedSearchResults = std::move(prevSavedResults);
-		}
-
-		// NOTSAVED: server could not save search results (RFC 9051 §6.4.4.3)
-		if (save && mHasSearchRes && mLastResponse.FindTagged(cNOTSAVED))
-		{
-			mSearchSaved = false;
-			mSavedSearchResults.clear();
-		}
-
-		CLOG_LOGRETHROW;
-		throw;
-	}
-}
-
-// Cancel an UPDATE context (RFC 5267 §4.3.5)
-void CIMAPClient::_CancelUpdate(const cdstring& tag)
-{
-	if (tag.empty())
-		return;
-
-	INETStartSend("Status::IMAP::Searching", "Error::IMAP::OSErrSearch", "Error::IMAP::NoBadSearch");
+	INETStartSend("Status::IMAP::Searching", "Error::IMAP::OSErrSearch", "Error::IMAP::NoBadSearch", GetCurrentMbox()->GetName());
 	INETSendString(cCANCELUPDATE);
 	INETSendString(cSpace);
-	cdstring quoted = "\"";
-	quoted += tag;
-	quoted += "\"";
-	INETSendString(quoted);
+	INETSendString("\"");
+	INETSendString(tag);
+	INETSendString("\"");
 	INETFinishSend();
-
-	if (mContextTag == tag)
-		mContextTag.clear();
-}
-
-// Cancel all active UPDATE contexts
-void CIMAPClient::_CancelAllUpdates()
-{
-	if (!mContextTag.empty())
-	{
-		cdstring tag = mContextTag;
-		try
-		{
-			_CancelUpdate(tag);
-		}
-		catch (...)
-		{
-			CLOG_LOGCATCH(...);
-			mContextTag.clear();
-		}
-	}
 }
 
 // Add search item to command line
@@ -5031,8 +4939,9 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 
 	// Determine target: command response or unsolicited UPDATE context
 	ulvector* results = mCurrentResults;
+	bool context_update = !mContextTag.empty() && (esearchTag == mContextTag);
 
-	if (!results && (mContextTag.empty() || esearchTag != mContextTag))
+	if (!results && !context_update)
 	{
 		*txt = p;
 		return;
@@ -5117,9 +5026,10 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 						CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
 						throw CINETException(CINETException::err_BadParse);
 					}
-					if (GetCurrentMbox())
+					// Bring the view up to date once all of the response is known
+					if (context_update && GetCurrentMbox() && GetCurrentMbox()->AddViewMatches(seq))
 					{
-						GetCurrentMbox()->AddToSearchResults(seq);
+						mMboxReload = GetCurrentMbox()->IsFullOpen();
 						mMboxUpdate = true;
 					}
 				}
@@ -5151,11 +5061,8 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 						CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
 						throw CINETException(CINETException::err_BadParse);
 					}
-					if (GetCurrentMbox())
-					{
-						GetCurrentMbox()->RemoveFromSearchResults(seq);
-						mMboxUpdate = true;
-					}
+					if (context_update && GetCurrentMbox())
+						GetCurrentMbox()->RemoveViewMatches(seq);
 				}
 				if (*p == ')') p++;
 			}

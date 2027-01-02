@@ -413,15 +413,10 @@ protected:
 								const CSearchItem* spec,
 								ulvector* results,
 								bool uids,
-								bool save = false);
-			void	SearchMboxContext(CMbox* mbox,			// Search with CONTEXT (RFC 5267)
-								const CSearchItem* spec,
-								ulvector* results,
-								bool uids,
-								bool save,
-								bool context_update);
-			bool	HasContextUpdate() const;					// Has active UPDATE context? (RFC 5267)
-			void	CancelSearchContext();						// Clear context state (RFC 5267)
+								bool save = false,
+								bool update = false);
+			bool	HasContextUpdate() const;				// Is server updating search results? (RFC 5267)
+			void	CancelUpdate(CMbox* mbox);				// Stop updates of search results (RFC 5267)
 
 			void	ExpungeMbox(CMbox* mbox, bool closing);	// Clear (EXPUNGE) mbox
 

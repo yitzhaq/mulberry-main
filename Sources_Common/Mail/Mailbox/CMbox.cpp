@@ -1094,6 +1094,13 @@ void CMbox::Recover()
 				DiscardMessages();
 				LoadMessages();
 			}
+
+			// Look at new messages and ask the server for changes to the view again
+			else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
+			{
+				CSearchItem spec(mOpenInfo->mViewCurrent);
+				SetViewSearch(&spec);
+			}
 		}
 
 		// Now find all unseen/deleted/recent messages if fully open
@@ -1132,6 +1139,8 @@ void CMbox::DiscardMessages()
 
 	mOpenInfo->mSortedMessages->DeleteFakes();
 	mOpenInfo->mMessages->DeleteAll();
+	mOpenInfo->mViewSearchResults.clear();
+	mOpenInfo->mViewNewMatches.clear();
 	SetNumberCached(0);
 }
 
@@ -1803,16 +1812,10 @@ bool CMbox::SetViewSearch(const CSearchItem* spec, bool update)
 	if (!mOpenInfo)
 		return false;
 
-	// When CONTEXT=SEARCH UPDATE is active, the server pushes ADDTO/REMOVEFROM
-	// to maintain search results — skip redundant re-search and re-sort
-	bool hasContextUpdate = mOpenInfo->mMsgMailer &&
-		mOpenInfo->mMsgMailer->HasContextUpdate();
-	if (hasContextUpdate)
-		return false;
-
 	// Clear results and update current spec if not updating
 	if (!update)
 	{
+		CancelViewUpdate();
 		mOpenInfo->mViewSearchResults.clear();
 		if (spec)
 			mOpenInfo->mViewCurrent = *spec;
@@ -1821,7 +1824,7 @@ bool CMbox::SetViewSearch(const CSearchItem* spec, bool update)
 	}
 
 	// Initial view search (update=false) saves for SEARCHRES $ and
-	// requests CONTEXT=SEARCH UPDATE for live view updates (RFC 5267);
+	// asks the server to report later changes (RFC 5267);
 	// incremental update (update=true) must not overwrite $
 	Search(spec, &mOpenInfo->mViewSearchResults, false, false, !update, !update);
 
@@ -1847,7 +1850,7 @@ bool CMbox::SetViewSearch(const CSearchItem* spec, bool update)
 // spec : search specification
 // results : vector to store message number results
 // no_flags : if true, message flags are not updated (default = false)
-void CMbox::Search(const CSearchItem* spec, ulvector* results, bool uids, bool no_flags, bool save, bool context_update)
+void CMbox::Search(const CSearchItem* spec, ulvector* results, bool uids, bool no_flags, bool save, bool update)
 {
 	InitStatusInfo();
 
@@ -1874,10 +1877,7 @@ void CMbox::Search(const CSearchItem* spec, ulvector* results, bool uids, bool n
 		{
 			try
 			{
-				if (context_update)
-					mOpenInfo->mMsgMailer->SearchMboxContext(this, spec, results, uids, save, true);
-				else
-					mOpenInfo->mMsgMailer->SearchMbox(this, spec, results, uids, save);
+				mOpenInfo->mMsgMailer->SearchMbox(this, spec, results, uids, save, update);
 			}
 			catch (...)
 			{
@@ -1900,50 +1900,62 @@ void CMbox::Search(const CSearchItem* spec, ulvector* results, bool uids, bool n
 		SetSearchFlags(*results);
 }
 
-// Clear CONTEXT=SEARCH UPDATE state so next search creates a fresh context
-void CMbox::ClearSearchContext()
+// Add messages the server reports as now matching the view
+// returns bool: true if there are any that are not in the view yet
+bool CMbox::AddViewMatches(const ulvector& nums)
 {
-	if (mOpenInfo && mOpenInfo->mMsgMailer &&
-		mOpenInfo->mMsgMailer->HasContextUpdate())
-		mOpenInfo->mMsgMailer->CancelSearchContext();
+	if (!mOpenInfo)
+		return false;
+
+	bool added = false;
+	for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
+	{
+		if ((*iter <= GetNumberFound()) &&
+			(std::find(mOpenInfo->mViewSearchResults.begin(), mOpenInfo->mViewSearchResults.end(), *iter) == mOpenInfo->mViewSearchResults.end()) &&
+			(std::find(mOpenInfo->mViewNewMatches.begin(), mOpenInfo->mViewNewMatches.end(), *iter) == mOpenInfo->mViewNewMatches.end()))
+		{
+			mOpenInfo->mViewNewMatches.push_back(*iter);
+			added = true;
+		}
+	}
+
+	return added;
 }
 
-// Incrementally add to search results (RFC 5267 ADDTO)
-void CMbox::AddToSearchResults(const ulvector& nums)
+// Remove messages the server reports as no longer matching the view
+void CMbox::RemoveViewMatches(const ulvector& nums)
 {
-	if (!mStatusInfo)
+	if (!mOpenInfo)
 		return;
 
-	for (ulvector::const_iterator it = nums.begin(); it != nums.end(); it++)
-		mStatusInfo->mSearchResults.push_back(*it);
-	std::sort(mStatusInfo->mSearchResults.begin(), mStatusInfo->mSearchResults.end());
-
-	if (mOpenInfo)
+	// Do not allow removal of existing match items if they no longer match
+	for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
 	{
-		mOpenInfo->mViewSearchResults = mStatusInfo->mSearchResults;
-		SetSearchFlags(mOpenInfo->mViewSearchResults);
+		ulvector::iterator found = std::find(mOpenInfo->mViewNewMatches.begin(), mOpenInfo->mViewNewMatches.end(), *iter);
+		if (found != mOpenInfo->mViewNewMatches.end())
+			mOpenInfo->mViewNewMatches.erase(found);
 	}
 }
 
-// Incrementally remove from search results (RFC 5267 REMOVEFROM)
-void CMbox::RemoveFromSearchResults(const ulvector& nums)
+// Stop the server from reporting changes to the matches of the view
+void CMbox::CancelViewUpdate()
 {
-	if (!mStatusInfo)
-		return;
+	mOpenInfo->mViewNewMatches.clear();
 
-	for (ulvector::const_iterator it = nums.begin(); it != nums.end(); it++)
+	if (OpenIfOpen())
 	{
-		ulvector::iterator pos = std::find(
-			mStatusInfo->mSearchResults.begin(),
-			mStatusInfo->mSearchResults.end(), *it);
-		if (pos != mStatusInfo->mSearchResults.end())
-			mStatusInfo->mSearchResults.erase(pos);
-	}
-
-	if (mOpenInfo)
-	{
-		mOpenInfo->mViewSearchResults = mStatusInfo->mSearchResults;
-		SetSearchFlags(mOpenInfo->mViewSearchResults);
+		try
+		{
+			mOpenInfo->mMsgMailer->CancelUpdate(this);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+			Close();
+			CLOG_LOGRETHROW;
+			throw;
+		}
+		Close();
 	}
 }
 
@@ -1970,6 +1982,9 @@ bool CMbox::TransferSearch()
 
 	if (!mOpenInfo)
 		return false;
+
+	// Server must not go on updating the previous view
+	CancelViewUpdate();
 
 	// Transfer search spec to view spec (preserves structured criteria for SORT/THREAD)
 	mOpenInfo->mViewCurrent = mStatusInfo->mSearchSpec;
@@ -3070,21 +3085,28 @@ void CMbox::LoadMessages()
 		}
 
 		// See if current search item is set to All => Last Search Results
-		// Skip when CONTEXT=SEARCH UPDATE is active — ADDTO already handled it
-		bool hasCtxUpdate = mOpenInfo->mMsgMailer &&
-			mOpenInfo->mMsgMailer->HasContextUpdate();
-		if (!hasCtxUpdate && mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
+		// Server reports the matching ones itself if it updates the view
+		if (!mOpenInfo->mMsgMailer->HasContextUpdate() && mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
 		{
-			// Now update match on new set
-			CSearchItemList* item_list = new CSearchItemList;
-			item_list->push_back(new CSearchItem(CSearchItem::eNumber, new_nums));
-			item_list->push_back(new CSearchItem(mOpenInfo->mViewCurrent));
+			// Start again if all messages are new
+			if (first_new == 1)
+			{
+				CSearchItem spec(mOpenInfo->mViewCurrent);
+				SetViewSearch(&spec);
+			}
+			else
+			{
+				// Now update match on new set
+				CSearchItemList* item_list = new CSearchItemList;
+				item_list->push_back(new CSearchItem(CSearchItem::eNumber, new_nums));
+				item_list->push_back(new CSearchItem(mOpenInfo->mViewCurrent));
 
-			// Create the new combined spec
-			CSearchItem new_spec(CSearchItem::eAnd, item_list);
+				// Create the new combined spec
+				CSearchItem new_spec(CSearchItem::eAnd, item_list);
 
-			// Now redo view match as an update
-			SetViewSearch(&new_spec, true);
+				// Now redo view match as an update
+				SetViewSearch(&new_spec, true);
+			}
 		}
 	}
 	else
@@ -3154,6 +3176,15 @@ void CMbox::LoadMessages()
 			else if (check_load)
 				SearchCount(first_new, diff);
 		}
+	}
+
+	// Add messages that the server has reported as matching the view
+	if (!mOpenInfo->mViewNewMatches.empty())
+	{
+		mOpenInfo->mViewSearchResults.insert(mOpenInfo->mViewSearchResults.end(),
+												mOpenInfo->mViewNewMatches.begin(), mOpenInfo->mViewNewMatches.end());
+		mOpenInfo->mViewNewMatches.clear();
+		SetViewSearch(NULL, true);
 	}
 }
 
@@ -3807,6 +3838,23 @@ void CMbox::CopyAttachment(CMessage* msg, CAttachment* attach, costream* aStream
 	}
 }
 
+// Remove message from list of results and adjust those after it
+void CMbox::RemoveFromResults(ulvector& results, unsigned long msg_num)
+{
+	for(ulvector::iterator iter = results.begin(); iter != results.end(); )
+	{
+		if (*iter > msg_num)
+			*iter = *iter - 1;
+		else if (*iter == msg_num)
+		{
+			iter = results.erase(iter);
+			continue;
+		}
+		
+		iter++;
+	}
+}
+
 // Remove the specified message from mailbox
 void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 {
@@ -3858,30 +3906,9 @@ void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 	delete theMsg;
 
 	// Must adjust search results
-	for(ulvector::iterator iter = mStatusInfo->mSearchResults.begin(); iter != mStatusInfo->mSearchResults.end(); )
-	{
-		if (*iter > msg_num)
-			*iter = *iter - 1;
-		else if (*iter == msg_num)
-		{
-			iter = mStatusInfo->mSearchResults.erase(iter);
-			continue;
-		}
-		
-		iter++;
-	}
-	for(ulvector::iterator iter = mOpenInfo->mViewSearchResults.begin(); iter != mOpenInfo->mViewSearchResults.end(); )
-	{
-		if (*iter > msg_num)
-			*iter = *iter - 1;
-		else if (*iter == msg_num)
-		{
-			iter = mOpenInfo->mViewSearchResults.erase(iter);
-			continue;
-		}
-		
-		iter++;
-	}
+	RemoveFromResults(mStatusInfo->mSearchResults, msg_num);
+	RemoveFromResults(mOpenInfo->mViewSearchResults, msg_num);
+	RemoveFromResults(mOpenInfo->mViewNewMatches, msg_num);
 
 } // CMbox::RemoveMessage
 

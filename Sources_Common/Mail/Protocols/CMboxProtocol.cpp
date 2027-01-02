@@ -2522,7 +2522,7 @@ bool CMboxProtocol::DoesMailboxSize() const
 }
 
 // Search for messages
-void CMboxProtocol::SearchMbox(CMbox* mbox, const CSearchItem* spec, ulvector* results, bool uids, bool save)
+void CMboxProtocol::SearchMbox(CMbox* mbox, const CSearchItem* spec, ulvector* results, bool uids, bool save, bool update)
 {
 	// Must block
 	cdmutex::lock_cdmutex _lock(_mutex);
@@ -2537,34 +2537,27 @@ void CMboxProtocol::SearchMbox(CMbox* mbox, const CSearchItem* spec, ulvector* r
 	SetCurrentMbox(mbox, false, true);
 
 	// Send SEARCH message to server
-	mClient->_SearchMbox(spec, results, uids, save);
+	mClient->_SearchMbox(spec, results, uids, save, update);
 
 }
 
-// Search with CONTEXT=SEARCH support (RFC 5267)
-void CMboxProtocol::SearchMboxContext(CMbox* mbox, const CSearchItem* spec,
-									  ulvector* results, bool uids, bool save, bool context_update)
-{
-	cdmutex::lock_cdmutex _lock(_mutex);
-
-	if (!IsLoggedOn())
-		return;
-
-	SetCurrentMbox(mbox, false, true);
-	mClient->_SearchMboxContext(spec, results, uids, save, context_update);
-}
-
-// Has active UPDATE context? (RFC 5267)
+// Is server updating the results of a search?
 bool CMboxProtocol::HasContextUpdate() const
 {
 	return mClient && mClient->_HasContextUpdate();
 }
 
-// Clear context state so next search creates a new context (RFC 5267)
-void CMboxProtocol::CancelSearchContext()
+// Stop server from updating the results of a search
+void CMboxProtocol::CancelUpdate(CMbox* mbox)
 {
-	if (mClient)
-		mClient->_ClearContextTag();
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	// Verify its still active because mutex wait could have resulted in closure
+	if (!IsLoggedOn() || !HasContextUpdate() || (GetCurrentMbox() != mbox))
+		return;
+
+	mClient->_CancelUpdate();
 }
 
 // Clear (EXPUNGE) mbox
