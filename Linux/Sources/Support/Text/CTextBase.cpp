@@ -398,7 +398,7 @@ void CTextBase::HandleMouseDown(const JPoint& pt,
 
 Atom CTextBase::GetClipboardAtom() const
 {
-	return (mUseCommandClipboard ? kJXClipboardName : XA_PRIMARY);
+	return (mUseCommandClipboard ? GetSelectionManager()->GetGnomeClipboardName() : XA_PRIMARY);
 }
 
 // Exact copy of JXTEBase16 code except that it uses clipboard that this class determines
@@ -425,20 +425,10 @@ void CTextBase::TEClipboardChanged()
 		}
 }
 
-// Exact copy of JXTEBase16 code except that it uses clipboard that this class determines.
-// For command paste (Ctrl+V/menu), tries CLIPBOARD first (for data from external apps),
-// then falls back to PRIMARY.  Mouse paste (middle-click) reads PRIMARY directly.
+// Exact copy of JXTEBase16 code except that it uses clipboard that this class determines
 JBoolean CTextBase::TEGetExternalClipboard(JString16* text, JRunArray<Font>* style) const
 {
-	Atom pasteAtom = GetClipboardAtom();
-	if (mUseCommandClipboard)
-		pasteAtom = GetSelectionManager()->GetGnomeClipboardName();
-
-	JError err = GetSelectionData(pasteAtom, CurrentTime, text, style);
-
-	if (!err.OK() && mUseCommandClipboard)
-		err = GetSelectionData(kJXClipboardName, CurrentTime, text, style);
-
+	const JError err = GetSelectionData(GetClipboardAtom(), CurrentTime, text, style);
 	if (err.OK())
 		{
 		// X11 clipboard sources may provide CRLF (or just CR),

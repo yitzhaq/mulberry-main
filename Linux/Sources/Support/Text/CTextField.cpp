@@ -52,7 +52,9 @@ void CTextField::HandleFocusEvent()
 {
 	JXTEBase16::HandleFocusEvent(); // Bypass removal of ^M shortcut in dialogs
 	ClearUndo();
-	EditSelectAll();
+
+	// This selection is not meant for the middle mouse button
+	SetSel(0, GetTextLength());
 
 	// Make it the commander target
 	SetTarget(this);
