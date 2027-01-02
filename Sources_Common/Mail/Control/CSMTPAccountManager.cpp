@@ -420,8 +420,8 @@ bool CSMTPAccountManager::PendingItems() const
 				continue;
 		
 			// Open using EXAMINE to keep it read-only - i.e. no flag changes
-			// Also open but do not use 'full open' state so that message lists are not created
-			mbox->Open(NULL, false, true, false);
+			// NB Flags can only be matched in 'full open' state
+			mbox->Open(NULL, false, true);
 			
 			// Search for undeleted hold messages
 			ulvector dummy;
