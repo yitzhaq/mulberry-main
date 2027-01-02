@@ -812,6 +812,20 @@ void CMboxProtocol::SpendTime(bool force_tickle)
 	if (IsLoggedOn() && IsAppending())
 		return;
 
+	if (GetCurrentMbox())
+	{
+		// Message numbers must not change whilst they are in use
+		if (IsLoggedOn() && GetCurrentMbox()->IsUsingMessageNumbers())
+			return;
+
+		// Not in the middle of a command
+		if (TryIdleLock())
+		{
+			GetCurrentMbox()->DeleteRemovedMessages();
+			_mutex.release();
+		}
+	}
+
 	if (NeedsReconnect())
 	{
 		// Waking from sleep - retry straight away
@@ -848,6 +862,19 @@ void CMboxProtocol::SpendTime(bool force_tickle)
 
 	// Do inherited
 	CINETProtocol::SpendTime(force_tickle);
+}
+
+// Have server report changes now
+void CMboxProtocol::StopIdle()
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	// Verify its still active because mutex wait could have resulted in closure
+	if (!IsLoggedOn())
+		return;
+
+	mClient->ExitIdleIfActive();
 }
 
 // Wait to reconnect after losing the connection - windows stay open
@@ -3796,7 +3823,7 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 			{
 				ulvector seq_all;
 				seq_all.push_back(0);
-				local->ExpungeMessage(seq_all, false);
+				local->GetMsgProtocol()->ExpungeMessage(seq_all, false);
 			}
 
 			// Now reset UIDValidity

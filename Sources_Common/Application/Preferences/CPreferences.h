@@ -126,6 +126,7 @@ public:
 	CPreferenceValueMap<long>					mReconnectDelay;					// First wait before retrying a lost connection
 	CPreferenceValueMap<long>					mReconnectDelayMax;					// Longest wait between reconnect attempts
 	CPreferenceValueMap<long>					mIdleRetryDelay;					// Wait before retrying a failed IDLE
+	CPreferenceValueMap<long>					mIdleStartDelay;					// Wait before IDLE after another command
 	CPreferenceValueMap<bool>					mAuthResultsEnabled;				// Enable Authentication-Results processing
 	CPreferenceValueMap<cdstrvect>				mAuthResultsTrustedServers;			// Trusted authserv-id list (empty = auto-match)
 

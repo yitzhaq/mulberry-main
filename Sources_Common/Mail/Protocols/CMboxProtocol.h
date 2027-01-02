@@ -260,6 +260,7 @@ public:
 	virtual void	Forceon();							// Forced reconnect
 	virtual void	Forceoff();							// Forced close
 	virtual	void	SpendTime(bool force_tickle);		// Called during idle
+			void	StopIdle();								// Have server report changes now
 
 			void	RecoverClone();							// Recover a cloned connection
 			void	AwaitReconnect();						// Wait to reconnect after losing the connection

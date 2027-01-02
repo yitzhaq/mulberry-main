@@ -115,7 +115,6 @@ void CMailboxTable::InitMailboxTable(void)
 	mUpdateRequired = false;
 	mSelectionPreserved = false;
 	mDeferSelectionChanged = false;
-	mResetTable = false;
 	mPreviewUID = 0;
 	mIsSelectionValid = false;
 	mTestSelectionAndDeleted = false;
@@ -1012,9 +1011,6 @@ void CMailboxTable::ResetTable(bool scroll_new)
 
 	// Make sure first cell is at the top
 	Refresh();
-
-	// Set flag for reset
-	mResetTable = true;
 }
 
 // Clear the table of all contents

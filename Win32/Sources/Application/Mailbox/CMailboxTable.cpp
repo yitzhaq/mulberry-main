@@ -121,7 +121,6 @@ CMailboxTable::CMailboxTable()
 	mListChanging = false;
 	mUpdateRequired = false;
 	mSelectionPreserved = false;
-	mResetTable = false;
 	mPreviewUID = 0;
 	mIsSelectionValid = false;
 	mTestSelectionAndDeleted = false;
@@ -315,9 +314,6 @@ void CMailboxTable::ResetTable(bool scroll_new)
 		ScrollForNewMessages();
 
 	RedrawWindow(NULL, NULL, RDW_INVALIDATE);
-
-	// Set flag
-	mResetTable = true;
 }
 
 // Clear the table of all contents
@@ -1453,9 +1449,6 @@ BOOL CMailboxTable::DoDrag(TableIndexT row)
 	for(ulvector::const_iterator iter = actual_nums.begin(); iter != actual_nums.end(); iter++)
 		preserve.push_back(reinterpret_cast<unsigned long>(GetMbox()->GetMessage(*iter)));
 
-	// Reset table reset flag
-	mResetTable = false;
-
 	// Set flag so we know if messages were dropped on another mailbox
 	sDropOnMailbox = false;
 
@@ -1473,18 +1466,14 @@ BOOL CMailboxTable::DoDrag(TableIndexT row)
 		if (sDropOnMailbox && CPreferences::sPrefs->deleteAfterCopy.GetValue() && delete_test &&
 			GetMbox()->HasAllowedFlag(NMessage::eDeleted))
 		{
-			// Look for possible table reset and redo message number array
-			if (mResetTable)
+			// Redo message numbers for delete operation as any of the messages may have been removed
+			actual_nums.clear();
+			for(ulvector::const_iterator iter = preserve.begin(); iter != preserve.end(); iter++)
 			{
-				// Redo message numbers for delete operation
-				actual_nums.clear();
-				for(ulvector::const_iterator iter = preserve.begin(); iter != preserve.end(); iter++)
-				{
-					// See if message still exists and if so where
-					unsigned long index = GetMbox()->GetMessageIndex(reinterpret_cast<CMessage*>(*iter));
-					if (index)
-						actual_nums.push_back(index);	
-				}
+				// See if message still exists and if so where
+				unsigned long index = GetMbox()->GetMessageIndex(reinterpret_cast<CMessage*>(*iter));
+				if (index)
+					actual_nums.push_back(index);	
 			}
 			
 			// Set deleted flag on chosen messages

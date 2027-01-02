@@ -56,7 +56,6 @@ protected:
 	bool				mUpdateRequired;			// Needs refresh
 	bool				mIsSelectionValid;			// Cached selection valid state
 	bool				mTestSelectionAndDeleted;	// Is entire selection deleted
-	bool				mResetTable;				// Indicates that table was reset
 
 	class StMailboxTablePostponeUpdate
 	{

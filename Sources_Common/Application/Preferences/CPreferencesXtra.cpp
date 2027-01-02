@@ -191,6 +191,7 @@ void CPreferences::InitNetworkControlPrefs()
 	mReconnectDelay.mValue = 15;					// 15 secs, doubling after each failure
 	mReconnectDelayMax.mValue = 5 * 60;				// 5 minutes
 	mIdleRetryDelay.mValue = 30;					// 30 secs
+	mIdleStartDelay.mValue = 1;						// 1 sec
 	mAuthResultsEnabled.mValue = true;				// Process Authentication-Results by default
 	// mAuthResultsTrustedServers defaults to empty → auto-match from account domains
 }

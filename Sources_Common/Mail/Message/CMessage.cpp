@@ -631,7 +631,7 @@ bool CMessage::CacheMessage()
 	{
 		// Create brand new cache
 		mCache = new CMessageCache;
-		if (mMbox && !GetOwner())
+		if (mMbox && mNumber && !GetOwner())
 			mMbox->CachedMessage(this);
 		return true;
 	}
@@ -652,7 +652,8 @@ void CMessage::ValidateCache()
 // Remove the cached data
 void CMessage::UncacheMessage()
 {
-	if (mCache && mMbox && !GetOwner())
+	// NB One without a number was removed from the mailbox and is not counted any more
+	if (mCache && mMbox && mNumber && !GetOwner())
 		mMbox->UncachedMessage(this);
 	delete mCache;
 	mCache = NULL;

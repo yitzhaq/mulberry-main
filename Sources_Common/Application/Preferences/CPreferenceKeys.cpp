@@ -158,6 +158,7 @@ const char* cPrefsSection = "Preferences";
 		const char* cReconnectDelayKey = "Reconnect Delay";						// New as of v4_2a1
 		const char* cReconnectDelayMaxKey = "Reconnect Delay Max";				// New as of v4_2a1
 		const char* cIdleRetryDelayKey = "IDLE Retry Delay";					// New as of v4_2a1
+		const char* cIdleStartDelayKey = "IDLE Start Delay";					// New as of v4_2a1
 		const char* cAuthResultsEnabledKey = "Auth Results Enabled";			// New as of v4_2a1
 		const char* cAuthResultsTrustedServersKey = "Auth Results Trusted Servers";	// New as of v4_2a1
 

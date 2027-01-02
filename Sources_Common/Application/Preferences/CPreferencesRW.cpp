@@ -121,6 +121,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mReconnectDelay, cReconnectDelayKey)								// v4_2a1
 		WRITETOMAP(mReconnectDelayMax, cReconnectDelayMaxKey)						// v4_2a1
 		WRITETOMAP(mIdleRetryDelay, cIdleRetryDelayKey)								// v4_2a1
+		WRITETOMAP(mIdleStartDelay, cIdleStartDelayKey)								// v4_2a1
 		WRITETOMAP(mAuthResultsEnabled, cAuthResultsEnabledKey)						// v4_2a1
 		WRITETOMAP(mAuthResultsTrustedServers, cAuthResultsTrustedServersKey)		// v4_2a1
 	}
@@ -734,6 +735,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mReconnectDelay, cReconnectDelayKey)
 		READFROMMAP(mReconnectDelayMax, cReconnectDelayMaxKey)
 		READFROMMAP(mIdleRetryDelay, cIdleRetryDelayKey)
+		READFROMMAP(mIdleStartDelay, cIdleStartDelayKey)
 		READFROMMAP(mAuthResultsEnabled, cAuthResultsEnabledKey)
 		READFROMMAP(mAuthResultsTrustedServers, cAuthResultsTrustedServersKey)
 	}

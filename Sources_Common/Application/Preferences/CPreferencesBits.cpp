@@ -62,6 +62,7 @@ void CPreferences::_copy(const CPreferences &copy)
 	COPY(mReconnectDelay)
 	COPY(mReconnectDelayMax)
 	COPY(mIdleRetryDelay)
+	COPY(mIdleStartDelay)
 	COPY(mAuthResultsEnabled)
 	COPY(mAuthResultsTrustedServers)
 
@@ -533,6 +534,7 @@ int CPreferences::operator==(const CPreferences& other) const
 	NOTEQUAL(mReconnectDelay)
 	NOTEQUAL(mReconnectDelayMax)
 	NOTEQUAL(mIdleRetryDelay)
+	NOTEQUAL(mIdleStartDelay)
 	NOTEQUAL(mAuthResultsEnabled)
 	NOTEQUAL(mAuthResultsTrustedServers)
 
@@ -1055,6 +1057,7 @@ void CPreferences::DiffDirty()
 	SETDIRTY(mReconnectDelay)
 	SETDIRTY(mReconnectDelayMax)
 	SETDIRTY(mIdleRetryDelay)
+	SETDIRTY(mIdleStartDelay)
 	SETDIRTY(mAuthResultsEnabled)
 	SETDIRTY(mAuthResultsTrustedServers)
 

@@ -2451,11 +2451,11 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 	// Server reports changes to the results using message numbers (RFC 5267)
 	bool context_update = update && mHasContextSearch && !uids;
 
+	// Set results pointer
+	StValueChanger<ulvector*> change(mCurrentResults, results);
+
 	try
 	{
-		// Set results pointer
-		mCurrentResults = results;
-
 		// Clear saved search state before issuing new SAVE search.
 		// If SAVE fails (NO response), the variable must be empty (RFC 5182).
 		// Non-SAVE searches must not touch the saved state.
@@ -2487,16 +2487,12 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 			std::sort(mSavedSearchResults.begin(), mSavedSearchResults.end());
 			mSearchSaved = true;
 		}
-
-		// Reset results
-		mCurrentResults = NULL;
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 
 		// Clean up and throw up
-		mCurrentResults = NULL;
 		if (context_update)
 			mContextTag.clear();
 
@@ -4150,7 +4146,10 @@ void CIMAPClient::_Tickle(bool force_tickle)
 	}
 	else if (ShouldStartIdle())
 	{
-		_StartIdle();
+		// Other commands are often followed by more
+		unsigned long idleStartDelay = CPreferences::sPrefs ? CPreferences::sPrefs->mIdleStartDelay.GetValue() : 1;
+		if (::difftime(::time(NULL), mStream->GetTimer()) >= idleStartDelay)
+			_StartIdle();
 	}
 	else
 	{
@@ -4186,6 +4185,9 @@ void CIMAPClient::_StartIdle()
 	try
 	{
 		mIdleState = eIdleRequested;
+
+		// Prevent changing status which is already set
+		StINETClientSilent silent(this);
 
 		INETStartSend("Status::IMAP::Checking", "Error::IMAP::OSErrCheck", "Error::IMAP::NoBadCheck", GetCurrentMbox() ? GetCurrentMbox()->GetName() : cdstring::null_str, false);
 		::strcpy(mIdleTag, mTag);

@@ -916,9 +916,6 @@ void CMailboxTable::DoMessageCopy(CMbox* copy_mbox, bool option_key, bool force_
 		for(ulvector::const_iterator iter = actual_nums.begin(); iter != actual_nums.end(); iter++)
 			preserve.push_back(reinterpret_cast<unsigned long>(GetMbox()->GetMessage(*iter)));
 
-		// Reset table reset flag
-		mResetTable = false;
-
 		bool want_delete = ((CPreferences::sPrefs->deleteAfterCopy.GetValue() ^ option_key) && delete_test) || force_delete;
 
 		// Try MOVE if delete-after-copy is active (RFC 6851)
@@ -941,18 +938,14 @@ void CMailboxTable::DoMessageCopy(CMbox* copy_mbox, bool option_key, bool force_
 		// If copy path was used, delete selection if required
 		if (!moved && want_delete && GetMbox()->HasAllowedFlag(NMessage::eDeleted))
 		{
-			// Look for possible table reset and redo message number array
-			if (mResetTable)
+			// Redo message numbers for delete operation as any of the messages may have been removed
+			actual_nums.clear();
+			for(ulvector::const_iterator iter = preserve.begin(); iter != preserve.end(); iter++)
 			{
-				// Redo message numbers for delete operation
-				actual_nums.clear();
-				for(ulvector::const_iterator iter = preserve.begin(); iter != preserve.end(); iter++)
-				{
-					// See if message still exists and if so where
-					unsigned long index = GetMbox()->GetMessageIndex(reinterpret_cast<CMessage*>(*iter));
-					if (index)
-						actual_nums.push_back(index);
-				}
+				// See if message still exists and if so where
+				unsigned long index = GetMbox()->GetMessageIndex(reinterpret_cast<CMessage*>(*iter));
+				if (index)
+					actual_nums.push_back(index);
 			}
 
 			// Set deleted flag on chosen messages

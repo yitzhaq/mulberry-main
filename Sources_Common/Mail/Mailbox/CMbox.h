@@ -32,6 +32,7 @@
 #include "CSearchItem.h"
 #include "CStreamTypeFwd.h"
 
+#include "cdmutexprotect.h"
 #include "cdomutex.h"
 #include "templs.h"
 
@@ -94,6 +95,7 @@ protected:
 		ulvector			mFullLocal;					// List of message UIDs fully disconnected
 		ulvector			mPartialLocal;				// List of message UIDs partially disconnected
 		unsigned long		mRefCount;					// Reference count on open
+		CMessageList		mRemovedMessages;			// Removed messages which may still be in use
 		
 		unsigned long		mPartialCount;				// Partial fetch count
 		unsigned long		mPartialStart;				// Partial fetch count
@@ -134,6 +136,24 @@ protected:
 		~CMboxStatus() { delete mACLs; delete mQuotas;}
 	};
 
+	typedef cdmutexprotect<std::vector<ulvector*> > CMessageNumbers;
+
+	// Keeps message numbers up to date whilst they are in use
+	class StMessageNumbers
+	{
+	public:
+		StMessageNumbers(CMbox* mbox, ulvector* nums = NULL);
+		~StMessageNumbers()
+			{ Remove(); }
+	private:
+		CMbox*		mMbox;
+		ulvector*	mNums;
+
+		void Remove();
+	};
+
+	friend class StMessageNumbers;
+
 	// I N S T A N C E  V A R I A B L E S
 
 	CMboxProtocol*		mMailer;					// Mail protocol to use
@@ -148,6 +168,7 @@ protected:
 
 	// Used when open
 	CMboxOpen*			mOpenInfo;					// Information used when open
+	CMessageNumbers		mMessageNumbers;			// Message numbers in use
 
 	// C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
 
@@ -653,6 +674,8 @@ public:
 
 	void	RemoveMessage(unsigned long msg_num,				// Remove the specified message
 							bool counted = true);
+	void	DeleteRemovedMessages();							// Delete removed messages which are no longer in use
+	bool	IsUsingMessageNumbers();							// Message numbers must not change
 
 	void	RemapUID(unsigned long local_uid,					// Set message UID from local UID
 							unsigned long new_uid);

@@ -72,6 +72,45 @@ CMbox::CMboxOpen::~CMboxOpen()
 {
 }
 
+#pragma mark ____________________________StMessageNumbers
+
+// The server may report removed messages before the next command is sent
+CMbox::StMessageNumbers::StMessageNumbers(CMbox* mbox, ulvector* nums)
+{
+	mMbox = mbox;
+	mNums = nums;
+	{
+		CMessageNumbers::lock _lock(mMbox->mMessageNumbers);
+		mMbox->mMessageNumbers->push_back(mNums);
+	}
+
+	try
+	{
+		// Have it report them now
+		mMbox->mOpenInfo->mMsgMailer->StopIdle();
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		Remove();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// Messages that were removed earlier do not have a number
+	if (nums)
+		nums->erase(std::remove(nums->begin(), nums->end(), 0UL), nums->end());
+}
+
+// NB The mail check thread may have added its own since
+void CMbox::StMessageNumbers::Remove()
+{
+	CMessageNumbers::lock _lock(mMbox->mMessageNumbers);
+	mMbox->mMessageNumbers->erase(std::find(mMbox->mMessageNumbers->begin(), mMbox->mMessageNumbers->end(), mNums));
+}
+
 #pragma mark ____________________________CMboxStatus
 
 // Default constructor
@@ -1878,6 +1917,7 @@ void CMbox::Search(const CSearchItem* spec, ulvector* results, bool uids, bool n
 		{
 			try
 			{
+				StMessageNumbers _numbers(this);
 				mOpenInfo->mMsgMailer->SearchMbox(this, spec, results, uids, save, update);
 			}
 			catch (...)
@@ -2099,6 +2139,8 @@ bool CMbox::ReSort()
 
 	try
 	{
+
+	StMessageNumbers _numbers(this);
 
 	// Check to see whether there is a change in size due to sorting
 	// This can happen when fake messages are inserted into threads and must be
@@ -2586,6 +2628,8 @@ void CMbox::CheckSize()
 		try
 		// Ensure that temp message list is deleted BEFORE the mailbox is closed
 		{
+			StMessageNumbers _numbers(this);
+
 			// Cache any uncached messages
 			CMessageList cached;
 			cached.SetOwnership(false);
@@ -2766,8 +2810,14 @@ void CMbox::CacheMessage(unsigned long msg_num,	unsigned long count)
 	if (!IsFullOpen())
 		return;
 
+	// May just have been removed
+	ulvector nums(1, msg_num);
+	StMessageNumbers _numbers(this, &nums);
+	if (!IsFullOpen() || nums.empty())
+		return;
+
 	// Check whether it exists already
-	CMessage* aMsg = GetMessage(msg_num);
+	CMessage* aMsg = GetMessage(nums.front());
 
 	// Reverse lookup sorted number
 	unsigned long start_msg = std::find(mOpenInfo->mSortedMessages->begin(), mOpenInfo->mSortedMessages->end(), aMsg) -
@@ -2945,9 +2995,11 @@ void CMbox::CacheMessage(unsigned long msg_num,	unsigned long count)
 void CMbox::CacheMessage(const ulvector& nums, bool uids)
 {
 	ulvector actual_nums;
+	ulvector current_nums = nums;
+	StMessageNumbers _numbers(this, uids ? NULL : &current_nums);
 	
 	// Only bother with ones that are not cached
-	for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
+	for(ulvector::const_iterator iter = current_nums.begin(); iter != current_nums.end(); iter++)
 	{
 		CMessage* msg = uids ? GetMessageUID(*iter) : GetMessage(*iter);
 		if (!msg || msg->CacheMessage())
@@ -2986,7 +3038,10 @@ void CMbox::CacheUIDs(const ulvector& nums)
 		return;
 	try
 	{
-		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eUID);
+		ulvector actual_nums = nums;
+		StMessageNumbers _numbers(this, &actual_nums);
+		if (actual_nums.size())
+			mOpenInfo->mMsgMailer->FetchItems(actual_nums, false, CMboxProtocol::eUID);
 	}
 	catch (...)
 	{
@@ -3249,6 +3304,7 @@ void CMbox::LoadReferences()
 	}
 	
 	// Don't bother if nothing to read in
+	StMessageNumbers _numbers(this, &nums);
 	if (nums.empty())
 		return;
 
@@ -3518,7 +3574,13 @@ CMessage* CMbox::GetCacheMessage(unsigned long msg_num, bool sorted)
 
 	// Try caching (use actual message num)
 	if (theMsg && !theMsg->GetEnvelope())
+	{
 		CacheMessage(theMsg->GetMessageNumber());
+
+		// May just have been removed
+		if (!GetMessageIndex(theMsg, sorted))
+			theMsg = NULL;
+	}
 
 	return theMsg;
 
@@ -3611,7 +3673,12 @@ CMessage* CMbox::GetNextFlagMessage(CMessage* aMsg, NMessage::EFlags set_flag, N
 	if (must_search)
 	{
 		// Search for messages with matching flags from the one choosen one onwards/backwards
+		StMessageNumbers _numbers(this);
 		unsigned long sorted_index = GetMessageIndex(aMsg, sorted);
+
+		// Next one has taken its place if it was just removed
+		if (!sorted_index)
+			sorted_index = std::min(index, static_cast<unsigned long>(list->size() + 1));
 		ulvector sorted_sequence;
 		ulvector results;
 
@@ -3701,7 +3768,9 @@ void CMbox::ReadCache(CMessage* msg)
 	{
 		ulvector nums;
 		nums.push_back(msg->GetMessageNumber());
-		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eSummary);
+		StMessageNumbers _numbers(this, &nums);
+		if (nums.size())
+			mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eSummary);
 	}
 	catch (...)
 	{
@@ -3723,7 +3792,9 @@ void CMbox::ReadSize(CMessage* msg)
 		// Read message size from server
 		ulvector nums;
 		nums.push_back(msg->GetMessageNumber());
-		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eSize);
+		StMessageNumbers _numbers(this, &nums);
+		if (nums.size())
+			mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eSize);
 	}
 	catch (...)
 	{
@@ -3748,7 +3819,9 @@ void CMbox::ReadHeader(CMessage* msg)
 		return;
 	try
 	{
-		if (!msg->HasHeader())
+		ulvector nums(1, msg->GetMessageNumber());
+		StMessageNumbers _numbers(this, &nums);
+		if (nums.size() && !msg->HasHeader())
 			mOpenInfo->mMsgMailer->ReadHeader(this, msg);
 	}
 	catch (...)
@@ -3775,7 +3848,10 @@ void CMbox::ReadAttachment(unsigned long msg_num, CAttachment* attach, LStream* 
 			return;
 		try
 		{
-			mOpenInfo->mMsgMailer->ReadAttachment(this, msg_num, attach, aStream, peek);
+			ulvector nums(1, msg_num);
+			StMessageNumbers _numbers(this, &nums);
+			if (nums.size())
+				mOpenInfo->mMsgMailer->ReadAttachment(this, nums.front(), attach, aStream, peek);
 		}
 		catch (...)
 		{
@@ -3811,7 +3887,10 @@ void CMbox::CopyAttachment(unsigned long msg_num, CAttachment* attach, costream*
 			return;
 		try
 		{
-			mOpenInfo->mMsgMailer->CopyAttachment(this, msg_num, attach, *aStream, peek, count, start);
+			ulvector nums(1, msg_num);
+			StMessageNumbers _numbers(this, &nums);
+			if (nums.size())
+				mOpenInfo->mMsgMailer->CopyAttachment(this, nums.front(), attach, *aStream, peek, count, start);
 		}
 		catch (...)
 		{
@@ -3889,6 +3968,9 @@ void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 	// Remove from sorted list BEFORE server list to ensure correct number
 	if (theMsg)
 	{
+		// Signal update about to occur whilst selections still match the list
+		CMailControl::MboxAbouttoUpdate(this);
+
 		if (SortRemove(theMsg))
 			// Remove any GUI message
 			CMailControl::MessageRemoved(theMsg);
@@ -3904,7 +3986,24 @@ void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 	if (IsFullOpen() && !new_expunge)
 		mOpenInfo->mMessages->erase(mOpenInfo->mMessages->begin() + (msg_num - 1));
 
-	delete theMsg;
+	// It may still be in use so do not delete it until idle time
+	if (theMsg)
+	{
+		if (theMsg->IsCached())
+			UncachedMessage(theMsg);
+		theMsg->SetMessageNumber(0);
+		mOpenInfo->mRemovedMessages.push_back(theMsg);
+	}
+
+	// Must adjust message numbers in use
+	{
+		CMessageNumbers::lock _lock(mMessageNumbers);
+		for(std::vector<ulvector*>::const_iterator iter = mMessageNumbers->begin(); iter != mMessageNumbers->end(); iter++)
+		{
+			if (*iter)
+				RemoveFromResults(**iter, msg_num);
+		}
+	}
 
 	// Must adjust search results
 	RemoveFromResults(mStatusInfo->mSearchResults, msg_num);
@@ -3912,6 +4011,20 @@ void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 	RemoveFromResults(mOpenInfo->mViewNewMatches, msg_num);
 
 } // CMbox::RemoveMessage
+
+// Message numbers must not change
+bool CMbox::IsUsingMessageNumbers()
+{
+	CMessageNumbers::lock _lock(mMessageNumbers);
+	return !mMessageNumbers->empty();
+}
+
+// Delete removed messages which are no longer in use
+void CMbox::DeleteRemovedMessages()
+{
+	if (mOpenInfo)
+		mOpenInfo->mRemovedMessages.DeleteAll();
+}
 
 // Change the specified message uid on the server
 void CMbox::RemapUID(unsigned long local_uid, unsigned long new_uid)
@@ -3961,7 +4074,9 @@ void CMbox::ReadMessageFlags(CMessage* msg)
 		// Read message flags from server
 		ulvector nums;
 		nums.push_back(msg->GetMessageNumber());
-		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eFlags);
+		StMessageNumbers _numbers(this, &nums);
+		if (nums.size())
+			mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eFlags);
 	}
 	catch (...)
 	{
@@ -3999,6 +4114,8 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 			return;
 		try
 		{
+			StMessageNumbers _numbers(this, uids ? NULL : &actual_nums);
+
 			// Junk and not junk exclude each other (RFC 9051)
 			if (set && (flags & (NMessage::eJunk | NMessage::eNotJunk)))
 			{
@@ -4008,7 +4125,8 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 			}
 
 			// Change flags on server
-			mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, flags, set, use_saved);
+			if (actual_nums.size())
+				mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, flags, set, use_saved);
 
 			// Resort if required (only do when fully open - might be unseen punting on closed mailbox)
 			if (IsFullOpen() && ((mOpenInfo->mSortBy == cSortMessageFlags) || ((mOpenInfo->mSortBy == cSortMessageImportant) && (flags & NMessage::eImportant))))
@@ -4226,12 +4344,14 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 	// Map sorted nums to actual nums
 	ulvector actual_nums;
 	MapSorted(actual_nums, nums, !uids && sorted);
+	StMessageNumbers _numbers(this, uids ? NULL : &actual_nums);
 
 	// Check mboxes are on the same server and that the server does its own copying
 	if ((mMailer == mbox_to->mMailer) && mMailer->DoesCopy())
 	{
 		// Copy message to server
-		mOpenInfo->mMsgMailer->CopyMessage(this, actual_nums, uids, mbox_to, copy_uids, true, use_saved);
+		if (actual_nums.size())
+			mOpenInfo->mMsgMailer->CopyMessage(this, actual_nums, uids, mbox_to, copy_uids, true, use_saved);
 	}
 	else
 	{
@@ -4280,21 +4400,27 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 					mbox_to->StartAppend();
 					bool appending = mbox_to->IsAppending();
 
+					// NB The numbers may change between two messages
+					CMessageList copy_msgs;
+					copy_msgs.SetOwnership(false);
+					for(ulvector::const_iterator iter = actual_nums.begin(); iter != actual_nums.end(); iter++)
+						copy_msgs.push_back(uids ? const_cast<CMessage*>(GetMessageUID(*iter)) : GetMessage(*iter));
+
 					// For all messages
-					size_t total = actual_nums.size();
+					size_t total = copy_msgs.size();
 					size_t current = 1;
-					for(ulvector::const_iterator iter = actual_nums.begin(); iter != actual_nums.end(); iter++, current++)
+					for(CMessageList::const_iterator iter = copy_msgs.begin(); iter != copy_msgs.end(); iter++, current++)
 					{
 						// Set status info
 						lock_status.AllowChange();
 						CStatusWindow::SetIMAPStatus2("Status::IMAP::CopyingProgress", current, total);
 
 						// Get cached message
-						CMessage* copy_from = NULL;
-						if (uids)
-							copy_from = const_cast<CMessage*>(GetMessageUID(*iter));
-						else
-							copy_from = GetMessage(*iter);
+						CMessage* copy_from = *iter;
+
+						// Nothing to copy if it has just been removed
+						if (copy_from && !GetMessageIndex(copy_from))
+							continue;
 
 						// Must throw if no message is found
 						if (!copy_from)
@@ -4324,7 +4450,7 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 
 							// Track UID mapping for cross-server copy
 							if (uids && new_uid)
-								copy_uids.insert(ulmap::value_type(*iter, new_uid));
+								copy_uids.insert(ulmap::value_type(copy_from->GetUID(), new_uid));
 
 							// Clean up
 							if (clear_cache)
@@ -4432,8 +4558,10 @@ bool CMbox::MoveMessage(const ulvector& nums, bool uids, CMbox* mbox_to, bool so
 
 			ulvector actual_nums;
 			MapSorted(actual_nums, nums, !uids && sorted);
+			StMessageNumbers _numbers(this, uids ? NULL : &actual_nums);
 
-			mOpenInfo->mMsgMailer->MoveMessage(this, actual_nums, uids, mbox_to, use_saved);
+			if (actual_nums.size())
+				mOpenInfo->mMsgMailer->MoveMessage(this, actual_nums, uids, mbox_to, use_saved);
 
 			mbox_to->Check(true, true);
 		}
@@ -4472,7 +4600,10 @@ void CMbox::CopyMessage(unsigned long msg_num, bool uids, costream* aStream, boo
 			return;
 		try
 		{
-			mOpenInfo->mMsgMailer->CopyMessage(this, msg_num, uids, *aStream);
+			ulvector nums(1, msg_num);
+			StMessageNumbers _numbers(this, uids ? NULL : &nums);
+			if (nums.size())
+				mOpenInfo->mMsgMailer->CopyMessage(this, nums.front(), uids, *aStream);
 		}
 		catch (...)
 		{
@@ -4527,8 +4658,10 @@ void CMbox::ExpungeMessage(const ulvector& nums, bool uids, bool sorted, bool us
 		// Map sorted nums to actual nums
 		ulvector actual_nums;
 		MapSorted(actual_nums, nums, !uids && sorted);
+		StMessageNumbers _numbers(this, uids ? NULL : &actual_nums);
 
-		mOpenInfo->mMsgMailer->ExpungeMessage(actual_nums, uids, use_saved);
+		if (actual_nums.size())
+			mOpenInfo->mMsgMailer->ExpungeMessage(actual_nums, uids, use_saved);
 	}
 	else
 	{
@@ -4659,10 +4792,16 @@ void CMbox::MapUIDs(const ulvector& nums, ulvector& uids, bool sorted)
 	ulvector read_seq;
 	read_seq.reserve(nums.size());	// Preallocate in case of large mbox
 
+	// NB The numbers may change when the UIDs are read in
+	CMessageList msgs;
+	msgs.SetOwnership(false);
+	msgs.reserve(nums.size());			// Preallocate in case of large mbox
+
 	// Check for non-existent UIDs
 	for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
 	{
 		CMessage* msg = GetMessage(*iter, sorted);
+		msgs.push_back(msg);
 		if (msg && !msg->GetUID() && !msg->IsFake())
 			read_seq.push_back(msg->GetMessageNumber());
 	}
@@ -4672,7 +4811,9 @@ void CMbox::MapUIDs(const ulvector& nums, ulvector& uids, bool sorted)
 	{
 		try
 		{
-			mOpenInfo->mMsgMailer->FetchItems(read_seq, false, CMboxProtocol::eUID);
+			StMessageNumbers _numbers(this, &read_seq);
+			if (read_seq.size())
+				mOpenInfo->mMsgMailer->FetchItems(read_seq, false, CMboxProtocol::eUID);
 		}
 		catch (...)
 		{
@@ -4685,8 +4826,8 @@ void CMbox::MapUIDs(const ulvector& nums, ulvector& uids, bool sorted)
 	}
 
 	// Map sorted list to actual list
-	for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
-		uids.push_back(GetMessage(*iter, sorted) ? GetMessage(*iter, sorted)->GetUID() : 0);
+	for(CMessageList::const_iterator iter = msgs.begin(); iter != msgs.end(); iter++)
+		uids.push_back(*iter ? (*iter)->GetUID() : 0);
 
 } // CMbox::MapUIDs
 

@@ -145,6 +145,7 @@ extern const char* cPrefsSection;
 		extern const char* cReconnectDelayKey;						// New as of v4_2a1
 		extern const char* cReconnectDelayMaxKey;					// New as of v4_2a1
 		extern const char* cIdleRetryDelayKey;						// New as of v4_2a1
+		extern const char* cIdleStartDelayKey;						// New as of v4_2a1
 		extern const char* cAuthResultsEnabledKey;					// New as of v4_2a1
 		extern const char* cAuthResultsTrustedServersKey;			// New as of v4_2a1
 

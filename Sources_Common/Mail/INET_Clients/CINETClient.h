@@ -48,6 +48,7 @@ extern const char* cSpace;
 
 // Classes
 class CINETProtocol;
+class CMboxProtocol;
 class CTCPException;
 
 class CINETClient
@@ -162,6 +163,7 @@ protected:
 	friend class StINETClientAction;
 	friend class StINETClientPause;
 	friend class StINETClientSilent;
+	friend class CMboxProtocol;
 
 	// I N S T A N C E  V A R I A B L E S
 	

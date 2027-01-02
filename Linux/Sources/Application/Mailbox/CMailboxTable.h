@@ -50,7 +50,6 @@ protected:
 	bool				mUpdateRequired;			// Needs refresh
 	bool				mIsSelectionValid;			// Cached selection valid state
 	bool				mTestSelectionAndDeleted;	// Is entire selection deleted
-	bool				mResetTable;				// Indicates that table was reset
 	unsigned long		mPreviewUID;				// UID of message being previewed
 	CMbox*				mCopyFromMbox;				// Mbox to copy from during drop
 	ulvector			mCopyMsgNums;				// Messages numbers to copy during drop
