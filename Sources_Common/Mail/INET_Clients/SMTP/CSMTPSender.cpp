@@ -677,7 +677,9 @@ void CSMTPSender::SMTPBegin()
 			}
 
 			// RFC 4954: MUST NOT use PLAIN/LOGIN without TLS
-			if ((GetAccount()->GetAuthenticatorType() == CAuthenticator::ePlainText) && !mStream.TLSIsTLSOn())
+			// Ignore if 127.0.0.1 (localhost) as the password does not leave this computer
+			if ((GetAccount()->GetAuthenticatorType() == CAuthenticator::ePlainText) && !mStream.TLSIsTLSOn() &&
+				(ntohl(mStream.TCPGetLocalConnectedIP()) != 0x7F000001))
 			{
 				mMailState = cSMTPErrorAuthRequiresTLS;
 				CLOG_LOGTHROW(CSMTPException, FAIL_RESPONSE);
