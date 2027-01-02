@@ -3602,9 +3602,12 @@ bool CIMAPClient::HandleCopyCreate(CMbox* mbox_to)
 }
 
 // Mailbox to open does not exist, e.g. because another client deleted it
+// NB Not all servers say so with a code, but any other code gives another reason
 bool CIMAPClient::HandleSelectCreate(CMbox* mbox)
 {
 	return (mLastResponse.code == cTagNO) &&
+			((::strchr(mLastResponse.GetTagged(), '[') == NULL) ||
+				mLastResponse.FindTagged(cTRYCREATE) || mLastResponse.FindTagged(cNONEXISTENT)) &&
 			HandleTryCreate(mbox, "Error::IMAP::TryCreateOpen");
 }
 
