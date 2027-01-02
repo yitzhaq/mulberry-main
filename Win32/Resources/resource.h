@@ -1680,6 +1680,7 @@
 #define IDC_PREFS_ACCOUNT_Remote_UseRemote 5151
 #define IDC_PREFS_ACCOUNT_Remote_PathTxt 5152
 #define IDC_PREFS_ACCOUNT_Remote_Path   5153
+#define IDC_PREFS_ACCOUNT_EXTRAS_JUNKPOPUP 5154
 #define IDC_PREFS_ACCOUNT_Remote_SetList 5155
 #define IDC_PREFS_ACCOUNT_Remote_RefreshSets 5156
 #define IDC_PREFS_ACCOUNT_Remote_DeleteSet 5157

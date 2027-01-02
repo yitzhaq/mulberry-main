@@ -35,7 +35,7 @@ class CMailboxPopup : public CPopupButton
 	DECLARE_DYNCREATE(CMailboxPopup)
 
 public:
-						CMailboxPopup();
+						CMailboxPopup(bool handle = false);
 	virtual 			~CMailboxPopup();
 
 	virtual void		SetCopyTo(bool copy_to)

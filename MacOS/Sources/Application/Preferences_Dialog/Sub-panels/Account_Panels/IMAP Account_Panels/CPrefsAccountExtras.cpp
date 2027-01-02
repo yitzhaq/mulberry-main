@@ -57,6 +57,7 @@ void CPrefsAccountExtras::FinishCreateSelf(void)
 	mTieIdentity = (LCheckBox*) FindPaneByID(paneid_AccountExtrasTieIdentity);
 	mIdentityPopup = (CIdentityPopup*) FindPaneByID(paneid_AccountExtrasIdentityPopup);
 	mDraftsPopup = (CMailboxPopup*) FindPaneByID(paneid_AccountExtrasDraftsPopup);
+	mJunkPopup = (CMailboxPopup*) FindPaneByID(paneid_AccountExtrasJunkPopup);
 
 	// Link controls to this window
 	UReanimator::LinkListenerToBroadcasters(this, this, RidL_CPrefsAccountExtrasBtns);
@@ -150,6 +151,13 @@ void CPrefsAccountExtras::SetData(void* data)
 		cdstring drafts = maccount->GetDraftsMailbox();
 		mDraftsPopup->SetSelectedMbox(drafts, drafts.empty(), false);
 	}
+
+	// Set junk mailbox
+	if (maccount != NULL && mJunkPopup)
+	{
+		cdstring junk = maccount->GetJunkMailbox();
+		mJunkPopup->SetSelectedMbox(junk, junk.empty(), false);
+	}
 }
 
 // Force update of prefs
@@ -174,6 +182,13 @@ void CPrefsAccountExtras::UpdateData(void* data)
 			cdstring drafts;
 			if (mDraftsPopup->GetSelectedMboxName(drafts, true))
 				maccount->SetDraftsMailbox(drafts);
+		}
+
+		if (mJunkPopup)
+		{
+			cdstring junk;
+			if (mJunkPopup->GetSelectedMboxName(junk, true))
+				maccount->SetJunkMailbox(junk);
 		}
 	}
 	else if (caccount != NULL)

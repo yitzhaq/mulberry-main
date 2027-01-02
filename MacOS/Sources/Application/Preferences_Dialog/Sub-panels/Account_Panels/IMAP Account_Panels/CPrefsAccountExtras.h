@@ -30,6 +30,7 @@ const	PaneIDT		paneid_PrefsAccountExtras = 5029;
 const	PaneIDT		paneid_AccountExtrasTieIdentity = 'FIRS';
 const	PaneIDT		paneid_AccountExtrasIdentityPopup = 'IDEN';
 const	PaneIDT		paneid_AccountExtrasDraftsPopup = 'DRFT';
+const	PaneIDT		paneid_AccountExtrasJunkPopup = 'JUNK';
 
 // Mesages
 const	MessageT	msg_AccountExtrasTieIdentity = 'FIRS';
@@ -49,6 +50,7 @@ private:
 	LCheckBox*			mTieIdentity;
 	CIdentityPopup*		mIdentityPopup;
 	CMailboxPopup*		mDraftsPopup;
+	CMailboxPopup*		mJunkPopup;
 
 public:
 	enum { class_ID = 'Axtr' };

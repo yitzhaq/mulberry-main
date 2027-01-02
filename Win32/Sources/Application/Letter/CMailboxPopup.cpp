@@ -44,7 +44,8 @@ CMailboxPopup::CMailboxPopupList CMailboxPopup::sMailboxPopupMenus;
 // C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
 
 // Default constructor
-CMailboxPopup::CMailboxPopup()
+CMailboxPopup::CMailboxPopup(bool handle) :
+	CPopupButton(handle)
 {
 	mCopyTo = true;
 

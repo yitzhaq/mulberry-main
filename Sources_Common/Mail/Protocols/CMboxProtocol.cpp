@@ -1942,7 +1942,18 @@ void CMboxProtocol::AutoConfigureSpecialUse()
 		}
 	}
 
-	if (sent || drafts)
+	// Auto-populate per-account Junk from \Junk
+	CMbox* junk = FindSpecialUse(CMbox::eSpecialJunk);
+	if (junk)
+	{
+		if (GetMailAccount()->GetJunkMailbox().empty())
+		{
+			GetMailAccount()->SetJunkMailbox(junk->GetAccountName());
+			CPreferences::sPrefs->mMailAccounts.SetDirty();
+		}
+	}
+
+	if (sent || drafts || junk)
 	{
 		GetMailAccount()->SetDidSpecialUse(true);
 		CPreferences::sPrefs->mMailAccounts.SetDirty();

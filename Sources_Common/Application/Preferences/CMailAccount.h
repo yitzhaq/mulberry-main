@@ -225,6 +225,11 @@ public:
 	void SetDraftsMailbox(const cdstring& mbox)
 		{ mDraftsMailbox = mbox; }
 
+	const cdstring& GetJunkMailbox() const
+		{ return mJunkMailbox; }
+	void SetJunkMailbox(const cdstring& mbox)
+		{ mJunkMailbox = mbox; }
+
 	bool GetDidSpecialUse() const
 		{ return mDidSpecialUse; }
 	void SetDidSpecialUse(bool did)
@@ -243,7 +248,8 @@ protected:
 	bool				mTieIdentity;
 	cdstring			mTiedIdentity;
 	cdstring			mDraftsMailbox;
-	bool				mDidSpecialUse;			// Sent and drafts mailboxes set from server
+	bool				mDidSpecialUse;			// Sent, drafts and junk mailboxes set from server
+	cdstring			mJunkMailbox;
 	CFutureItems		mFuture;
 
 private:

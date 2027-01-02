@@ -88,6 +88,22 @@ void CPrefsAccountExtras::OnCreate()
 					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(15),ScaleLayout(15), ScaleLayoutSpan(15, 310),ScaleLayoutSpan(15, 25));
 	assert( mDraftsPopup != NULL );
 
+	// Junk mailbox
+	JXDownRect* obj6 =
+		new JXDownRect(this,
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(10),ScaleLayout(169), ScaleLayoutSpan(10, 340),ScaleLayoutSpan(169, 52));
+	assert( obj6 != NULL );
+
+	JXStaticText* obj7 =
+		new JXStaticText("Junk Mailbox:", this,
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(20),ScaleLayout(159), ScaleLayoutSpan(20, 100),ScaleLayoutSpan(159, 20));
+	assert( obj7 != NULL );
+
+	mJunkPopup =
+		new CMailboxPopup(false, obj6,
+					JXWidget::kHElastic, JXWidget::kVElastic, ScaleLayout(15),ScaleLayout(15), ScaleLayoutSpan(15, 310),ScaleLayoutSpan(15, 25));
+	assert( mJunkPopup != NULL );
+
 	// Start listening
 	ListenTo(mTieIdentity);
 	ListenTo(mIdentityPopup);
@@ -178,6 +194,14 @@ void CPrefsAccountExtras::SetData(void* data)
 	if (maccount != NULL)
 		drafts = maccount->GetDraftsMailbox();
 	mDraftsPopup->SetSelectedMbox(drafts, drafts.empty(), false);
+	mDraftsPopup->SetActive((maccount != NULL) ? kTrue : kFalse);
+
+	// Set junk mailbox
+	cdstring junk;
+	if (maccount != NULL)
+		junk = maccount->GetJunkMailbox();
+	mJunkPopup->SetSelectedMbox(junk, junk.empty(), false);
+	mJunkPopup->SetActive((maccount != NULL) ? kTrue : kFalse);
 }
 
 // Force update of prefs
@@ -197,6 +221,10 @@ bool CPrefsAccountExtras::UpdateData(void* data)
 		cdstring drafts;
 		if (mDraftsPopup->GetSelectedMboxName(drafts, true))
 			maccount->SetDraftsMailbox(drafts);
+
+		cdstring junk;
+		if (mJunkPopup->GetSelectedMboxName(junk, true))
+			maccount->SetJunkMailbox(junk);
 	}
 	else if (caccount != NULL)
 	{

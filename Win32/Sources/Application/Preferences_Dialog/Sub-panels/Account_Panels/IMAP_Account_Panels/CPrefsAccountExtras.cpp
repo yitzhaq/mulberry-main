@@ -31,7 +31,7 @@
 
 
 CPrefsAccountExtras::CPrefsAccountExtras()
-	: CTabPanel(CPrefsAccountExtras::IDD)
+	: CTabPanel(CPrefsAccountExtras::IDD), mJunkPopup(true)
 {
 	//{{AFX_DATA_INIT(CPrefsAccountExtras)
 		// NOTE: the ClassWizard will add member initialization here
@@ -73,6 +73,9 @@ BOOL CPrefsAccountExtras::OnInitDialog()
 
 	mDraftsPopup.SubclassDlgItem(IDC_PREFS_ACCOUNT_EXTRAS_DRAFTSPOPUP, this, IDI_POPUPBTN, 0, 0, 0, true, false);
 	mDraftsPopup.SetCopyTo(false);
+
+	mJunkPopup.SubclassDlgItem(IDC_PREFS_ACCOUNT_EXTRAS_JUNKPOPUP, this, IDI_POPUPBTN, 0, 0, 0, true, false);
+	mJunkPopup.SetCopyTo(false);
 
 	return true;
 }
@@ -156,6 +159,13 @@ void CPrefsAccountExtras::SetContent(void* data)
 		drafts = maccount->GetDraftsMailbox();
 	mDraftsPopup.SetSelectedMbox(drafts, drafts.empty(), false);
 	mDraftsPopup.EnableWindow(maccount != NULL);
+
+	// Set junk mailbox
+	cdstring junk;
+	if (maccount != NULL)
+		junk = maccount->GetJunkMailbox();
+	mJunkPopup.SetSelectedMbox(junk, junk.empty(), false);
+	mJunkPopup.EnableWindow(maccount != NULL);
 }
 
 // Force update of data
@@ -176,6 +186,10 @@ bool CPrefsAccountExtras::UpdateContent(void* data)
 		cdstring drafts;
 		if (mDraftsPopup.GetSelectedMboxName(drafts, true))
 			maccount->SetDraftsMailbox(drafts);
+
+		cdstring junk;
+		if (mJunkPopup.GetSelectedMboxName(junk, true))
+			maccount->SetJunkMailbox(junk);
 	}
 	else if (caccount != NULL)
 	{

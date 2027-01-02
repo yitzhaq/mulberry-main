@@ -35,7 +35,7 @@ public:
 							 const HSizingOption hSizing, const VSizingOption vSizing,
 							 const JCoordinate x, const JCoordinate y,
 							 const JCoordinate w, const JCoordinate h)
-		: CTabPanel(enclosure, hSizing, vSizing, x, y, w, h) { mTieIdentity = NULL; mIdentityPopup = NULL; mDraftsPopup = NULL; }
+		: CTabPanel(enclosure, hSizing, vSizing, x, y, w, h) { mTieIdentity = NULL; mIdentityPopup = NULL; mDraftsPopup = NULL; mJunkPopup = NULL; }
 
 	virtual void OnCreate();
 
@@ -51,6 +51,7 @@ protected:
 // end JXLayout1
 
 	CMailboxPopup*  mDraftsPopup;
+	CMailboxPopup*  mJunkPopup;
 
 	virtual void Receive(JBroadcaster* sender, const Message& message);
 };

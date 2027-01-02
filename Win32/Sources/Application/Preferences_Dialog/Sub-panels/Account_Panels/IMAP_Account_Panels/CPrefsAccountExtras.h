@@ -42,6 +42,7 @@ public:
 	CButton			mTieIdentityCtrl;
 	CIdentityPopup	mIdentityPopup;
 	CMailboxPopup	mDraftsPopup;
+	CMailboxPopup	mJunkPopup;
 	//}}AFX_DATA
 
 	virtual void	SetContent(void* data);			// Set data

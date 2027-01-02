@@ -200,6 +200,7 @@ void CMailAccount::_copy(const CMailAccount& copy)
 	mTiedIdentity = copy.mTiedIdentity;
 	mDraftsMailbox = copy.mDraftsMailbox;
 	mDidSpecialUse = copy.mDidSpecialUse;
+	mJunkMailbox = copy.mJunkMailbox;
 	mFuture = copy.mFuture;
 }
 
@@ -214,7 +215,8 @@ int CMailAccount::operator==(const CMailAccount& comp) const
 			(mTieIdentity == comp.mTieIdentity) &&
 			(mTiedIdentity == comp.mTiedIdentity) &&
 			(mDraftsMailbox == comp.mDraftsMailbox) &&
-			(mDidSpecialUse == comp.mDidSpecialUse);
+			(mDidSpecialUse == comp.mDidSpecialUse) &&
+			(mJunkMailbox == comp.mJunkMailbox);
 }
 
 // New account being created
@@ -393,6 +395,12 @@ cdstring CMailAccount::GetInfo() const
 	info += cSpace;
 
 	info += (mDidSpecialUse ? cValueBoolTrue : cValueBoolFalse);
+	info += cSpace;
+
+	temp = mJunkMailbox;
+	temp.quote();
+	temp.ConvertFromOS();
+	info += temp;
 
 	info += mFuture.GetInfo();
 
@@ -508,6 +516,7 @@ bool CMailAccount::SetInfo(char_stream& txt, NumVersion vers_prefs)
 		{
 			txt.get(mDraftsMailbox, true);
 			txt.get(mDidSpecialUse);
+			txt.get(mJunkMailbox, true);
 		}
 
 		mFuture.SetInfo(txt, vers_prefs);
