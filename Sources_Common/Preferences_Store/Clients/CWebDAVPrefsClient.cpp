@@ -165,19 +165,25 @@ void CWebDAVPrefsClient::Reset()
 
 void CWebDAVPrefsClient::Logon()
 {
-    // Get authorization info, some servers require it before the first request
-    if (!HasAuthorization() &&
-        GetAccount()->GetAuthenticatorType() != CAuthenticator::eNone)
-    {
-        cdstrvect hdrs;
-        SetHost(mServerAddr);
-        OpenConnection();
-        mAuthorization = GetAuthorization(true, hdrs);
-        if (mAuthorization == (CHTTPAuthorization*) -1)
-        {
-            mAuthorization = NULL;
-        }
-    }
+	// Get authorization info, some servers require it before the first request
+	// NB Only plain text can do it without details from the server
+	if (!HasAuthorization() && (GetAccount()->GetAuthenticatorType() == CAuthenticator::ePlainText))
+	{
+		cdstrvect hdrs;
+		SetHost(mServerAddr);
+		OpenConnection();
+		mAuthorization = GetAuthorization(true, hdrs);
+
+		// Check for auth cancellation
+		if (mAuthorization == (CHTTPAuthorization*) -1)
+		{
+			mAuthorization = NULL;
+
+			// Break connection with server
+			CloseConnection();
+			return;
+		}
+	}
 
 	// Do initialisation if not already done
 	if (!Initialise(mServerAddr, mBaseRURL))
@@ -709,8 +715,11 @@ CHTTPAuthorization* CWebDAVPrefsClient::GetAuthorization(bool first_time, const 
 		case CAuthenticator::ePlainText:
 		{
 			CAuthenticatorUserPswd* auth = GetAccount()->GetAuthenticatorUserPswd();
+			cdstring precis_uid;
+			cdstring precis_pwd;
+			CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 			mAuthUniqueness = GetAccount()->GetAuthenticator().GetUniqueness();
-			return new CHTTPAuthorizationBasic(auth->GetUID(), auth->GetPswd());
+			return new CHTTPAuthorizationBasic(precis_uid, precis_pwd);
 		}
 
 		case CAuthenticator::eSSL:
@@ -722,8 +731,11 @@ CHTTPAuthorization* CWebDAVPrefsClient::GetAuthorization(bool first_time, const 
 			if (GetAccount()->GetAuthenticator().GetSASLID() == "DIGEST-MD5")
 			{
 				CAuthenticatorUserPswd* auth = GetAccount()->GetAuthenticatorUserPswd();
+				cdstring precis_uid;
+				cdstring precis_pwd;
+				CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 				mAuthUniqueness = GetAccount()->GetAuthenticator().GetUniqueness();
-				return new CHTTPAuthorizationDigest(auth->GetUID(), auth->GetPswd(), www_authenticate);
+				return new CHTTPAuthorizationDigest(precis_uid, precis_pwd, www_authenticate);
 			}
 			else
 				return NULL;					// Currently not supported with http

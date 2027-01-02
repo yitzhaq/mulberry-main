@@ -47,7 +47,6 @@
 #include "CTCPException.h"
 #include "CXStringResources.h"
 
-#include "CPRECIS.h"
 #include "base64.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -1118,20 +1117,9 @@ void CINETClient::DoPlainAuthentication()
 
 	CAuthenticatorUserPswd* auth = GetAccount()->GetAuthenticatorUserPswd();
 
-	// RFC 8265 PRECIS enforcement — normalize credentials before wire use
 	cdstring precis_uid;
 	cdstring precis_pwd;
-	try
-	{
-		precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
-		precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
-	}
-	catch (std::invalid_argument&)
-	{
-		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::PRECISError");
-		task->Go();
-		throw;
-	}
+	CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 
 	// RFC 9755 §5: UTF-8 credentials require AUTHENTICATE, not LOGIN
 	bool has_utf8_creds = false;

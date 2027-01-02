@@ -34,17 +34,14 @@
 #include "CAuthPlugin.h"
 
 #include "CAuthenticator.h"
-#include "CPRECIS.h"
 #include "CLocalCommon.h"
 #include "CMailControl.h"
-#include "CTaskClasses.h"
 #include "CTCPStream.h"
 #include "CLog.h"
 
 #include <stdint.h>
 
 #include <memory>
-#include <stdexcept>
 
 #pragma mark ____________________________CAuthPlugin
 
@@ -169,20 +166,9 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 		{
 			CAuthenticatorUserPswd* auth = (CAuthenticatorUserPswd*) acct_auth->GetAuthenticator();
 
-			// RFC 8265 PRECIS enforcement — any case mapping is left to the server (§3.2)
 			cdstring precis_uid;
 			cdstring precis_pwd;
-			try
-			{
-				precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
-				precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
-			}
-			catch (std::invalid_argument&)
-			{
-				CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::PRECISError");
-				task->Go();
-				throw;
-			}
+			CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 
 			// Set info
 			clone->UseUserID(true);

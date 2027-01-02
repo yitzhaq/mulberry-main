@@ -211,16 +211,14 @@ CPRECIS::EPRECISProperty CPRECIS::GetDerivedProperty(uint32_t cp)
 		return eFreePval;
 
 	// Step 10: LetterDigits (A) — RFC 5892 §2.1 / RFC 8264 §9.1
-	// General_Category in {Ll, Lu, Lt, Lm, Lo, Mn, Mc, Me, Nd, Nl, No}
+	// General_Category in {Ll, Lu, Lo, Nd, Lm, Mn, Mc}
 	if (uc_is_general_category_withtable(cp,
-		UC_CATEGORY_MASK_L | UC_CATEGORY_MASK_M |
-		UC_CATEGORY_MASK_Nd | UC_CATEGORY_MASK_Nl | UC_CATEGORY_MASK_No))
+		UC_CATEGORY_MASK_Ll | UC_CATEGORY_MASK_Lu | UC_CATEGORY_MASK_Lo |
+		UC_CATEGORY_MASK_Nd | UC_CATEGORY_MASK_Lm | UC_CATEGORY_MASK_Mn | UC_CATEGORY_MASK_Mc))
 		return ePVALID;
 
 	// Step 11: OtherLetterDigits (R) — RFC 8264 §9.18
 	// General_Category in {Lt, Nl, No, Me}
-	// These overlap with LetterDigits, but the ones that reach here
-	// are those not already caught above (none, but per spec order)
 	if (uc_is_general_category_withtable(cp,
 		UC_CATEGORY_MASK_Lt | UC_CATEGORY_MASK_Nl |
 		UC_CATEGORY_MASK_No | UC_CATEGORY_MASK_Me))

@@ -126,6 +126,9 @@ public:
 								bool secure,
 								bool rmail, bool rsmtp, bool rprefs, bool radbk, bool rfilter, bool rhttp,
 								bool first);
+	static void		PrepareUserPswd(const CAuthenticatorUserPswd* auth,
+										cdstring& uid,
+										cdstring& pswd);	// Get user id & password as sent to server
 	static bool		DoUserIDPassword(CAuthenticatorUserPswd* auth,
 										const CINETAccount* acct,
 										bool secure,

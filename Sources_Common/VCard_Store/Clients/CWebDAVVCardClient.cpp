@@ -34,13 +34,12 @@
 #include "CStreamUtils.h"
 #include "CURL.h"
 
-#include "CPRECIS.h"
-#include "CTaskClasses.h"
 #include "CHTTPAuthorizationBasic.h"
 #include "CHTTPAuthorizationDigest.h"
 #include "CHTTPDataString.h"
 #include "CHTTPDefinitions.h"
 #include "CHTTPRequestResponse.h"
+#include "CMailControl.h"
 #include "CWebDAVACL.h"
 #include "CWebDAVDefinitions.h"
 #include "CWebDAVDelete.h"
@@ -1777,17 +1776,7 @@ CHTTPAuthorization* CWebDAVVCardClient::GetAuthorization(bool first_time, const 
 			CAuthenticatorUserPswd* auth = GetAccount()->GetAuthenticatorUserPswd();
 			cdstring precis_uid;
 			cdstring precis_pwd;
-			try
-			{
-				precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
-				precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
-			}
-			catch (std::invalid_argument&)
-			{
-				CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::PRECISError");
-				task->Go();
-				throw;
-			}
+			CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 			mAuthUniqueness = GetAccount()->GetAuthenticator().GetUniqueness();
 			return new CHTTPAuthorizationBasic(precis_uid, precis_pwd);
 		}
@@ -1803,17 +1792,7 @@ CHTTPAuthorization* CWebDAVVCardClient::GetAuthorization(bool first_time, const 
 				CAuthenticatorUserPswd* auth = GetAccount()->GetAuthenticatorUserPswd();
 				cdstring precis_uid;
 				cdstring precis_pwd;
-				try
-				{
-					precis_uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
-					precis_pwd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
-				}
-				catch (std::invalid_argument&)
-				{
-					CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::PRECISError");
-					task->Go();
-					throw;
-				}
+				CMailControl::PrepareUserPswd(auth, precis_uid, precis_pwd);
 				mAuthUniqueness = GetAccount()->GetAuthenticator().GetUniqueness();
 				return new CHTTPAuthorizationDigest(precis_uid, precis_pwd, www_authenticate);
 			}

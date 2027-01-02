@@ -51,6 +51,7 @@
 #include "CMulberryCommon.h"
 #include "CNewMailTask.h"
 #include "CPasswordManager.h"
+#include "CPRECIS.h"
 #include "CPreferences.h"
 #include "CReplyChooseDialog.h"
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
@@ -75,6 +76,7 @@
 #endif
 
 #include <algorithm>
+#include <stdexcept>
 #include <stdio.h>
 
 #pragma mark Globals
@@ -971,6 +973,27 @@ void CMailControl::RegisterPeriodic(CINETProtocol* periodic, bool add)
 }
 
 #pragma mark ____________________________Alerts
+
+// Get user id and password in the form sent to a server (RFC 8265)
+// Any case mapping is left to the server (§3.2)
+void CMailControl::PrepareUserPswd(const CAuthenticatorUserPswd* auth, cdstring& uid, cdstring& pswd)
+{
+	try
+	{
+		uid = precis::CPRECIS::EnforceUsernameCasePreserved(auth->GetUID());
+		pswd = precis::CPRECIS::EnforceOpaqueString(auth->GetPswd());
+	}
+	catch (std::invalid_argument&)
+	{
+		CLOG_LOGCATCH(std::invalid_argument&);
+
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::PRECISError");
+		task->Go();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+}
 
 // If required, prompts user for any info
 bool CMailControl::PromptUser(CAuthenticator* acct_auth,
