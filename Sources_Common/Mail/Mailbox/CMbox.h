@@ -713,6 +713,9 @@ public:
 	
 	void	GetUIDMap(ulmap& map) const;						// Map UIDs to sequence numbers
 
+private:
+	bool	GetViewWindow(CSearchItem& input_window) const;		// Get messages in view for server sort
+
 protected:
 	virtual CMessage* CreateMessage();							// Create message suitable for this mailbox
 			void	DiscardMessages();							// Drop all cached messages before reloading them

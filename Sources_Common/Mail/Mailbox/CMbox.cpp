@@ -2017,12 +2017,32 @@ bool CMbox::SortBy(ESortMessageBy sort_by)
 	return resort ? ReSort() : true;
 }
 
+// Get search item with the messages in the current view for sorting on the server
+// returns bool: false if there are too many and they have to be sorted here
+bool CMbox::GetViewWindow(CSearchItem& input_window) const
+{
+	// Longest list of message numbers to send in one command
+	const ulvector::size_type cMaxNumbers = 1000;
+
+	// Results saved on the server are best as the search is not done again
+	if (mOpenInfo->mMsgMailer->CanUseSavedSearch(mOpenInfo->mViewSearchResults))
+		input_window = CSearchItem(CSearchItem::eSavedSearch);
+	else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
+		input_window = mOpenInfo->mViewCurrent;
+	else if (mOpenInfo->mViewSearchResults.size() <= cMaxNumbers)
+		input_window = CSearchItem(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
+	else
+		return false;
+
+	return true;
+}
+
 // Reset sorting
 bool CMbox::ReSort()
 {
 	bool external = false;
 	
-	if (!OpenIfOpen())
+	if (!IsFullOpen() || !OpenIfOpen())
 		return false;
 
 	try
@@ -2050,21 +2070,7 @@ bool CMbox::ReSort()
 		bool skip_server_sort = false;
 		if (do_sort && (GetViewMode() == eViewMode_ShowMatch))
 		{
-			// Prefer SEARCHRES $ when server has matching saved results (avoids
-			// re-evaluating search criteria). Fall back to structured criteria,
-			// then to message number list for small result sets. For large
-			// result sets without criteria, fall back to client-side sort.
-			if (mOpenInfo->mMsgMailer->CanUseSavedSearch(mOpenInfo->mViewSearchResults))
-				input_window = CSearchItem(CSearchItem::eSavedSearch);
-			else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
-				input_window = mOpenInfo->mViewCurrent;
-			else if (mOpenInfo->mViewSearchResults.size() <= 1000)
-			{
-				CSearchItem temp(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
-				input_window = temp;
-			}
-			else
-				skip_server_sort = true;
+			skip_server_sort = !GetViewWindow(input_window);
 
 			// Don't do sort command if results are empty
 			do_sort = mOpenInfo->mViewSearchResults.size() > 0;
@@ -2080,22 +2086,14 @@ bool CMbox::ReSort()
 		// RFC 5182 $ in SORT: not all servers support $ as a search-key in
 		// SORT (e.g. Dovecot returns empty results). Detect this on-the-fly:
 		// if we used $ and got empty results but the search found messages,
-		// mark $ as broken on this connection and retry with structured criteria.
+		// mark $ as broken on this connection and retry without it.
 		if (do_sort && !skip_server_sort && results.empty() &&
 			!mOpenInfo->mViewSearchResults.empty() &&
 			input_window.GetType() == CSearchItem::eSavedSearch)
 		{
 			mOpenInfo->mMsgMailer->SetSortDollarBroken();
 
-			if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
-				input_window = mOpenInfo->mViewCurrent;
-			else if (mOpenInfo->mViewSearchResults.size() <= 1000)
-			{
-				CSearchItem temp(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
-				input_window = temp;
-			}
-			else
-				skip_server_sort = true;
+			skip_server_sort = !GetViewWindow(input_window);
 
 			if (!skip_server_sort)
 				mOpenInfo->mMsgMailer->Sort(mOpenInfo->mSortBy, cShowMessageAscending,
@@ -2124,18 +2122,7 @@ bool CMbox::ReSort()
 		bool skip_server_thread = false;
 		if (do_thread && (GetViewMode() == eViewMode_ShowMatch))
 		{
-			// Same three-tier fallback as SORT: $ → criteria → eNumber
-			if (mOpenInfo->mMsgMailer->CanUseSavedSearch(mOpenInfo->mViewSearchResults))
-				input_window = CSearchItem(CSearchItem::eSavedSearch);
-			else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
-				input_window = mOpenInfo->mViewCurrent;
-			else if (mOpenInfo->mViewSearchResults.size() <= 1000)
-			{
-				CSearchItem temp(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
-				input_window = temp;
-			}
-			else
-				skip_server_thread = true;
+			skip_server_thread = !GetViewWindow(input_window);
 
 			// Don't do thread command if results are empty
 			do_thread = mOpenInfo->mViewSearchResults.size() > 0;
@@ -2157,15 +2144,7 @@ bool CMbox::ReSort()
 		{
 			mOpenInfo->mMsgMailer->SetSortDollarBroken();
 
-			if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
-				input_window = mOpenInfo->mViewCurrent;
-			else if (mOpenInfo->mViewSearchResults.size() <= 1000)
-			{
-				CSearchItem temp(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
-				input_window = temp;
-			}
-			else
-				skip_server_thread = true;
+			skip_server_thread = !GetViewWindow(input_window);
 
 			if (!skip_server_thread)
 				mOpenInfo->mMsgMailer->Thread(use_references ? cThreadMessageReferences : cThreadMessageSubject,
@@ -2374,7 +2353,7 @@ bool CMbox::FullyCached() const
 // Expunge
 void CMbox::Expunge(bool closing)
 {
-	if (!OpenIfOpen())
+	if (!IsFullOpen() || !OpenIfOpen())
 		return;
 
 	try
