@@ -87,7 +87,7 @@ void CAboutDialog::OnCreate()
     obj2->SetFontSize(10);
 
     JXStaticText* obj3 =
-        new JXStaticText("Copyright Cyrus Daboo, 2006-2014.\nCopyright Mulberry Contributors, 2011-2026.\nAll Rights Reserved.", obj1,
+        new JXStaticText("Copyright Cyrus Daboo, 2006-2014.\nCopyright Mulberry Contributors, 2011-2027.\nAll Rights Reserved.", obj1,
                     JXWidget::kHElastic, JXWidget::kVElastic,
                     JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(155), JXWidget::ScaleLayoutSpan(10,340),JXWidget::ScaleLayoutSpan(155,40));
     assert( obj3 != NULL );

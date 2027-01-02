@@ -80,7 +80,7 @@ void CSplashScreen::OnCreate()
     mVersion->SetFontSize(10);
 
     CStaticText* obj2 =
-        new CStaticText("\xC2\xA9 Cyrus Daboo 2006-2014, Contributors 2011-2026", mSplash,
+        new CStaticText("\xC2\xA9 Cyrus Daboo 2006-2014, Contributors 2011-2027", mSplash,
                     JXWidget::kHElastic, JXWidget::kVElastic,
                     JXWidget::ScaleLayout(5),JXWidget::ScaleLayout(184), JXWidget::ScaleLayoutSpan(5,315),JXWidget::ScaleLayoutSpan(184,17));
     assert( obj2 != NULL );
