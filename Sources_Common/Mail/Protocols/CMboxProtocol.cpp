@@ -4084,6 +4084,17 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 				ulvector set_forwarded;
 				ulvector unset_forwarded;
 
+				// Keywords and labels
+				std::vector<NMessage::EFlags> keywords;
+				keywords.push_back(NMessage::eImportant);
+				keywords.push_back(NMessage::eJunk);
+				keywords.push_back(NMessage::eNotJunk);
+				keywords.push_back(NMessage::ePhishing);
+				for(unsigned long i = 0; i < NMessage::eMaxLabels; i++)
+					keywords.push_back(static_cast<NMessage::EFlags>(NMessage::eLabel1 << i));
+				std::vector<ulvector> set_keywords(keywords.size());
+				std::vector<ulvector> unset_keywords(keywords.size());
+
 				// Will throw if a message is out of range
 				try
 				{
@@ -4204,6 +4215,12 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 							(remote_msg->IsMDNSent() ? set_mdn : unset_mdn).push_back(remote_msg->GetUID());
 						if (remote_msg->IsForwarded() ^ local_msg->IsForwarded())
 							(remote_msg->IsForwarded() ? set_forwarded : unset_forwarded).push_back(remote_msg->GetUID());
+						for(size_t i = 0; i < keywords.size(); i++)
+						{
+							bool remote_set = remote_msg->GetFlags().IsSet(keywords[i]);
+							if (remote_set ^ local_msg->GetFlags().IsSet(keywords[i]))
+								(remote_set ? set_keywords : unset_keywords)[i].push_back(remote_msg->GetUID());
+						}
 					}
 				}
 				catch (...)
@@ -4240,6 +4257,13 @@ void CMboxProtocol::SyncRemote(CMbox* remote, CMbox* local, bool fast, bool part
 					local->SetFlagMessage(set_forwarded, true, NMessage::eForwarded, true);
 				if (unset_forwarded.size())
 					local->SetFlagMessage(unset_forwarded, true, NMessage::eForwarded, false);
+				for(size_t i = 0; i < keywords.size(); i++)
+				{
+					if (set_keywords[i].size())
+						local->SetFlagMessage(set_keywords[i], true, keywords[i], true);
+					if (unset_keywords[i].size())
+						local->SetFlagMessage(unset_keywords[i], true, keywords[i], false);
+				}
 			}
 		}
 	}
