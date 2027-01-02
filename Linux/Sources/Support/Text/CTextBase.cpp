@@ -441,16 +441,20 @@ JBoolean CTextBase::TEGetExternalClipboard(JString16* text, JRunArray<Font>* sty
 
 	if (err.OK())
 		{
-		// Strip CR from CRLF line endings — X11 clipboard sources
-		// may provide CRLF, but JX text widgets only handle LF
-		JIndex i = 1;
-		while (i <= text->GetLength())
+		// X11 clipboard sources may provide CRLF (or just CR),
+		// but JX text widgets only handle LF
+		const JSize len = text->GetLength();
+		std::vector<JCharacter16> temp;
+		temp.reserve(len);
+		for (JIndex i = 1; i <= len; i++)
 			{
-			if (text->GetCharacter(i) == '\r')
-				text->RemoveSubstring(i, i);
-			else
-				i++;
+			if (text->GetCharacter(i) != '\r')
+				temp.push_back(text->GetCharacter(i));
+			else if ((i == len) || (text->GetCharacter(i + 1) != '\n'))
+				temp.push_back('\n');
 			}
+		if (!temp.empty())
+			*text = JString16(&temp[0], temp.size());
 		return kTrue;
 		}
 	else

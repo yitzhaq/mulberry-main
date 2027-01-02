@@ -32,6 +32,7 @@ class CURLHelpersMap
 
 	static void LoadDefaults(const cdstring& path);
 	static bool LaunchURL(const char* url);
+	static bool LaunchURL(const char* launch, const char* url);
 	static void SetupHelp();
 
 	void ReadFromStream(std::istream& ins);

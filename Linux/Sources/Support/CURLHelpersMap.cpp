@@ -109,28 +109,21 @@ bool CURLHelpersMap::LaunchURL(const char* url)
 	if (found == sURLHelpersMap.mHelpers.end())
 		found = sURLHelpersMap.mHelpers.find(cdstring("*"));
 
-	if (found != sURLHelpersMap.mHelpers.end())
-	{
-		// Get launch spec
-		cdstring launch = found->second;
+	if ((found != sURLHelpersMap.mHelpers.end()) && LaunchURL(found->second, url))
+		return true;
 
-		// Now insert the URL into the spec
-		cdstring cmd;
-		::InsertPathIntoStringWithQuotes(cmd, launch, url);
+	// Desktop environment has its own default for every scheme
+	return LaunchURL("xdg-open %s", url);
+}
 
-		// Now shell execute this
-		JSimpleProcess* execd = NULL;
-		const JError err = JSimpleProcess::Create(&execd, cmd, kTrue);
-		if (err.OK())
-		{
-			JThisProcess::Ignore(execd);
-			return true;
-		}
-	}
-
-	// Fallback: try xdg-open as default URL handler (modern Linux standard)
+// Launch URL with specific helper
+bool CURLHelpersMap::LaunchURL(const char* launch, const char* url)
+{
+	// Now insert the URL into the spec
 	cdstring cmd;
-	::InsertPathIntoStringWithQuotes(cmd, "xdg-open %s", url);
+	::InsertPathIntoStringWithQuotes(cmd, launch, url);
+
+	// Now shell execute this
 	JSimpleProcess* execd = NULL;
 	const JError err = JSimpleProcess::Create(&execd, cmd, kTrue);
 	if (err.OK())
