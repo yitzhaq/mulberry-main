@@ -49,6 +49,23 @@ X11 bitmap fonts).
   join soft-wrapped paragraphs before re-quoting, and alternative
   quote markers used by some mail clients (`|`, `#`) are recognized
   and normalized to the user's configured reply prefix (RFC 3676).
+  Spaces at the start of lines are kept, also in text that is quoted
+  again, and a line of a quote that has become too long stays quoted
+  when it is wrapped.
+- The flag called "Important" is now called "Flagged". Many other
+  clients call it "Flagged", "Starred" or similar. "Important" is the
+  name of the mark that servers give to messages (see below). Some menus
+  on macOS still have the old name.
+- Columns with addresses are sorted by the name that is shown, not by the
+  last name.
+- Mulberry does not send a plain password to an SMTP server without
+  encryption, unless the server is on the same computer (RFC 4954).
+- Mulberry asks before it rebuilds the damaged index of a local mailbox,
+  as flags and labels are lost by this. "Cancel" leaves the files as
+  they are.
+- If the identity is set to "Choose Later", a rule that replies, forwards
+  or redirects by itself keeps the copy in the mailbox that the server
+  marks for sent messages. If you apply the rule yourself, Mulberry asks.
 - On Linux, show text in all alphabets with its real characters, taken
   from the installed fonts, in lists, messages and drafts. A character
   that no installed font has is shown as its code, `[U+XXXX]`. Arabic
@@ -103,30 +120,31 @@ X11 bitmap fonts).
   large result sets. Safety check ensures `$` only used when the
   command set matches the saved results exactly.
 - IMAP SORT=DISPLAY (RFC 5957). DISPLAYFROM and DISPLAYTO sort
-  keys for server-side display name sorting. When supported by
-  the server, the "From / To" smart address column now uses
-  server-side sorting, choosing DISPLAYTO for Sent/Copy-To
-  mailboxes and DISPLAYFROM for all others. Note: this works
-  per-folder rather than per-message — the original client-side
-  smart sort examined each message's From address to decide
-  individually, which required downloading all envelopes and
-  is less efficient.
+  keys for server-side display name sorting. The "From / To" column
+  uses them if the headers of some messages have not been downloaded:
+  DISPLAYTO for Sent/Copy-To mailboxes and DISPLAYFROM for all others.
+  If all headers are there, Mulberry sorts by itself, in the same order,
+  and looks at the sender of each message.
 - IMAP ESORT + CONTEXT=SEARCH (RFC 5267). Compact ESEARCH-format
   responses for SORT and SEARCH commands with COUNT, MIN, MAX
   return data. CONTEXT=SEARCH enables live-updating search views:
   when a mailbox filter is active, the server pushes incremental
-  ADDTO/REMOVEFROM notifications as messages change, keeping the
-  filtered view current without re-searching. Includes CANCELUPDATE
+  ADDTO/REMOVEFROM notifications as messages change, and new matches
+  are added to the view without re-searching. Messages that no longer
+  match stay until the view is changed. Includes CANCELUPDATE
   command, NOUPDATE response code handling, and PARTIAL response
   parsing. CONTEXT=SORT intentionally deferred (near-zero server
   adoption). Tested against Dovecot.
 - IMAP WITHIN (RFC 5032). OLDER and YOUNGER search keys for
   date-relative searches (e.g., messages from the last N days).
+  "is within" also accepts hours.
 - IMAP IDLE (RFC 2177). Server-push notifications replacing NOOP
   polling. Delivers new mail notifications in under one second.
   Re-IDLEs at the configured tickle interval (default 25 minutes,
   under the RFC 2177 29-minute recommendation). Falls back to
-  NOOP polling on servers without IDLE support.
+  NOOP polling on servers without IDLE support. If another program
+  removes a message at the moment a command is chosen, the numbers of
+  the messages are corrected first.
 - IMAP BINARY (RFC 3516). Server-side CTE decoding for FETCH,
   eliminating client-side base64/QP decoding and reducing
   attachment bandwidth by ~25%. Includes literal8 (~{size})
@@ -138,11 +156,15 @@ X11 bitmap fonts).
 - IMAP SPECIAL-USE (RFC 6154). Parse server-advertised special-use
   mailbox attributes (\Drafts, \Sent, \Trash, \Junk, \Archive,
   \All, \Flagged) from LIST responses. Auto-configures identity
-  Copy-To from \Sent and per-account Drafts mailbox from \Drafts
-  when not already configured. Adds per-account Drafts mailbox
-  preference. Supports both RETURN (SPECIAL-USE) and selection
+  Copy-To from \Sent, and the Drafts and Junk mailboxes of each account
+  from \Drafts and \Junk, when not already configured. This is done
+  once for each account, so that later changes, such as "None", are
+  kept. If Mulberry asks where to keep the copy of a message you send,
+  the mailbox for sent messages is selected already the first time.
+  Adds preferences for the Drafts and Junk mailboxes of each
+  account, which cannot yet be changed on macOS. Supports both the RETURN
+  (SPECIAL-USE) option and the selection
   option. This completes all 15 mandatory IMAP4rev2 extensions.
-  Win32/MacOS Drafts preference UI requires dialog resource updates.
 - IMAP REPLACE (RFC 8508). Atomic draft message replacement,
   eliminating duplicate drafts when saving repeatedly. Falls back
   to APPEND + delete on servers without REPLACE support. Draft UID
@@ -162,8 +184,11 @@ X11 bitmap fonts).
   (all platforms).
 - IMAP $Important keyword and \Important special-use attribute
   (RFC 8457). Recognizes server-assessed message importance
-  (distinct from user-set \Flagged). Keyword preserved across
-  COPY, MOVE, APPEND, and REPLACE operations.
+  (distinct from user-set \Flagged). Shown in a column of its own that
+  can be sorted, and available in the Flags menus, rules, searches and
+  labels. New lists have the column after the attachments, existing
+  ones keep their columns. The column is not yet shown on macOS. Keyword
+  preserved across COPY, MOVE, APPEND, and REPLACE operations.
 - IMAP Response Codes (RFC 5530). Human-readable explanations for
   17 standard error response codes (AUTHENTICATIONFAILED, NOPERM,
   OVERQUOTA, NONEXISTENT, etc.) appended to server error messages.
@@ -184,7 +209,6 @@ X11 bitmap fonts).
   and cached UIDs so the server returns only VANISHED UIDs and
   changed flags in one round-trip. VANISHED response parsing
   handles both historical (EARLIER) and real-time expunges.
-  UNCHANGEDSINCE STORE modifier for conditional flag updates.
   CLOSED response code for mailbox switching under QRESYNC.
   MODSEQ and HIGHESTMODSEQ persisted in offline cache (format
   version 0x0C). On reconnection, a mailbox whose cached messages
@@ -274,6 +298,10 @@ X11 bitmap fonts).
   data. Timezone files are now generated at build time from the latest
   IANA source via vzic, so they stay current with each build. Fixes
   18 years of DST rule changes affecting calendar operations.
+- Recognise time zones with unknown names, such as "Customized Time
+  Zone" in invitations from Outlook, by their rules. They are replaced
+  by the user's own time zone if that has the same rules, and by the
+  main one with these rules otherwise.
 - Default new accounts to Implicit TLS (RFC 8314). New IMAP, POP3,
   SMTP, CalDAV, CardDAV, and WebDAV accounts now use SSL/TLS on the
   dedicated secure port (993, 995, 465, 443) instead of connecting
@@ -281,7 +309,7 @@ X11 bitmap fonts).
 - Change default SMTP submission port from 25 to 587 (RFC 6409).
   Port 25 is the MTA relay port, commonly blocked by ISPs. Port 587
   is the standard submission port for email clients. Existing accounts
-  are unaffected.
+  keep port 25.
 - Rename TLS security options to match modern terminology (Thunderbird
   convention). "SSLv23" → "SSL/TLS", "STARTTLS - TLSv1" → "STARTTLS".
   The legacy SSLv3 and STARTTLS-SSL variants are hidden from the UI as
@@ -298,6 +326,7 @@ X11 bitmap fonts).
   upgrade (RFC 8314). Previously, Mulberry issued the STARTTLS command
   without checking whether the server advertised the capability in IMAP,
   ACAP, and SIEVE. SMTP already checked correctly.
+  An alert says when a server does not offer it, and nothing is sent.
 - Preserve unrecognized ACL rights on edit roundtrip (RFC 4314).
   Servers using RFC 4314 rights (t, e, x, k) instead of RFC 2086
   (d, c) had these rights silently stripped when editing mailbox
@@ -313,9 +342,9 @@ X11 bitmap fonts).
   /etc/timezone fallback (Debian/Ubuntu). Falls back to UTC.
   Win32: deferred (requires CLDR windowsZones.xml mapping table).
 - IMAP STATUS DELETED attribute (RFC 9051). Parse the count of
-  \Deleted-flagged messages from STATUS and LIST-STATUS responses.
-  Not yet requested from servers (requires IMAP4rev2 capability
-  negotiation, G2).
+  \Deleted-flagged messages from STATUS and LIST-STATUS responses, and
+  show it in the properties of mailboxes that are not open. Requested
+  from servers with IMAP4rev2.
 - Enforce LOGINDISABLED capability (RFC 9051 §6.2.3). Client no
   longer sends LOGIN when the server advertises LOGINDISABLED.
 - Enforce TLS 1.2 minimum (RFC 8996, RFC 9051 §11.1). TLS 1.0 and
@@ -332,9 +361,8 @@ X11 bitmap fonts).
   RFC 9051 Appendix D (63-bit number64).
 - UIDNOTSTICKY, NOTSAVED, BADCHARSET, and HASCHILDREN response
   codes parsed (RFC 9051 §7.1). NOTSAVED clears the saved search
-  result variable. UIDNOTSTICKY sets a flag on the mailbox.
-- $Junk, $NotJunk, $Phishing keyword string constants defined
-  (RFC 9051 §2.3.2). Flag enum bits and UI deferred.
+  result variable. Mailboxes with UIDNOTSTICKY are not synchronised, as
+  their messages get new numbers each time.
 
 - PGP/MIME compliance overhaul (RFC 3156, 9580, 9787, 9788, 1847).
   Comprehensive audit and remediation of Mulberry's PGP/MIME
@@ -358,8 +386,9 @@ X11 bitmap fonts).
     messages show their encryption status, and combined messages
     show both. Failed signatures no longer display alarming red
     banners — they are treated as unprotected (same as unsigned),
-    per RFC 9787 §6.4. Trust level, key expiry, weak algorithm,
-    and From mismatch warnings use a cautious indicator.
+    per RFC 9787 §6.4. The "Verify" command shows the reason. Trust
+    level, key expiry, weak algorithm, and From mismatch warnings use
+    a cautious indicator.
   - Header Protection (RFC 9788). User-facing headers (Subject,
     From, To, Cc, Date, Reply-To) are cryptographically protected
     inside encrypted messages. Signed messages set the `hp=clear`
@@ -385,18 +414,16 @@ X11 bitmap fonts).
   - Bcc recipients excluded from encryption keylists to prevent
     key ID leakage in PGP packets (RFC 9787 §9.4.1). Per-Bcc
     separate-copy encryption pending.
-  - Trailing whitespace stripped from encrypted payloads and
-    clearsign data (RFC 3156 §3, §5 step 4). Signed-only
-    (multipart/signed) stripping pending architectural fix;
-    gpg text mode canonicalization provides hash invariance
-    in the interim.
+  - Trailing whitespace stripped from encrypted payloads (RFC 3156 §5
+    step 4). It is kept in signed text, so that the separator of a
+    signature ("-- ") is still recognised.
   - Signed data written with CRLF line endings (RFC 3156 §5 step 1),
     with gpg text mode (-t) retained as defense-in-depth.
   - Signed messages always use UTF-8 encoding regardless of the
     "Always Unicode" preference (RFC 9580 §5.2.4). Non-UTF-8
     text parts are transcoded before signing.
-  - "From " lines and 8-bit bytes in signed text parts force
-    Quoted-Printable encoding (RFC 3156 §3).
+  - "From " lines, 8-bit bytes and white space at the end of lines in
+    signed text parts force Quoted-Printable encoding (RFC 3156 §3, §5).
   - GPG Version armor header suppressed (RFC 9580 §6.2.2.1) to
     minimize metadata leakage.
   - Passphrase buffers cleared via explicit_bzero after use
@@ -438,7 +465,10 @@ X11 bitmap fonts).
 - IMAP OBJECTID extension (RFC 8474). Persistent server-assigned
   identifiers for mailboxes (MAILBOXID) and messages (EMAILID,
   THREADID) that survive renames, copies, and moves. MAILBOXID
-  parsed from SELECT/EXAMINE, CREATE, and STATUS responses.
+  parsed from SELECT/EXAMINE, CREATE, and STATUS responses. Favourites
+  and offline copies follow mailboxes that are renamed by other
+  programs, if the server can list the IDs (LIST-STATUS). Mailboxes that
+  rules use must be changed by hand.
   EMAILID and THREADID fetched automatically with message summaries
   when the server advertises the OBJECTID capability. EMAILID and
   THREADID SEARCH keys supported. THREADID NIL handled for servers
@@ -447,14 +477,22 @@ X11 bitmap fonts).
   matching for SEARCH commands. The FUZZY search key wraps any other
   search criterion, allowing the server to perform implementation-
   defined matching (stemming, phonetic, typo tolerance). RELEVANCY
-  score-list parsed from ESEARCH responses. Search UI, RELEVANCY
-  sort key, and score display deferred.
+  score-list parsed from ESEARCH responses. "Also find similar words"
+  in the search window is shown if the server supports it. RELEVANCY
+  sort key and score display deferred.
+- "Verify Address" in the menu of the address field of a draft. Asks the
+  outgoing mail server whether the address exists (VRFY, RFC 5321).
+  Many servers do not tell.
+- On macOS, the menus and the search window do not yet have the new
+  commands and choices ("Important", junk, "Date Saved", similar words,
+  "Verify Address").
+- On Linux, messages can be printed from the list and by rules.
 - IMAP SAVEDATE extension (RFC 8514). Server-reported date when a
   message was saved in its current mailbox (distinct from INTERNALDATE,
   which can be set arbitrarily on APPEND or copied on COPY/MOVE).
-  Fetched automatically when the server advertises the SAVEDATE
-  capability. Includes SAVEDBEFORE, SAVEDON, SAVEDSINCE, and
-  SAVEDATESUPPORTED search keys. Search UI deferred.
+  Includes SAVEDBEFORE, SAVEDON, SAVEDSINCE, and SAVEDATESUPPORTED
+  search keys. "Date Saved" can be chosen in searches and rules if the
+  server supports it.
 - IMAP URLAUTH extension suite: full IMAP URL parser/builder (RFC 5092),
   URLAUTH authorization (RFC 4467) with GENURLAUTH, URLFETCH, and
   RESETKEY commands, extended URLFETCH for binary and converted parts
@@ -479,7 +517,13 @@ X11 bitmap fonts).
   treat as neither (MUST). SBitFlags widened from `unsigned long` to
   `uint64_t` for cross-platform correctness (keywords use bits 32-34).
   Offline cache updated to persist 64-bit flags.
-  UI for marking messages as junk is planned.
+  "Mark as Junk" sets $Junk and moves the message to the junk mailbox
+  of the account. In the junk mailbox, "Not Junk" sets $NotJunk and
+  moves the message back to INBOX. The Flags menus only set the
+  keywords. Messages marked as junk have a sign in the list, and all
+  three keywords can be searched for. Messages marked as both junk and
+  phishing show a warning, and Mulberry asks before it opens a link in
+  them.
 - IMAP NOTIFY extension (RFC 5465). Server-pushed mailbox change
   notifications replacing periodic STATUS polling. Monitors subscribed
   mailboxes for message changes and personal namespace for hierarchy
@@ -492,13 +536,12 @@ X11 bitmap fonts).
 - POP3 SYS/AUTH response codes (RFC 3206). Parse structured error
   codes from POP3 servers to distinguish authentication failures
   from temporary and permanent server errors.
-- IMAP internationalization (RFC 5255). Detects LANGUAGE, I18NLEVEL=1,
-  and I18NLEVEL=2 capabilities. Queries available languages via the
-  LANGUAGE command and the active comparator via the COMPARATOR command
-  after login. Parses `* LANGUAGE` and `* COMPARATOR` untagged responses
-  and handles the BADCOMPARATOR response code. I18NLEVEL=2 implies
-  I18NLEVEL=1 (superset). LANGUAGE pre-auth negotiation and NAMESPACE
-  TRANSLATION support are deferred.
+- IMAP internationalization (RFC 5255). The server is asked to use the
+  language of the user for its messages, before and after login, and to
+  sort in the order of that language. Detects LANGUAGE, I18NLEVEL=1, and
+  I18NLEVEL=2 capabilities, and handles the BADCOMPARATOR response code.
+  I18NLEVEL=2 implies I18NLEVEL=1 (superset). NAMESPACE TRANSLATION is
+  not shown.
 - IMAP4rev2 capability negotiation (RFC 9051). Mulberry detects
   IMAP4rev2 in server CAPABILITY, sends ENABLE IMAP4rev2 when both
   rev1 and rev2 are advertised, and activates rev2-specific behavior:
@@ -508,7 +551,8 @@ X11 bitmap fonts).
   extension flags set for pure rev2 servers. LIST \Remote attribute
   parsed as unselectable (no referral support).
 - IMAP STATUS APPENDLIMIT (RFC 7889). Per-mailbox append size limits
-  requested in STATUS when the server advertises APPENDLIMIT.
+  requested in STATUS when the server advertises APPENDLIMIT without a
+  value.
 - IMAP ENABLE extension (RFC 5161). Capability detection and
   scaffolding for CONDSTORE/QRESYNC activation.
 - IMAP CHILDREN extension (RFC 3348). Parse \HasChildren and
@@ -547,7 +591,8 @@ X11 bitmap fonts).
   encryption (Argon2id + XChaCha20-Poly1305), random byte
   generation (Message-ID, MIME boundaries, UIDValidity), and
   BLAKE2b hashing (POP3 UIDL). Replaces use of OpenSSL MD5 and
-  RC4, which are deprecated in OpenSSL 3.x.
+  RC4, which are deprecated in OpenSSL 3.x. Messages left on a POP3
+  server by an earlier version are still recognised.
 - Add delsp=yes to outgoing format=flowed messages, as recommended by
   RFC 3676. Mulberry already supported format=flowed for both sending
   and receiving, but without delsp, which caused trailing spaces in
@@ -596,9 +641,9 @@ X11 bitmap fonts).
 - RFC 8601 Authentication-Results header parsing, RFC 8617 ARC chain
   consumption, and iTIP anti-spoofing. Mulberry now parses
   Authentication-Results headers added by the receiving MTA to verify
-  DKIM, DMARC, SPF, and ARC authentication status. ARC (Authenticated
-  Received Chain) results are used as a fallback when DKIM breaks in
-  transit through mailing lists or forwarding services. When processing
+  DKIM, DMARC, and SPF authentication status. ARC (Authenticated
+  Received Chain) results are read, but do not count as proof of the
+  sender. When processing
   incoming calendar messages (iMIP), the sender's domain is
   checked against the authentication results — if the domain did not
   pass any authentication, the user is warned before accepting. Three
@@ -839,6 +884,8 @@ X11 bitmap fonts).
   with libsodium random bytes. Provides better entropy and
   eliminates platform-specific random number generation.
 - Replace SHA-1 with SHA-256 for X.509 certificate fingerprints.
+  Client certificates chosen in existing accounts and certificates
+  accepted for good are still recognised.
 - Replace 3DES with AES-256-CBC for private key file encryption.
 - Fix HTML attribute values with non-ASCII characters being
   truncated. Quoted attribute values (alt text, URLs, etc.)
@@ -969,7 +1016,8 @@ X11 bitmap fonts).
 - Fix changes to calendars and contacts made while offline being lost,
   sent twice or overwritten by older ones. Contacts deleted offline
   were never deleted on the server. A change that the server refuses
-  for the moment is kept and sent again at the next check. If the
+  for the moment is kept and sent again at the next check. Contacts
+  are sent as soon as Mulberry is connected, like calendars. If the
   connection is lost while they are sent, an alert says so.
 - Fix changing or deleting single occurrences of repeating events on
   CalDAV servers, and "Change All" moving the start of a series.
@@ -1001,10 +1049,29 @@ X11 bitmap fonts).
   message that was only saved offline was deleted, all newer ones could
   be deleted too.
 - One refused message no longer holds up the rest of the mail queue.
-- Fix rules whose saved search was deleted. They applied to every
-  message.
+- Fix rules whose saved search was deleted or is empty. They applied to
+  every message.
+- Fix Escape, and closing the window, in questions with three buttons on
+  Linux. The second button was pressed instead of "Cancel", for example
+  when a mailbox was deleted from the favourites or a repeating event
+  was deleted.
+- Fix the folder of offline copies not being renamed together with its
+  account. The copies were downloaded again, and changes that were not
+  sent yet were left behind.
+- An alert says which calendar could not be read completely if the
+  connection is lost.
+- Mulberry says that new groups cannot be stored on ACAP and CardDAV
+  servers, and that changes made while disconnected may not reach IMSP
+  and ACAP servers. They were lost without a word.
+- Contacts and groups move to their place in the list when their name is
+  changed.
+- Synchronising a mailbox takes over labels changed elsewhere.
+- On Linux, words that the user has underlined keep their underline if
+  the spelling check marks them.
 - A wrong passphrase for Mulberry's own keyring no longer leads to the
   other saved passwords being lost.
+- A calendar on a WebDAV server that could not be read is no longer
+  replaced by an empty one at the next change. CalDAV was not affected.
 - A full disk no longer empties local mailboxes and local calendars, the
   preferences, or the recovery copy of a message being written on Linux
   and Windows.
@@ -1029,7 +1096,8 @@ X11 bitmap fonts).
 - If a contact was changed offline and also on the server, both versions
   are kept. The one changed offline is added as a second contact, with
   the day of the change in front of its name, such as "(changed offline
-  2026-12-22) Alice Example", and an alert says so.
+  2026-12-22) Alice Example", and an alert says so. If the contact was
+  deleted on the server, the changed one is added there again.
 - Invitations are sent by email if the calendar server cannot deliver
   them. An alert names everyone the server did not accept.
 - A rule is not carried out if the identity it should send with has been
