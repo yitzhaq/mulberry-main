@@ -28,7 +28,7 @@ using namespace http;
 
 inflate_streambuf::inflate_streambuf(std::ostream& output, EEncoding encoding)
 	: mOutput(output), mEncoding(encoding), mZStreamInit(false),
-	  mInBufLen(0), mTotalIn(0), mTotalOut(0)
+	  mInBufLen(0), mTotalIn(0), mTotalOut(0), mEnded(false)
 {
 	mInBuf[0] = 0;
 	::memset(&mZStream, 0, sizeof(mZStream));
@@ -105,6 +105,7 @@ inflate_streambuf::~inflate_streambuf()
 	}
 	catch(...)
 	{
+		CLOG_LOGCATCH(...);
 	}
 
 	if (mZStreamInit)
@@ -139,7 +140,9 @@ int inflate_streambuf::sync()
 {
 	if (mInBufLen > 0)
 		Flush();
-	return 0;
+
+	// A body that was cut off is an error
+	return ((mTotalIn == 0) || mEnded) ? 0 : -1;
 }
 
 void inflate_streambuf::Flush()
@@ -162,6 +165,7 @@ void inflate_streambuf::Flush()
 	default:
 		mOutput.write(mInBuf, mInBufLen);
 		mTotalOut += mInBufLen;
+		mEnded = true;
 		break;
 	}
 
@@ -185,6 +189,8 @@ void inflate_streambuf::FlushZlib()
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
 		}
+		if (ret == Z_STREAM_END)
+			mEnded = true;
 
 		size_t produced = cBufSize - mZStream.avail_out;
 		if (produced > 0)
@@ -194,7 +200,7 @@ void inflate_streambuf::FlushZlib()
 		}
 
 		// Decompression bomb check
-		if (mTotalIn > 0 && mTotalOut / mTotalIn > 1000)
+		if (mTotalIn > 0 && mTotalOut / mTotalIn > cMaxInflateRatio)
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -223,6 +229,8 @@ void inflate_streambuf::FlushBrotli()
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
 		}
+		if (result == BROTLI_DECODER_RESULT_SUCCESS)
+			mEnded = true;
 
 		size_t produced = cBufSize - avail_out;
 		if (produced > 0)
@@ -231,7 +239,7 @@ void inflate_streambuf::FlushBrotli()
 			mTotalOut += produced;
 		}
 
-		if (mTotalIn > 0 && mTotalOut / mTotalIn > 1000)
+		if (mTotalIn > 0 && mTotalOut / mTotalIn > cMaxInflateRatio)
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);
@@ -257,13 +265,15 @@ void inflate_streambuf::FlushZstd()
 			throw CGeneralException(-1L);
 		}
 
+		mEnded = (ret == 0);
+
 		if (output.pos > 0)
 		{
 			mOutput.write(outbuf, output.pos);
 			mTotalOut += output.pos;
 		}
 
-		if (mTotalIn > 0 && mTotalOut / mTotalIn > 1000)
+		if (mTotalIn > 0 && mTotalOut / mTotalIn > cMaxInflateRatio)
 		{
 			CLOG_LOGTHROW(CGeneralException, -1L);
 			throw CGeneralException(-1L);

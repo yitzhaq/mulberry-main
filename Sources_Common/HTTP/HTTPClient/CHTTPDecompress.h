@@ -56,6 +56,7 @@ protected:
 
 private:
 	static const size_t cBufSize = 8192;
+	static const size_t cMaxInflateRatio = 1000;	// Limit against small bodies that grow without end
 
 	std::ostream&	mOutput;
 	EEncoding		mEncoding;
@@ -75,6 +76,7 @@ private:
 	size_t			mInBufLen;
 	size_t			mTotalIn;
 	size_t			mTotalOut;
+	bool			mEnded;
 
 	void Flush();
 	void FlushZlib();
