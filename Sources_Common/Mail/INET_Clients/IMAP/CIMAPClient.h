@@ -337,8 +337,10 @@ protected:
 									bool uids,
 									CMbox* mbox_to,
 									bool use_saved = false);	// Do move sequence to mailbox
-	bool			HandleTryCreate(CMbox* mbox_to);				// Handle [TRYCREATE] response
-	bool			HandleSelectCreate(CMbox* mbox);				// Offer to create on SELECT NO
+	void			SendCreate(const cdstring& name, bool directory, char dir_delim);	// Send CREATE
+	bool			HandleTryCreate(CMbox* mbox, const char* rsrcid);	// Offer to create mailbox
+	bool			HandleCopyCreate(CMbox* mbox_to);				// Handle [TRYCREATE] response
+	bool			HandleSelectCreate(CMbox* mbox);				// Handle missing mailbox on SELECT
 	virtual void	INETHandleError(std::exception& ex,
 									const char* err_id,
 									const char* nobad_id);		// Skip error display for TRYCREATE

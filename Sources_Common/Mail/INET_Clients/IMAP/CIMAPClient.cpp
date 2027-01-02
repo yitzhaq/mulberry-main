@@ -29,7 +29,6 @@
 #include "CCharsetManager.h"
 #include "CCharSpecials.h"
 #include "CEnvelope.h"
-#include "CErrorHandler.h"
 #include "CFilter.h"
 #include "CLocalMessage.h"
 #include "CMailControl.h"
@@ -50,6 +49,7 @@
 #include "CStatusWindow.h"
 #include "CXStringResources.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 
@@ -703,21 +703,7 @@ void CIMAPClient::_ParseResponse(char** txt,
 // Create a new mbox
 void CIMAPClient::_CreateMbox(CMbox* mbox)
 {
-	// Get full name
-	cdstring wd_name = mbox->GetName();
-
-	// Check for directory and append dri delim
-	if (mbox->IsDirectory())
-		wd_name += mbox->GetDirDelim();
-
-	EncodeMailboxName(wd_name);
-
-	// Send CREATE message to server
-	INETStartSend("Status::IMAP::Creating", "Error::IMAP::OSErrCreate", "Error::IMAP::NoBadCreate", mbox->GetName());
-	INETSendString(cCREATE);
-	INETSendString(cSpace);
-	INETSendString(wd_name, eQueueProcess);
-	INETFinishSend();
+	SendCreate(mbox->GetName(), mbox->IsDirectory(), mbox->GetDirDelim());
 
 	// RFC 8474: parse MAILBOXID from tagged OK response
 	if (mHasObjectId && mLastResponse.FindTagged(cSTATUS_MAILBOXID))
@@ -1954,7 +1940,7 @@ void CIMAPClient::_StopAppend(CMbox* mbox)
 	{
 		CLOG_LOGCATCH(CINETException&);
 
-		if (HandleTryCreate(append_mbox))
+		if (HandleCopyCreate(append_mbox))
 		{
 			CLOG_LOGTHROW(CINETException, CINETException::err_TryCreateRetry);
 			throw CINETException(CINETException::err_TryCreateRetry);
@@ -2259,7 +2245,7 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 			catch (CINETException& ex)
 			{
 				CLOG_LOGCATCH(CINETException&);
-				if (repeat && HandleTryCreate(mbox))
+				if (repeat && HandleCopyCreate(mbox))
 					continue;
 				CLOG_LOGRETHROW;
 				throw;
@@ -2371,7 +2357,7 @@ void CIMAPClient::_AppendCatenate(CMbox* mbox,
 				CLOG_LOGRETHROW;
 				throw;
 			}
-			if (repeat && HandleTryCreate(mbox))
+			if (repeat && HandleCopyCreate(mbox))
 				continue;
 			CLOG_LOGRETHROW;
 			throw;
@@ -2463,7 +2449,7 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 		catch (CINETException& ex)
 		{
 			CLOG_LOGCATCH(CINETException&);
-			if (repeat && HandleTryCreate(mbox))
+			if (repeat && HandleCopyCreate(mbox))
 				continue;
 			CLOG_LOGRETHROW;
 			throw;
@@ -3608,74 +3594,67 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 
 } // CIMAPClient::_SetFlag
 
-// Handle [TRYCREATE] response: prompt user to create the mailbox.
-// Must snapshot CMbox fields before the dialog — the modal event loop
-// processes unsolicited LIST responses that can invalidate the object.
-bool CIMAPClient::HandleTryCreate(CMbox* mbox_to)
+// Create mailbox with given name on server
+void CIMAPClient::SendCreate(const cdstring& name, bool directory, char dir_delim)
 {
-	if (!mLastResponse.FindTagged(cTRYCREATE))
-		return false;
+	// Get full name
+	cdstring wd_name = name;
 
-	// Do not ask if the user did not start this
-	if (GetMboxOwner()->GetNoErrorAlert())
-		return false;
-
-	cdstring mbox_name = mbox_to->GetName();
-	bool is_dir = mbox_to->IsDirectory();
-	char dir_delim = mbox_to->GetDirDelim();
-
-	short answer = CErrorHandler::PutCautionAlertRsrcStr(true,
-		"Alerts::Mailbox::TryCreate", mbox_name);
-	if (answer == CErrorHandler::Cancel)
-		return false;
-
-	cdstring wd_name = mbox_name;
-	if (is_dir)
+	// Check for directory and append dri delim
+	if (directory)
 		wd_name += dir_delim;
+
 	EncodeMailboxName(wd_name);
 
-	INETStartSend("Status::IMAP::Creating", "Error::IMAP::OSErrCreate",
-		"Error::IMAP::NoBadCreate", mbox_name);
+	// Send CREATE message to server
+	INETStartSend("Status::IMAP::Creating", "Error::IMAP::OSErrCreate", "Error::IMAP::NoBadCreate", name);
 	INETSendString(cCREATE);
 	INETSendString(cSpace);
 	INETSendString(wd_name, eQueueProcess);
 	INETFinishSend();
+}
+
+// Mailbox does not exist: ask user whether to create it
+// returns bool: true if it was created and the command can be sent again
+bool CIMAPClient::HandleTryCreate(CMbox* mbox, const char* rsrcid)
+{
+	// Do not ask if the user did not start this
+	if (GetMboxOwner()->GetNoErrorAlert())
+		return false;
+
+	// Mailbox object may be deleted while the question is on screen
+	cdstring name = mbox->GetName();
+	bool directory = mbox->IsDirectory();
+	char dir_delim = mbox->GetDirDelim();
+
+	// Ask user using sync task as this may be the mail check thread
+	CErrorDialogTask* task = new CErrorDialogTask(CErrorDialog::eErrDialog_Caution,
+													"ErrorDialog::Btn::Yes",
+													"ErrorDialog::Btn::No",
+													NULL,
+													NULL,
+													rsrcid,
+													2,
+													name);
+	if (task->Go() != CErrorDialog::eBtn1)
+		return false;
+
+	SendCreate(name, directory, dir_delim);
 	return true;
 }
 
-// Handle SELECT NO by offering to create the mailbox.
-// Covers the case where another client deleted a mailbox while
-// Mulberry still has it in the hierarchy list.
+// Destination of copy or append does not exist
+bool CIMAPClient::HandleCopyCreate(CMbox* mbox_to)
+{
+	return mLastResponse.FindTagged(cTRYCREATE) &&
+			HandleTryCreate(mbox_to, "Error::IMAP::TryCreateCopy");
+}
+
+// Mailbox to open does not exist, e.g. because another client deleted it
 bool CIMAPClient::HandleSelectCreate(CMbox* mbox)
 {
-	if (mLastResponse.code != cTagNO)
-		return false;
-
-	// Do not ask if the user did not start this
-	if (GetMboxOwner()->GetNoErrorAlert())
-		return false;
-
-	cdstring mbox_name = mbox->GetName();
-	bool is_dir = mbox->IsDirectory();
-	char dir_delim = mbox->GetDirDelim();
-
-	short answer = CErrorHandler::PutCautionAlertRsrcStr(true,
-		"Alerts::Mailbox::TryCreate", mbox_name);
-	if (answer == CErrorHandler::Cancel)
-		return false;
-
-	cdstring wd_name = mbox_name;
-	if (is_dir)
-		wd_name += dir_delim;
-	EncodeMailboxName(wd_name);
-
-	INETStartSend("Status::IMAP::Creating", "Error::IMAP::OSErrCreate",
-		"Error::IMAP::NoBadCreate", mbox_name);
-	INETSendString(cCREATE);
-	INETSendString(cSpace);
-	INETSendString(wd_name, eQueueProcess);
-	INETFinishSend();
-	return true;
+	return (mLastResponse.code == cTagNO) &&
+			HandleTryCreate(mbox, "Error::IMAP::TryCreateOpen");
 }
 
 // Suppress error display for TRYCREATE — the caller retries after prompting
@@ -3750,7 +3729,7 @@ void CIMAPClient::_CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, 
 		catch (CINETException& ex)
 		{
 			CLOG_LOGCATCH(CINETException&);
-			if (attempt == 0 && HandleTryCreate(mbox_to))
+			if (attempt == 0 && HandleCopyCreate(mbox_to))
 			{
 				copy_uids.clear();
 				continue;
@@ -3815,7 +3794,7 @@ void CIMAPClient::_MoveMessage(const ulvector& nums, bool uids, CMbox* mbox_to, 
 		catch (CINETException& ex)
 		{
 			CLOG_LOGCATCH(CINETException&);
-			if (attempt == 0 && HandleTryCreate(mbox_to))
+			if (attempt == 0 && HandleCopyCreate(mbox_to))
 				continue;
 			CLOG_LOGRETHROW;
 			throw;
