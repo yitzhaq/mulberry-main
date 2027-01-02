@@ -2249,7 +2249,7 @@ void CLocalClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fl
 		oserr_strid = "Error::IMAP::OSErrDraftMsg";
 		nobad_strid = "Error::IMAP::NoBadDraftMsg";
 	}
-	if (flags & (NMessage::eMDNSent | NMessage::eError | NMessage::eLabels))
+	if (flags & (NMessage::eMDNSent | NMessage::eForwarded | NMessage::eImportant | NMessage::eJunk | NMessage::eNotJunk | NMessage::ePhishing | NMessage::eError | NMessage::eLabels))
 	{
 		status_strid = "Status::IMAP::MarkingLabel";
 		oserr_strid = "Error::IMAP::OSErrLabelMsg";

@@ -975,6 +975,8 @@ void CMailRecord::Playback_SetFlags(CMailAction& action)
 						*mLog << " \\Draft";
 					if (action.GetFlagAction().mFlags & NMessage::eMDNSent)
 						*mLog << " $MDNSent";
+					if (action.GetFlagAction().mFlags & NMessage::eForwarded)
+						*mLog << " $Forwarded";
 					*mLog << os_endl;
 
 					*mLog << "    Set flags UIDs: ";
@@ -1291,6 +1293,8 @@ void CMailRecord::Playback_AppendTo(CMailAction& action)
 						*mLog << " \\Draft";
 					if (action.GetAppendAction().mFlags & NMessage::eMDNSent)
 						*mLog << " $MDNSent";
+					if (action.GetAppendAction().mFlags & NMessage::eForwarded)
+						*mLog << " $Forwarded";
 					*mLog << os_endl;
 				}
 				else

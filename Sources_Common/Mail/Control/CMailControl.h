@@ -42,6 +42,7 @@ class CAdbkAddress;
 class CAddressBook;
 class CAttachment;
 class CAuthenticator;
+class cdmutex;
 class CGroup;
 class CGroupList;
 class CINETProtocol;
@@ -200,6 +201,7 @@ private:
 	static bool					sCancelOthers;		// Force working threads to cancel
 	static cdstrqueue			sAlerts;			// Async alert messages
 	static CINETProtocolList	sPeriodics;			// Items for periodic checking
+	static cdmutex				sPeriodicsMutex;	// Protects list of items for periodic checking
 	static bool					sPeriodicsChanged; 	// Indicates change in sPeriodics list
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 	static bool					sPreventYield;		// Prevent yielding in main thread - hack for non-re-entrant WinSock during blocking call (LDAP)

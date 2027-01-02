@@ -899,9 +899,9 @@ void CAttachment::ProcessSendCrypto(CSecurityPlugin::ESecureMessage mode, bool u
 				{
 					delete[] mData;
 					mData = const_cast<char*>(new_data);
+					GetContent().SetCharset(i18n::eUTF8);
+					GetContent().SetTransferEncoding(eQuotedPrintableEncoding);
 				}
-				GetContent().SetCharset(i18n::eUTF8);
-				GetContent().SetTransferEncoding(eQuotedPrintableEncoding);
 			}
 
 			// RFC 3156 §3: force QP if text has "From " at line start or 8-bit bytes

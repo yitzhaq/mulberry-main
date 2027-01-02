@@ -198,7 +198,7 @@ private:
 };
 
 #if __dest_os == __win32_os
-static const char *gpg2ExeName = "\\gpg2.exe";
+static const char *cGPG2ExeName = "\\gpg2.exe";
 #endif
 
 // Constructor
@@ -250,11 +250,11 @@ CGPGPluginDLL::CGPGPluginDLL()
 		else if (::RegQueryValueExA(key, "Install Directory", 0, NULL, NULL, &bufsize) == ERROR_SUCCESS)
 		{
 			// Reserve the space
-			mExePath.reserve(bufsize+strlen(gpg2ExeName)+1);
+			mExePath.reserve(bufsize+strlen(cGPG2ExeName)+1);
 		
 			// Get the key's named value
 			::RegQueryValueExA(key, "Install Directory", 0, NULL, reinterpret_cast<unsigned char*>(mExePath.c_str_mod()), &bufsize);
-			mExePath += gpg2ExeName;
+			mExePath += cGPG2ExeName;
 		}
 		// Close the key
 		::RegCloseKey(key);

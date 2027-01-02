@@ -533,7 +533,7 @@ static cdstring ExtractHeaderFromRaw(const char* data, const char* header_name, 
 			break;
 
 		// Check for matching header name (case-insensitive)
-		if (::strncasecmp(p, header_name, name_len) == 0 && *(p + name_len) == ':')
+		if (::strncmpnocase(p, header_name, name_len) == 0 && *(p + name_len) == ':')
 		{
 			const char* val = p + name_len + 1;
 			while (*val == ' ' || *val == '\t')
@@ -1827,6 +1827,7 @@ bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part
 				CDataAttachment* decrypted_part = new CDataAttachment;
 				decrypted_part->SetData(out_copy);
 				decrypted_part->GetContent().SetContent(eContentText, eContentSubPlain);
+				decrypted_part->GetContent().SetCharset(part->GetContent().GetCharset());
 
 				if (part->GetParent())
 				{

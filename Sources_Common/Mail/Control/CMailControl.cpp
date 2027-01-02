@@ -95,6 +95,7 @@ bool CMailControl::sPreventYield = false;		// Prevent yielding in main thread - 
 unsigned long CMailControl::sBlockCount = 0;
 cdstrqueue CMailControl::sAlerts;
 CINETProtocolList CMailControl::sPeriodics;
+cdmutex CMailControl::sPeriodicsMutex;
 bool CMailControl::sPeriodicsChanged = false;
 long CMailControl::sTotalNew = 0;				// Accumalted number of new messages
 CSimpleMboxList CMailControl::sMboxToAlert;		// Accumulated mailboxes for alert
@@ -830,8 +831,6 @@ void CMailControl::CalendarsChanged()
 }
 
 #pragma mark ____________________________Periodics
-
-static cdmutex sPeriodicsMutex;
 
 void CMailControl::SpendTime(bool force_tickle, bool do_checks)
 {
