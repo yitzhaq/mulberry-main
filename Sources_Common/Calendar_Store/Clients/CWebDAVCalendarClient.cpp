@@ -807,9 +807,10 @@ bool CWebDAVCalendarClient::_ReadFullCalendar(const CCalendarStoreNode& node, iC
 		changed = false;
 		break;
 	default:
-		// Handle error and exit here
+		// Handle error and stop the caller as it may write the calendar next
 		HandleHTTPError(request.get());
-		return false;
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
 	}
 
 	if (changed)

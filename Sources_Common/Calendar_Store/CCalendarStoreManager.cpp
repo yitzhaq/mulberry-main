@@ -1124,12 +1124,21 @@ void CCalendarStoreManager::ActivateNode(CCalendarStoreNode* node)
 	{
 		node->GetProtocol()->OpenCalendar(*node, *cal);
 	}
-	catch (CGeneralException& ex)
+	catch (std::exception& ex)
 	{
-		CLOG_LOGCATCH(CGeneralException&);
+		CLOG_LOGCATCH(std::exception&);
+
+		// Local file that was only read in part
+		CGeneralException* gex = dynamic_cast<CGeneralException*>(&ex);
+		bool not_read = (gex != NULL) && (gex->GetErrorCode() == CCalendarProtocol::err_FileNotRead);
+
+		// Calendar on a server that is always written as a whole
+		CCalendarProtocol* proto = node->GetProtocol();
+		if (!proto->IsLocalCalendar() && !proto->IsWebCalendar() && !proto->IsComponentCalendar() && !proto->IsOffline() && !proto->IsDisconnected() && cal->GetETag().empty())
+			not_read = true;
 
 		// Must not stay active as writing it would lose what was not read
-		if (ex.GetErrorCode() == CCalendarProtocol::err_FileNotRead)
+		if (not_read)
 		{
 			cal->SetDirty(false);
 			DeactivateNode(node);
