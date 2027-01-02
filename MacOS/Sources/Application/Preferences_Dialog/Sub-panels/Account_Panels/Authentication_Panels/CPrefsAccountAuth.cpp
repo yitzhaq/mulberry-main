@@ -124,9 +124,12 @@ void CPrefsAccountAuth::SetData(void* data)
 	mUseTLSClientCert->SetValue(account->GetUseTLSClientCert());
 
 	// Match fingerprint in list
+	cdstring fingerprint = account->GetTLSClientCert();
+	if (CCertificateManager::HasCertificateManager())
+		CCertificateManager::sCertificateManager->GetFingerprint(account->GetTLSClientCert(), fingerprint, CCertificateManager::eByFingerprint);
 	for(cdstrvect::const_iterator iter = mCertFingerprints.begin(); iter != mCertFingerprints.end(); iter++)
 	{
-		if (account->GetTLSClientCert() == *iter)
+		if (fingerprint == *iter)
 		{
 			mTLSClientCert->SetValue(iter - mCertFingerprints.begin() + 1);
 			break;

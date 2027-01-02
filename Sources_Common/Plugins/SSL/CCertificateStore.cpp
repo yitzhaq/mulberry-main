@@ -183,7 +183,7 @@ const CCertificate* CCertificateStore::FindCertificate(const cdstring& key, CCer
 			break;
 		
 		case 1: // fingerprint
-			if (::strpmatch((*iter)->GetFingerprint(), use_key))
+			if ((*iter)->MatchFingerprint(use_key))
 				matches = true;
 			break;
 		
@@ -277,7 +277,7 @@ void CCertificateStore::FindCertificates(const cdstring& key, CCertificateList& 
 			break;
 		
 		case 1: // fingerprint
-			if (::strpmatch((*iter)->GetFingerprint(), use_key))
+			if ((*iter)->MatchFingerprint(use_key))
 				results.push_back(*iter);
 			break;
 		

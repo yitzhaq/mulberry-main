@@ -814,7 +814,8 @@ bool CCertificateManager::CheckServerCertificate(const cdstring& server, std::ve
 	if (mServerAccept.CertInCache(server_cert, false))
 	{
 		// Check its in the accept map
-		if (mServerAccept.CheckAcceptData(server, fingerprint, false))
+		if (mServerAccept.CheckAcceptData(server, fingerprint, false) ||
+			mServerAccept.CheckAcceptData(server, cert.GetFingerprintSHA1(), false))
 			return true;
 		else
 			in_cache = true;
@@ -1152,7 +1153,8 @@ bool CCertificateManager::CheckUserCertificate(const cdstring& email, std::vecto
 	if (mUserAccept.CertInCache(user_cert, false))
 	{
 		// Check its in the accept map
-		if (mUserAccept.CheckAcceptData(email, fingerprint, false))
+		if (mUserAccept.CheckAcceptData(email, fingerprint, false) ||
+			mUserAccept.CheckAcceptData(email, cert.GetFingerprintSHA1(), false))
 			return true;
 		else
 			in_cache = true;

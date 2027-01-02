@@ -101,6 +101,8 @@ public:
 	bool				IsNotAfterValid() const;
 	const cdstring&		GetHash() const;
 	const cdstring&		GetFingerprint() const;
+	const cdstring&		GetFingerprintSHA1() const;
+	bool				MatchFingerprint(const cdstring& fingerprint) const;
 	const cdstring&		GetName() const;
 	const cdstrvect&	GetDNS() const;
 	const cdstrvect&	GetEmail() const;
@@ -120,6 +122,7 @@ private:
 	mutable X509_VAL*		mValidity;
 	mutable cdstrbool		mHash;
 	mutable cdstrbool		mFingerprint;
+	mutable cdstrbool		mFingerprintSHA1;
 	mutable cdstrbool		mName;
 	mutable cdstrvectbool	mDNS;
 	mutable cdstrvectbool	mEmail;

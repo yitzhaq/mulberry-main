@@ -35,6 +35,7 @@
 #include "CGeneralException.h"
 #include "CLog.h"
 #include "CSSLUtils.h"
+#include "CStringUtils.h"
 #include "CURL.h"
 
 #include <openssl/x509v3.h>
@@ -47,6 +48,7 @@ CCertificate::CCertificate(CCertificateStore* store, X509* cert, EVP_PKEY* pkey,
 	mValidity(NULL),
 	mHash(cdstring::null_str, false),
 	mFingerprint(cdstring::null_str, false),
+	mFingerprintSHA1(cdstring::null_str, false),
 	mName(cdstring::null_str, false),
 	mCert(cert),
 	mPKey(pkey),
@@ -82,6 +84,7 @@ CCertificate::CCertificate(SecCertificateRef cert) :
     mValidity(NULL),
     mHash(cdstring::null_str, false),
     mFingerprint(cdstring::null_str, false),
+	mFingerprintSHA1(cdstring::null_str, false),
     mName(cdstring::null_str, false),
     mCert(NULL),
     mPKey(NULL),
@@ -106,6 +109,7 @@ CCertificate::CCertificate(CCertificateStore* store, const CCertificate& copy, b
 	mValidity(NULL),
 	mHash(copy.mHash),
 	mFingerprint(copy.mFingerprint),
+	mFingerprintSHA1(copy.mFingerprintSHA1),
 	mName(copy.mName),
 	mDNS(copy.mDNS),
 	mEmail(copy.mEmail),
@@ -274,6 +278,7 @@ void CCertificate::CacheData()
 	GetValidity();
 	GetHash();
 	GetFingerprint();
+	GetFingerprintSHA1();
 	GetDNS();
 	GetEmail();
 }
@@ -288,6 +293,7 @@ void CCertificate::UncacheData()
 	mValidity = NULL;
 	mHash = cdstrbool(cdstring::null_str, false);
 	mFingerprint = cdstrbool(cdstring::null_str, false);
+	mFingerprintSHA1 = cdstrbool(cdstring::null_str, false);
 	mName = cdstrbool(cdstring::null_str, false);
 	mDNS.first.clear();
 	mDNS.second = false;
@@ -355,13 +361,13 @@ const cdstrpair CCertificate::GetValidity() const
 
 		// Make copy of times
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
-			mValidity = ::X509_VAL_new();
-			if (!mValidity)
-				return cdstrpair(cdstring::null_str, cdstring::null_str);
-			ASN1_TIME_free(mValidity->notBefore);
-			ASN1_TIME_free(mValidity->notAfter);
-			mValidity->notBefore = ASN1_TIME_dup(X509_get0_notBefore(cert));
-			mValidity->notAfter = ASN1_TIME_dup(X509_get0_notAfter(cert));
+		mValidity = ::X509_VAL_new();
+		if (!mValidity)
+			return cdstrpair(cdstring::null_str, cdstring::null_str);
+		ASN1_TIME_free(mValidity->notBefore);
+		ASN1_TIME_free(mValidity->notAfter);
+		mValidity->notBefore = ASN1_TIME_dup(X509_get0_notBefore(cert));
+		mValidity->notAfter = ASN1_TIME_dup(X509_get0_notAfter(cert));
 #else
 		mValidity = ::X509_VAL_new();
 		if (!mValidity)
@@ -454,6 +460,28 @@ const cdstring& CCertificate::GetHash() const
 	return mHash.first;
 }
 
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+static cdstring HexDigest(const X509* cert, const EVP_MD* type)
+{
+	unsigned char hash[EVP_MAX_MD_SIZE];
+	unsigned int hash_len = 0;
+	::X509_digest(cert, type, hash, &hash_len);
+
+	// Hex-encode fingerprint
+	cdstring result;
+	result.reserve(2 * hash_len + 1);
+	char* temp = result.c_str_mod();
+	for (unsigned int i = 0; i < hash_len; i++)
+	{
+		*temp++ = cHexChar[hash[i] >> 4];
+		*temp++ = cHexChar[hash[i] & 0x0F];
+	}
+	*temp = 0;
+
+	return result;
+}
+#endif
+
 const cdstring& CCertificate::GetFingerprint() const
 {
 	// Check cached value first
@@ -466,20 +494,7 @@ const cdstring& CCertificate::GetFingerprint() const
 		return cdstring::null_str;
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
 	// Get SHA-256 digest of certificate
-	unsigned char hash[SHA256_DIGEST_LENGTH];
-	unsigned int hash_len = 0;
-	X509_digest(cert, EVP_sha256(), hash, &hash_len);
-
-	// Hex-encode fingerprint
-	cdstring fingerprint;
-	fingerprint.reserve(2 * SHA256_DIGEST_LENGTH + 1);
-	char* temp = fingerprint.c_str_mod();
-	for (unsigned int i = 0; i < hash_len; i++)
-	{
-		*temp++ = cHexChar[hash[i] >> 4];
-		*temp++ = cHexChar[hash[i] & 0x0F];
-	}
-	*temp = 0;
+	cdstring fingerprint = HexDigest(cert, ::EVP_sha256());
 #else
 	// Pre-1.1: force SHA-1 calculation via self-comparison
 	::X509_cmp(cert, cert);
@@ -499,6 +514,33 @@ const cdstring& CCertificate::GetFingerprint() const
 	mFingerprint.first = fingerprint;
 	mFingerprint.second = true;
 	return mFingerprint.first;
+}
+
+// Fingerprint as it was saved before v4.2a1
+const cdstring& CCertificate::GetFingerprintSHA1() const
+{
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+	// Check cached value first
+	if (mFingerprintSHA1.second)
+		return mFingerprintSHA1.first;
+
+	// First make sure crt is cached
+	X509* cert = GetCertificate();
+	if (cert == NULL)
+		return cdstring::null_str;
+
+	mFingerprintSHA1.first = HexDigest(cert, ::EVP_sha1());
+	mFingerprintSHA1.second = true;
+	return mFingerprintSHA1.first;
+#else
+	return GetFingerprint();
+#endif
+}
+
+bool CCertificate::MatchFingerprint(const cdstring& fingerprint) const
+{
+	return ::strpmatch(GetFingerprint(), fingerprint) ||
+			((fingerprint.length() == 2 * SHA_DIGEST_LENGTH) && ::strpmatch(GetFingerprintSHA1(), fingerprint));
 }
 
 const cdstring& CCertificate::GetName() const
@@ -590,7 +632,7 @@ void CCertificate::GetNIDs(int gen_type, int nid, cdstrvect& results) const
 				if (gn->type == gen_type)
 				{
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
-							cdstring sn((const char*)ASN1_STRING_get0_data(gn->d.ia5), ASN1_STRING_length(gn->d.ia5));
+					cdstring sn((const char*)ASN1_STRING_get0_data(gn->d.ia5), ASN1_STRING_length(gn->d.ia5));
 #else
 					cdstring sn((char*)ASN1_STRING_data(gn->d.ia5), ASN1_STRING_length(gn->d.ia5));
 #endif
