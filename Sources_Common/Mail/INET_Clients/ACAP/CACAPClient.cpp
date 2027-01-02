@@ -30,6 +30,7 @@
 #include "CRFC822.h"
 #include "CStatusWindow.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include <UMemoryMgr.h>
@@ -678,6 +679,13 @@ void CACAPClient::_DeleteAdbk(const CAddressBook* adbk)
 void CACAPClient::_RenameAdbk(const CAddressBook* old_adbk, const cdstring& new_adbk)
 {
 	StParserState parser(this, eParseRenameAdbk);
+
+	// We do not do this for now so tell the user and do not rename it locally
+	CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Adbk::RenameNotDone", old_adbk->GetName());
+	task->Go();
+
+	CLOG_LOGTHROW(CGeneralException, -1L);
+	throw CGeneralException(-1L);
 }
 
 void CACAPClient::_SizeAdbk(CAddressBook* adbk)
@@ -1079,6 +1087,7 @@ void CACAPClient::_SearchAddress(CAddressBook* adbk,
 
 	cdstring dataset = GetAdbkDataset(adbk->GetName());
 	cdstring criteria = cADBKDATASET_ATTR;
+	cdstring other;
 	switch(fields.front())	// OK so this won't do multiple fields, but no one really uses ACAP.
 	{
 	case CAdbkAddress::eName:
@@ -1097,13 +1106,12 @@ void CACAPClient::_SearchAddress(CAddressBook* adbk,
 		criteria += cADBK_ADDRESS;
 		break;
 	case CAdbkAddress::ePhoneWork:
-		criteria += cADBK_PHONE;
-		break;
 	case CAdbkAddress::ePhoneHome:
-		criteria += cADBK_PHONE;
-		break;
 	case CAdbkAddress::eFax:
-		criteria += cADBK_PHONEOTHER;
+		// The first number of any type is in one attribute and all others are in the other
+		criteria += cADBK_PHONE;
+		other = cADBKDATASET_ATTR;
+		other += cADBK_PHONEOTHER;
 		break;
 	case CAdbkAddress::eURL:
 		criteria += cADBK_URLS;
@@ -1128,23 +1136,39 @@ void CACAPClient::_SearchAddress(CAddressBook* adbk,
 	INETSendString(cASEARCH_AND);
 	INETSendString(cSpace);
 
+	const char* matcher = NULL;
 	switch(match)
 	{
 	case CAdbkAddress::eMatchExactly:
-		INETSendString(cASEARCH_EQUAL);
+		matcher = cASEARCH_EQUAL;
 		break;
 	case CAdbkAddress::eMatchAtStart:
-		INETSendString(cASEARCH_PREFIX);
+		matcher = cASEARCH_PREFIX;
 		break;
 	case CAdbkAddress::eMatchAtEnd:
 		// no SUFFIX in ACAP :-(
 		// Fall through to find it anywhere
 	case CAdbkAddress::eMatchAnywhere:
 	default:
-		INETSendString(cASEARCH_SUBSTRING);
+		matcher = cASEARCH_SUBSTRING;
 		break;
 	}
 
+	if (!other.empty())
+	{
+		INETSendString(cASEARCH_OR);
+		INETSendString(cSpace);
+		INETSendString(matcher);
+		INETSendString(cSpace);
+		INETSendString(other, eQueueProcess);
+		INETSendString(cSpace);
+		INETSendString(cASEARCH_INOCASE);
+		INETSendString(cSpace);
+		INETSendString(lookup, eQueueProcess);
+		INETSendString(cSpace);
+	}
+
+	INETSendString(matcher);
 	INETSendString(cSpace);
 	INETSendString(criteria, eQueueProcess);
 	INETSendString(cSpace);

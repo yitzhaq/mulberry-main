@@ -1922,6 +1922,16 @@ void CAdbkProtocol::WriteCache(CAddressBook* adbk)
 	}
 }
 
+// Tell the user as changes are not sent to these servers later
+void CAdbkProtocol::DisconnectedChange(const CAddressBook* adbk)
+{
+	if (IsDisconnected() && IsRemoteAdbk())
+	{
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Adbk::ChangeNotSent", adbk->GetName());
+		task->Go();
+	}
+}
+
 // Tell the user as the cache does not report errors itself
 void CAdbkProtocol::CacheWriteError(const CAddressBook* adbk, const char* rsrcid)
 {
@@ -1978,6 +1988,7 @@ void CAdbkProtocol::AddAddress(CAddressBook* adbk, CAddressList* addrs)
 		AddDisconnectedAddress(adbk, addrs);
 		return;
 	}
+	DisconnectedChange(adbk);
 
 	// Write to store - this will work even if the address book is not open
 	try
@@ -2059,6 +2070,16 @@ void CAdbkProtocol::AddGroup(CAddressBook* adbk, CGroupList* grps)
 {
 	// Write to store - this will work even if the address book is not open
 	mClient->_StoreGroup(adbk, grps);
+
+	// Tell the user as the server never gets it
+	if (!StoresGroups())
+	{
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Adbk::GroupNotStored", adbk->GetName());
+		task->Go();
+	}
+	else
+		DisconnectedChange(adbk);
+
 	if (adbk->IsOpen() && !IsDisconnected())
 	{
 		// Groups are not in the record of changes to the cards
@@ -2086,6 +2107,8 @@ void CAdbkProtocol::ChangeAddress(CAddressBook* adbk, CAddressList* addrs)
 	if (!adbk->IsOpen())
 		return;
 
+	DisconnectedChange(adbk);
+
 	// Check for per-component protocol
 	if (DoWriteFull(adbk))
 		return;
@@ -2103,6 +2126,8 @@ void CAdbkProtocol::ChangeGroup(CAddressBook* adbk, CGroupList* grps)
 	if (!adbk->IsOpen())
 		return;
 
+	DisconnectedChange(adbk);
+
 	// Check for per-component protocol
 	if (DoWriteFull(adbk))
 		return;
@@ -2118,6 +2143,7 @@ void CAdbkProtocol::RemoveAddress(CAddressBook* adbk, CAddressList* addrs)
 {
 	// This will work even if the address book is not open
 	mClient->_DeleteAddress(adbk, addrs);
+	DisconnectedChange(adbk);
 }
 
 // Remove group
@@ -2125,6 +2151,7 @@ void CAdbkProtocol::RemoveGroup(CAddressBook* adbk, CGroupList* grps)
 {
 	// This will work even if the address book is not open
 	mClient->_DeleteGroup(adbk, grps);
+	DisconnectedChange(adbk);
 }
 
 // Address/Group was removed

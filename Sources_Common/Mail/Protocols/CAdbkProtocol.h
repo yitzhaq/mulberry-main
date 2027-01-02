@@ -101,6 +101,12 @@ public:
 				(GetAccount()->GetServerType() == CINETAccount::eCardDAVAdbk) ||
 				(GetAccount()->GetServerType() == CINETAccount::eOSAdbk);
 	}
+	bool StoresGroups() const
+	{
+		// ACAP, CardDAV do not do this for now
+		return (GetAccount()->GetServerType() != CINETAccount::eACAP) &&
+				(GetAccount()->GetServerType() != CINETAccount::eCardDAVAdbk);
+	}
 	bool IsACLAdbk() const
 	{
 		return GetHasACL();
@@ -249,6 +255,7 @@ protected:
 	bool DoWriteFull(CAddressBook* adbk);
 	void DidComponentWrite(CAddressBook* adbk, const CAddressList* addrs);
 	void WriteCache(CAddressBook* adbk);
+	void DisconnectedChange(const CAddressBook* adbk);
 	void CacheWriteError(const CAddressBook* adbk, const char* rsrcid);
 	void AddDisconnectedAddress(CAddressBook* adbk, CAddressList* addrs);
 
