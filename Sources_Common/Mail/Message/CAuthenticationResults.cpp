@@ -362,27 +362,12 @@ bool CAuthenticationResults::HasPassingSPF(const cdstring& domain) const
 	return HasPassing("spf", "smtp.mailfrom", "smtp.helo", domain);
 }
 
-// RFC 8617: ARC chain validation pass recorded by the MTA.
-// §5.2: arc=fail MUST be treated as no chain — we only match "pass".
-bool CAuthenticationResults::HasPassingARC() const
-{
-	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
-		iter != mResults.end(); iter++)
-	{
-		if ((*iter).mMethod.compare("arc", true) == 0 &&
-			(*iter).mResult.compare("pass", true) == 0)
-			return true;
-	}
-	return false;
-}
-
+// A passing ARC chain (RFC 8617) only says who handled the message, not that its sender is genuine
 int CAuthenticationResults::GetAuthLevel(const cdstring& domain) const
 {
 	if (HasPassingDMARC(domain))
 		return 2;
 	if (HasPassingDKIM(domain))
-		return 2;
-	if (HasPassingARC())
 		return 2;
 	if (HasPassingSPF(domain))
 		return 1;

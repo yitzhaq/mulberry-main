@@ -49,9 +49,8 @@ public:
 	bool	HasPassingDMARC(const cdstring& domain) const;
 	bool	HasPassingDKIM(const cdstring& domain) const;
 	bool	HasPassingSPF(const cdstring& domain) const;
-	bool	HasPassingARC() const;
 
-	// 2 = DMARC/DKIM/ARC pass, 1 = SPF-only pass, 0 = no pass
+	// 2 = DMARC/DKIM pass, 1 = SPF-only pass, 0 = no pass
 	int		GetAuthLevel(const cdstring& domain) const;
 
 	static bool	DomainWithin(const cdstring& domain, const cdstring& parent);	// Same domain or one below parent
