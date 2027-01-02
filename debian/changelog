@@ -50,6 +50,7 @@ mulberry (4.2.0a1) unstable; urgency=medium
   * Harden the login plug-ins against damaged or hostile server answers
   * Show the icons in menus and the text in Help Topics on Linux
   * Install only the XML files in the Resources folder
+  * Open links to mailboxes and messages (imap:) in the user's accounts
   * IMAP ID extension (RFC 2971) with server ID parsing and display
   * User-Agent header on HTTP requests
   * Subject prefix stripping for multilingual Re:/Fwd: chains

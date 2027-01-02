@@ -236,11 +236,11 @@ X11 bitmap fonts).
   response, send BURL command with IMAP URL and LAST marker,
   interleave with BDAT when CHUNKING is available. Completes the
   SMTP side of the Lemonade profile.
-- IMAP CATENATE extension (RFC 4469). Server-side message assembly
-  via extended APPEND command with URL and TEXT parts. Enables
-  composing messages on the IMAP server from existing message parts
-  without downloading them. Handles BADURL, TOOBIG, and TRYCREATE
-  response codes. APPENDUID parsing for the catenated result.
+- IMAP CATENATE extension (RFC 4469). When a message is forwarded or
+  redirected, the server puts its copy together from the new text and
+  the attachments it already has. They are not downloaded and uploaded
+  again for that. If the server refuses, or the attachments are in
+  another account, the copy is stored in the ordinary way.
 - IMAP $SubmitPending and $Submitted keywords (RFC 5788 §3.4.3-
   3.4.4, RFC 5550 §5.10). Track message submission state: awaiting
   ($SubmitPending), being submitted ($SubmitPending + $Submitted),
@@ -260,9 +260,24 @@ X11 bitmap fonts).
   transparent fallback to DATA/BDAT if BURL fails. $SubmitPending
   and $Submitted flags track submission state on the fcc copy per
   RFC 5550 §5.10. Queued mail is sent this way as well: its copy is
-  saved in the Sent folder when it is put in the queue. Messages with
-  blind copies are always sent the traditional way.
-  Forward-without-download UI deferred.
+  saved in the Sent folder when it is put in the queue. Attachments
+  that are on the mail server already are downloaded only if the
+  message could not be sent from the copy. Messages with blind copies
+  are always sent the traditional way.
+- A message whose copy in the Sent folder is still waiting to be sent
+  has the sign of a draft, and opens as a draft with "Send". While it is
+  in the queue of this Mulberry, or another program is sending it, it
+  opens as an ordinary message.
+- Links to mailboxes and messages (imap:, RFC 5092) open in Mulberry if
+  they belong to one of the user's accounts. A link with a search shows
+  the messages found. Mulberry never logs in to an unknown server
+  because of a link. "Copy Link" in the Message menu puts a link to the
+  message on the clipboard.
+- "Withdraw Links..." in the properties of a mailbox makes all links
+  invalid that let others read messages in it without the password (RFC
+  4467).
+- On macOS, "Copy Link" and "Withdraw Links..." are not yet in the
+  menus.
 - SMTP Enhanced Status Codes (RFC 2034/3463). Parse x.y.z status
   codes from SMTP responses for detailed error diagnostics with
   full RFC 3463 status code registry.
@@ -497,8 +512,7 @@ X11 bitmap fonts).
   URLAUTH authorization (RFC 4467) with GENURLAUTH, URLFETCH, and
   RESETKEY commands, extended URLFETCH for binary and converted parts
   (RFC 5524, URLAUTH=BINARY capability), generic access identifiers
-  (RFC 5593), and URL-PARTIAL capability (RFC 5550). Foundation for
-  forward-without-download workflow (CATENATE and BURL to follow).
+  (RFC 5593), and URL-PARTIAL capability (RFC 5550).
 - SCRAM-SHA-1 and SCRAM-SHA-256 authentication plugins (RFC 5802,
   RFC 7677). SASL challenge-response authentication with salted
   password hashing and mutual server verification. Includes channel
@@ -1051,6 +1065,11 @@ X11 bitmap fonts).
   message that was only saved offline was deleted, all newer ones could
   be deleted too.
 - One refused message no longer holds up the rest of the mail queue.
+- Mail that is still in the queue when Mulberry starts is sent at once,
+  except messages on hold. It used to wait until another message was
+  sent. The same applies after OK in the preferences.
+- Fix the missing question before disconnecting or quitting while
+  messages are on hold in the mail queue.
 - Fix rules whose saved search was deleted or is empty. They applied to
   every message.
 - Fix Escape, and closing the window, in questions with three buttons on
