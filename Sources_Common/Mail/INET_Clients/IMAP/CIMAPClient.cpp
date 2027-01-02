@@ -1887,7 +1887,8 @@ void CIMAPClient::_FindAllMbox(CMboxList* mboxes)
 			INETSendString(wd, eQueueProcess);
 
 			// RETURN options require LIST-EXTENDED (RFC 5258)
-			if (mHasListExtended)
+			// NB Hierarchy character is only given without them
+			if (mHasListExtended && !mFindingHier)
 			{
 				cdstring return_opts = "CHILDREN";
 				if (mHasListStatus)
