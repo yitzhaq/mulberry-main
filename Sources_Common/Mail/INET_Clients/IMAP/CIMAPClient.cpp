@@ -400,6 +400,9 @@ void CIMAPClient::_ProcessCapability()
 				{
 					uint64_t limit = ::strtoull(p + 1, NULL, 10);
 					GetMboxOwner()->SetAppendLimit(limit);
+
+					// Same for all mailboxes - some servers refuse to give it for each one
+					mHasAppendLimit = false;
 				}
 			}
 		}

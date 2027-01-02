@@ -104,7 +104,7 @@ private:
 	bool			mHasCondstore;					// Supports CONDSTORE (RFC 7162)
 	bool			mHasQResync;					// Supports QRESYNC (RFC 7162)
 	bool			mHasIMAP4rev2;					// Server advertises IMAP4REV2
-	bool			mHasAppendLimit;				// Supports APPENDLIMIT (RFC 7889)
+	bool			mHasAppendLimit;				// Mailboxes have their own APPENDLIMIT (RFC 7889)
 	bool			mHasLanguage;					// Supports LANGUAGE (RFC 5255)
 	bool			mHasI18NLevel1;					// Supports I18NLEVEL=1 (RFC 5255)
 	bool			mHasI18NLevel2;					// Supports I18NLEVEL=2 (RFC 5255)
