@@ -68,7 +68,7 @@ FP_##name p##name = NULL; \
 ret name args \
 { \
 	if ((p##name == NULL) && (dll->LoadFunction(#name, (void**)&p##name) == 0)) \
-		return 0; \
+		return (ret) 0; \
 \
 	return (*p##name) vars; \
 } \

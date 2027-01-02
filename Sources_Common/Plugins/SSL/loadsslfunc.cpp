@@ -44,6 +44,308 @@
 
 extern CDLLLoader* sSSLLoader;
 
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+
+// Every function that is used with these versions, with the arguments of OpenSSL 3
+
+#pragma mark ______________________crypto
+
+IMPORT_FUNCTION(sSSLLoader, int, ASN1_INTEGER_cmp, (const ASN1_INTEGER *a, const ASN1_INTEGER *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, const unsigned char *, ASN1_STRING_get0_data, (const ASN1_STRING *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, ASN1_STRING_length, (const ASN1_STRING *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, ASN1_TIME *, ASN1_TIME_dup, (const ASN1_TIME *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, ASN1_TIME_free, (ASN1_TIME *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, ASN1_TIME_print, (BIO *a, const ASN1_TIME *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, long, BIO_callback_ctrl, (BIO *a, int b, BIO_info_cb *c), (a, b, c))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, BIO_clear_flags, (BIO *a, int b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, BIO_copy_next_retry, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, long, BIO_ctrl, (BIO *a, int b, long c, void *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_f_base64, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_free, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, void *, BIO_get_data, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, BIO_METHOD *, BIO_meth_new, (int a, const char *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_callback_ctrl, (BIO_METHOD *a, long (*b)(BIO *, int, BIO_info_cb *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_create, (BIO_METHOD *a, int (*b)(BIO *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_ctrl, (BIO_METHOD *a, long (*b)(BIO *, int, long, void *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_destroy, (BIO_METHOD *a, int (*b)(BIO *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_gets, (BIO_METHOD *a, int (*b)(BIO *, char *, int)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_puts, (BIO_METHOD *a, int (*b)(BIO *, const char *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_read, (BIO_METHOD *a, int (*b)(BIO *, char *, int)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_meth_set_write, (BIO_METHOD *a, int (*b)(BIO *, const char *, int)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_new, (const BIO_METHOD *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_new_file, (const char *a, const char *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_next, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, uint64_t, BIO_number_written, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_pop, (BIO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_push, (BIO *a, BIO *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_read, (BIO *a, void *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_s_file, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_s_mem, (void), ())
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, BIO_set_data, (BIO *a, void *b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, BIO_set_init, (BIO *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, BIO_write, (BIO *a, const void *b, int c), (a, b, c))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, BUF_MEM_free, (BUF_MEM *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, CRYPTO_free, (void *a, const char *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, int, CRYPTO_get_ex_new_index, (int a, long b, void *c, CRYPTO_EX_new *d, CRYPTO_EX_dup *e, CRYPTO_EX_free *f), (a, b, c, d, e, f))
+
+IMPORT_FUNCTION(sSSLLoader, void *, CRYPTO_malloc, (size_t a, const char *b, int c), (a, b, c))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_clear_error, (void), ())
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_error_string_n, (long unsigned int a, char *b, size_t c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error_line_data, (const char **a, int *b, const char **c, int *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, const char *, ERR_reason_error_string, (long unsigned int a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, EVP_PKEY_free, (EVP_PKEY *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, EVP_PKEY_up_ref, (EVP_PKEY *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const EVP_CIPHER *, EVP_aes_128_cbc, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, const EVP_CIPHER *, EVP_aes_256_cbc, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, const EVP_MD *, EVP_sha1, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, const EVP_MD *, EVP_sha256, (void), ())
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, GENERAL_NAMES_free, (GENERAL_NAMES *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, unsigned char *, MD5, (const unsigned char *a, size_t b, unsigned char *c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, int, OBJ_obj2nid, (const ASN1_OBJECT *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, OPENSSL_sk_free, (OPENSSL_STACK *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, OPENSSL_STACK *, OPENSSL_sk_new_null, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, int, OPENSSL_sk_num, (const OPENSSL_STACK *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, OPENSSL_sk_pop_free, (OPENSSL_STACK *a, void (*b)(void *)), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, OPENSSL_sk_push, (OPENSSL_STACK *a, const void *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, void *, OPENSSL_sk_value, (const OPENSSL_STACK *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, STACK_OF(X509_INFO) *, PEM_X509_INFO_read_bio, (BIO *a, STACK_OF(X509_INFO) *b, pem_password_cb *c, void *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, X509 *, PEM_read_X509, (FILE *a, X509 **b, pem_password_cb *c, void *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, EVP_PKEY *, PEM_read_bio_PrivateKey, (BIO *a, EVP_PKEY **b, pem_password_cb *c, void *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, int, PEM_write_PrivateKey, (FILE *a, const EVP_PKEY *b, const EVP_CIPHER *c, const unsigned char *d, int e, pem_password_cb *f, void *g), (a, b, c, d, e, f, g))
+
+IMPORT_FUNCTION(sSSLLoader, int, PEM_write_X509, (FILE *a, const X509 *b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, PKCS12_free, (PKCS12 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, PKCS12_parse, (PKCS12 *a, const char *b, EVP_PKEY **c, X509 **d, STACK_OF(X509) **e), (a, b, c, d, e))
+
+IMPORT_FUNCTION(sSSLLoader, int, PKCS7_decrypt, (PKCS7 *a, EVP_PKEY *b, X509 *c, BIO *d, int e), (a, b, c, d, e))
+
+IMPORT_FUNCTION(sSSLLoader, PKCS7 *, PKCS7_encrypt, (STACK_OF(X509) *a, BIO *b, const EVP_CIPHER *c, int d), (a, b, c, d))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, PKCS7_free, (PKCS7 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, STACK_OF(X509) *, PKCS7_get0_signers, (PKCS7 *a, STACK_OF(X509) *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, PKCS7 *, PKCS7_sign, (X509 *a, EVP_PKEY *b, STACK_OF(X509) *c, BIO *d, int e), (a, b, c, d, e))
+
+IMPORT_FUNCTION(sSSLLoader, int, PKCS7_verify, (PKCS7 *a, STACK_OF(X509) *b, X509_STORE *c, BIO *d, BIO *e, int f), (a, b, c, d, e, f))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, RC4, (RC4_KEY *a, size_t b, const unsigned char *c, unsigned char *d), (a, b, c, d))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, RC4_set_key, (RC4_KEY *a, int b, const unsigned char *c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, void *, X509V3_EXT_d2i, (X509_EXTENSION *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, X509_INFO_free, (X509_INFO *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_LOOKUP_ctrl, (X509_LOOKUP *a, int b, const char *c, long d, char **e), (a, b, c, d, e))
+
+IMPORT_FUNCTION(sSSLLoader, X509_LOOKUP_METHOD *, X509_LOOKUP_hash_dir, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_NAME_cmp, (const X509_NAME *a, const X509_NAME *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_NAME_get_text_by_NID, (const X509_NAME *a, int b, char *c, int d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, char *, X509_NAME_oneline, (const X509_NAME *a, char *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, X509_STORE *, X509_STORE_CTX_get0_store, (const X509_STORE_CTX *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_STORE_CTX_get_error, (const X509_STORE_CTX *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, void *, X509_STORE_CTX_get_ex_data, (const X509_STORE_CTX *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, X509_LOOKUP *, X509_STORE_add_lookup, (X509_STORE *a, X509_LOOKUP_METHOD *b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, X509_STORE_free, (X509_STORE *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, void *, X509_STORE_get_ex_data, (const X509_STORE *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, X509_STORE *, X509_STORE_new, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_STORE_set_default_paths, (X509_STORE *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_STORE_set_ex_data, (X509_STORE *a, int b, void *c), (a, b, c))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, X509_STORE_set_verify_cb, (X509_STORE *a, X509_STORE_CTX_verify_cb b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, X509_VAL_free, (X509_VAL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, X509_VAL *, X509_VAL_new, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_check_issued, (X509 *a, X509 *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_cmp, (const X509 *a, const X509 *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_cmp_current_time, (const ASN1_TIME *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_digest, (const X509 *a, const EVP_MD *b, unsigned char *c, unsigned int *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, X509 *, X509_dup, (const X509 *a), (a))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, X509_free, (X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const ASN1_TIME *, X509_get0_notAfter, (const X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const ASN1_TIME *, X509_get0_notBefore, (const X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const ASN1_INTEGER *, X509_get0_serialNumber, (const X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const char *, X509_get_default_cert_dir, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, const char *, X509_get_default_cert_dir_env, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, X509_EXTENSION *, X509_get_ext, (const X509 *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_get_ext_by_NID, (const X509 *a, int b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, X509_NAME *, X509_get_issuer_name, (const X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, X509_NAME *, X509_get_subject_name, (const X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_print, (BIO *a, X509 *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, unsigned long, X509_subject_name_hash, (X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, X509_up_ref, (X509 *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, const char *, X509_verify_cert_error_string, (long a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, PKCS12 *, d2i_PKCS12_bio, (BIO *a, PKCS12 **b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, PKCS7 *, d2i_PKCS7_bio, (BIO *a, PKCS7 **b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, X509 *, d2i_X509_bio, (BIO *a, X509 **b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, i2d_PKCS7_bio, (BIO *a, const PKCS7 *b), (a, b))
+
+#pragma mark ______________________ssl
+
+IMPORT_FUNCTION(sSSLLoader, int, OPENSSL_init_ssl, (uint64_t a, const OPENSSL_INIT_SETTINGS *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, char *, SSL_CIPHER_description, (const SSL_CIPHER *a, char *b, int c), (a, b, c))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, SSL_CTX_free, (SSL_CTX *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_load_verify_locations, (SSL_CTX *a, const char *b, const char *c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, SSL_CTX *, SSL_CTX_new, (const SSL_METHOD *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_set_default_verify_paths, (SSL_CTX *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, uint64_t, SSL_CTX_set_options, (SSL_CTX *a, uint64_t b), (a, b))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, SSL_CTX_set_verify, (SSL_CTX *a, int b, SSL_verify_cb c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_connect, (SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, long, SSL_ctrl, (SSL *a, int b, long c, void *d), (a, b, c, d))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_export_keying_material, (SSL *a, unsigned char *b, size_t c, const char *d, size_t e, const unsigned char *f, size_t g, int h), (a, b, c, d, e, f, g, h))
+
+IMPORT_FUNCTION_VOID(sSSLLoader, void, SSL_free, (SSL *a), (a))
+
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+IMPORT_FUNCTION(sSSLLoader, X509 *, SSL_get1_peer_certificate, (const SSL *a), (a))
+#else
+IMPORT_FUNCTION(sSSLLoader, X509 *, SSL_get_peer_certificate, (const SSL *a), (a))
+#endif
+
+IMPORT_FUNCTION(sSSLLoader, const SSL_CIPHER *, SSL_get_current_cipher, (const SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_get_error, (const SSL *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, void *, SSL_get_ex_data, (const SSL *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_get_ex_data_X509_STORE_CTX_idx, (void), ())
+
+IMPORT_FUNCTION(sSSLLoader, size_t, SSL_get_finished, (const SSL *a, void *b, size_t c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, OSSL_HANDSHAKE_STATE, SSL_get_state, (const SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, SSL *, SSL_new, (SSL_CTX *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_pending, (const SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_read, (SSL *a, void *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_set_ex_data, (SSL *a, int b, void *c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_set_fd, (SSL *a, int b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, const char *, SSL_state_string_long, (const SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_use_PrivateKey, (SSL *a, EVP_PKEY *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_use_certificate, (SSL *a, X509 *b), (a, b))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_version, (const SSL *a), (a))
+
+IMPORT_FUNCTION(sSSLLoader, int, SSL_write, (SSL *a, const void *b, int c), (a, b, c))
+
+IMPORT_FUNCTION(sSSLLoader, const SSL_METHOD *, TLS_client_method, (void), ())
+
+#else
+
 #pragma mark ______________________crypto
 
 // void ASN1_HEADER_free(ASN1_HEADER *a);
@@ -67,17 +369,8 @@ IMPORT_FUNCTION(sSSLLoader, int, ASN1_STRING_length, (ASN1_STRING *x), (x))
 //int ASN1_TIME_print(BIO *fp, ASN1_TIME *a);
 IMPORT_FUNCTION(sSSLLoader, int, ASN1_TIME_print, (BIO *fp, ASN1_TIME *a), (fp, a))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//const unsigned char * ASN1_STRING_get0_data(const ASN1_STRING *x);
-IMPORT_FUNCTION(sSSLLoader, const unsigned char *, ASN1_STRING_get0_data, (const ASN1_STRING *x), (x))
-// Provide old name as wrapper
-extern "C" {
-const unsigned char *ASN1_STRING_data(ASN1_STRING *x) { return ASN1_STRING_get0_data(x); }
-}
-#else
 //unsigned char * ASN1_STRING_data(ASN1_STRING *x);
 IMPORT_FUNCTION(sSSLLoader, unsigned char *, ASN1_STRING_data, (ASN1_STRING *x), (x))
-#endif
 
 //long BIO_callback_ctrl(BIO *b, int cmd, void (*fp)(struct bio_st *, int, const char *, int, long, long));
 IMPORT_FUNCTION(sSSLLoader, long, BIO_callback_ctrl, (BIO *b, int cmd, void (*fp)(struct bio_st *, int, const char *, int, long, long)), (b, cmd, fp))
@@ -96,24 +389,14 @@ IMPORT_FUNCTION(sSSLLoader, int, BIO_free, (BIO *a), (a))
 IMPORT_FUNCTION_VOID(sSSLLoader, void, BIO_clear_flags, (BIO *b, int flags), (b, flags))
 #endif
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//const BIO_METHOD *BIO_f_base64(void);
-IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_f_base64, (void), ())
-#else
 //BIO_METHOD *BIO_f_base64(void);
 IMPORT_FUNCTION(sSSLLoader, BIO_METHOD *, BIO_f_base64, (void), ())
-#endif
 
 //int	BIO_gets(BIO *bp,char *buf, int size);
 IMPORT_FUNCTION(sSSLLoader, int, BIO_gets, (BIO *bp,char *buf, int size), (bp, buf, size))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//BIO *	BIO_new(const BIO_METHOD *type);
-IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_new, (const BIO_METHOD *type), (type))
-#else
 //BIO *	BIO_new(BIO_METHOD *type);
 IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_new, (BIO_METHOD *type), (type))
-#endif
 
 //BIO *BIO_new_file(const char *filename, const char *mode);
 IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_new_file, (const char *filename, const char *mode), (filename, mode))
@@ -133,17 +416,10 @@ IMPORT_FUNCTION(sSSLLoader, BIO *, BIO_push, (BIO *b,BIO *append), (b, append))
 //int	BIO_write(BIO *b, const void *data, int len);
 IMPORT_FUNCTION(sSSLLoader, int, BIO_write, (BIO *b, const void *data, int len), (b, data, len))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//const BIO_METHOD *BIO_s_file(void );
-IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_s_file, (void), ())
-//const BIO_METHOD *BIO_s_mem(void);
-IMPORT_FUNCTION(sSSLLoader, const BIO_METHOD *, BIO_s_mem, (void), ())
-#else
 //BIO_METHOD *BIO_s_file(void );
 IMPORT_FUNCTION(sSSLLoader, BIO_METHOD *, BIO_s_file, (void), ())
 //BIO_METHOD *BIO_s_mem(void);
 IMPORT_FUNCTION(sSSLLoader, BIO_METHOD *, BIO_s_mem, (void), ())
-#endif
 
 // void BUF_MEM_free(BUF_MEM *a);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, BUF_MEM_free, (BUF_MEM *a), (a))
@@ -155,13 +431,7 @@ IMPORT_FUNCTION(sSSLLoader, int, BUF_MEM_grow, (BUF_MEM *str, int len), (str, le
 IMPORT_FUNCTION(sSSLLoader, BUF_MEM *, BUF_MEM_new, (void), ())
 
 //int CRYPTO_add_lock(int *pointer,int amount,int type, const char *file, int line);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-// CRYPTO_add_lock doesn't exist in OpenSSL 1.1+, should use X509_up_ref/EVP_PKEY_up_ref instead
-// This wrapper should not be called in newer code
-extern "C" { int CRYPTO_add_lock(int *pointer, int amount, int type, const char *file, int line) { return 0; } }
-#else
 IMPORT_FUNCTION(sSSLLoader, int, CRYPTO_add_lock, (int *pointer, int amount, int type, const char *file, int line), (pointer, amount, type, file, line))
-#endif
 
 //void CRYPTO_free(void *);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, CRYPTO_free, (void *v), (v))
@@ -203,21 +473,7 @@ IMPORT_FUNCTION(sSSLLoader, X509 *, d2i_X509_bio, (BIO *bp,X509 **x509), (bp, x5
 IMPORT_FUNCTION(sSSLLoader, char *, ERR_error_string, (unsigned long e,char *buf), (e, buf))
 
 //unsigned long ERR_get_error_line_data(const char **file, int *line, const char **data, int *flags);
-#if OPENSSL_VERSION_NUMBER < 0x30000000L
 IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error_line_data, (const char **file, int *line, const char **data, int *flags), (file, line, data, flags))
-#else
-// OpenSSL 3.0+ deprecated ERR_get_error_line_data in favor of ERR_get_error_all
-//unsigned long ERR_get_error_all(const char **file, int *line, const char **func, const char **data, int *flags);
-IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error_all, (const char **file, int *line, const char **func, const char **data, int *flags), (file, line, func, data, flags))
-// Compatibility wrapper for legacy code
-extern "C" {
-unsigned long ERR_get_error_line_data(const char **file, int *line, const char **data, int *flags)
-{
-	const char *func = NULL;
-	return ERR_get_error_all(file, line, &func, data, flags);
-}
-}
-#endif
 
 //void ERR_clear_error(void);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_clear_error, (void), ())
@@ -228,12 +484,8 @@ IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error, (void), ())
 //void ERR_error_string_n(unsigned long e, char *buf, size_t len);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_error_string_n, (unsigned long e, char *buf, size_t len), (e, buf, len))
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //void ERR_free_strings(void);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, ERR_free_strings, (void), ())
-#else
-extern "C" { void ERR_free_strings(void) {} }
-#endif
 
 //unsigned long ERR_get_error_line(const char **file,int *line);
 IMPORT_FUNCTION(sSSLLoader, unsigned long, ERR_get_error_line, (const char **file, int *line), (file, line))
@@ -258,12 +510,8 @@ IMPORT_FUNCTION(sSSLLoader, const EVP_CIPHER *, EVP_aes_128_cbc, (void), ())
 //const EVP_CIPHER *EVP_aes_256_cbc(void);
 IMPORT_FUNCTION(sSSLLoader, const EVP_CIPHER *, EVP_aes_256_cbc, (void), ())
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //void EVP_cleanup(void);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, EVP_cleanup, (void), ())
-#else
-extern "C" { void EVP_cleanup(void) {} }
-#endif
 
 //void EVP_PKEY_free(EVP_PKEY *pkey);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, EVP_PKEY_free, (EVP_PKEY *pkey), (pkey))
@@ -302,12 +550,8 @@ IMPORT_FUNCTION(sSSLLoader, int, OBJ_obj2nid, (const ASN1_OBJECT *o), (o))
 //const char *	OBJ_nid2sn(int n);
 IMPORT_FUNCTION(sSSLLoader, const char *, OBJ_nid2sn, (int n), (n))
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //void OPENSSL_add_all_algorithms_noconf(void);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, OPENSSL_add_all_algorithms_noconf, (void), ())
-#else
-extern "C" { void OPENSSL_add_all_algorithms_noconf(void) {} }
-#endif
 
 //EVP_PKEY *PEM_read_bio_PrivateKey(BIO *bp, EVP_PKEY **x, pem_password_cb *cb, void *u)
 IMPORT_FUNCTION(sSSLLoader, EVP_PKEY *, PEM_read_bio_PrivateKey, (BIO *bp, EVP_PKEY **x, pem_password_cb *cb, void *u), (bp, x, cb, u))
@@ -380,12 +624,8 @@ IMPORT_FUNCTION(sSSLLoader, int, CMS_RECIP_INFO_contains, (const CMS_RECIP_INFO 
 //int RAND_load_rsrc()
 IMPORT_FUNCTION(sSSLLoader, int, RAND_load_rsrc, (void), ())
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //int RAND_egd(const char *path);
 IMPORT_FUNCTION(sSSLLoader, int, RAND_egd, (const char *path), (path))
-#else
-extern "C" { int RAND_egd(const char *path) { return -1; } }
-#endif
 
 //const char *RAND_file_name(char *file,size_t num);
 IMPORT_FUNCTION(sSSLLoader, const char*, RAND_file_name, (char *file,size_t num), (file,num))
@@ -405,46 +645,22 @@ IMPORT_FUNCTION(sSSLLoader, int, RAND_write_file, (const char *file), (file))
 IMPORT_FUNCTION(sSSLLoader, RSA *, RSA_generate_key, (int bits, unsigned long e, void (*callback)(int,int,void *), void *cb_arg), (bits, e, callback, cb_arg))
 
 //void sk_free(STACK *);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { void sk_free(STACK *s) { OPENSSL_sk_free((OPENSSL_STACK *)s); } }
-#else
 IMPORT_FUNCTION_VOID(sSSLLoader, void, sk_free, (STACK *s), (s))
-#endif
 
 //STACK *sk_new_null(void);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { STACK *sk_new_null(void) { return (STACK *)OPENSSL_sk_new_null(); } }
-#else
 IMPORT_FUNCTION(sSSLLoader, STACK *, sk_new_null, (void), ())
-#endif
 
 //int sk_num(const STACK *);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { int sk_num(const STACK *s) { return OPENSSL_sk_num((const OPENSSL_STACK *)s); } }
-#else
 IMPORT_FUNCTION(sSSLLoader, int, sk_num, (const STACK *s), (s))
-#endif
 
 //void sk_pop_free(STACK *st, void (*func)(void *));
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { void sk_pop_free(STACK *st, void (*func)(void *)) { OPENSSL_sk_pop_free((OPENSSL_STACK *)st, func); } }
-#else
 IMPORT_FUNCTION_VOID(sSSLLoader, void, sk_pop_free, (STACK *st, void (*func)(void *)), (st, func))
-#endif
 
 //int sk_push(STACK *st,char *data);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { int sk_push(STACK *st, char *data) { return OPENSSL_sk_push((OPENSSL_STACK *)st, data); } }
-#else
 IMPORT_FUNCTION(sSSLLoader, int, sk_push, (STACK *st,char *data), (st, data))
-#endif
 
 //char *sk_value(const STACK *, int);
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-extern "C" { char *sk_value(const STACK *s, int i) { return (char *)OPENSSL_sk_value((const OPENSSL_STACK *)s, i); } }
-#else
 IMPORT_FUNCTION(sSSLLoader, char *, sk_value, (const STACK *s, int i), (s,  i))
-#endif
 
 // ASN1_METHOD *X509_asn1_meth(void);
 IMPORT_FUNCTION(sSSLLoader, ASN1_METHOD *, X509_asn1_meth, (void), ())
@@ -608,11 +824,7 @@ IMPORT_FUNCTION(sSSLLoader, void *, SSL_get_ex_data, (const SSL *ssl,int idx), (
 //int SSL_get_ex_data_X509_STORE_CTX_idx(void );
 IMPORT_FUNCTION(sSSLLoader, int, SSL_get_ex_data_X509_STORE_CTX_idx, (void), ())
 
-#if OPENSSL_VERSION_NUMBER >= 0x30000000L
-//X509 *SSL_get1_peer_certificate(const SSL *ssl);
-IMPORT_FUNCTION(sSSLLoader, X509 *, SSL_get1_peer_certificate, (const SSL *ssl), (ssl))
-extern "C" { X509 *SSL_get_peer_certificate(const SSL *ssl) { return SSL_get1_peer_certificate(ssl); } }
-#elif OPENSSL_VERSION_NUMBER == 0x0090704fL
+#if OPENSSL_VERSION_NUMBER == 0x0090704fL
 //X509 *SSL_get_peer_certificate(SSL *s);
 IMPORT_FUNCTION(sSSLLoader, X509 *, SSL_get_peer_certificate, (SSL *ssl), (ssl))
 #else
@@ -626,22 +838,14 @@ IMPORT_FUNCTION(sSSLLoader, long, SSL_get_verify_result, (SSL *ssl), (ssl))
 IMPORT_FUNCTION(sSSLLoader, long, SSL_get_verify_result, (const SSL *ssl), (ssl))
 #endif
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //int SSL_library_init(void);
 IMPORT_FUNCTION(sSSLLoader, int, SSL_library_init, (void), ())
-#else
-extern "C" { int SSL_library_init(void) { return OPENSSL_init_ssl(0, NULL); } }
-#endif
 
 //STACK_OF(X509_NAME) *SSL_load_client_CA_file(const char *file);
 IMPORT_FUNCTION(sSSLLoader, STACK_OF(X509_NAME) *, SSL_load_client_CA_file, (const char *file), (file))
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //void SSL_load_error_strings(void);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, SSL_load_error_strings, (void), ())
-#else
-extern "C" { void SSL_load_error_strings(void) {} }
-#endif
 
 //SSL *SSL_new(SSL_CTX *ctx);
 IMPORT_FUNCTION(sSSLLoader, SSL *, SSL_new, (SSL_CTX *ctx), (ctx))
@@ -674,11 +878,7 @@ IMPORT_FUNCTION(sSSLLoader, int, SSL_set_fd, (SSL *s, int fd), (s, fd))
 //long	SSL_ctrl(SSL *ssl, int cmd, long larg, void *parg);
 IMPORT_FUNCTION(sSSLLoader, long, SSL_ctrl, (SSL *ssl, int cmd, long larg, void *parg), (ssl, cmd, larg, parg))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//OSSL_HANDSHAKE_STATE SSL_get_state(const SSL *ssl);
-IMPORT_FUNCTION(sSSLLoader, int, SSL_get_state, (const SSL *ssl), (ssl))
-extern "C" { int SSL_state(const SSL *ssl) { return SSL_get_state(ssl); } }
-#elif OPENSSL_VERSION_NUMBER == 0x0090704fL
+#if OPENSSL_VERSION_NUMBER == 0x0090704fL
 //int SSL_state(SSL *ssl);
 IMPORT_FUNCTION(sSSLLoader, int, SSL_state, (SSL *ssl), (ssl))
 #else
@@ -748,13 +948,8 @@ IMPORT_FUNCTION_VOID(sSSLLoader, void, SSL_CTX_free, (SSL_CTX *ctx), (ctx))
 //int SSL_CTX_load_verify_locations(SSL_CTX *ctx, const char *CAfile, const char *CApath);
 IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_load_verify_locations, (SSL_CTX *ctx, const char *CAfile, const char *CApath), (ctx, CAfile, CApath))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//SSL_CTX *SSL_CTX_new(const SSL_METHOD *meth);
-IMPORT_FUNCTION(sSSLLoader, SSL_CTX *, SSL_CTX_new, (const SSL_METHOD *meth), (meth))
-#else
 //SSL_CTX *SSL_CTX_new(SSL_METHOD *meth);
 IMPORT_FUNCTION(sSSLLoader, SSL_CTX *, SSL_CTX_new, (SSL_METHOD *meth), (meth))
-#endif
 
 //int	SSL_CTX_set_cipher_list(SSL_CTX *,const char *str);
 IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_set_cipher_list, (SSL_CTX *ctx,const char *str), (ctx, str))
@@ -780,18 +975,6 @@ IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_use_certificate_file, (SSL_CTX *ctx, co
 //int	SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file, int type);
 IMPORT_FUNCTION(sSSLLoader, int, SSL_CTX_use_PrivateKey_file, (SSL_CTX *ctx, const char *file, int type), (ctx, file, type))
 
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-//const SSL_METHOD *TLS_method(void);
-IMPORT_FUNCTION(sSSLLoader, const SSL_METHOD *, TLS_method, (void), ())
-//const SSL_METHOD *TLS_client_method(void);
-IMPORT_FUNCTION(sSSLLoader, const SSL_METHOD *, TLS_client_method, (void), ())
-extern "C" {
-const SSL_METHOD *SSLv23_method(void) { return TLS_method(); }
-const SSL_METHOD *SSLv23_client_method(void) { return TLS_client_method(); }
-const SSL_METHOD *SSLv3_client_method(void) { return TLS_client_method(); }
-const SSL_METHOD *TLSv1_client_method(void) { return TLS_client_method(); }
-}
-#else
 //SSL_METHOD *SSLv23_method(void);
 IMPORT_FUNCTION(sSSLLoader, SSL_METHOD *, SSLv23_method, (void), ())
 //SSL_METHOD *SSLv23_client_method(void);
@@ -800,11 +983,8 @@ IMPORT_FUNCTION(sSSLLoader, SSL_METHOD *, SSLv23_client_method, (void), ())
 IMPORT_FUNCTION(sSSLLoader, SSL_METHOD *, SSLv3_client_method, (void), ())
 //SSL_METHOD *TLSv1_client_method(void);
 IMPORT_FUNCTION(sSSLLoader, SSL_METHOD *, TLSv1_client_method, (void), ())
-#endif
 
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
 //void ssl3_send_alert(SSL *s,int level, int desc);
 IMPORT_FUNCTION_VOID(sSSLLoader, void, ssl3_send_alert, (SSL *s,int level, int desc), (s, level, desc))
-#else
-extern "C" { void ssl3_send_alert(SSL *s, int level, int desc) {} }
+
 #endif
