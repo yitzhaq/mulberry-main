@@ -661,6 +661,12 @@ void CMessage::ReadCache()
 		GetMbox()->ReadCache(this);
 } // CMessage::ReadFlags
 
+// Do parts arrive decoded?
+bool CMessage::HasBinary() const
+{
+	return GetMbox() && GetMbox()->HasBinary();
+}
+
 // Get message URL
 cdstring CMessage::GetURL(bool full) const
 {

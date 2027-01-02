@@ -174,6 +174,7 @@ public:
 						{ return mMailer; }						// Return owning mailer
 	CMboxProtocol*	GetMsgProtocol() const
 						{ return (mOpenInfo ? mOpenInfo->mMsgMailer : NULL); }	// Return message mailer
+	bool			HasBinary() const;							// Does message mailer deliver decoded parts?
 	bool			TestMailer(const CMboxProtocol* test) const					// Check whether mailer could be ours
 						{ return (test == GetProtocol()) || (test == GetMsgProtocol()); }
 

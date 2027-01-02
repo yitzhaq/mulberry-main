@@ -469,6 +469,7 @@ public:
 		{ return mMbox; }
 	CMbox* GetMbox()											// Return owner
 		{ return mMbox; }
+	bool HasBinary() const;										// Do parts arrive decoded?
 
 	void SetOwner(CMessage* owner)									// Set new owner message
 		{ if (mCache) mCache->mOwner = owner; }

@@ -191,6 +191,11 @@ CMbox::~CMbox()
 	}
 }
 
+bool CMbox::HasBinary() const
+{
+	return GetMsgProtocol() && GetMsgProtocol()->HasBinary();
+}
+
 void CMbox::InitMbox()
 {
 	mMailer = NULL;

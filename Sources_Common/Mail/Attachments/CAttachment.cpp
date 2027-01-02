@@ -1760,9 +1760,7 @@ void CAttachment::ReadAttachment(CMessage* msg, bool peek, bool filter)
 
 		// Get appropriate filter — skip CTE decoding when server
 		// supports BINARY (RFC 3516) as data arrives already decoded
-		bool use_binary = msg->GetMbox() &&
-			msg->GetMbox()->GetProtocol() &&
-			msg->GetMbox()->GetProtocol()->HasBinary();
+		bool use_binary = msg->HasBinary();
 		CFilter* aFilter;
 		if (use_binary || !filter)
 			aFilter = CMIMESupport::GetFilter(this, true, use_binary);
@@ -2021,9 +2019,7 @@ void CAttachment::Extract(CMessage* owner, bool view)
 				}
 
 				// Get appropriate filter — BINARY skips CTE decoding
-				bool use_binary = owner && owner->GetMbox() &&
-					owner->GetMbox()->GetProtocol() &&
-					owner->GetMbox()->GetProtocol()->HasBinary();
+				bool use_binary = owner && owner->HasBinary();
 				aFilter = CMIMESupport::GetFilter(this, true, use_binary);
 
 				// Set filter chain

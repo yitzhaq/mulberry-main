@@ -271,9 +271,7 @@ bool CAttachmentManager::ExtractADAttachment(CMessage* owner, CAttachment* attac
 		if (aFile)
 		{
 			// Do application/applefile part first
-			bool use_binary = owner && owner->GetMbox() &&
-				owner->GetMbox()->GetProtocol() &&
-				owner->GetMbox()->GetProtocol()->HasBinary();
+			bool use_binary = owner && owner->HasBinary();
 
 			// Get appropriate filter for decoding
 			aFilter = CMIMESupport::GetFilter(applefile, true, use_binary);
@@ -403,9 +401,7 @@ bool CAttachmentManager::ExtractSingleAttachment(CMessage* owner, CAttachment* a
 		if (aFile)
 		{
 			// Get appropriate filter — BINARY skips CTE decoding
-			bool use_binary = owner && owner->GetMbox() &&
-				owner->GetMbox()->GetProtocol() &&
-				owner->GetMbox()->GetProtocol()->HasBinary();
+			bool use_binary = owner && owner->HasBinary();
 			aFilter = CMIMESupport::GetFilter(attach, true, use_binary);
 
 			// Set filter chain for more content decoding
