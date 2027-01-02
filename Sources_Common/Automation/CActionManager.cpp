@@ -1857,13 +1857,22 @@ bool CActionManager::SendMessage(CMessage& msg, const CIdentity* id, const CDSN*
 
 	// Get append mailbox
 	CMbox* append_mbox = NULL;
-	if (!id->GetCopyToNone(true) && !id->GetCopyToChoose(true))
+	if (!id->GetCopyToNone(true) && (type != NMessage::eDraftMDN))
 	{
-		if (!id->GetCopyToNone(true) && !id->GetCopyToChoose(true))
+		CFilterManager* rules = CPreferences::sPrefs->GetFilterManager();
+		if (!id->GetCopyToChoose(true))
 		{
 			append_mbox = CMailAccountManager::sMailAccountManager->FindMboxAccount(id->GetCopyTo(true));
 		}
-		else if (id->GetCopyToChoose())
+		else if (rules->IsAutomatic())
+		{
+			// Nobody there to choose so use the sent mailbox of the account
+			if (msgs && msgs->size())
+				append_mbox = msgs->front()->GetMbox()->GetProtocol()->FindSpecialUse(CMbox::eSpecialSent);
+			if (!append_mbox && rules->DoLog())
+				rules->Log("  No copy kept: no mailbox for sent messages");
+		}
+		else
 		{
 			// Do choice
 			bool set_as_default = false;

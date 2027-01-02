@@ -37,6 +37,7 @@
 #include "char_stream.h"
 #include "cdfstream.h"
 #include "CErrorHandler.h"
+#include "StValueChanger.h"
 
 #include <algorithm>
 #include <memory>
@@ -47,6 +48,7 @@ CFilterManager::CFilterManager()
 {
 	mUseLog.Value() = false;
 	mIsDirty = false;
+	mAutomatic = false;
 }
 
 CFilterManager::CFilterManager(const CFilterManager& copy)
@@ -66,6 +68,7 @@ CFilterManager::CFilterManager(const CFilterManager& copy)
 		(*iter)->ConvertFilters(this, false);
 
 	mIsDirty = copy.mIsDirty;
+	mAutomatic = false;
 }
 
 CFilterManager::~CFilterManager()
@@ -110,6 +113,8 @@ void CFilterManager::ExecuteList(const CFilterItems* filters, CMbox* mbox, const
 #ifdef __MULBERRY
 	cdmutex::lock_cdmutex _lock(RunningLock());
 #endif
+
+	StValueChanger<bool> _automatic(mAutomatic, true);
 
 	ulvector exclude;
 	for(CFilterItems::const_iterator iter = filters->begin(); iter != filters->end(); iter++)

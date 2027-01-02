@@ -85,6 +85,9 @@ public:
 	bool DoLog() const;
 	void Log(const char* str);
 
+	bool IsAutomatic() const												// Rules running without the user having asked
+		{ return mAutomatic; }
+
 	const CFilterItemList& GetFilters(CFilterItem::EType type) const;
 	CFilterItemList& GetFilters(CFilterItem::EType type);
 	CFilterItem* GetFilter(CFilterItem::EType type, const cdstring& name);
@@ -155,6 +158,7 @@ private:
 	mutable cdmutex				mRunning;
 #endif
 	mutable CLog				mLog;
+	mutable bool				mAutomatic;
 	static std::strstream*		sStrLog;
 };
 
