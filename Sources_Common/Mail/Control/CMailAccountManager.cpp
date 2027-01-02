@@ -1166,6 +1166,26 @@ CMbox* CMailAccountManager::FindMboxURL(const char* url) const
 	return found;
 }
 
+// Find the mailbox that the server marks for sent messages (RFC 6154), of the identity's account first
+CMbox* CMailAccountManager::FindSentMbox(const CIdentity* id) const
+{
+	CMbox* found = nil;
+	for(CMboxProtocolList::const_iterator iter = mProtos.begin(); iter != mProtos.end(); iter++)
+	{
+		CMbox* sent = (*iter)->FindSpecialUse(CMbox::eSpecialSent);
+		if (!sent)
+			continue;
+
+		if ((*iter)->GetMailAccount()->GetAccountIdentity().GetIdentity() == id->GetIdentity())
+			return sent;
+		else if (!found)
+			found = sent;
+	}
+
+	// Return whatever it got
+	return found;
+}
+
 // Return matching mboxes
 void CMailAccountManager::FindWildcard(const cdstring& name, CMboxList& mboxes, bool dynamic, bool no_dir) const
 {

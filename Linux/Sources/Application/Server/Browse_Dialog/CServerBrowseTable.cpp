@@ -32,6 +32,7 @@
 
 CMboxRef	CServerBrowseTable::sLastCreateBrowsed;						// Last mailbox browsed
 CMboxRef	CServerBrowseTable::sLastOpenBrowsed;						// Last mailbox browsed
+CMboxRef	CServerBrowseTable::sLastSendBrowsed;						// Last mailbox browsed
 
 // Default constructor
 CServerBrowseTable::CServerBrowseTable(JXScrollbarSet* scrollbarSet,
@@ -157,11 +158,13 @@ void CServerBrowseTable::ResetTable()
 	CServerBrowse::ResetTable();
 	
 	// Now attempt to resolve last selected item and show it
-	if (GetLastBrowsed().GetName().empty())
+	// NB The first time a message is sent this is the mailbox that the server marks for sent messages
+	const CMboxRef& last = GetLastBrowsed().GetName().empty() ? mSentMbox : GetLastBrowsed();
+	if (last.GetName().empty())
 		return;
 	
 	// Resolve mailbox
-	CMbox* select = GetLastBrowsed().ResolveMbox();
+	CMbox* select = last.ResolveMbox();
 
 	if (!select)
 		return;

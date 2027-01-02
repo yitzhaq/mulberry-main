@@ -166,6 +166,8 @@ bool CBrowseMailboxDialog::PoseDialog(bool open_mode, bool sending, CMbox*& mbox
 		
 		// Create the dialog
 		CBalloonDialog	dlog(sending ? paneid_BrowseCopyMessageDialog : paneid_BrowseMailboxDialog, CMulberryApp::sApp);
+		if (sending && mbox)
+			((CBrowseMailboxDialog*) dlog.GetDialog())->mTable->SetSentMbox(mbox);
 		((CBrowseMailboxDialog*) dlog.GetDialog())->SetOpenMode(open_mode);
 		((CBrowseMailboxDialog*) dlog.GetDialog())->SetSending(sending);
 

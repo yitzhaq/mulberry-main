@@ -827,6 +827,7 @@ void CLetterWindow::OnDraftSendMail()
 	{
 		// Get mailbox to append to (allow choice of No Copy to in Choose dialog)
 		bool set_as_default = false;
+		append_mbox = CMailAccountManager::sMailAccountManager->FindSentMbox(GetIdentity());
 		if (GetAppendPopup()->GetSelectedMboxSend(append_mbox, set_as_default))
 		{
 			if (append_mbox && (append_mbox != (CMbox*) -1))

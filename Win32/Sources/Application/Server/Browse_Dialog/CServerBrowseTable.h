@@ -39,6 +39,8 @@ public:
 	virtual void	SetButtons(CBrowseMailboxDialog* dialog, CButton* ok_btn, CButton* create_btn)					// Set buttons
 		{ mDialog = dialog; mOKButton = ok_btn; mCreateButton = create_btn; }
 	virtual void	SetOpenMode(bool mode);				// Set to browse to open mailboxes
+	virtual void	SetSentMbox(const CMbox* mbox)		// Set mailbox to start with when sending
+		{ mSentMbox = CMboxRef(mbox); }
 	virtual void	SetMultipleSelection();				// Turn on multiple selection
 	virtual CMbox*	GetSelectedMbox(void);				// Get selected mbox
 	virtual void	GetSelectedMboxes(CMboxList& mbox_list);	// Get all selected mboxes
@@ -56,16 +58,18 @@ protected:
 	virtual void	PostCreateAction(CMbox* mbox);					// Process mailbox after creation
 
 	virtual CMboxRef& GetLastBrowsed(void)							// Get last browsed mailbox
-		{ return (mOpenMode ? sLastOpenBrowsed : sLastCreateBrowsed); }
+		{ return (mOpenMode ? sLastOpenBrowsed : (mSentMbox.GetName().empty() ? sLastCreateBrowsed : sLastSendBrowsed)); }
 
 	afx_msg void	OnCreateMailbox(void);							// Create Mailbox
 	afx_msg void	OnSize(UINT nType, int cx, int cy);
 
 private:
 	bool	mOpenMode;
+	CMboxRef	mSentMbox;
 
 	static CMboxRef	sLastCreateBrowsed;						// Last mailbox browsed in create mode
 	static CMboxRef	sLastOpenBrowsed;						// Last mailbox browsed in open mode
+	static CMboxRef	sLastSendBrowsed;						// Last mailbox browsed when sending
 
 			void	InitServerBrowseTable(void);
 

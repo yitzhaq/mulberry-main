@@ -283,6 +283,8 @@ bool CBrowseMailboxDialog::PoseDialog(bool open_mode, bool sending, CMbox*& mbox
 	CBrowseMailboxDialog* dlog = new CBrowseMailboxDialog(JXGetApplication());
 	dlog->SetSending(sending);
 	dlog->OnCreate();
+	if (sending && mbox)
+		dlog->mTable->SetSentMbox(mbox);
 	dlog->SetOpenMode(open_mode);
 
 	int dlg_result = dlog->DoModal(false);

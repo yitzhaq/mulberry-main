@@ -581,7 +581,9 @@ bool CCopyToMenu::GetPopupMbox(JXTextMenu* theMenu, bool copy_to, short item_num
 	}
 	else if (item_num == (copy_to ? cPopupCopyChoose : cPopupAppendChoose))
 	{
-		found = NULL;
+		// NB When sending this is the mailbox to start with
+		if (!sending)
+			found = NULL;
 		if (do_choice)
 			CBrowseMailboxDialog::PoseDialog(false, sending, found, set_as_default);
 

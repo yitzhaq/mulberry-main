@@ -253,6 +253,8 @@ bool CBrowseMailboxDialog::PoseDialog(bool open_mode, bool sending, CMbox*& mbox
 	CBrowseMailboxDialog dlog(sending, CSDIFrame::GetAppTopWindow());
 	dlog.SetOpenMode(open_mode);
 	dlog.SetSending(sending);
+	if (sending && mbox)
+		dlog.mTable.SetSentMbox(mbox);
 
 	// Let DialogHandler process events
 	int dlog_result = dlog.DoModal();

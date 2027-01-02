@@ -112,6 +112,7 @@ public:
 	CMbox*	FindMbox(const char* mbox) const;				// Return mbox with this name
 	CMbox*	FindMboxAccount(const char* url) const;			// Return mbox with this account name
 	CMbox*	FindMboxURL(const char* url) const;				// Return mbox with this url
+	CMbox*	FindSentMbox(const CIdentity* id) const;		// Return mbox for sent messages of this identity
 
 	void	FindWildcard(const cdstring& name,
 							CMboxList& mboxes,

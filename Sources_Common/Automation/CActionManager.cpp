@@ -1919,6 +1919,7 @@ bool CActionManager::SendMessage(CMessage& msg, const CIdentity* id, const CDSN*
 		{
 			// Do choice
 			bool set_as_default = false;
+			append_mbox = CMailAccountManager::sMailAccountManager->FindSentMbox(id);
 			if (!CBrowseMailboxDialog::PoseDialog(false, true, append_mbox, set_as_default))
 				return false;
 			
