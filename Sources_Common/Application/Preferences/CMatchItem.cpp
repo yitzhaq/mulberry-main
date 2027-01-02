@@ -22,8 +22,10 @@
 #include "CAddressList.h"
 #include "CMessage.h"
 #include "CMessageList.h"
+#include "CPreferenceVersions.h"
 #include "CPreferences.h"
 #include "CStringUtils.h"
+#include "CUtils.h"
 #include "char_stream.h"
 
 #include <algorithm>
@@ -32,11 +34,8 @@ extern const char* cSpace;
 extern const char* cValueBoolTrue;
 extern const char* cValueBoolFalse;
 
-// On-disk match-type tokens, indexed by EMatchItem. The comma after "None" repairs a
-// pre-existing bug: without it C string-literal concatenation produced "NoneNew", shifting
-// every entry from index 1 on out of alignment with the enum. Because the old table never
-// matched the enum, no correctly-aligned legacy data exists, so the repair is not version
-// gated; a match item saved by a pre-fix build may shift by one type on first load.
+// On-disk match-type tokens, indexed by EMatchItem. Before v4.2a1 "None" and "New" were one
+// entry, so that each type was saved with the token of the next one (see SetInfo).
 const char* cMatchDescriptors[] = {"None",
 									"New",
 									"Unseen",
@@ -531,7 +530,11 @@ bool CMatchItem::SetInfo(char_stream& txt, NumVersion vers_prefs)
 
 			char* item = txt.get();
 			long i = ::strindexfind(item, cMatchDescriptors, eMatchLast + 1);
-			if (i <= eMatchLast)
+
+			// Tokens were off by one before v4.2a1
+			if ((i <= eMatchLast) && (VersionTest(vers_prefs, VERS_4_2_0_A_1) < 0))
+				i--;
+			if ((i >= 0) && (i <= eMatchLast))
 				mBitsSet[i] = true;
 		} while(!txt.end_sexpression());
 	}
