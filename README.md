@@ -88,6 +88,19 @@ after the initial build.
 See `./configure --help` for options (OpenSSL paths, LDAP paths,
 Kerberos, aspell).
 
+### Windows and macOS
+
+The projects in `Win32/` and `MacOS/` are not built or tested at
+present. They also need files that the Linux build makes and that
+are not in the repository: the time zone data and the table of
+emoji. Make them on a Linux computer before building:
+
+```sh
+autoconf
+./configure
+make timezones emoji-table
+```
+
 ## Architecture
 
 Mulberry uses a three-layer architecture:
