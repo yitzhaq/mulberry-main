@@ -54,9 +54,7 @@ public:
 	// 2 = DMARC/DKIM/ARC pass, 1 = SPF-only pass, 0 = no pass
 	int		GetAuthLevel(const cdstring& domain) const;
 
-	cdstring GetDKIMDomain() const;
-	cdstring GetDMARCDomain() const;
-	cdstring GetSPFDomain() const;
+	static bool	DomainWithin(const cdstring& domain, const cdstring& parent);	// Same domain or one below parent
 
 private:
 	cdstring mAuthservId;
@@ -72,7 +70,7 @@ private:
 	static bool ParseQuotedOrToken(const char*& p, cdstring& value);
 	bool ParseMethodResult(const char*& p);
 
-	cdstring GetPropertyValue(const cdstring& method, const cdstring& ptype_property) const;
+	bool HasPassing(const char* method, const char* property, const char* alt_property, const cdstring& domain) const;
 };
 
 #endif

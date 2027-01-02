@@ -19,6 +19,8 @@
 
 #include "CAuthenticationResults.h"
 
+#include "CStringUtils.h"
+
 #include <cstring>
 #include <cctype>
 
@@ -292,39 +294,6 @@ bool CAuthenticationResults::Parse(const char* value)
 	return mAuthservId.length() > 0;
 }
 
-cdstring CAuthenticationResults::GetPropertyValue(const cdstring& method, const cdstring& ptype_property) const
-{
-	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
-		iter != mResults.end(); iter++)
-	{
-		if ((*iter).mMethod.compare(method, true) == 0)
-		{
-			cdstrmap::const_iterator found = (*iter).mProperties.find(ptype_property);
-			if (found != (*iter).mProperties.end())
-				return (*found).second;
-		}
-	}
-	return cdstring::null_str;
-}
-
-cdstring CAuthenticationResults::GetDKIMDomain() const
-{
-	return GetPropertyValue("dkim", "header.d");
-}
-
-cdstring CAuthenticationResults::GetDMARCDomain() const
-{
-	return GetPropertyValue("dmarc", "header.from");
-}
-
-cdstring CAuthenticationResults::GetSPFDomain() const
-{
-	cdstring result = GetPropertyValue("spf", "smtp.mailfrom");
-	if (result.empty())
-		result = GetPropertyValue("spf", "smtp.helo");
-	return result;
-}
-
 static cdstring ExtractDomain(const cdstring& addr)
 {
 	const char* at = ::strchr(addr.c_str(), '@');
@@ -333,83 +302,64 @@ static cdstring ExtractDomain(const cdstring& addr)
 	return addr;
 }
 
-static bool DomainMatch(const cdstring& domain, const cdstring& target)
+// "mx.example.com" is within "example.com", but not the other way round
+bool CAuthenticationResults::DomainWithin(const cdstring& domain, const cdstring& parent)
 {
-	if (domain.empty() || target.empty())
+	if (domain.empty() || parent.empty())
 		return false;
 
-	// Case-insensitive exact match
-	if (domain.compare(target, true) == 0)
+	if (domain.compare(parent, true) == 0)
 		return true;
 
-	// Check if domain is a subdomain of target (e.g., "mx.example.com" matches "example.com")
-	if (domain.length() > target.length() + 1)
+	if (domain.length() > parent.length() + 1)
 	{
-		const char* tail = domain.c_str() + domain.length() - target.length();
-		if (*(tail - 1) == '.' && ::strcasecmp(tail, target.c_str()) == 0)
-			return true;
+		const char* tail = domain.c_str() + domain.length() - parent.length();
+		return (*(tail - 1) == '.') && (::strcmpnocase(tail, parent.c_str()) == 0);
 	}
 
-	// Check reverse: target is subdomain of domain
-	if (target.length() > domain.length() + 1)
+	return false;
+}
+
+static bool DomainMatch(const cdstring& domain, const cdstring& target)
+{
+	return CAuthenticationResults::DomainWithin(domain, target) ||
+			CAuthenticationResults::DomainWithin(target, domain);
+}
+
+// There may be several results for one method - any that passed for the domain will do.
+// One that does not say which domain it is for proves nothing.
+bool CAuthenticationResults::HasPassing(const char* method, const char* property, const char* alt_property, const cdstring& domain) const
+{
+	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
+		iter != mResults.end(); iter++)
 	{
-		const char* tail = target.c_str() + target.length() - domain.length();
-		if (*(tail - 1) == '.' && ::strcasecmp(tail, domain.c_str()) == 0)
+		if ((*iter).mMethod.compare(method, true) != 0 ||
+			(*iter).mResult.compare("pass", true) != 0)
+			continue;
+
+		cdstrmap::const_iterator found = (*iter).mProperties.find(property);
+		if (found == (*iter).mProperties.end() || (*found).second.empty())
+			found = (*iter).mProperties.find(alt_property);
+		if (found != (*iter).mProperties.end() &&
+			DomainMatch(ExtractDomain((*found).second), domain))
 			return true;
 	}
-
 	return false;
 }
 
 bool CAuthenticationResults::HasPassingDMARC(const cdstring& domain) const
 {
-	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
-		iter != mResults.end(); iter++)
-	{
-		if ((*iter).mMethod.compare("dmarc", true) == 0 &&
-			(*iter).mResult.compare("pass", true) == 0)
-		{
-			cdstring dmarc_domain = GetDMARCDomain();
-			if (!dmarc_domain.empty())
-				return DomainMatch(ExtractDomain(dmarc_domain), domain);
-			return true;
-		}
-	}
-	return false;
+	return HasPassing("dmarc", "header.from", "header.from", domain);
 }
 
 bool CAuthenticationResults::HasPassingDKIM(const cdstring& domain) const
 {
-	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
-		iter != mResults.end(); iter++)
-	{
-		if ((*iter).mMethod.compare("dkim", true) == 0 &&
-			(*iter).mResult.compare("pass", true) == 0)
-		{
-			cdstrmap::const_iterator found = (*iter).mProperties.find("header.d");
-			if (found != (*iter).mProperties.end())
-				return DomainMatch((*found).second, domain);
-			return true;
-		}
-	}
-	return false;
+	return HasPassing("dkim", "header.d", "header.i", domain);
 }
 
 bool CAuthenticationResults::HasPassingSPF(const cdstring& domain) const
 {
-	for (std::vector<SAuthMethod>::const_iterator iter = mResults.begin();
-		iter != mResults.end(); iter++)
-	{
-		if ((*iter).mMethod.compare("spf", true) == 0 &&
-			(*iter).mResult.compare("pass", true) == 0)
-		{
-			cdstring spf_domain = GetSPFDomain();
-			if (!spf_domain.empty())
-				return DomainMatch(ExtractDomain(spf_domain), domain);
-			return true;
-		}
-	}
-	return false;
+	return HasPassing("spf", "smtp.mailfrom", "smtp.helo", domain);
 }
 
 // RFC 8617: ARC chain validation pass recorded by the MTA.

@@ -1297,25 +1297,6 @@ static cdstring ExtractDomainFromHostname(const cdstring& hostname)
 	return hostname;
 }
 
-static bool AuthservIdMatchesDomain(const cdstring& authserv_id, const cdstring& domain)
-{
-	if (authserv_id.empty() || domain.empty())
-		return false;
-
-	if (authserv_id.compare(domain, true) == 0)
-		return true;
-
-	// authserv-id is subdomain of domain
-	if (authserv_id.length() > domain.length() + 1)
-	{
-		const char* tail = authserv_id.c_str() + authserv_id.length() - domain.length();
-		if (*(tail - 1) == '.' && ::strcasecmp(tail, domain.c_str()) == 0)
-			return true;
-	}
-
-	return false;
-}
-
 bool CMessage::GetAuthenticationResults(std::vector<CAuthenticationResults>& results)
 {
 	results.clear();
@@ -1435,7 +1416,7 @@ bool CMessage::GetAuthenticationResults(std::vector<CAuthenticationResults>& res
 		{
 			for (cdstrvect::const_iterator d = trust_domains.begin(); d != trust_domains.end(); d++)
 			{
-				if (AuthservIdMatchesDomain((*iter).GetAuthservId(), *d))
+				if (CAuthenticationResults::DomainWithin((*iter).GetAuthservId(), *d))
 				{
 					results.push_back(*iter);
 					break;
