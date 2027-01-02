@@ -178,7 +178,7 @@ public:
 			void	SyncComponentsFromServerFast(CAddressBook* adbk);
 			vCard::CVCardVCard*	KeepOfflineChange(vCard::CVCardAddressBook& vadbk,
 													const vCard::CVCardVCard& cache_comp,
-													const vCard::CVCardVCard& server_comp,
+													const vCard::CVCardVCard* server_comp,
 													cdstring& kept);	// Keep a change that lost against the server
 			void	CloseAdbk(CAddressBook* adbk);			// Close existing mailbox
 			void	SizeAdbk(CAddressBook* adbk);
