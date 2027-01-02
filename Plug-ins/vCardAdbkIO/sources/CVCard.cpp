@@ -181,8 +181,8 @@ bool CVCard::Read(istream& in)
 					&& (isspace(line[(cdstring::size_type)0])
 						|| (old_version && line[(cdstring::size_type)0] == '='))) // old version may contain QP that continues on next line
 				{
-					// Add to existing line
-					unfoldedline += &line[(cdstring::size_type)1];
+					// Add to existing line - QP has no fold character
+					unfoldedline += &line[(cdstring::size_type)(line[(cdstring::size_type)0] == '=' ? 0 : 1)];
 					
 					// Continue with loop
 					continue;

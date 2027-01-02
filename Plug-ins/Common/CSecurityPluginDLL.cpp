@@ -636,7 +636,7 @@ long CSecurityPluginDLL::lendl_convert(const char* spec, cdstring* tspec, bool t
 		if (::rename(spec, tspec->c_str()))
 		{
 			REPORTERROR(eSecurity_UnknownError, "Failed to rename output file for endl conversion");
-			throw -1L;
+			return 0;
 		}
 	}
 	else
@@ -806,8 +806,14 @@ long CSecurityPluginDLL::lendl_convert(const char* spec, cdstring* tspec, bool t
 			::fclose(fout);
 		fout = NULL;
 
-		// Always delete the temp file
-		::remove(tspec->c_str());
+		// Always delete the temp file, or put back the original
+		if (replace_original)
+		{
+			::remove(spec);
+			::rename(tspec->c_str(), spec);
+		}
+		else
+			::remove(tspec->c_str());
 		
 		// Failed
 		result = 0;
