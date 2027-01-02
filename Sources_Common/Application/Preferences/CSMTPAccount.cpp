@@ -81,3 +81,31 @@ bool CSMTPAccount::SetInfo(char_stream& txt, NumVersion vers_prefs)
 
 	return result;
 }
+
+// Add given port to each server that does not have one
+void CSMTPAccount::SetMissingPort(const char* port)
+{
+	if (GetServerIP().empty() || (GetTLSType() == eSSL) || (GetTLSType() == eSSLv3))
+		return;
+
+	// There may be several servers separated by commas
+	cdstring result;
+	const char* p = GetServerIP().c_str();
+	while(*p)
+	{
+		const char* q = ::strchr(p, ',');
+		cdstring server(p, q ? q - p : ::strlen(p));
+		result += server;
+		server.trimspace();
+		if (!server.empty() && (::strchr(server.c_str(), ':') == NULL))
+		{
+			result += ":";
+			result += port;
+		}
+		if (!q)
+			break;
+		result += ",";
+		p = q + 1;
+	}
+	SetServerIP(result);
+}

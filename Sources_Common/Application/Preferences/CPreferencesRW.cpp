@@ -931,6 +931,14 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		mMailDomain.SetDirty();
 	}
 
+	// The default SMTP port was 25 before v4.2a1
+	if (VersionTest(vers_prefs, VERS_4_2_0_A_1) < 0)
+	{
+		for(CSMTPAccountList::iterator iter = mSMTPAccounts.Value().begin(); iter != mSMTPAccounts.Value().end(); iter++)
+			(*iter)->SetMissingPort("25");
+		mSMTPAccounts.SetDirty();
+	}
+
 //--------------------Remote Prefs
 	// Read remote prefs
 	{

@@ -1289,6 +1289,14 @@ static cdstring ExtractDomainFromAddress(const cdstring& addr)
 	return cdstring::null_str;
 }
 
+static cdstring ExtractHostname(const cdstring& server)
+{
+	const char* colon = ::strchr(server.c_str(), ':');
+	if (colon)
+		return cdstring(server.c_str(), colon - server.c_str());
+	return server;
+}
+
 static cdstring ExtractDomainFromHostname(const cdstring& hostname)
 {
 	const char* dot = ::strchr(hostname.c_str(), '.');
@@ -1365,7 +1373,7 @@ bool CMessage::GetAuthenticationResults(std::vector<CAuthenticationResults>& res
 				trust_domains.push_back(email_domain);
 
 			// IMAP server domain
-			const cdstring& server_ip = acct->GetServerIP();
+			cdstring server_ip = ExtractHostname(acct->GetServerIP());
 			if (!server_ip.empty())
 			{
 				trust_domains.push_back(server_ip);
@@ -1397,7 +1405,7 @@ bool CMessage::GetAuthenticationResults(std::vector<CAuthenticationResults>& res
 			{
 				if ((*iter)->GetName() == smtp_name)
 				{
-					const cdstring& smtp_server = (*iter)->GetServerIP();
+					cdstring smtp_server = ExtractHostname((*iter)->GetServerIP());
 					if (!smtp_server.empty())
 					{
 						trust_domains.push_back(smtp_server);

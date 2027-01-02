@@ -51,6 +51,8 @@ public:
 	void	SetHoldMessages(bool hold_messages)
 		{ mCWD.SetHierarchic(hold_messages); }
 
+	void	SetMissingPort(const char* port);					// Add port to each server without one
+
 	virtual cdstring GetInfo(void) const;
 	virtual bool SetInfo(char_stream& info, NumVersion vers_prefs);
 
