@@ -1476,13 +1476,6 @@ void CIMAPClient::_Enable()
 		INETSendString(cSpace, eQueueNoFlags, false);
 		INETSendString(enable_args, eQueueNoFlags, false);
 		INETFinishSend(false);
-
-		// RFC 9755 §7: UTF8=ONLY servers reject commands without prior ENABLE
-		if (mHasUTF8Only && !mUTF8Accepted)
-		{
-			CLOG_LOGTHROW(CINETException, CINETException::err_BadResponse);
-			throw CINETException(CINETException::err_BadResponse);
-		}
 	}
 	catch(CINETException& ex)
 	{
