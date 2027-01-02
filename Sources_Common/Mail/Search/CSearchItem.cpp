@@ -343,6 +343,10 @@ bool CSearchItem::HasAllStyles(unsigned long depth) const
 		return style && style->GetSearchItem() && (depth < cMaxStyleDepth) && style->GetSearchItem()->HasAllStyles(depth + 1);
 	  }
 
+	case eSmaller:
+		// A damaged item is read as SMALLER 0: that matches nothing, but its opposite would match everything
+		return mData != NULL;
+
 	default:
 		return true;
 	}
@@ -810,7 +814,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned l
 
 			// Add style to this list
 			// NB Styles may refer to each other so must stop somewhere
-			if (style && (depth < cMaxStyleDepth))
+			if (style && style->GetSearchItem() && (depth < cMaxStyleDepth))
 			{
 				const CSearchItem* spec = style->GetSearchItem();
 
@@ -823,7 +827,7 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned l
 			}
 			else
 			{
-				// Must add something even if style is missing - make sure it does not match
+				// Must add something even if style is missing or empty - make sure it does not match
 				items.push_back(cdstrbool(cSEARCH_NOT, true));
 				items.push_back(cdstrbool(cSEARCH_ALL, true));
 			}
@@ -1164,9 +1168,7 @@ cdstring CSearchItem::GetInfo(void) const
 void CSearchItem::SetInfo(char_stream& txt)
 {
 	CSearchItem* first = NULL;
-
-	// Must have something
-	bool damaged = txt.test_end_sexpression();
+	bool damaged = false;
 
 	if (txt.start_sexpression())
 	{
@@ -1197,6 +1199,9 @@ void CSearchItem::SetInfo(char_stream& txt)
 			damaged = true;
 		txt.end_sexpression();
 	}
+	else
+		// Must have something
+		damaged = true;
 
 	if (damaged)
 	{

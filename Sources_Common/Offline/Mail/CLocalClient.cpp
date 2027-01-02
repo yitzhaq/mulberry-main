@@ -4591,7 +4591,7 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 
 			// Add style to this list
 			// NB Styles may refer to each other so must stop somewhere
-			if (style && (mStyleDepth < CSearchItem::cMaxStyleDepth))
+			if (style && style->GetSearchItem() && (mStyleDepth < CSearchItem::cMaxStyleDepth))
 			{
 				StValueChanger<unsigned long> depth(mStyleDepth, mStyleDepth + 1);
 				return SearchMessage(lmsg, style->GetSearchItem());

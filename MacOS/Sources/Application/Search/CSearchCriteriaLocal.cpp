@@ -603,8 +603,7 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 		{
 			cdstring style = ::GetPopupMenuItemTextUTF8(mPopup7);
 
-			const CSearchStyle* found_style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(style);
-			if (style.empty() || (found_style && !found_style->GetSearchItem()))
+			if (style.empty())
 				return NULL;
 			
 			// May need to negate

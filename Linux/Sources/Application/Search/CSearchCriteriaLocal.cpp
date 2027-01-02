@@ -752,10 +752,6 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 
 			cdstring style = mPopup7->GetCurrentItemText().GetCString();
 			
-			const CSearchStyle* found_style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(style);
-			if ((found_style && !found_style->GetSearchItem()))
-				return NULL;
-			
 			// May need to negate
 			if (mPopup8->GetValue() == eSearchSetMethod_Is)
 				return new CSearchItem(CSearchItem::eNamedStyle, style);

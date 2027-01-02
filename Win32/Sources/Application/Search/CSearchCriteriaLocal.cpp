@@ -816,8 +816,7 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 		{
 			cdstring title = CUnicodeUtils::GetWindowTextUTF8(mPopup7);
 			
-			const CSearchStyle* found_style = CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(title);
-			if (title.empty() || (found_style && !found_style->GetSearchItem()))
+			if (title.empty())
 				return NULL;
 			
 			// May need to negate
