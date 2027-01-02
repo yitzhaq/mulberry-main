@@ -288,9 +288,12 @@ void CActionItem::ExecuteCopyMove(CMbox* mbox, const ulvector& uids, bool move) 
 			// Use atomic MOVE (RFC 6851) when available
 			if (!mbox->MoveMessage(uids, true, mbox_to, false, true))
 			{
-				// Fall back to COPY + DELETE
+				// Do copy followed by delete
+				// NB Copy now automatically does check of destination mailbox
 				ulmap ignore;
 				mbox->CopyMessage(uids, true, mbox_to, ignore, false, true);
+
+				// Do delete of originals if moving
 				mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true, false, true);
 			}
 		}

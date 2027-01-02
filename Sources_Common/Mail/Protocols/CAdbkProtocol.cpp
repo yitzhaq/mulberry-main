@@ -65,7 +65,8 @@
 #include <sstream>
 #include <stdio.h>
 
-// LPO #define USE_LOCAL_VCARDS
+// Local vCard address books cannot hold groups yet
+//#define USE_LOCAL_VCARDS
 
 #ifdef _MSC_VER
 // suppress warning: 'this' : used in base member initializer list

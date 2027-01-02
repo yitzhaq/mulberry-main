@@ -962,7 +962,7 @@ void CMbox::Recover()
 	else
 		DiscardMessages();
 
-	// This effectively opens the mailbox - a failure is left to the caller with the cache untouched
+	// This effectively opens the mailbox - a failure is left to the caller
 	try
 	{
 		mOpenInfo->mMsgMailer->RecoverClone();
@@ -3665,6 +3665,7 @@ void CMbox::ReadSize(CMessage* msg)
 		return;
 	try
 	{
+		// Read message size from server
 		ulvector nums;
 		nums.push_back(msg->GetMessageNumber());
 		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eSize);
@@ -3904,6 +3905,7 @@ void CMbox::ReadMessageFlags(CMessage* msg)
 		return;
 	try
 	{
+		// Read message flags from server
 		ulvector nums;
 		nums.push_back(msg->GetMessageNumber());
 		mOpenInfo->mMsgMailer->FetchItems(nums, false, CMboxProtocol::eFlags);
@@ -3944,8 +3946,10 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 			return;
 		try
 		{
+			// Change flags on server
 			mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, flags, set, use_saved);
 
+			// Resort if required (only do when fully open - might be unseen punting on closed mailbox)
 			if (IsFullOpen() && (mOpenInfo->mSortBy == cSortMessageFlags))
 				ReSort();
 		}

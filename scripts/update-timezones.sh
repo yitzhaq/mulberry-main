@@ -1,8 +1,8 @@
 #!/bin/bash
 # Update Mulberry timezone database using vzic
-# Uses system tzdata to generate iCalendar VTIMEZONE .ics files
+# Downloads the tzdata source from IANA to generate iCalendar VTIMEZONE .ics files
 #
-# This script is called during debian package build (debian/rules)
+# This script is called by the build (Makefile.in)
 # and can also be run manually for timezone updates.
 
 set -e  # Exit on error
@@ -10,7 +10,6 @@ set -e  # Exit on error
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VZIC_SOURCE_DIR="$PROJECT_ROOT/Libraries/vzic"
-VZIC_BUILD_DIR="$PROJECT_ROOT/Libraries/vzic/build"
 OUTPUT_DIR="$PROJECT_ROOT/Sources_Common/Timezones/zoneinfo"
 
 echo "=== Mulberry Timezone Database Update ==="
@@ -30,7 +29,7 @@ done
 # Download latest tzdata source from IANA
 echo "Finding latest tzdata version..."
 TZDATA_LATEST=$(curl -sL https://data.iana.org/time-zones/releases/ | \
-    grep -o 'tzdata202[0-9][a-z]*.tar.gz' | \
+    grep -o 'tzdata20[0-9][0-9][a-z]*.tar.gz' | \
     sort -V | tail -1 | sed 's/\.tar\.gz//')
 
 if [ -z "$TZDATA_LATEST" ]; then

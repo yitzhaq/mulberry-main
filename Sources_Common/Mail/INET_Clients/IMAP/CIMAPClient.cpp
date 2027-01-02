@@ -1328,7 +1328,7 @@ void CIMAPClient::_SendID()
 #endif
 		id_params += " \"vendor\" \"Cyrus Daboo\")";
 
-		// Issue ID command (response is optional, we don't parse it)
+		// Issue ID command (response is parsed by IMAPParseID)
 		INETStartSend("Status::IMAP::SendingID", "Error::IMAP::OSErrID", "Error::IMAP::NoBadID", cdstring::null_str, false);
 		INETSendString(cIMAP_ID, eQueueNoFlags, false);
 		INETSendString(cSpace, eQueueNoFlags, false);
@@ -1805,6 +1805,7 @@ void CIMAPClient::_FindAllSubsMbox(CMboxList* mboxes)
 			lsub_spec += cWILDCARD;
 			lsub_spec += '\"';
 
+			// Send LSUB "" "*" message to server
 			INETSendString(cLSUB);
 			INETSendString(cSpace);
 			INETSendString(lsub_spec);
@@ -2103,6 +2104,7 @@ void CIMAPClient::BuildAppendFlags(CMessage* theMsg, cdstring& flags)
 		}
 	}
 
+	// Only add if flags specified
 	if (added)
 		flags += ")";
 	else
@@ -2208,6 +2210,7 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 	else
 	{
 		// Single APPEND mode (original behavior)
+		// Need to repeat this operation if it fails but connection is recovered
 		unsigned long repeat = 2;
 		while(repeat--)
 		{
@@ -6677,6 +6680,7 @@ void CIMAPClient::IMAPParseFlags(char** txt)
 		// a non-PEEK body fetch sets \Seen implicitly, so they must notify.
 		if (mItemTotal <= 1)
 		{
+			// Must prevent visual hierarchy throwing an exception
 			try
 			{
 				CMailControl::MessageChanged(mCurrent_msg);

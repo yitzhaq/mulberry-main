@@ -75,6 +75,9 @@ CAddressBookManager::~CAddressBookManager()
 {
 	try
 	{
+		// Remove all windows
+		//CAddressBookWindow::CloseAllWindows();
+
 		// Remove all server views now to prevent illegal updates to 'stale' windows
 		{
 			cdmutexprotect<CAdbkManagerView::CAdbkManagerViewList>::lock _lock(CAdbkManagerView::sAdbkManagerViews);

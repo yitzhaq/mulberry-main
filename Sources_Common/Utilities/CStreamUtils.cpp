@@ -127,24 +127,22 @@ unsigned long StreamLength(std::istream& in)
 
 #pragma mark ____________________________Network/host i/o
 
+// Always 4 bytes on the wire, even where long has 8 bytes (LP64)
+
 void WriteHost(std::ostream& out, const unsigned long& data)
 {
-	// htonl operates on uint32_t (4 bytes), not unsigned long (8 bytes on LP64)
-	// Cast to uint32_t to avoid writing garbage upper 4 bytes on 64-bit systems
 	uint32_t temp = htonl(static_cast<uint32_t>(data));
 	out.write(reinterpret_cast<const char*>(&temp), sizeof(uint32_t));
 }
 
 void WriteHost(std::ostream& out, const uint32_t& data)
 {
-	// Direct write of uint32_t (4 bytes) - no type conversion needed
 	uint32_t temp = htonl(data);
 	out.write(reinterpret_cast<const char*>(&temp), sizeof(uint32_t));
 }
 
 void WriteHost(std::ostream& out, const ulvector& data)
 {
-	// htonl operates on uint32_t (4 bytes), not unsigned long (8 bytes on LP64)
 	uint32_t size = htonl(static_cast<uint32_t>(data.size()));
 	out.write(reinterpret_cast<const char*>(&size), sizeof(uint32_t));
 	for(ulvector::const_iterator iter = data.begin(); iter != data.end(); iter++)
@@ -156,8 +154,6 @@ void WriteHost(std::ostream& out, const ulvector& data)
 
 void ReadHost(std::istream& in, unsigned long& data)
 {
-	// ntohl operates on uint32_t (4 bytes), not unsigned long (8 bytes on LP64)
-	// Read only 4 bytes and convert properly
 	uint32_t temp;
 	in.read(reinterpret_cast<char*>(&temp), sizeof(uint32_t));
 	data = ntohl(temp);
@@ -165,7 +161,6 @@ void ReadHost(std::istream& in, unsigned long& data)
 
 void ReadHost(std::istream& in, uint32_t& data)
 {
-	// Direct read of uint32_t (4 bytes) - no type conversion needed
 	uint32_t temp;
 	in.read(reinterpret_cast<char*>(&temp), sizeof(uint32_t));
 	data = ntohl(temp);
@@ -173,8 +168,7 @@ void ReadHost(std::istream& in, uint32_t& data)
 
 void ReadHost(std::istream& in, long& data)
 {
-	// ntohl operates on uint32_t (4 bytes), not long (8 bytes on LP64)
-	// Read only 4 bytes and convert properly, keeping the sign
+	// Keep the sign
 	uint32_t temp;
 	in.read(reinterpret_cast<char*>(&temp), sizeof(uint32_t));
 	data = static_cast<int32_t>(ntohl(temp));
@@ -182,7 +176,6 @@ void ReadHost(std::istream& in, long& data)
 
 void ReadHost(std::istream& in, ulvector* data)
 {
-	// ntohl operates on uint32_t (4 bytes), not unsigned long (8 bytes on LP64)
 	uint32_t size = 0;
 	in.read(reinterpret_cast<char*>(&size), sizeof(uint32_t));
 	size = ntohl(size);

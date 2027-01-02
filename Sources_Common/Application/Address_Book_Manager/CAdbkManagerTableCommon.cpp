@@ -579,7 +579,7 @@ void CAdbkManagerTable::OnNewAddressBook(void)
 				throw CGeneralException(-1);
 			}
 
-			if (new_name[new_name.length() - 1] != '/' && !proto->IsLocalAdbk()) // LPO if ! USE_LOCAL_VCARDS
+			if (new_name[new_name.length() - 1] != '/' && !proto->IsLocalAdbk())	// Local ones are plain files without USE_LOCAL_VCARDS
 				new_name += '/';
 
 			CAddressBook* adbk = NULL;

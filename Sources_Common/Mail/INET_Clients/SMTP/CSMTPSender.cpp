@@ -2140,7 +2140,6 @@ void CSMTPSender::SMTPAuthenticate()
 	}
 }
 
-// Send 'RSET' from
 bool CSMTPSender::SMTPVerifyAddress(const cdstring& addr, cdstring& result)
 {
 	mStream << "VRFY " << addr << CRLF << std::flush;
@@ -2165,6 +2164,7 @@ bool CSMTPSender::SMTPVerifyAddress(const cdstring& addr, cdstring& result)
 	return false;
 }
 
+// Send 'RSET' from
 void CSMTPSender::SMTPSendRset()
 {
 	mStream << RSET << CRLF << std::flush;

@@ -72,12 +72,8 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 	{
 		char temp[256];
 
-		// DEBUG: Check what we're about to write
-
 		NumVersionVariant tempv;
 		tempv.parts = vers;
-
-
 		::snprintf(temp, 256, "%#08x", tempv.whole);
 		cdstring txt = temp;
 		theMap->WriteValue(cVersionKey_v2_0, txt);										// >= v2.0d1
@@ -655,10 +651,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 	// Convert text to vers
 	NumVersionVariant tempv;
 	tempv.whole = ::strtol(txt, nil, 0);
-
-
 	vers = tempv.parts;
-
 
 #if 0
 	// Hack for alphas
@@ -685,10 +678,8 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 	// Copy for conversion
 	vers_prefs = vers;
 
-
 	// Now set to apps
 	vers = vers_app;
-
 
 	// Needed for conversion
 	NumVersionVariant temp_1_3_0;

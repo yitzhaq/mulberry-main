@@ -339,7 +339,6 @@ void CTCPStreamBuf::TCPCloseConnection()
 	CTLSSocket::TCPCloseConnection();
 }
 
-// Sync buffer
 // Start DEFLATE compression (RFC 4978)
 void CTCPStreamBuf::CompressStart()
 {
@@ -394,6 +393,7 @@ void CTCPStreamBuf::CompressStop()
 	}
 }
 
+// Sync buffer
 int CTCPStreamBuf::sync()
 {
 	// flush buffers
@@ -467,6 +467,7 @@ int CTCPStreamBuf::flush_output()
 		}
 		else
 		{
+			// Send data
 			TCPSendData(pbase(), len);
 		}
 

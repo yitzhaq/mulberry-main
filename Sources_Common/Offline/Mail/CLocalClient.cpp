@@ -4119,6 +4119,8 @@ unsigned long CLocalClient::AppendMessage(CMbox* mbox, CMessage* msg, bool add,
 				CLOG_LOGTHROW(CGeneralException, -1L);
 				throw CGeneralException(-1L);
 			}
+
+			// Must be local message being copied locally
 			copier->CopyMessage(lmsg, &stream_out, 0, 0);
 		}
 		from_stuff.flush();

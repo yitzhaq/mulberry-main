@@ -504,7 +504,7 @@ void CMessageWindow::OnSize(UINT nType, int cx, int cy)
 {
 	// Resize its splitter view to fit
 	CRect rect(0, 0, cx, cy);
-	if (mView) // LPO
+	if (mView)
 	{
 		mView.MoveWindow(rect);
 	}
@@ -638,7 +638,7 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 	else
 		theTitle.FromResource("UI::Message::NoSubject");
 
-	mText->CView::GetDocument()->SetTitle(theTitle.win_str()); // LPO without qualified call derived CRichEditView::GetDocument will throw debug assertion
+	mText->CView::GetDocument()->SetTitle(theTitle.win_str()); // Without qualified call derived CRichEditView::GetDocument will throw debug assertion
 
 	// Allow deleted messages that appear as message is read in
 	mAllowDeleted = true;

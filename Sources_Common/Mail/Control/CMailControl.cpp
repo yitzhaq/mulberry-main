@@ -856,6 +856,8 @@ void CMailControl::SpendTime(bool force_tickle, bool do_checks)
 			if (found == sPeriodics.end())
 				continue;
 		}
+
+		// Don't allow throw-ups
 		try
 		{
 			(*iter)->SpendTime(force_tickle);

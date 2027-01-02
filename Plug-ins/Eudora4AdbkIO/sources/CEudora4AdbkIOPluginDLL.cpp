@@ -478,7 +478,7 @@ long CEudora4AdbkIOPluginDLL::ExportGroup(SAdbkIOPluginGroup* grp)
 			::fwrite("\"", 1, 1, mExportFile);
 		::fwrite(" ", 1, 1, mExportFile);
 
-		// Do name (already verified non-empty at line 444)
+		// Do name (already verified non-empty)
 		::fwrite("<", 1, 1, mExportFile);
 		::fwrite(cEudoraName, 1, cEudoraNameLen, mExportFile);
 		::fwrite(grp->mName, 1, ::strlen(grp->mName), mExportFile);
