@@ -2059,13 +2059,13 @@ bool CMbox::GetViewWindow(CSearchItem& input_window) const
 	// Longest list of message numbers to send in one command
 	const ulvector::size_type cMaxNumbers = 1000;
 
-	// Results saved on the server are best as the search is not done again
+	// Use the results themselves so that messages which no longer match stay in the view
 	if (mOpenInfo->mMsgMailer->CanUseSavedSearch(mOpenInfo->mViewSearchResults))
 		input_window = CSearchItem(CSearchItem::eSavedSearch);
-	else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
-		input_window = mOpenInfo->mViewCurrent;
 	else if (mOpenInfo->mViewSearchResults.size() <= cMaxNumbers)
 		input_window = CSearchItem(CSearchItem::eNumber, mOpenInfo->mViewSearchResults);
+	else if (mOpenInfo->mViewCurrent.GetType() != CSearchItem::eAll)
+		input_window = mOpenInfo->mViewCurrent;
 	else
 		return false;
 
