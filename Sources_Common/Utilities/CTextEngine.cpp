@@ -840,63 +840,29 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 			return;
 		}
 
-		// Build prefix string for this depth
-		cdstring full_prefix;
-		for (long d = 0; d < para_depth; d++)
-			full_prefix += prefix;
-
-		long pfx_len = full_prefix.length();
-		bool need_space = pfx_len > 0 &&
-			full_prefix[(unsigned long)(pfx_len - 1)] != ' ' &&
-			full_prefix[(unsigned long)(pfx_len - 1)] != '\t';
-		long pfx_display = pfx_len + (need_space ? 1 : 0);
-
-		long effective_wrap = wrap_len - pfx_display;
-		if (effective_wrap < 20)
-			effective_wrap = 20;
-
-		// Word-wrap content and output with prefix on each line
-		const char* s = para_content.c_str();
-		long content_left = para_content.length();
-
-		while (content_left > 0)
+		// Wrap content allowing for the prefix
+		cdstring line_prefix;
 		{
-			// Output prefix
-			out.write(full_prefix.c_str(), pfx_len);
-			if (need_space)
-				out.put(' ');
+			std::ostrstream temp;
+			long prefixed = 0;
+			AddPrefix(temp, prefix, prefix.length(), 0, para_depth, prefixed);
+			temp << std::ends;
+			line_prefix.steal(temp.str());
+		}
+		unsigned long prefix_len = line_prefix.length();
+		cdstring wrapped;
+		wrapped.steal(const_cast<char*>(WrapLines(para_content, para_content.length(),
+													(wrap_len > prefix_len + 20) ? wrap_len - prefix_len : 20, false)));
 
-			if (content_left <= effective_wrap)
-			{
-				out.write(s, content_left);
-				content_left = 0;
-			}
-			else
-			{
-				// Find last space before wrap point
-				long wrap_at = effective_wrap;
-				while (wrap_at > 0 && s[wrap_at] != ' ' && s[wrap_at] != '\t')
-					wrap_at--;
-
-				if (wrap_at == 0)
-					wrap_at = effective_wrap;
-
-				// Strip trailing whitespace
-				long out_len = wrap_at;
-				while (out_len > 0 && isspace((unsigned char)s[out_len - 1]))
-					out_len--;
-
-				out.write(s, out_len);
-				out.write(os_endl, os_endl_len);
-
-				// Skip whitespace at wrap point
-				while (wrap_at < content_left &&
-					   (s[wrap_at] == ' ' || s[wrap_at] == '\t'))
-					wrap_at++;
-
-				s += wrap_at;
-				content_left -= wrap_at;
-			}
+		// Output with prefix on each line
+		const char* s = wrapped;
+		while(*s)
+		{
+			const char* line_end = ::strchr(s, lendl1);
+			size_t line_len = line_end ? line_end + os_endl_len - s : ::strlen(s);
+			out.write(line_prefix.c_str(), line_prefix.length());
+			out.write(s, line_len);
+			s += line_len;
 		}
 	};
 
