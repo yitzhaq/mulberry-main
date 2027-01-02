@@ -319,10 +319,6 @@ public:
 			bool	HasUrlAuth() const;						// Does server support URLAUTH?
 			bool	HasUrlAuthBinary() const;				// Does server support URLAUTH=BINARY?
 			bool	HasUrlPartial() const;					// Does server support URL-PARTIAL?
-			void	MarkSubmitPending(CMbox* mbox,
-									  const ulvector& uids);
-			void	ClearSubmitPending(CMbox* mbox,
-									   const ulvector& uids);
 			void	FetchChangedFlags(uint64_t modseq);		// Fetch flags changed since modseq
 
 			void	GenUrlAuth(const cdstrvect& rump_urls,

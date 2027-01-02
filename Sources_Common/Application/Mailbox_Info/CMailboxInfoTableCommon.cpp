@@ -1805,7 +1805,7 @@ void CMailboxInfoTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 	if (theMsg->IsDeleted())
 		txt.AppendResource("UI::MailboxTips::DELETED");
 
-	if (theMsg->IsDraft())
+	if (theMsg->IsUnsent())
 		txt.AppendResource("UI::MailboxTips::DRAFT");
 
 	if (theMsg->IsAnswered())

@@ -72,6 +72,7 @@ public:
 
 	bool ItemsHeld() const;
 	bool PendingItems() const;
+	bool IsQueued(CMessage* msg) const;							// Copy of message in a queue
 	bool TestHaltQueues();
 
 	// Sleep controls

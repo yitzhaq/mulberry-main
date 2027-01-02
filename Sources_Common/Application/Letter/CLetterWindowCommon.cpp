@@ -1649,7 +1649,7 @@ void CLetterWindow::DraftSaved()
 		for(CMessageList::iterator iter = mMsgs->begin(); mMsgs && (mMsgs->size() == old_size) && (iter != mMsgs->end()); iter++)
 		{
 			// Must be a draft
-			if ((*iter)->IsDraft())
+			if ((*iter)->IsUnsent())
 			{
 				// Don't delete Flagged if requested
 				if (CPreferences::sPrefs->mTemplateDrafts.GetValue() && (*iter)->IsFlagged())

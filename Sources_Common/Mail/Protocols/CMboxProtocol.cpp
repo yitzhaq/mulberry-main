@@ -3290,16 +3290,6 @@ bool CMboxProtocol::HasUrlPartial() const
 	return mClient->_HasUrlPartial();
 }
 
-void CMboxProtocol::MarkSubmitPending(CMbox* mbox, const ulvector& uids)
-{
-	SetFlagMessage(mbox, uids, true, NMessage::eSubmitPending, true);
-}
-
-void CMboxProtocol::ClearSubmitPending(CMbox* mbox, const ulvector& uids)
-{
-	SetFlagMessage(mbox, uids, true, NMessage::eSubmitPending, false);
-}
-
 void CMboxProtocol::GenUrlAuth(const cdstrvect& rump_urls,
 							   const cdstring& mechanism,
 							   cdstrvect& results)

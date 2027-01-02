@@ -21,6 +21,7 @@
 
 #include "CFilterManager.h"
 #include "CIMAPCommon.h"
+#include "CIMAPUrl.h"
 #include "CINETClient.h"
 #include "CLocalMessage.h"
 #include "CMailAccountManager.h"
@@ -316,6 +317,17 @@ cdstring CMbox::GetURL(bool full) const
 	return url;
 }
 
+// Get URL of mailbox for use by the server
+void CMbox::GetIMAPUrl(CIMAPUrl& url) const
+{
+	const CINETAccount* acct = GetProtocol()->GetAccount();
+	url.SetServer(acct->GetServerIP());
+	if (acct->GetAuthenticator().RequiresUserPswd())
+		url.SetUser(acct->GetAuthenticatorUserPswd()->GetUID());
+	url.SetMailbox(GetName());
+	url.SetUIDValidity(GetUIDValidity());
+}
+
 // Get identity associated with mailbox
 const CIdentity* CMbox::GetTiedIdentity() const
 {
@@ -389,13 +401,13 @@ void CMbox::DetermineAllowedFlags()
 	{
 		NMessage::EFlags flags = NMessage::eNone;
 
-		// Special case support of labels/mdnsent/forwarded/important/junk/phishing/submitpending
+		// Special case support of labels/mdnsent/forwarded/important/junk/phishing/submitpending/submitted
 		NMessage::EFlags mdnsent = ((GetAllowedFlags() & NMessage::eMDNSent) != 0) ? NMessage::eMDNSent : NMessage::eNone;
 		NMessage::EFlags forwarded = ((GetAllowedFlags() & NMessage::eForwarded) != 0) ? NMessage::eForwarded : NMessage::eNone;
 		NMessage::EFlags important = ((GetAllowedFlags() & NMessage::eImportant) != 0) ? NMessage::eImportant : NMessage::eNone;
 		NMessage::EFlags junk = static_cast<NMessage::EFlags>(GetAllowedFlags() & (NMessage::eJunk | NMessage::eNotJunk | NMessage::ePhishing));
 		NMessage::EFlags labels = ((GetAllowedFlags() & NMessage::eLabels) != 0) ? NMessage::eLabels : NMessage::eNone;
-		NMessage::EFlags submitpending = ((GetAllowedFlags() & NMessage::eSubmitPending) != 0) ? NMessage::eSubmitPending : NMessage::eNone;
+		NMessage::EFlags submit = static_cast<NMessage::EFlags>(GetAllowedFlags() & (NMessage::eSubmitPending | NMessage::eSubmitted));
 
 		// Check MYRIGHTS
 		CheckMyRights();
@@ -407,14 +419,14 @@ void CMbox::DetermineAllowedFlags()
 		if (myrights.HasRight(CMboxACL::eMboxACL_Seen))
 			flags = static_cast<NMessage::EFlags>(flags | NMessage::eSeen);
 
-		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $Important $Junk $NotJunk $Phishing $SubmitPending labels allowed
+		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $Important $Junk $NotJunk $Phishing $SubmitPending $Submitted labels allowed
 		if (myrights.HasRight(CMboxACL::eMboxACL_Write))
 		{
 			if (IsLocalMbox())
 				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft |
-																mdnsent | forwarded | important | junk | submitpending | NMessage::ePartial | NMessage::eError | labels);
+																mdnsent | forwarded | important | junk | submit | NMessage::ePartial | NMessage::eError | labels);
 			else
-				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | important | junk | submitpending | labels);
+				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | important | junk | submit | labels);
 		}
 
 		// d - \Deleted allowed

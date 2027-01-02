@@ -229,10 +229,13 @@ void CIMAPUrl::ParseServerComponent(const char*& p)
 
 	if (colon)
 	{
-		mServer.assign(s, colon - s);
+		if (mServer.empty())
+			mServer.assign(s, colon - s);
 		mPort = (unsigned short)::strtoul(colon + 1, NULL, 10);
+		if (mPort == cIMAPServerPort)
+			mPort = 0;
 	}
-	else
+	else if (mServer.empty())
 	{
 		mServer = s;
 	}

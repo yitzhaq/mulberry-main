@@ -440,6 +440,7 @@ public:
 	bool IsPhishing() const;
 	bool IsSubmitPending() const;
 	bool IsSubmitted() const;
+	bool IsUnsent() const;										// Draft or copy still to be sent
 	bool IsPartial() const;										// Check for partial message
 	bool IsError() const;										// Check for error message
 	bool HasLabel(unsigned long index) const;					// Check for label

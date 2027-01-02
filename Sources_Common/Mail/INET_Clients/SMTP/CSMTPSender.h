@@ -175,6 +175,15 @@ public:
 
 	virtual bool	IsSecure() const;
 
+	// How far sending the message that a copy is of has got
+	enum EFccState
+	{
+		eFccPending = 0,
+		eFccSubmitted,
+		eFccSent,
+		eFccRemove
+	};
+
 	bool	HasBurl() const { return mBurl; }
 	bool	HasBurlImap() const { return mBurlImap; }
 	bool	HasChunking() const { return mChunking; }
@@ -183,7 +192,7 @@ public:
 				  CMbox* fcc_mbox = NULL, bool* fcc_done = NULL);	// Send message
 
 	static bool SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid);	// Store the copy that queued message is sent from
-	static void SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sent);
+	static void SMTPUpdateFcc(CMbox* fcc_mbox, unsigned long fcc_uid, EFccState state);
 
 	void SMTPVerify(const cdstrvect& addrs, cdstrvect& replies);	// Ask server about addresses
 
@@ -199,6 +208,7 @@ private:
 	void SMTPSendMessage(CMessage* theMsg, bool& retry);
 	void SMTPEnd();
 	static bool SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid, cdstring& burl_url);
+	static void SMTPUpdateQueueFcc(const cdstring& burl_url, EFccState state);
 	static bool SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid, cdstring& burl_url);
 
 	void SMTPSetStatus(const char* rsrc);

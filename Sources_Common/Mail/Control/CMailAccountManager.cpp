@@ -25,6 +25,7 @@
 #include "CDisconnectDialog.h"
 #include "CErrorDialog.h"
 #include "CFilterManager.h"
+#include "CIMAPUrl.h"
 #include "CINETCommon.h"
 #include "CMailAccount.h"
 #include "CMailboxWindow.h"
@@ -42,7 +43,9 @@
 #include "CProgress.h"
 #include "CServerWindow.h"
 #include "CSMTPWindow.h"
+#include "CStringUtils.h"
 #include "CTaskQueue.h"
+#include "CURL.h"
 #include "CXStringResources.h"
 #include "C3PaneWindow.h"
 #include <algorithm>
@@ -1184,6 +1187,34 @@ CMbox* CMailAccountManager::FindSentMbox(const CIdentity* id) const
 
 	// Return whatever it got
 	return found;
+}
+
+// Find the protocol that a message url is for
+CMboxProtocol* CMailAccountManager::FindProtocol(const CIMAPUrl& url) const
+{
+	for(CMboxProtocolList::const_iterator iter = mProtos.begin(); iter != mProtos.end(); iter++)
+	{
+		if ((*iter)->GetAccountType() != CINETAccount::eIMAP)
+			continue;
+
+		// Same server, and same user if there is one in the url
+		CIMAPUrl acct_url((*iter)->GetURL(true) + cURLHierarchy);
+		if (::strcmpnocase(acct_url.GetServer(), url.GetServer()) || (acct_url.GetPort() != url.GetPort()) ||
+			(!url.GetUser().empty() && (acct_url.GetUser() != url.GetUser())))
+			continue;
+
+		return *iter;
+	}
+
+	return NULL;
+}
+
+// Find the mbox that a message url is in
+CMbox* CMailAccountManager::FindMbox(const CIMAPUrl& url) const
+{
+	// Only when logged on as mailboxes are not known before that
+	CMboxProtocol* proto = FindProtocol(url);
+	return proto && proto->IsLoggedOn() ? proto->FindMbox(url.GetMailbox()) : NULL;
 }
 
 // Return matching mboxes

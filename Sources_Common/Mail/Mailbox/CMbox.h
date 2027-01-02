@@ -40,6 +40,7 @@
 
 class CAttachment;
 class CIdentity;
+class CIMAPUrl;
 class CMboxList;
 class CMboxProtocol;
 class CMessage;
@@ -218,6 +219,7 @@ public:
 
 	virtual cdstring GetAccountName(bool multi = true) const;	// Get account relative mailbox name
 	cdstring GetURL(bool full = false) const;					// Get URL of mailbox
+	void GetIMAPUrl(CIMAPUrl& url) const;						// Get URL for use by the server
 
 	const CIdentity* GetTiedIdentity() const;							// Get identity associated with mailbox
 

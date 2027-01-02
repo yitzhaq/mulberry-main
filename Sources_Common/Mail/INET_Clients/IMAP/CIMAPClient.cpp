@@ -2916,6 +2916,11 @@ void CIMAPClient::_FetchItems(const ulvector& nums, bool uids, CMboxProtocol::EF
 		{
 			if (spaced) INETSendString(cSpace);
 			INETSendString(cFLAGS);
+			if (mHasCondstore)
+			{
+				INETSendString(cSpace);
+				INETSendString(cMODSEQ);
+			}
 			spaced = true;
 		}
 		INETSendString(")");
@@ -3564,9 +3569,10 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	INETSendString(msgnum_txt, eQueueNoFlags, false);
 
 	// Only one client may start sending a message that is waiting to be submitted (RFC 5550 §5.10)
+	// It is taken away without a condition, or a change made elsewhere would leave the message waiting for ever
 	// UNCHANGEDSINCE modifier goes between seqset and flags (RFC 7162 §3.1.3)
 	uint64_t maxModSeq = 0;
-	if (set && (flags & (NMessage::eSubmitPending | NMessage::eSubmitted)) && mHasCondstore && uids && GetCurrentMbox() && GetCurrentMbox()->IsFullOpen())
+	if (set && (flags & NMessage::eSubmitted) && mHasCondstore && uids && GetCurrentMbox() && GetCurrentMbox()->IsFullOpen())
 	{
 		for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
 		{
@@ -3597,6 +3603,22 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	INETSendString(cSpace, eQueueNoFlags, false);
 	INETSendString(flag, eQueueNoFlags, false);
 	INETFinishSend();
+
+	// Changed elsewhere meanwhile, so get the new state and try again unless another client is sending it
+	if (maxModSeq && mLastResponse.FindTagged(cMODIFIED))
+	{
+		_FetchItems(nums, true, CMboxProtocol::eFlags, false);
+
+		ulvector again;
+		for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
+		{
+			CMessage* msg = GetCurrentMbox()->GetMessageUID(*iter);
+			if (msg && !msg->IsSubmitted() && (msg->GetModSeq() > maxModSeq))
+				again.push_back(*iter);
+		}
+		if (again.size())
+			_SetFlag(again, true, flags, true, false);
+	}
 
 } // CIMAPClient::_SetFlag
 

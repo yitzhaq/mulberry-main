@@ -34,6 +34,7 @@
 #include "CMulberryApp.h"
 #include "CMulberryCommon.h"
 #include "CPreferences.h"
+#include "CSMTPAccountManager.h"
 #ifdef __use_speech
 #include "CSpeechSynthesis.h"
 #endif
@@ -428,8 +429,8 @@ bool CMailboxTable::OpenMailMessage(TableIndexT row, bool* option_key)
 		return false;
 	}
 
-	// If draft do send again
-	if (theMsg->IsDraft())
+	// If draft do send again, unless it will be sent from here
+	if (theMsg->IsDraft() || (theMsg->IsUnsent() && !CSMTPAccountManager::sSMTPAccountManager->IsQueued(theMsg)))
 	{
 		// Check message size first
 		if (!CMailControl::CheckSizeWarning(theMsg))

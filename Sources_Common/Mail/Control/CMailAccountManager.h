@@ -37,6 +37,7 @@
 
 // Classes
 
+class CIMAPUrl;
 class CMailAccount;
 class CMailNotification;
 class CMbox;
@@ -113,6 +114,8 @@ public:
 	CMbox*	FindMboxAccount(const char* url) const;			// Return mbox with this account name
 	CMbox*	FindMboxURL(const char* url) const;				// Return mbox with this url
 	CMbox*	FindSentMbox(const CIdentity* id) const;		// Return mbox for sent messages of this identity
+	CMboxProtocol*	FindProtocol(const CIMAPUrl& url) const;	// Return protocol that url is for
+	CMbox*	FindMbox(const CIMAPUrl& url) const;			// Return mbox that url is in
 
 	void	FindWildcard(const cdstring& name,
 							CMboxList& mboxes,

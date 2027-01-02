@@ -972,6 +972,11 @@ bool CMessage::IsSubmitted() const
 	return (GetOwner() ? GetOwner()->IsSubmitted() : GetFlags().IsSet(eSubmitted));
 }
 
+bool CMessage::IsUnsent() const
+{
+	return IsDraft() || (IsSubmitPending() && !IsSubmitted());
+}
+
 // Check Partial flag (cannot be inline because of recursion)
 bool CMessage::IsPartial() const
 {

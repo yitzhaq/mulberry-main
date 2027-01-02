@@ -197,14 +197,17 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 		if (found)
 		{
 			bool sent = false;
+			cdstring fcc_url;
 			try
 			{
 				found->ChangeFlags(NMessage::eSendingNow, true);
 
 				// Must recreate send header - don't use the one in the message
 				CRFC822::SendHeader(found, mMsgDSN, true, &mBurlUrl);
+				fcc_url = mBurlUrl;
 
 				// Send it
+				SMTPUpdateQueueFcc(fcc_url, eFccSubmitted);
 				SMTPSendMessage(found);
 				sent = true;
 			}
@@ -225,6 +228,8 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 				found->ChangeFlags(NMessage::eSendError, true);
 				found->ChangeFlags(NMessage::eSendingNow, false);
 			}
+
+			SMTPUpdateQueueFcc(fcc_url, sent ? eFccSent : eFccPending);
 
 			// Message was sent so remove it from the queue
 			if (sent)
@@ -320,18 +325,9 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 
 	if (mBurl && mBurlImap)
 	{
-		theMsg->GetFlags().Set(NMessage::eSubmitPending, true);
 		fcc_appended = SMTPAppendFcc(theMsg, fcc_mbox, fcc_uid, mBurlUrl);
-		theMsg->GetFlags().Set(NMessage::eSubmitPending, false);
-
-		if (!mBurlUrl.empty())
-		{
-			ulvector uids;
-			uids.push_back(fcc_uid);
-			try {
-				fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
-			} catch (...) { CLOG_LOGCATCH(...); }
-		}
+		if (fcc_appended)
+			SMTPUpdateFcc(fcc_mbox, fcc_uid, eFccSubmitted);
 	}
 
 	try
@@ -344,14 +340,14 @@ void CSMTPSender::SMTPSend(CMessage* theMsg, bool async, CMbox* fcc_mbox, bool* 
 
 		try { SMTPEnd(); } catch (...) { CLOG_LOGCATCH(...); }
 		if (fcc_appended)
-			SMTPFinishFcc(fcc_mbox, fcc_uid, false);
+			SMTPUpdateFcc(fcc_mbox, fcc_uid, eFccRemove);
 
 		CLOG_LOGRETHROW;
 		throw;
 	}
 
 	if (fcc_appended)
-		SMTPFinishFcc(fcc_mbox, fcc_uid, true);
+		SMTPUpdateFcc(fcc_mbox, fcc_uid, eFccSent);
 
 	if (fcc_done)
 		*fcc_done = fcc_appended;
@@ -375,6 +371,9 @@ bool CSMTPSender::SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long
 		!fcc_mbox->GetProtocol()->HasUrlAuth())
 		return false;
 
+	// Other clients must know that it was not sent yet
+	theMsg->GetFlags().Set(NMessage::eSubmitPending, true);
+
 	try
 	{
 		fcc_mbox->AppendMessage(theMsg, fcc_uid);
@@ -385,6 +384,8 @@ bool CSMTPSender::SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long
 
 		// There is a copy if it has a UID, as the mailbox is also checked after that
 	}
+
+	theMsg->GetFlags().Set(NMessage::eSubmitPending, false);
 
 	if (fcc_uid == 0)
 		return false;
@@ -413,14 +414,18 @@ bool CSMTPSender::SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned
 		header += burl_url;
 		header += os_endl;
 	}
+
+	// Queue does not know that there is a copy
+	else if (result)
+		SMTPUpdateFcc(fcc_mbox, fcc_uid, eFccSent);
 	header += queue_header;
 	theMsg->SetHeader(header.grab_c_str());
 
 	return result;
 }
 
-// Remove the copy of a message that was not sent, or mark it as no longer pending
-void CSMTPSender::SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sent)
+// Mark the copy of a message according to how far sending got, or remove it (RFC 5550)
+void CSMTPSender::SMTPUpdateFcc(CMbox* fcc_mbox, unsigned long fcc_uid, EFccState state)
 {
 	// Check open status
 	bool was_open = fcc_mbox->IsOpen();
@@ -429,16 +434,25 @@ void CSMTPSender::SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sen
 	{
 		// Open it silently if not already (do not open fully)
 		if (!was_open)
-			fcc_mbox->Open(NULL, false, false, false);
+			fcc_mbox->Open(NULL, false, false, false, true);
 
 		ulvector uids;
 		uids.push_back(fcc_uid);
-		if (sent)
-			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitPending, false);
-		else
+		switch(state)
 		{
+		case eFccPending:
+			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, false);
+			break;
+		case eFccSubmitted:
+			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitted, true);
+			break;
+		case eFccSent:
+			fcc_mbox->SetFlagMessage(uids, true, NMessage::eSubmitPending, false);
+			break;
+		case eFccRemove:
 			fcc_mbox->SetFlagMessage(uids, true, NMessage::eDeleted, true);
 			fcc_mbox->ExpungeMessage(uids, true);
+			break;
 		}
 	}
 	catch (...)
@@ -451,6 +465,33 @@ void CSMTPSender::SMTPFinishFcc(CMbox* fcc_mbox, unsigned long fcc_uid, bool sen
 	// Must close if opened here
 	if (!was_open && fcc_mbox->IsOpen())
 		fcc_mbox->CloseNoPunt();
+}
+
+// Mark the copy of a message in the queue
+void CSMTPSender::SMTPUpdateQueueFcc(const cdstring& burl_url, EFccState state)
+{
+	if (burl_url.empty())
+		return;
+
+	try
+	{
+		CIMAPUrl url(burl_url);
+		CMbox* fcc_mbox = CMailAccountManager::sMailAccountManager->FindMbox(url);
+		if (!fcc_mbox || fcc_mbox->GetProtocol()->IsDisconnected())
+			return;
+
+		// Must not be a new mailbox of the same name
+		if (!fcc_mbox->GetUIDValidity())
+			fcc_mbox->Check(true, true);
+		if (fcc_mbox->GetUIDValidity() == url.GetUIDValidity())
+			SMTPUpdateFcc(fcc_mbox, url.GetUID(), state);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Do not report error on changing the copy
+	}
 }
 
 // Get a BURL submit URL for a message already appended to the fcc mailbox
@@ -475,14 +516,10 @@ bool CSMTPSender::SMTPGenBurlUrl(CMbox* fcc_mbox, unsigned long fcc_uid, cdstrin
 			return false;
 		}
 
-		const CINETAccount* acct = proto->GetAccount();
 		CIMAPUrl url;
-		url.SetServer(acct->GetServerIP());
-		url.SetUser(acct->GetAuthenticatorUserPswd()->GetUID());
-		url.SetMailbox(fcc_mbox->GetName());
-		url.SetUIDValidity(fcc_mbox->GetUIDValidity());
+		fcc_mbox->GetIMAPUrl(url);
 		url.SetUID(fcc_uid);
-		url.SetAccess(eIMAPUrlAccessSubmit, acct->GetAuthenticatorUserPswd()->GetUID());
+		url.SetAccess(eIMAPUrlAccessSubmit, url.GetUser());
 
 		cdstrvect rump_urls;
 		rump_urls.push_back(url.ToRumpUrl());

@@ -21,6 +21,7 @@
 
 #include "CAdminLock.h"
 #include "CConnectionManager.h"
+#include "CEnvelope.h"
 #include "CErrorHandler.h"
 #include "CIdentity.h"
 #include "CLocalCommon.h"
@@ -30,6 +31,7 @@
 #include "CMessage.h"
 //#include "CMulberryApp.h"
 #include "CPreferences.h"
+#include "CSearchItem.h"
 #include "CSMTPSender.h"
 #include "CSMTPSendThread.h"
 #include "CSMTPWindow.h"
@@ -165,7 +167,7 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 
 			// Copy must not stay when the message is not in the queue
 			if (fcc_stored)
-				CSMTPSender::SMTPFinishFcc(fcc_mbox, fcc_uid, false);
+				CSMTPSender::SMTPUpdateFcc(fcc_mbox, fcc_uid, CSMTPSender::eFccRemove);
 
 			CLOG_LOGRETHROW;
 			throw;
@@ -192,6 +194,45 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 		smtp->SMTPSend(msg, false, fcc_mbox, fcc_done);
 
 	return held;
+}
+
+// Check whether the copy of a message is of one that is still to be sent from here
+bool CSMTPAccountManager::IsQueued(CMessage* msg) const
+{
+	if (msg->GetEnvelope()->GetMessageID().empty())
+		return false;
+
+	for(CSMTPSenderList::const_iterator iter = mSMTPSenders.begin(); iter != mSMTPSenders.end(); iter++)
+	{
+		CMbox* mbox = GetOfflineMbox(*iter);
+		if (!mbox)
+			continue;
+
+		bool opened = false;
+		ulvector found;
+		try
+		{
+			// Open using EXAMINE to keep it read-only - i.e. no flag changes
+			// Also open but do not use 'full open' state so that message lists are not created
+			mbox->Open(NULL, false, true, false);
+			opened = true;
+
+			CSearchItem spec(CSearchItem::eHeader, cdstring("Message-ID"), msg->GetEnvelope()->GetMessageID());
+			mbox->Search(&spec, &found, true, true);
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+		}
+
+		// Always close it
+		if (opened)
+			mbox->Close();
+		if (!found.empty())
+			return true;
+	}
+
+	return false;
 }
 
 // Ask server of identity about addresses
