@@ -5,6 +5,7 @@
 <!-- Protocol error messages -->
 
 	<string id="Error::INET::BadParse">A problem occurred while decoding the information sent from the server. The operation has been cancelled.</string>
+	<string id="Error::INET::NoSTARTTLS">The server does not offer STARTTLS, so no encrypted connection can be made.\nNothing has been sent. Change the security setting of this account if the server supports SSL/TLS instead.</string>
 	<string id="Error::INET::ConnectionAborted">The connection to the server has been terminated. You must login again to re-establish the connection to the server.</string>
 	<string id="Error::INET::NoSSLPlugin">The connection requires SSL, but the SSL plugin is not correctly installed.</string>
 	<string id="Error::INET::NoSSLError">SSL cannot be started.</string>

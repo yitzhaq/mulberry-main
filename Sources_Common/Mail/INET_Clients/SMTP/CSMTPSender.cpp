@@ -676,6 +676,14 @@ void CSMTPSender::SMTPBegin()
 				}
 			}
 
+			// RFC 4954: MUST NOT use PLAIN/LOGIN without TLS
+			if ((GetAccount()->GetAuthenticatorType() == CAuthenticator::ePlainText) && !mStream.TLSIsTLSOn())
+			{
+				mMailState = cSMTPErrorAuthRequiresTLS;
+				CLOG_LOGTHROW(CSMTPException, FAIL_RESPONSE);
+				throw CSMTPException(FAIL_RESPONSE);
+			}
+
 // -- AUTH
 			// Set status
 			SMTPSetStatus("Status::SMTP::Authenticate");
@@ -1806,6 +1814,12 @@ void CSMTPSender::SMTPMapErrorStr(const char*& syserr_id, const char*& protobad_
 			protobad_id = "Error::SMTP::NoBadTLS";
 			*mLineData = 0;		// No text to append
 			break;
+
+		case cSMTPErrorAuthRequiresTLS:
+			syserr_id = "Error::SMTP::AuthRequiresTLS";
+			protobad_id = "Error::SMTP::AuthRequiresTLS";
+			*mLineData = 0;		// No text to append
+			break;
 		default:
 			// Always NULL out if no mapping found
 			syserr_id = NULL;
@@ -1988,15 +2002,6 @@ void CSMTPSender::SMTPAuthenticate()
 	case CAuthenticator::ePlainText:
 		{
 			CAuthenticatorUserPswd* auth = static_cast<CAuthenticatorUserPswd*>(acct_auth);
-
-			// RFC 4954: MUST NOT use PLAIN/LOGIN without TLS
-			if (!mStream.TLSIsTLSOn())
-			{
-				cdstring error = rsrc::GetString("Error::SMTP::AuthRequiresTLS");
-				::strcpy(mLineData, error.c_str());
-				CLOG_LOGTHROW(CSMTPException, FAIL_RESPONSE);
-				throw CSMTPException(FAIL_RESPONSE);
-			}
 
 			// Look for AUTH PLAIN
 			cdstrvect::const_iterator found1 = std::find(mAUTHTypes.begin(), mAUTHTypes.end(), cPLAIN);

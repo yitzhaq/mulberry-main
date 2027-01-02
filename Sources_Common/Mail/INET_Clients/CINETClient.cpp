@@ -2304,6 +2304,12 @@ void CINETClient::INETDisplayError(CINETException& ex, const char* err_id, const
 			task->Go();
 		}
 		break;
+	case CINETException::err_NoSTARTTLS:
+		{
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Error::INET::NoSTARTTLS", err_context);
+			task->Go();
+		}
+		break;
 	case CINETException::err_NoResponse:
 	case CINETException::err_BadResponse:
 	default:
@@ -2481,6 +2487,7 @@ bool CINETClient::INETIsConnectionLost(CNetworkException& ex) const
 	case CINETException::err_NoResponse:
 	case CINETException::err_BadResponse:
 	case CINETException::err_BadParse:
+	case CINETException::err_NoSTARTTLS:
 	case CTCPException::err_TCPFailed:
 	case CTCPException::err_TCPNoSSLPlugin:
 	case CTCPException::err_TCPSSLCertError:

@@ -78,7 +78,8 @@ enum SMTPSenderState
 	cSMTPClosing,
 	cSMTPErrorNoAUTH,
 	cSMTPErrorNoAUTHType,
-	cSMTPErrorNoTLS
+	cSMTPErrorNoTLS,
+	cSMTPErrorAuthRequiresTLS
 };
 
 class CAddress;
