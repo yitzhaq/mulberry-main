@@ -727,8 +727,12 @@ void CRFC822::SendHeader(CMessage* theMsg, CDSN& dsn, bool allow_content, cdstri
 // Search and retreive header text
 bool CRFC822::HeaderSearch(const char* hdr, const cdstring& field, cdstring& result)
 {
-	const char* p = hdr;
+	return HeaderSearchNext(hdr, field, result);
+}
 
+// Search from given position, which is moved past the header that is found
+bool CRFC822::HeaderSearchNext(const char*& p, const cdstring& field, cdstring& result)
+{
 	// Make sure field ends with ":" - space after it is optional
 	cdstring temp_field = field;
 	temp_field.trimspace();
@@ -775,6 +779,7 @@ bool CRFC822::HeaderSearch(const char* hdr, const cdstring& field, cdstring& res
 					
 					// Decode it
 					TextFrom1522(result);
+					p = snoop;
 					return true;
 				}
 				
@@ -804,65 +809,9 @@ bool CRFC822::HeaderSearch(const char* hdr, const cdstring& field, cdstring& res
 
 bool CRFC822::HeaderSearchAll(const char* hdr, const cdstring& field, cdstrvect& results)
 {
-	const char* p = hdr;
-
-	cdstring temp_field = field;
-	temp_field.trimspace();
-	if (!temp_field.compare_end(":"))
-		temp_field += ":";
-	unsigned long field_length = temp_field.length();
-
-	while(*p)
-	{
-		if (!::strncmpnocase(p, temp_field, field_length))
-		{
-			const char* line_start = p + field_length;
-			const char* line_end = line_start;
-
-			while(true)
-			{
-				while(*line_end && (*line_end != lendl1))
-					line_end++;
-
-				const char* snoop = line_end;
-				if (*snoop == lendl1)
-				{
-					snoop++;
-#if OS_LINE_END == OS_CRLF
-					if (*snoop == lendl2)
-						snoop++;
-#endif
-				}
-
-				if ((*snoop != ' ') && (*snoop != '\t'))
-				{
-					cdstring result;
-					result.assign(line_start, line_end - line_start);
-					UnfoldLines(result.c_str_mod());
-					result.trimspace();
-					TextFrom1522(result);
-					results.push_back(result);
-					p = snoop;
-					break;
-				}
-
-				line_end = snoop;
-			}
-			continue;
-		}
-
-		while(*p && (*p != lendl1))
-			p++;
-
-		if (*p == lendl1)
-		{
-			p++;
-#if OS_LINE_END == OS_CRLF
-			if (*p == lendl2)
-				p++;
-#endif
-		}
-	}
+	cdstring result;
+	while(HeaderSearchNext(hdr, field, result))
+		results.push_back(result);
 
 	return !results.empty();
 }

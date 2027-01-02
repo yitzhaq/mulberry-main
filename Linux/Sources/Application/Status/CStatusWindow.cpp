@@ -289,6 +289,18 @@ void CStatusWindow::SetIMAPStatusStr(const cdstring& str)
 }
 
 // Set IMAP status string
+void CStatusWindow::SetIMAPStatus(const cdstring& str)
+{
+	if (sStatusLock && !sChangeOnce)
+		return;
+	sChangeOnce = false;
+
+	// Change status using task in case of call from worker thread
+	CIMAPStatusTask* task = new CIMAPStatusTask(str);
+	task->Go();
+}
+
+// Set IMAP status string
 void CStatusWindow::SetIMAPStatus(const char* rsrcid)
 {
 	if (sStatusLock && !sChangeOnce)

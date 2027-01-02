@@ -29,6 +29,7 @@
 
 #include "CDSN.h"
 #include "CMIMETypes.h"
+#include "CStreamTypeFwd.h"
 
 #include "cdstring.h"
 
@@ -239,6 +240,7 @@ private:
 	void SMTPSendDataCmd();
 	void SMTPSendData();
 	void SMTPSendBdat();
+	void SMTPWriteMessage(std::ostream& out, costream& stream_out);		// Write header and body
 	void SMTPSendBurl(const cdstring& url, bool last);
 	void SMTPSendBurlMessage(const cdstrvect& urls);
 	void SMTPSetBinaryEncodings(CAttachment* attach);

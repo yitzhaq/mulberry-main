@@ -22,7 +22,6 @@
 
 #include "CDrawUtils.h"
 #include "CMulberryCommon.h"
-#include <cinttypes>
 #include "CPreferences.h"
 #include "CTableRowSelector.h"
 #include "CTableRowGeometry.h"
@@ -105,9 +104,7 @@ void CQuotaTable::DrawCell(CDC* pDC, const STableCell& inCell, const CRect& inLo
 		// Draw current
 		if (!is_root)
 		{
-			char buf[32];
-			::snprintf(buf, sizeof(buf), "%" PRId64, item->GetCurrent());
-			theTxt = buf;
+			theTxt = item->GetCurrentText();
 			::DrawClippedStringUTF8(pDC, theTxt, CPoint(inLocalRect.left, inLocalRect.top + mTextOrigin), inLocalRect, eDrawString_Right);
 		}
 		break;
@@ -116,9 +113,7 @@ void CQuotaTable::DrawCell(CDC* pDC, const STableCell& inCell, const CRect& inLo
 		// Draw max
 		if (!is_root)
 		{
-			char buf[32];
-			::snprintf(buf, sizeof(buf), "%" PRId64, item->GetMax());
-			theTxt = buf;
+			theTxt = item->GetMaxText();
 			::DrawClippedStringUTF8(pDC, theTxt, CPoint(inLocalRect.left, inLocalRect.top + mTextOrigin), inLocalRect, eDrawString_Right);
 		}
 		break;
@@ -127,15 +122,7 @@ void CQuotaTable::DrawCell(CDC* pDC, const STableCell& inCell, const CRect& inLo
 		// Draw % used
 		if (!is_root)
 		{
-			if (item->GetMax() > 0)
-			{
-				char buf[32];
-				::snprintf(buf, sizeof(buf), "%" PRId64 "%%",
-					(int64_t(100) * item->GetCurrent()) / item->GetMax());
-				theTxt = buf;
-			}
-			else
-				theTxt = "-";
+			theTxt = item->GetPercentText();
 			::DrawClippedStringUTF8(pDC, theTxt, CPoint(inLocalRect.left, inLocalRect.top + mTextOrigin), inLocalRect, eDrawString_Right);
 		}
 		break;

@@ -94,6 +94,7 @@ private:
 	void HandleHeading(long start, long stop, ETag tag, unichar_t *param);
 	void HandleFormat(unichar_t* format,int index);
 	void HandleImage(unichar_t* param, std::ostream* out, unsigned long* added);
+	bool HandleImageText(const cdustring& text, std::ostream* out, unsigned long* added);
 	void HandleFont(long start, long stop, unichar_t* param);
 	void HandleAnchor(long start, long stop, unichar_t* param);
 	void HandleScaledSize(long start, long stop, long relsize, bool fixed = false);

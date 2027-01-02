@@ -64,6 +64,10 @@ public:
 	int64_t GetMax() const
 		{ return mMax; }
 
+	cdstring GetCurrentText() const;			// Current usage as text
+	cdstring GetMaxText() const;				// Maximum allowed usage as text
+	cdstring GetPercentText() const;			// Percentage used as text
+
 private:
 	cdstring	mItem;					// Description of item
 	int64_t		mCurrent;				// Current usage (RFC 9208: 63-bit)

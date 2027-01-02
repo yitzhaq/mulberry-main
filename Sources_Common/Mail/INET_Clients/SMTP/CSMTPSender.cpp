@@ -2360,60 +2360,7 @@ void CSMTPSender::SMTPSendData()
 		// Create stream type for output
 		costream stream_out(&dot_stuff, eEndl_CRLF);
 
-		// Send header (with LFs after CRs)
-		// Use appropraite filter
-		const char* hdr = mMessage->GetHeader();
-		if (stream_out.IsLocalType())
-		{
-			mStream.write(hdr, ::strlen(hdr));
-		}
-		else
-		{
-			CStreamFilter filter(new crlf_filterbuf(stream_out.GetEndlType()), static_cast<std::ostream*>(&mStream));
-			filter.write(hdr, ::strlen(hdr));
-		}
-
-		// Write to log file
-		if (mLog.DoLog())
-			*mLog.GetLog() << hdr;
-
-		if (mMessage->GetBody())
-		{
-			CSMTPAttachProgress progress;
-			progress.SetTotal(mMessage->GetBody()->CountParts());
-			unsigned long level = 0;
-
-			// Write as an unowned draft or a mailbox-based message
-			if (mMessage->GetMbox() && (mMessage->GetMbox() == mQueueMbox))
-			{
-				// Always add CRLF since async message is not reconstructed
-				mStream << CRLF;
-				if (mLog.DoLog())
-					*mLog.GetLog() << os_endl;
-
-				// Copy message body direct to stream
-				mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &stream_out);
-
-				// Write to log file
-				if (mLog.DoLog())
-				{
-					// Create stream type for output
-					costream log_out(mLog.GetLog(), lendl);
-					mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &log_out);
-				}
-			}
-			else
-			{
-				mMessage->GetBody()->WriteToStream(stream_out, level, false, &progress);
-				// Write to log file
-				if (mLog.DoLog())
-				{
-					// Create stream type for output
-					costream log_out(mLog.GetLog(), lendl);
-					mMessage->GetBody()->WriteToStream(log_out, level, false, NULL);
-				}
-			}
-		}
+		SMTPWriteMessage(mStream, stream_out);
 		body_ended_crlf = ds_buf->EndedWithCRLF();
 	}
 
@@ -2426,6 +2373,65 @@ void CSMTPSender::SMTPSendData()
 	// Write to log file
 	if (mLog.DoLog())
 		*mLog.GetLog() << os_endl << "." << os_endl << std::flush;
+}
+
+// Write header and body for DATA or BDAT
+void CSMTPSender::SMTPWriteMessage(std::ostream& out, costream& stream_out)
+{
+	// Send header (with LFs after CRs)
+	// Use appropraite filter
+	const char* hdr = mMessage->GetHeader();
+	if (stream_out.IsLocalType())
+	{
+		out.write(hdr, ::strlen(hdr));
+	}
+	else
+	{
+		CStreamFilter filter(new crlf_filterbuf(stream_out.GetEndlType()), &out);
+		filter.write(hdr, ::strlen(hdr));
+	}
+
+	// Write to log file
+	if (mLog.DoLog())
+		*mLog.GetLog() << hdr;
+
+	if (mMessage->GetBody())
+	{
+		CSMTPAttachProgress progress;
+		progress.SetTotal(mMessage->GetBody()->CountParts());
+		unsigned long level = 0;
+
+		// Write as an unowned draft or a mailbox-based message
+		if (mMessage->GetMbox() && (mMessage->GetMbox() == mQueueMbox))
+		{
+			// Always add CRLF since async message is not reconstructed
+			out << CRLF;
+			if (mLog.DoLog())
+				*mLog.GetLog() << os_endl;
+
+			// Copy message body direct to stream
+			mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &stream_out);
+
+			// Write to log file
+			if (mLog.DoLog())
+			{
+				// Create stream type for output
+				costream log_out(mLog.GetLog(), lendl);
+				mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &log_out);
+			}
+		}
+		else
+		{
+			mMessage->GetBody()->WriteToStream(stream_out, level, false, &progress);
+			// Write to log file
+			if (mLog.DoLog())
+			{
+				// Create stream type for output
+				costream log_out(mLog.GetLog(), lendl);
+				mMessage->GetBody()->WriteToStream(log_out, level, false, NULL);
+			}
+		}
+	}
 }
 
 // Send message via BDAT (RFC 3030 CHUNKING)
@@ -2443,52 +2449,7 @@ void CSMTPSender::SMTPSendBdat()
 		{
 			costream stream_out(&buf, eEndl_CRLF);
 
-			// Write header with CRLF conversion
-			const char* hdr = mMessage->GetHeader();
-			if (stream_out.IsLocalType())
-			{
-				buf.write(hdr, ::strlen(hdr));
-			}
-			else
-			{
-				CStreamFilter filter(new crlf_filterbuf(stream_out.GetEndlType()), static_cast<std::ostream*>(&buf));
-				filter.write(hdr, ::strlen(hdr));
-			}
-
-			if (mLog.DoLog())
-				*mLog.GetLog() << hdr;
-
-			// Write body
-			if (mMessage->GetBody())
-			{
-				CSMTPAttachProgress progress;
-				progress.SetTotal(mMessage->GetBody()->CountParts());
-				unsigned long level = 0;
-
-				if (mMessage->GetMbox() && (mMessage->GetMbox() == mQueueMbox))
-				{
-					buf << CRLF;
-					if (mLog.DoLog())
-						*mLog.GetLog() << os_endl;
-
-					mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &stream_out);
-
-					if (mLog.DoLog())
-					{
-						costream log_out(mLog.GetLog(), lendl);
-						mQueueMbox->CopyAttachment(mMessage, mMessage->GetBody(), &log_out);
-					}
-				}
-				else
-				{
-					mMessage->GetBody()->WriteToStream(stream_out, level, false, &progress);
-					if (mLog.DoLog())
-					{
-						costream log_out(mLog.GetLog(), lendl);
-						mMessage->GetBody()->WriteToStream(log_out, level, false, NULL);
-					}
-				}
-			}
+			SMTPWriteMessage(buf, stream_out);
 		}
 		catch(...)
 		{
@@ -2566,7 +2527,10 @@ void CSMTPSender::SMTPSendBdat()
 						while (SMTPContinuation())
 							mStream.qgetline(mLineData, cSMTPBufferLen);
 					}
-					catch(...) {}
+					catch(...)
+					{
+						CLOG_LOGCATCH(...);
+					}
 				}
 
 				// RSET to clear indeterminate transaction state (RFC 3030 §2)
@@ -2575,7 +2539,10 @@ void CSMTPSender::SMTPSendBdat()
 					SMTPSendRset();
 					SMTPReceiveData();
 				}
-				catch(...) {}
+				catch(...)
+				{
+					CLOG_LOGCATCH(...);
+				}
 
 				// Report the first error
 				::strcpy(mLineData, first_line);

@@ -21,6 +21,8 @@
 
 #include "CStringUtils.h"
 
+#include <cinttypes>
+#include <cstdio>
 #include <cstdlib>
 #include <memory>
 
@@ -43,6 +45,33 @@ CQuotaItem::CQuotaItem(const char* txt1, const char* txt2, const char* txt3)
 		mMax = ::strtoll(txt3, NULL, 10);
 	else
 		mMax = 0;
+}
+
+static cdstring QuotaToText(int64_t num)
+{
+	char buf[32];
+	::snprintf(buf, sizeof(buf), "%" PRId64, num);
+	return cdstring(buf);
+}
+
+cdstring CQuotaItem::GetCurrentText() const
+{
+	return QuotaToText(mCurrent);
+}
+
+cdstring CQuotaItem::GetMaxText() const
+{
+	return QuotaToText(mMax);
+}
+
+cdstring CQuotaItem::GetPercentText() const
+{
+	if (mMax <= 0)
+		return "-";
+
+	cdstring result = QuotaToText((int64_t(100) * mCurrent) / mMax);
+	result += "%";
+	return result;
 }
 
 

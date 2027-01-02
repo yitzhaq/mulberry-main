@@ -854,6 +854,64 @@ void CParserHTML::HandleFormat(unichar_t* format, int index)
 	}
 }
 
+// Output the text of an image if there is any
+bool CParserHTML::HandleImageText(const cdustring& text, std::ostream* out, unsigned long* added)
+{
+	if (text.empty() || !out)
+		return false;
+
+	// Decode HTML entities in alt text
+	cdustring decoded;
+	const unichar_t* ap = text.c_str();
+	while (*ap)
+	{
+		if (*ap == '&')
+		{
+			ap++;
+			const unichar_t* amp_start = ap;
+			while (*ap && *ap != ';') ap++;
+			if (*ap == ';')
+			{
+				cdustring entity(amp_start, ap - amp_start);
+				std::ostrstream eout;
+				unsigned long eadded = 0;
+				if (HandleAmpChar(const_cast<unichar_t*>(entity.c_str()), &eout, &eadded))
+				{
+					eout << std::ends << std::ends;
+					decoded.append((const unichar_t*)eout.str(), eadded);
+					eout.freeze(false);
+				}
+				else
+				{
+					decoded += '&';
+					decoded += entity;
+					decoded += ';';
+				}
+				ap++;
+			}
+			else
+			{
+				decoded += '&';
+				ap = amp_start;
+			}
+		}
+		else
+		{
+			decoded += *ap++;
+		}
+	}
+
+	cdustring temp;
+	temp.append_ascii(" [Image: \"");
+	temp += decoded;
+	temp.append_ascii("\"] ");
+
+	out->write((const char*)temp.c_str(), temp.length() * sizeof(unichar_t));
+	if (added)
+		*added += temp.length();
+	return true;
+}
+
 void CParserHTML::HandleImage(unichar_t* param, std::ostream* out, unsigned long* added)
 {
 	// Look for ALT param in images
@@ -864,105 +922,29 @@ void CParserHTML::HandleImage(unichar_t* param, std::ostream* out, unsigned long
 	{
 		if(!::unistrncmpnocase(param, "alt", 3))
 		{
-			// Get ALT value
-			cdustring altStr;
+			cdustring text;
 			param += 3;
-			param += FindParam(param, altStr) - 1;
-
-			// Output the alt text if any available
-			if (!altStr.empty() && out)
-			{
-				// Decode HTML entities in alt text
-				cdustring decoded;
-				const unichar_t* ap = altStr.c_str();
-				while (*ap)
-				{
-					if (*ap == '&')
-					{
-						ap++;
-						const unichar_t* amp_start = ap;
-						while (*ap && *ap != ';') ap++;
-						if (*ap == ';')
-						{
-							cdustring entity(amp_start, ap - amp_start);
-							std::ostrstream eout;
-							unsigned long eadded = 0;
-							if (HandleAmpChar(const_cast<unichar_t*>(entity.c_str()), &eout, &eadded))
-							{
-								eout << std::ends << std::ends;
-								decoded.append((const unichar_t*)eout.str(), eadded);
-								eout.freeze(false);
-							}
-							else
-							{
-								decoded += '&';
-								decoded += entity;
-								decoded += ';';
-							}
-							ap++;
-						}
-						else
-						{
-							decoded += '&';
-							ap = amp_start;
-						}
-					}
-					else
-					{
-						decoded += *ap++;
-					}
-				}
-
-				cdustring temp;
-				temp.append_ascii(" [Image: \"");
-				temp += decoded;
-				temp.append_ascii("\"] ");
-
-				out->write((const char*)temp.c_str(), temp.length() * sizeof(unichar_t));
-				if (added)
-					*added += temp.length();
+			param += FindParam(param, text) - 1;
+			if (HandleImageText(text, out, added))
 				got_alt = true;
-			}
 		}
 
 		else if(!::unistrncmpnocase(param, "aria-label", 10) && !got_alt)
 		{
-			cdustring altStr;
+			cdustring text;
 			param += 10;
-			param += FindParam(param, altStr) - 1;
-
-			if (!altStr.empty() && out)
-			{
-				cdustring temp;
-				temp.append_ascii(" [Image: \"");
-				temp += altStr;
-				temp.append_ascii("\"] ");
-
-				out->write((const char*)temp.c_str(), temp.length() * sizeof(unichar_t));
-				if (added)
-					*added += temp.length();
+			param += FindParam(param, text) - 1;
+			if (HandleImageText(text, out, added))
 				got_alt = true;
-			}
 		}
 
 		else if(!::unistrncmpnocase(param, "title", 5) && !got_alt)
 		{
-			cdustring altStr;
+			cdustring text;
 			param += 5;
-			param += FindParam(param, altStr) - 1;
-
-			if (!altStr.empty() && out)
-			{
-				cdustring temp;
-				temp.append_ascii(" [Image: \"");
-				temp += altStr;
-				temp.append_ascii("\"] ");
-
-				out->write((const char*)temp.c_str(), temp.length() * sizeof(unichar_t));
-				if (added)
-					*added += temp.length();
+			param += FindParam(param, text) - 1;
+			if (HandleImageText(text, out, added))
 				got_alt = true;
-			}
 		}
 
 		else if(!::unistrncmpnocase(param, "src", 3))

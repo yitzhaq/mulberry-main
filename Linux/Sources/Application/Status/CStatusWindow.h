@@ -85,6 +85,7 @@ public:
 
 	static	void	SetIMAPStatusStr(const cdstring& str);		// Set IMAP status string
 
+	static	void	SetIMAPStatus(const cdstring& str);		// Set IMAP status string
 	static	void	SetIMAPStatus(const char* rsrcid);		// Set IMAP status string
 	static	void	SetIMAPStatus1(const char* rsrcid,
 									long num1);	// Set IMAP status string with a number

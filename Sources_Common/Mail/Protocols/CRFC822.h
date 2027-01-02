@@ -150,6 +150,9 @@ public:
 	static bool		HeaderSearch(const char* hdr,				// Search and retreive header text
 									const cdstring& field,
 									cdstring& result);
+	static bool		HeaderSearchNext(const char*& hdr,			// Retrieve next instance of a header
+									const cdstring& field,
+									cdstring& result);
 	static bool		HeaderSearchAll(const char* hdr,			// Retrieve all instances of a header
 									const cdstring& field,
 									cdstrvect& results);

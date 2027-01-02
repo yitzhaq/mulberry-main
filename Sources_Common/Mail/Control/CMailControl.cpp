@@ -895,9 +895,7 @@ void CMailControl::ShowIdleStatus()
 		txt.reserve(256);
 		::snprintf(txt.c_str_mod(), 256, rsrc::GetString("Status::INET::NotConnectedAccount"), accounts.front().c_str());
 
-		// Change status using task in case of call from worker thread
-		CIMAPStatusTask* task = new CIMAPStatusTask(txt);
-		task->Go();
+		CStatusWindow::SetIMAPStatus(txt);
 	}
 	else
 		CStatusWindow::SetIMAPStatus1("Status::INET::NotConnectedAccounts", accounts.size());
