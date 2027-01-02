@@ -1960,22 +1960,9 @@ bool CSecurityPlugin::VerifyMessage(CMessage* msg, CMessageCryptoInfo& info)
 
 			// Write data into another temp file
 			{
-#if 1
 				cdifstream buf_in2(fin_path, std::ios_base::in|std::ios_base::binary);
 				cdofstream buf_out(fin_d_path, std::ios_base::out|std::ios_base::trunc|std::ios_base::binary);
 				::StreamCopy(buf_in2, buf_out, data_start, data_length);
-#else
-				FILE *inf = fopen(fin_path.c_str(), "rb");
-				FILE *outf = fopen(fin_d_path.c_str(), "cb");
-				fseek(inf, data_start, SEEK_SET);
-				char buff[4096];
-				int read_size = 0;
-				for( int left_over = data_length; read_size == 4096; data_length -= read_size)
-				{
-					int read_size = fread(buff, 4096, 1, inf);
-					fwrite(buff, read_size, 1, outf);
-				}
-#endif
 			}
 			
 			// Grab signature into internal buffer

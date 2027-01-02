@@ -25,43 +25,33 @@ class CThreadPauser
 {
  public:
 	CThreadPauser() :
-#if defined(ACE_HAS_THREADS)
 		cond_(mutex_),
-#endif
 		paused_(false), unpaused_(false){ }
 	~CThreadPauser() {}
 	void pause()
 		{
-#if defined(ACE_HAS_THREADS)
 			mutex_.acquire();
 			// An unpause since the last pause must not be lost
 			if (!unpaused_)
 				do { paused_ = true; cond_.wait(); }while(paused_);
 			unpaused_ = false;
 			mutex_.release();
-#endif
 		}
 	void unpause()
 		{
-#if defined(ACE_HAS_THREADS)
 			mutex_.acquire();
 			paused_ = false;
 			unpaused_ = true;
 			cond_.broadcast();
 			mutex_.release();
-#endif
 		}
 	bool paused() const {
-#if defined(ACE_HAS_THREADS)
 		ACE_Guard<ACE_Thread_Mutex> guard_(mutex_);
-#endif
 		return paused_;
 	}
  private:
-#if defined(ACE_HAS_THREADS)
 	mutable ACE_Thread_Mutex mutex_;
 	ACE_Condition_Thread_Mutex cond_;
-#endif
 	bool paused_;
 	bool unpaused_;
 };

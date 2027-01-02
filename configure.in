@@ -154,11 +154,6 @@ AC_SUBST(PROGRAM_DIR)
 # Checks for libs which we will need (fail if not found)
 # ---------------------------------------------------------------------------
 
-AC_CHECK_HEADER([esd.h],
-	AC_DEFINE([HAVE_ESD], [1], [Define if esd.h is available]),
-        AC_MSG_WARN([esd.h not found - EsounD support disabled (loaded dynamically via dlopen anyway).])
-)
-
 dnl cstdint is standard in C++11 and later — no fallback needed
 
 

@@ -219,7 +219,7 @@ void CSecurityPluginDLL::ErrorReport(long err_no, const char* errtxt, const char
 	{
 		// Get short error string for display to user
 		SetLastError(err_no, err_buf);
-}
+	}
 }
 
 // Create temp files for data processing
@@ -593,11 +593,7 @@ int CSecurityPluginDLL::mkstemp(fspec ftemp, bool open_fd)
 		// Create/open the temp file
 		if (open_fd)
 		{
-#if __dest_os == __win32_os
 			fd = ::open(tmp.c_str(), O_CREAT | O_RDWR | O_BINARY, _S_IREAD | _S_IWRITE /* file should be writeable after closing */);
-#else
-			fd = ::open(tmp.c_str(), O_CREAT | O_RDWR | O_BINARY);
-#endif
 		}
 		else
 			fd = 1;

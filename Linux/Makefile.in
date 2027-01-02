@@ -760,6 +760,7 @@ OBJS = \
 	../Libraries/CICalendar/Source/CICalendarDuration$O \
 	../Libraries/CICalendar/Source/CICalendarDurationValue$O \
 	../Libraries/CICalendar/Source/CICalendarFreeBusy$O \
+	../Libraries/CICalendar/Source/CICalendarInit$O \
 	../Libraries/CICalendar/Source/CICalendarIntegerValue$O \
 	../Libraries/CICalendar/Source/CICalendarLocale$O \
 	../Libraries/CICalendar/Source/CICalendarMultiValue$O \
