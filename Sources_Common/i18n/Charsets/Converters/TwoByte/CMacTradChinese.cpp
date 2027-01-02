@@ -2183,6 +2183,11 @@ int CMacTradChinese::w_2_c(uint32_t wc, char* out)
 			if ((wc >= page_bounds[i][0]) && (wc < page_bounds[i][1]))
 			{
 				unsigned long index = 2 * (wc - page_bounds[i][0]);
+
+				// Not every character in a page is in the charset
+				if (page_map[i][index] == 0)
+					return -1;
+
 				*out++ = page_map[i][index];
 				*out = page_map[i][index + 1];
 				return 2;
@@ -2200,7 +2205,7 @@ void CMacTradChinese::init_tables()
 {
 	// Intitialise each table
 	for(size_t i = 0; i < num_pages; i++)
-		page_map[i] = new char[2 * (page_bounds[i][1] - page_bounds[i][0])];
+		page_map[i] = new char[2 * (page_bounds[i][1] - page_bounds[i][0])]();
 
 	// Loop over each jis->unicode map point and add to appropriate table
 	for(unsigned long i = 0; i < cTableSize1; i++)

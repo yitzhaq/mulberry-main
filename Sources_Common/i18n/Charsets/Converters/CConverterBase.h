@@ -51,6 +51,7 @@ public:
 
 	virtual uint32_t c_2_w(const unsigned char*& c) = 0;
 	virtual int w_2_c(uint32_t wc, char* out) = 0;
+	int map_w_2_c(uint32_t wc, char* out);						// Always writes something for a character that is not in the charset
 };
 
 }

@@ -99,7 +99,7 @@ void CConverterBase::FromUnicode(const wchar_t* wstr, size_t wlen, std::ostream&
 	while(p < q)
 	{
 		char bout[32];
-		int len = w_2_c(*p++, bout);
+		int len = map_w_2_c(*p++, bout);
 		for(int i = 0; i < len; i++)
 			out.put(bout[i]);
 	}
@@ -222,7 +222,7 @@ void CConverterBase::FromUTF16(const unsigned short* str, size_t ulen, std::ostr
 		if (!--charlen)
 		{
 			char bout[32];
-			int len = w_2_c(wc, bout);
+			int len = map_w_2_c(wc, bout);
 			for(int i = 0; i < len; i++)
 				out.put(bout[i]);
 		}
@@ -347,11 +347,17 @@ void CConverterBase::FromUTF8(const char* str, size_t len, std::ostream& out)
 		if (!--charlen)
 		{
 			char bout[32];
-			int len = w_2_c(wc, bout);
+			int len = map_w_2_c(wc, bout);
 			for(int i = 0; i < len; i++)
 				out.put(bout[i]);
 		}
 	}
+}
+
+int CConverterBase::map_w_2_c(uint32_t wc, char* out)
+{
+	int len = w_2_c(wc, out);
+	return (len < 0) ? w_2_c(undefined_charmap, out) : len;
 }
 
 void CConverterBase::init_w_2_c(std::ostream& out)

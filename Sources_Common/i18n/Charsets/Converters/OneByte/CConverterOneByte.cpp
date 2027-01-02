@@ -85,7 +85,5 @@ int CConverterOneByte::w_2_c(uint32_t wc, char* out)
 		}
 	}
 
-	// Unmappable character — output '?' as fallback
-	*out = '?';
-	return 1;
+	return -1;
 }
