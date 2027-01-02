@@ -45,7 +45,6 @@ public:
 		{ mLtrWindow = ltrWindow; }
 
 	// Command handlers
-	virtual void	OnEditPaste();
 
 protected:
 	virtual JBoolean	TEGetExternalClipboard(JString16* text, JRunArray<Font>* style) const;
@@ -61,7 +60,6 @@ protected:
 
 	virtual void OnCreate();
 
-	virtual bool ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu = NULL);
 
 	virtual void	AddDropFlavor(unsigned int theFlavor) // Set its drop flavor
 						{ mDropFlavors.push_back(theFlavor); }

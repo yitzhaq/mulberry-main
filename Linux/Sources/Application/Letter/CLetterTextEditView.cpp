@@ -20,8 +20,6 @@
 
 #include "CLetterTextEditView.h"
 
-#include "CClipboard.h"
-#include "CCommands.h"
 #include "CFileTable.h"
 #include "CMessage.h"
 #include "CLetterWindow.h"
@@ -88,86 +86,6 @@ void CLetterTextEditView::OnCreate()
 	AddDropFlavor(CMulberryApp::sFlavorMsgList);
 	AddDropFlavor(CMulberryApp::sFlavorAtchList);
 	AddDropFlavor(CMulberryApp::sFlavorMsgAtchList);
-}
-
-bool CLetterTextEditView::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
-{
-	switch (cmd)
-	{
-	case CCommand::eEditPaste:
-		OnEditPaste();
-		return true;
-
-	default:;
-	}
-
-	return CEditFormattedTextDisplay::ObeyCommand(cmd, menu);
-}
-
-void CLetterTextEditView::OnEditPaste()
-{
-	cdstring txt;
-	CClipboard::GetSecondaryClipboard(GetDisplay(), txt);
-	bool did_replace = false;
-	if (txt.length() && CPreferences::sPrefs->mSmartURLPaste.GetValue())
-	{
-		const char* p = txt.c_str();
-		unsigned long hlen = ::strlen(p);
-		unsigned long plen = hlen;
-
-		// Look for URL scheme at start
-		unsigned long scheme_len = 0;
-		for(cdstrvect::const_iterator iter = CPreferences::sPrefs->mRecognizeURLs.GetValue().begin();
-			(scheme_len == 0) && (iter != CPreferences::sPrefs->mRecognizeURLs.GetValue().end()); iter++)
-		{
-			size_t iter_len = (*iter).length();
-
-			// Look for URL scheme prefix of URL:scheme prefix
-			if ((plen > iter_len) &&
-				::strncmpnocase(p, (*iter).c_str(), iter_len) == 0)
-				scheme_len = iter_len;
-			else if ((plen > iter_len + cURLMainSchemeLength) &&
-						(::strncmpnocase(p, cURLMainScheme, cURLMainSchemeLength) == 0) &&
-					 	(::strncmpnocase(p + cURLMainSchemeLength, (*iter).c_str(), iter_len) == 0))
-				scheme_len = cURLMainSchemeLength + iter_len;
-		}
-
-		// Check whether a scheme was found
-		if (scheme_len != 0)
-		{
-			// Look for all text contain valid URL characters
-			plen -= scheme_len;
-			p += scheme_len;
-			while(plen-- && (scheme_len != 0))
-			{
-				// Look for valid URL character
-				if (cURLXCharacter[*(unsigned char*)p++] == 0)
-					// Set scheme_len to zero to indicate failure
-					scheme_len = 0;
-			}
-			
-			// Now create a new string with delimiters
-			if (scheme_len != 0)
-			{
-				// Create new delimited URL
-				cdstring new_url = "<";
-				new_url += txt;
-				new_url += ">";
-							
-				// Now copy to scrap
-				CClipboard::CopyToSecondaryClipboard(GetDisplay(), new_url);
-				
-				did_replace = true;
-			}
-		}
-		
-		StValueChanger<bool> _change(mUseCommandClipboard, true);
-		Paste();
-
-		// Restore old text on the clipboard
-		if (did_replace)
-			CClipboard::CopyToSecondaryClipboard(GetDisplay(), txt);
-	}
 }
 
 // Exact copy of JXTEBase code except that it uses clipboard that this class determines
