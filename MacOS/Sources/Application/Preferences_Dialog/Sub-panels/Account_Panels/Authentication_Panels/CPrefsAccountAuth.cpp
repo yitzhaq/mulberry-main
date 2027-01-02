@@ -21,6 +21,7 @@
 
 #include "CAuthPlugin.h"
 #include "CCertificateManager.h"
+#include "CErrorHandler.h"
 #include "CINETAccount.h"
 #include "CMulberryCommon.h"
 #include "CPluginManager.h"
@@ -41,6 +42,7 @@ CPrefsAccountAuth::CPrefsAccountAuth()
 {
 	mCurrentPanel = nil;
 	mCurrentPanelNum = 0;
+	mTLSValue = 1;
 }
 
 // Constructor from stream
@@ -49,6 +51,7 @@ CPrefsAccountAuth::CPrefsAccountAuth(LStream *inStream)
 {
 	mCurrentPanel = nil;
 	mCurrentPanelNum = 0;
+	mTLSValue = 1;
 }
 
 // Default destructor
@@ -93,6 +96,14 @@ void CPrefsAccountAuth::ListenToMessage(
 		break;
 	}
 	case msg_AccountTLSPopup:
+		// Warn before encryption is turned off
+		if ((mTLSPopup->GetValue() - 1 == CINETAccount::eNoTLS) && (mTLSValue != mTLSPopup->GetValue()) &&
+			(CErrorHandler::PutCautionAlertRsrc(true, "Alerts::General::NoEncryption") == CErrorHandler::Cancel))
+		{
+			mTLSPopup->SetValue(mTLSValue);
+			break;
+		}
+		mTLSValue = mTLSPopup->GetValue();
 		TLSItemsState();
 		break;
 	case msg_AccountUseTLSClientCert:
@@ -120,7 +131,8 @@ void CPrefsAccountAuth::SetData(void* data)
 		mCurrentPanel->SetAuth(account->GetAuthenticator().GetAuthenticator());
 	
 	InitTLSItems(account);
-	mTLSPopup->SetValue(account->GetTLSType() + 1);
+	mTLSValue = account->GetTLSType() + 1;
+	mTLSPopup->SetValue(mTLSValue);
 	mUseTLSClientCert->SetValue(account->GetUseTLSClientCert());
 
 	// Match fingerprint in list

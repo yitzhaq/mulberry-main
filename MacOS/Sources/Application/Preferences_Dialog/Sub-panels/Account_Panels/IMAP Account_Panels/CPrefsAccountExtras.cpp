@@ -172,8 +172,8 @@ void CPrefsAccountExtras::UpdateData(void* data)
 		if (mDraftsPopup)
 		{
 			cdstring drafts;
-			mDraftsPopup->GetSelectedMboxName(drafts, true);
-			maccount->SetDraftsMailbox(drafts);
+			if (mDraftsPopup->GetSelectedMboxName(drafts, true))
+				maccount->SetDraftsMailbox(drafts);
 		}
 	}
 	else if (caccount != NULL)

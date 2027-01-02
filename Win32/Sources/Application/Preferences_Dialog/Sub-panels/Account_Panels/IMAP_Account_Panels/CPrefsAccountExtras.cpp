@@ -53,6 +53,7 @@ BEGIN_MESSAGE_MAP(CPrefsAccountExtras, CTabPanel)
 	//{{AFX_MSG_MAP(CPrefsAccountExtras)
 	ON_BN_CLICKED(IDC_PREFS_ACCOUNT_EXTRAS_TIEIDENTITY, OnTieIdentity)
 	ON_COMMAND_RANGE(IDM_IDENTITY_NEW, IDM_IDENTITYEnd, OnIdentityPopup)
+	ON_COMMAND_RANGE(IDM_AppendToPopupNone, IDM_AppendToPopupEnd, OnDraftsPopup)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -69,6 +70,9 @@ BOOL CPrefsAccountExtras::OnInitDialog()
 	CPreferencesDialog* dlog = (CPreferencesDialog*) GetParentOwner();
 	CPreferences* new_prefs = dlog->GetCopyPrefs();
 	mIdentityPopup.Reset(new_prefs->mIdentities.GetValue());
+
+	mDraftsPopup.SubclassDlgItem(IDC_PREFS_ACCOUNT_EXTRAS_DRAFTSPOPUP, this, IDI_POPUPBTN, 0, 0, 0, true, false);
+	mDraftsPopup.SetCopyTo(false);
 
 	return true;
 }
@@ -108,6 +112,11 @@ void CPrefsAccountExtras::OnIdentityPopup(UINT nID)
 	}
 }
 
+void CPrefsAccountExtras::OnDraftsPopup(UINT nID)
+{
+	mDraftsPopup.SetValue(nID);
+}
+
 // Set data
 void CPrefsAccountExtras::SetContent(void* data)
 {
@@ -142,11 +151,11 @@ void CPrefsAccountExtras::SetContent(void* data)
 	mIdentityPopup.EnableWindow(tie);
 
 	// Set drafts mailbox
+	cdstring drafts;
 	if (maccount != NULL)
-	{
-		cdstring drafts = maccount->GetDraftsMailbox();
-		mDraftsPopup.SetSelectedMbox(drafts, drafts.empty(), false);
-	}
+		drafts = maccount->GetDraftsMailbox();
+	mDraftsPopup.SetSelectedMbox(drafts, drafts.empty(), false);
+	mDraftsPopup.EnableWindow(maccount != NULL);
 }
 
 // Force update of data
@@ -165,8 +174,8 @@ bool CPrefsAccountExtras::UpdateContent(void* data)
 		maccount->SetTiedIdentity(mIdentityPopup.GetIdentity(new_prefs).GetIdentity());
 
 		cdstring drafts;
-		mDraftsPopup.GetSelectedMboxName(drafts, true);
-		maccount->SetDraftsMailbox(drafts);
+		if (mDraftsPopup.GetSelectedMboxName(drafts, true))
+			maccount->SetDraftsMailbox(drafts);
 	}
 	else if (caccount != NULL)
 	{

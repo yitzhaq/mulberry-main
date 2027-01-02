@@ -22,6 +22,7 @@
 
 #include "CAuthPlugin.h"
 #include "CCertificateManager.h"
+#include "CErrorHandler.h"
 #include "CINETAccount.h"
 #include "CPluginManager.h"
 #include "CPrefsAuthPlainText.h"
@@ -106,6 +107,11 @@ void CPrefsAccountAuth::OnAuthPopup(UINT nID)
 
 void CPrefsAccountAuth::OnTLSPopup(UINT nID) 
 {
+	// Warn before encryption is turned off
+	if ((nID == IDM_TLSPOPUP_NOSECURITY) && (mTLSPopup.GetValue() != nID) &&
+		(CErrorHandler::PutCautionAlertRsrc(true, "Alerts::General::NoEncryption") == CErrorHandler::Cancel))
+		return;
+
 	mTLSPopup.SetValue(nID);
 	TLSItemsState();
 }
@@ -126,7 +132,21 @@ void CPrefsAccountAuth::SetContent(void* data)
 	mPanels.SetPanelContent(account->GetAuthenticator().GetAuthenticator());
 	
 	InitTLSItems(account);
-	mTLSPopup.SetValue(account->GetTLSType() + IDM_TLSPOPUP_NOSECURITY);
+	switch(account->GetTLSType())
+	{
+	case CINETAccount::eNoTLS:
+	default:
+		mTLSPopup.SetValue(IDM_TLSPOPUP_NOSECURITY);
+		break;
+	case CINETAccount::eSSL:
+	case CINETAccount::eSSLv3:
+		mTLSPopup.SetValue(IDM_TLSPOPUP_SSLV23);
+		break;
+	case CINETAccount::eTLS:
+	case CINETAccount::eTLSBroken:
+		mTLSPopup.SetValue(IDM_TLSPOPUP_TLSV1);
+		break;
+	}
 	mTLSUseCert.SetCheck(account->GetUseTLSClientCert());
 
 	// Match fingerprint in list
@@ -268,10 +288,7 @@ void CPrefsAccountAuth::InitTLSItems(CINETAccount* account)
 	for(int i = CINETAccount::eNoTLS; i <= CINETAccount::eTLSTypeMax; i++)
 	{
 		if ((i == CINETAccount::eSSLv3) || (i == CINETAccount::eTLSBroken))
-		{
-			pPopup->EnableMenuItem(i + IDM_TLSPOPUP_NOSECURITY, MF_GRAYED);
 			continue;
-		}
 		if (account->SupportsTLSType((CINETAccount::ETLSType) i))
 		{
 			pPopup->EnableMenuItem(i + IDM_TLSPOPUP_NOSECURITY, MF_ENABLED);

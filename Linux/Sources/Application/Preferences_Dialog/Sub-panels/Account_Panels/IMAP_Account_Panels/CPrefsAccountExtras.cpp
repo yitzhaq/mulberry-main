@@ -195,8 +195,8 @@ bool CPrefsAccountExtras::UpdateData(void* data)
 		maccount->SetTiedIdentity(mIdentityPopup->GetIdentity(new_prefs).GetIdentity());
 
 		cdstring drafts;
-		mDraftsPopup->GetSelectedMboxName(drafts, true);
-		maccount->SetDraftsMailbox(drafts);
+		if (mDraftsPopup->GetSelectedMboxName(drafts, true))
+			maccount->SetDraftsMailbox(drafts);
 	}
 	else if (caccount != NULL)
 	{

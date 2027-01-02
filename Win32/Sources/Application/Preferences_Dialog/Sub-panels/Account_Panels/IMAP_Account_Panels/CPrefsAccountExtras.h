@@ -61,6 +61,7 @@ protected:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnTieIdentity();
 	afx_msg void OnIdentityPopup(UINT nID);
+	afx_msg void OnDraftsPopup(UINT nID);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

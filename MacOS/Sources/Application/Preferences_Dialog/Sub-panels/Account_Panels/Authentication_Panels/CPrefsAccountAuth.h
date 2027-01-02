@@ -75,6 +75,7 @@ private:
 	ResIDT				mCurrentPanelNum;									// Current prefs panel index
 	cdstring			mAuthType;
 	LPopupButton*		mTLSPopup;
+	SInt32				mTLSValue;
 	LCheckBox*			mUseTLSClientCert;
 	LPopupButton*		mTLSClientCert;
 
