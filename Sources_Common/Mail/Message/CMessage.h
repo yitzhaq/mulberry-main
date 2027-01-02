@@ -85,6 +85,8 @@ public:
 		mHeadersProtected = false;
 		mHeadersEncrypted = false;
 		mFromMismatch = false;
+
+		mUserAsked = false;
 	}
 	CMessageCryptoInfo(const CMessageCryptoInfo& copy)
 	{
@@ -112,6 +114,8 @@ public:
 		mHeadersEncrypted = copy.mHeadersEncrypted;
 		mHeaderMismatches = copy.mHeaderMismatches;
 		mFromMismatch = copy.mFromMismatch;
+
+		mUserAsked = copy.mUserAsked;
 	}
 	~CMessageCryptoInfo() {}
 
@@ -225,6 +229,11 @@ public:
 	void SetFromMismatch(bool mismatch)
 		{ mFromMismatch = mismatch; }
 
+	bool GetUserAsked() const
+		{ return mUserAsked; }
+	void SetUserAsked(bool asked)
+		{ mUserAsked = asked; }
+
 	void GetCryptoSummary(cdstring& summary, cdstring& detail, ECryptoSeverity& severity) const;
 
 private:
@@ -254,6 +263,8 @@ private:
 	bool		mHeadersEncrypted;
 	cdstrmap	mHeaderMismatches;
 	bool		mFromMismatch;
+
+	bool		mUserAsked;							// User chose verify, so say why it failed
 };
 
 class CMessage

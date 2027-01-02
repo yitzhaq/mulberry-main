@@ -232,6 +232,7 @@
 	<string id="Alerts::Letter::WarnDisableCryptoOnEncryptedReply">You are about to disable cryptographic protection on a reply to an encrypted message. Previously encrypted content quoted in this reply will be sent in cleartext. Do you want to continue?</string>
 
 	<string id="Alerts::Message::SignaturePartTypeMismatch">The signature part of this signed message has an unexpected content type. The message structure may be malformed or tampered with.</string>
+	<string id="Alerts::Message::InlineSignatureNotChecked">Signatures inside the text are not checked.</string>
 
 	<string id="Alerts::Letter::AddressDisplay_Title">Choose an Address</string>
 	<string id="Alerts::Letter::AddressDisplay_Desc">Choose an Address:</string>

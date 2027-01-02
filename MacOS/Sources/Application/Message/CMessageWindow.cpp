@@ -1271,18 +1271,8 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 	// the correct passphrase next time
 	if ((mItsMsg->GetCryptoInfo() != NULL) && !mItsMsg->GetCryptoInfo()->GetBadPassphrase())
 	{
-		// RFC 9787 §6.4: failed sig = pane hidden, not alarming red
-		cdstring summary;
-		cdstring detail;
-		CMessageCryptoInfo::ECryptoSeverity severity;
-		mItsMsg->GetCryptoInfo()->GetCryptoSummary(summary, detail, severity);
-		if (severity != CMessageCryptoInfo::eSeverityNone)
-		{
-			SetSecretPane(*mItsMsg->GetCryptoInfo());
-			ShowSecretPane(true);
-		}
-		else
-			ShowSecretPane(false);
+		// Show the secure info pane
+		SetSecretPane(*mItsMsg->GetCryptoInfo());
 	}
 
 	// Now check for auto verify/decrypt
@@ -1293,7 +1283,13 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 	{
 		// NULL out current part as its used in VerifyDecrypt
 		mCurrentPart = NULL;
-		OnMessageVerifyDecrypt();
+
+		// Do not leave previous message showing whilst this takes place
+		ShowSecretPane(false);
+		mText->WipeText(CPreferences::sPrefs->mDisplayTextTraits.GetValue().traits);
+		mText->Refresh();
+
+		DoVerifyDecrypt();
 
 		// Only do if message still exists
 		if (!mItsMsg)
@@ -1558,6 +1554,12 @@ void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
 	mSecureInfo->FocusDraw();
 	bool multi_line = false;
 
+	// RFC 9787 §3.2: use unified Cryptographic Summary
+	cdstring summary;
+	cdstring detail;
+	CMessageCryptoInfo::ECryptoSeverity severity;
+	info.GetCryptoSummary(summary, detail, severity);
+
 	{
 		StStopRedraw noDraw(mSecureInfo);
 
@@ -1567,12 +1569,6 @@ void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
 
 		// Delete any previous text
 		mSecureInfo->WipeText(txtr);
-
-		// RFC 9787 §3.2: use unified Cryptographic Summary
-		cdstring summary;
-		cdstring detail;
-		CMessageCryptoInfo::ECryptoSeverity severity;
-		info.GetCryptoSummary(summary, detail, severity);
 
 		if (severity != CMessageCryptoInfo::eSeverityNone)
 		{
@@ -1652,6 +1648,9 @@ void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
 
 		mSecureMulti = multi_line;
 	}
+
+	// RFC 9787 §6.4: failed signature is only shown if the user asked for it
+	ShowSecretPane(severity != CMessageCryptoInfo::eSeverityNone);
 }
 
 // Set a print record handle

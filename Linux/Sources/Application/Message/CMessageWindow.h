@@ -250,6 +250,7 @@ public:
 	void	OnMessageDecodeUU();
 	void	OnMessageViewCurrent();
 	void	OnMessageVerifyDecrypt();
+	void	DoVerifyDecrypt();
 
 	void	OnMessageDelete();
 	void	OnMessageShowHeader();

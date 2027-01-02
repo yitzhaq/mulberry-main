@@ -1845,6 +1845,15 @@ bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part
 					msg->SetBody(decrypted_part, true);
 				}
 			}
+			else if (!encrypted_to && (did_signature || (in && ::strstr(in, "-----BEGIN PGP SIGNED MESSAGE-----"))))
+			{
+				// Say that it was not checked whatever the result
+				cdstring errstr;
+				errstr.FromResource("Alerts::Message::InlineSignatureNotChecked");
+				info.SetSuccess(false);
+				info.SetError(errstr);
+				result = false;
+			}
 			else if (!result)
 				HandleError(&info);
 

@@ -142,6 +142,7 @@
 	<string id="CMessageCryptoInfo::EncryptedAndSignedBy">Encrypted and signed by: </string>
 	<string id="CMessageCryptoInfo::EncryptedSignatureUnverified">Encrypted (signature unverified)</string>
 	<string id="CMessageCryptoInfo::EncryptedUnsigned">Encrypted (unsigned)</string>
+	<string id="CMessageCryptoInfo::SignatureNotVerified">Signature not verified</string>
 	<string id="CMessageCryptoInfo::SignedBy">Signed by: </string>
 	<string id="CMessageCryptoInfo::WeakCipher"> (weak cipher)</string>
 	<string id="CMessageCryptoInfo::WeakHash"> (weak hash)</string>

@@ -122,10 +122,15 @@ void CMessageCryptoInfo::GetCryptoSummary(cdstring& summary, cdstring& detail, E
 		return;
 	}
 
-	// Failed signature only (no decrypt) — treat as Unprotected
-	if (mDidSignature && !mSignatureOK && !mDidDecrypt)
+	// Failed signature only (no decrypt) — treat as Unprotected, unless the user asked for it
+	if ((!mDidSignature || !mSignatureOK) && !mDidDecrypt)
 	{
-		severity = eSeverityNone;
+		if (mUserAsked)
+		{
+			summary = rsrc::GetString("CMessageCryptoInfo::SignatureNotVerified");
+			detail = mError;
+			severity = eSeverityNegative;
+		}
 		return;
 	}
 

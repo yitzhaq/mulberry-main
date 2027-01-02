@@ -935,8 +935,21 @@ void CMessageView::OnMessageDecodeUU()
 	}
 }
 
-// Verify/decrypt embedded message
+// Verify/decrypt embedded message when user asks for it
 void CMessageView::OnMessageVerifyDecrypt()
+{
+	// Only do if message exists
+	if (!mItsMsg)
+		return;
+
+	mItsMsg->MakeCryptoInfo();
+	mItsMsg->GetCryptoInfo()->SetUserAsked(true);
+	mItsMsg->GetCryptoInfo()->SetError(cdstring::null_str);
+	DoVerifyDecrypt();
+}
+
+// Verify/decrypt embedded message
+void CMessageView::DoVerifyDecrypt()
 {
 	// Only do if message exists
 	if (!mItsMsg)
@@ -992,7 +1005,6 @@ void CMessageView::OnMessageVerifyDecrypt()
 			{
 				// Show the secure info pane
 				SetSecretPane(*mItsMsg->GetCryptoInfo());
-				ShowSecretPane(true);
 			}
 		}
 	}

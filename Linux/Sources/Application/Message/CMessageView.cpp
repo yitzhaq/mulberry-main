@@ -618,7 +618,6 @@ void CMessageView::SetMessage(CMessage* theMsg, bool restore)
 	{
 		// Show the secure info pane
 		SetSecretPane(*mItsMsg->GetCryptoInfo());
-		ShowSecretPane(true);
 	}
 
 	// Now check for auto verify/decrypt - but not when restoring
@@ -628,7 +627,12 @@ void CMessageView::SetMessage(CMessage* theMsg, bool restore)
 	{
 		// NULL out current part as its used in VerifyDecrypt
 		mCurrentPart = NULL;
-		OnMessageVerifyDecrypt();
+
+		// Do not leave previous message showing whilst this takes place
+		ShowSecretPane(false);
+		mText->SetText(cdstring::null_str);
+
+		DoVerifyDecrypt();
 	}
 
 	// Not verify/decrypt
@@ -1135,6 +1139,12 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 {
 	bool multi_line = false;
 
+	// RFC 9787 §3.2: use unified Cryptographic Summary
+	cdstring summary;
+	cdstring detail;
+	CMessageCryptoInfo::ECryptoSeverity severity;
+	info.GetCryptoSummary(summary, detail, severity);
+
 	{
 		// Don't allow drawing until complete
 		StNoRedraw _noredraw(mSecureInfo);
@@ -1142,124 +1152,43 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 		// Delete any previous text
 		mSecureInfo->SetText(cdstring::null_str);
 
-		if (info.GetSuccess())
+		if (severity != CMessageCryptoInfo::eSeverityNone)
 		{
-			if (info.GetDidSignature())
+			// Map severity to color
+			JRGB color;
+			switch (severity)
 			{
-				mSecureInfo->SetCurrentFontBold(kTrue);
-				cdstring txt;
-				if (info.GetSignatureOK())
-				{
-					txt += "Signature: OK";
-					JRGB green(0x0000, 0xDDDD, 0x0000);
-					mSecureInfo->SetCurrentFontColor(mColorList.Add(green));
-				}
-				else
-				{
-					txt += "Signature: Bad";
-					JRGB red(0xDDDD, 0x0000, 0x0000);
-					mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
-				}
-				mSecureInfo->InsertUTF8(txt);
-
-				JRGB black(0x0000, 0x0000, 0x0000);
-				mSecureInfo->SetCurrentFontColor(mColorList.Add(black));
-				txt = "    Signed By: ";
-				mSecureInfo->InsertUTF8(txt);
-
-				mSecureInfo->SetCurrentFontBold(kFalse);
-
-				cdstring addr;
-				bool matched_from = false;
-				for(cdstrvect::const_iterator iter = info.GetSignedBy().begin(); iter != info.GetSignedBy().end(); iter++)
-				{
-					// Add text
-					if (iter != info.GetSignedBy().begin())
-						addr += ", ";
-					addr += *iter;
-					
-					// Determine whether item matches from address
-					if (mItsMsg && mItsMsg->GetEnvelope() &&
-						(mItsMsg->GetEnvelope()->GetFrom()->size() > 0) &&
-						mItsMsg->GetEnvelope()->GetFrom()->front()->StrictCompareEmail(CAddress(*iter)))
-					{
-						// Only show the address of the one that matches - ignore others
-						matched_from = true;
-						addr = *iter;
-						break;
-					}
-				}
-				
-				// Change colour if n matching from address
-				if (!matched_from || info.GetFromMismatch())
-				{
-					JRGB red(0xDDDD, 0x0000, 0x0000);
-					mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
-					
-					addr += " WARNING: Does not match From address";
-				}
-
-				if (!info.GetError().empty())
-				{
-					JRGB red(0xDDDD, 0x0000, 0x0000);
-					mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
-					
-					addr += " ";
-					addr += info.GetError();
-				}
-
-				// Insert address data
-				mSecureInfo->InsertUTF8(addr);
-
-				// Next line
-				if (info.GetDidDecrypt())
-				{
-					mSecureInfo->InsertUTF8(os_endl);
-					multi_line = true;
-				}
+			case CMessageCryptoInfo::eSeverityPositive:
+				color = JRGB(0x0000, 0xDDDD, 0x0000);
+				break;
+			case CMessageCryptoInfo::eSeverityNeutral:
+				color = JRGB(0x6666, 0x6666, 0xDDDD);
+				break;
+			case CMessageCryptoInfo::eSeverityCautious:
+				color = JRGB(0xDDDD, 0xAAAA, 0x0000);
+				break;
+			case CMessageCryptoInfo::eSeverityNegative:
+				color = JRGB(0xDDDD, 0x0000, 0x0000);
+				break;
+			default:
+				color = JRGB(0x0000, 0x0000, 0x0000);
+				break;
 			}
 
-			if (info.GetDidDecrypt())
-			{
-				mSecureInfo->SetCurrentFontBold(kTrue);
-				JRGB green(0x0000, 0xDDDD, 0x0000);
-				mSecureInfo->SetCurrentFontColor(mColorList.Add(green));
-
-				cdstring txt;
-				txt += "Decrypted: OK";
-				mSecureInfo->InsertUTF8(txt);
-
-				JRGB black(0x0000, 0x0000, 0x0000);
-				mSecureInfo->SetCurrentFontColor(mColorList.Add(black));
-				txt = "    Encrypted To: ";
-				mSecureInfo->InsertUTF8(txt);
-
-				mSecureInfo->SetCurrentFontBold(kFalse);
-
-				cdstring addr;
-				for(cdstrvect::const_iterator iter = info.GetEncryptedTo().begin(); iter != info.GetEncryptedTo().end(); iter++)
-				{
-					if (iter != info.GetEncryptedTo().begin())
-						addr += ", ";
-					addr += *iter;
-				}
-				mSecureInfo->InsertUTF8(addr);
-			}
-		}
-		else
-		{
 			mSecureInfo->SetCurrentFontBold(kTrue);
-			JRGB red(0xDDDD,0x0000,0x0000);
-			mSecureInfo->SetCurrentFontColor(mColorList.Add(red));
+			mSecureInfo->SetCurrentFontColor(mColorList.Add(color));
+			mSecureInfo->InsertUTF8(summary);
 
-			cdstring txt;
-			txt += "Failed to Verify/Decrypt";
-			if (!info.GetError().empty())
+			if (!detail.empty())
 			{
-				txt+= ":   ";
-				txt += info.GetError();
+				mSecureInfo->InsertUTF8(os_endl);
+				multi_line = true;
+
+				JRGB black(0x0000, 0x0000, 0x0000);
+				mSecureInfo->SetCurrentFontColor(mColorList.Add(black));
+				mSecureInfo->SetCurrentFontBold(kFalse);
+				mSecureInfo->InsertUTF8(detail);
 			}
-			mSecureInfo->InsertUTF8(txt);
 		}
 	}
 
@@ -1293,6 +1222,9 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 
 		mSecureMulti = multi_line;
 	}
+
+	// RFC 9787 §6.4: failed signature is only shown if the user asked for it
+	ShowSecretPane(severity != CMessageCryptoInfo::eSeverityNone);
 }
 
 // Reset text traits from prefs

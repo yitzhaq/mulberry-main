@@ -373,7 +373,8 @@ private:
 			void	OnMessageDecodeBinHex();				// Decode message using BinHex
 			void	OnMessageDecodeUU();					// Decode message using UU
 
-			void	OnMessageVerifyDecrypt();				// Verify/decrypt message
+			void	OnMessageVerifyDecrypt();				// Verify/decrypt message when user asks for it
+			void	DoVerifyDecrypt();						// Verify/decrypt message
 
 			bool	TryCopyMessage(bool option_key);		// Try to copy a message
 			bool	CopyThisMessage(CMbox* mbox,

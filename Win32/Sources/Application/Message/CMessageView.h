@@ -247,6 +247,7 @@ public:
 	afx_msg void	OnMessageDecodeBinHex();
 	afx_msg void	OnMessageDecodeUU();
 	afx_msg void	OnMessageVerifyDecrypt();
+			void	DoVerifyDecrypt();
 	afx_msg void	OnMessageDelete();
 	afx_msg void	OnMessageShowHeader();
 
