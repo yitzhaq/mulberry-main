@@ -4718,6 +4718,16 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		}
 		delete[] mbox_name;
 	}
+	else if (GetMboxOwner()->IsCloned())
+	{
+		// NB RFC 9051 has this in the reply to SELECT, but the connection of an open mailbox has no lists
+		char* mbox_name = INETParseString(txt);
+		if (mbox_name)
+		{
+			DecodeMailboxName(mbox_name);
+			new_name.steal(mbox_name);
+		}
+	}
 	else
 	{
 		// During NOTIFY IDLE, mCurrentWD is stale — force AddMbox
