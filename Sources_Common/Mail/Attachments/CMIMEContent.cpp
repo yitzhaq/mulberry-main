@@ -21,6 +21,8 @@
 
 #include "CAttachmentList.h"
 #include "CCharsetManager.h"
+#include "CGeneralException.h"
+#include "CLog.h"
 #include "CMIMESupport.h"
 #include "CMIMETypes.h"
 #include "CRFC822.h"
@@ -972,7 +974,11 @@ void CMIMEContent::ReadCacheFromStream(std::istream& in, unsigned long vers)
 
 	int num = 0;
 	in >> num;
-	if (num < 0 || num > 1000) num = 0;
+	if ((num < 0) || (num > 1000))
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 	in.ignore();
 	for(int i = 0; i < num ; i++)
 	{
@@ -998,7 +1004,11 @@ void CMIMEContent::ReadCacheFromStream(std::istream& in, unsigned long vers)
 
 	num = 0;
 	in >> num;
-	if (num < 0 || num > 1000) num = 0;
+	if ((num < 0) || (num > 1000))
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 	in.ignore();
 	for(int i = 0; i < num ; i++)
 	{

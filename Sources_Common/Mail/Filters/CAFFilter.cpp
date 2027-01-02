@@ -859,7 +859,11 @@ void CAFFilter::CreateHeader()
 	mLength = offset;
 
 	// Create and fill in header details
-	if (mHeaderBufferLen > 1024 * 1024) return;
+	if (mHeaderBufferLen > 1024 * 1024)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 	mHeaderBuffer = new char[mHeaderBufferLen + 1];
 	char* p = mHeaderBuffer;
 
@@ -952,7 +956,11 @@ void CAFFilter::CreateHeader()
 	mLength = offset;
 
 	// Create and fill in header details
-	if (mHeaderBufferLen > 1024 * 1024) return;
+	if (mHeaderBufferLen > 1024 * 1024)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 	mHeaderBuffer = new char[mHeaderBufferLen + 1];
 	char* p = mHeaderBuffer;
 
@@ -1055,7 +1063,11 @@ void CAFFilter::CreateHeader()
 	mLength = offset;
 
 	// Create and fill in header details
-	if (mHeaderBufferLen > 1024 * 1024) return;
+	if (mHeaderBufferLen > 1024 * 1024)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1);
+		throw CGeneralException(-1);
+	}
 	mHeaderBuffer = new char[mHeaderBufferLen + 1];
 	char* p = mHeaderBuffer;
 

@@ -1941,7 +1941,10 @@ void CLocalClient::_ReadHeader(CMessage* msg)
 	{
 		CLocalMessage* lmsg = dynamic_cast<CLocalMessage*>(msg);
 		if (!lmsg)
-			return;
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 
 		std::ostrstream hdr;
 		unsigned long start = lmsg->GetIndexHeaderStart() + lmsg->GetIndexStart();
@@ -2003,7 +2006,10 @@ void CLocalClient::_ReadAttachment(unsigned long msg_num, CAttachment* attach,
 		CLocalMessage* lmsg = dynamic_cast<CLocalMessage*>(GetCurrentMbox()->GetMessage(msg_num));
 		CLocalAttachment* lattach = dynamic_cast<CLocalAttachment*>(attach);
 		if (!lmsg || !lattach)
-			return;
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 
 		// Get actual length to read
 		unsigned long length = count ? count : (lattach->GetIndexBodyLength() - start);
@@ -2063,14 +2069,20 @@ void CLocalClient::_CopyAttachment(unsigned long msg_num, CAttachment* attach,
 	{
 		CLocalMessage* lmsg = dynamic_cast<CLocalMessage*>(GetCurrentMbox()->GetMessage(msg_num));
 		if (!lmsg)
-			return;
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 
 		// If no attach read in the entire message body
 		if (attach)
 		{
 			CLocalAttachment* lattach = dynamic_cast<CLocalAttachment*>(attach);
 			if (!lattach)
-				return;
+			{
+				CLOG_LOGTHROW(CGeneralException, -1L);
+				throw CGeneralException(-1L);
+			}
 
 			// Get actual length to read
 			length = count ? count : (lattach->GetIndexBodyLength() - start);
@@ -2510,7 +2522,10 @@ void CLocalClient::_CopyMessage(unsigned long msg_num, bool uids, costream* aStr
 
 		CLocalMessage* lmsg = dynamic_cast<CLocalMessage*>(GetCurrentMbox()->GetMessage(msg_num));
 		if (!lmsg)
-			return;
+		{
+			CLOG_LOGTHROW(CGeneralException, -1L);
+			throw CGeneralException(-1L);
+		}
 
 		// Do local message copy via stream copy
 		CopyMessage(lmsg, aStream, count, start);

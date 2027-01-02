@@ -4108,8 +4108,12 @@ void CMbox::CopyMessage(unsigned long msg_num, bool uids, CMbox* mbox_to)
 // Copy the specified message to another mailbox
 void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& copy_uids, bool sorted, bool use_saved)
 {
+	// Must throw as the caller may delete the original afterwards
 	if (!OpenIfOpen())
-		return;
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
 
 	try
 	{
@@ -4308,12 +4312,19 @@ void CMbox::CopyMessage(const ulvector& nums, bool uids, CMbox* mbox_to, ulmap& 
 bool CMbox::MoveMessage(const ulvector& nums, bool uids, CMbox* mbox_to, bool sorted, bool use_saved)
 {
 	// MOVE only works within the same server, not on EXAMINEd mailboxes
-	if ((mMailer == mbox_to->mMailer) && mMailer->DoesCopy() && mMailer->HasMove() && !IsExamine())
+	if ((mMailer == mbox_to->mMailer) && mMailer->DoesCopy() && !IsExamine())
 	{
 		if (!OpenIfOpen())
 			return false;
 		try
 		{
+			// The connection of this mailbox does the move
+			if (!mOpenInfo->mMsgMailer->HasMove())
+			{
+				Close();
+				return false;
+			}
+
 			ulvector actual_nums;
 			MapSorted(actual_nums, nums, !uids && sorted);
 
