@@ -251,6 +251,7 @@ const SMenuBuilder cCalendarStoreContext[] =
 	{"Add Web Calendar...", CCommand::cCalendarAddWeb},
 	{"Refresh Web Calendar", CCommand::cCalendarRefreshWeb},
 	{"Upload Web Calendar %l", CCommand::cCalendarUploadWeb},
+	{"Login", CCommand::cToolbarServerLoginBtn},
 	{"Check Calendar %l", CCommand::cCalendarCheck},
 	{"Display Hierarchy %l", CCommand::cMailboxDisplayHierarchy},
 	{"Refresh List %l", CCommand::cCalendarRefresh},

@@ -106,14 +106,14 @@ void CCalendarEventBase::Select(bool select)
 	}
 }
 
-const unsigned char cTickMarkU2713_UTF8[] = 
+const char cTickMarkU2713_UTF8[] = 
 {
-	0xE2, 0x9C, 0x93, 0x00
+	(char)0xE2, (char)0x9C, (char)0x93, ' ', 0x00
 };
 
-const unsigned char cCrossMarkU2713_UTF8[] = 
+const char cCrossMarkU2717_UTF8[] = 
 {
-	0xE2, 0x9C, 0x93, 0x00
+	(char)0xE2, (char)0x9C, (char)0x97, ' ', 0x00
 };
 
 void CCalendarEventBase::SetDetails(iCal::CICalendarComponentExpandedShared& event, CCalendarTableBase* table, const char* title, bool all_day, bool start_col, bool end_col, bool horiz)
@@ -129,6 +129,10 @@ void CCalendarEventBase::SetDetails(iCal::CICalendarComponentExpandedShared& eve
 	else if (event->GetMaster<iCal::CICalendarVEvent>()->GetStatus() == iCal::eStatus_VEvent_Tentative)
 	{
 		name = "?? ";
+	}
+	else if (event->GetMaster<iCal::CICalendarVEvent>()->GetStatus() == iCal::eStatus_VEvent_Cancelled)
+	{
+		name = cCrossMarkU2717_UTF8;
 	}
 	name += title;
 	mTitle = name;
@@ -456,6 +460,9 @@ void CCalendarEventBase::DrawHorizFrame(CDC* pDC, CRect& rect)
 		case iCal::CITIPProcessor::eIHaveNotAccepted:
 			theResID = IDI_NEEDSACTION;
 			break;
+		case iCal::CITIPProcessor::eIHaveDeclined:
+			theResID = IDI_DECLINED;
+			break;
 		}
 
 		CIconLoader::DrawIcon(pDC, rect.right - 17, rect.top, theResID, 16);
@@ -629,6 +636,9 @@ void CCalendarEventBase::DrawVertFrame(CDC* pDC, CRect& rect)
 			break;
 		case iCal::CITIPProcessor::eIHaveNotAccepted:
 			theResID = IDI_NEEDSACTION;
+			break;
+		case iCal::CITIPProcessor::eIHaveDeclined:
+			theResID = IDI_DECLINED;
 			break;
 		}
 
