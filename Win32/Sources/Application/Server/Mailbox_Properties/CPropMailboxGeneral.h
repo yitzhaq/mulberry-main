@@ -63,6 +63,7 @@ public:
 	//}}AFX_DATA
 	bool	mUseSynchronise;
 	bool	mIsDir;
+	bool	mHasLinks;
 
 	virtual void	SetMboxList(CMboxList* mbox_list);				// Set mbox list
 
@@ -85,6 +86,7 @@ protected:
 	//{{AFX_MSG(CPropMailboxGeneral)
 	virtual BOOL OnInitDialog();
 	afx_msg void OnCalculateSize();
+	afx_msg void OnWithdrawLinks();
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 

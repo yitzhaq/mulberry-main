@@ -24,6 +24,7 @@
 #include "CAddressText.h"
 #include "CAdminLock.h"
 #include "CBodyTable.h"
+#include "CClipboard.h"
 #include "CCommands.h"
 #include "CCopyToMenu.h"
 #include "CDivider.h"
@@ -1442,6 +1443,22 @@ void CMessageView::OnUpdateMessageJunk(CCmdUI* pCmdUI)
 	pCmdUI->SetText(txt);
 }
 
+void CMessageView::OnUpdateMessageCopyLink(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(mItsMsg && mItsMsg->HasLink());
+}
+
+// Put link to the message on the clipboard
+void CMessageView::OnMessageCopyLink()
+{
+	if (!mItsMsg || !mItsMsg->HasLink())
+		return;
+
+	cdstring link = mItsMsg->GetLink();
+	CClipboard::CopyToPrimaryClipboard(GetDisplay(), link);
+	CClipboard::CopyToSecondaryClipboard(GetDisplay(), link);
+}
+
 void CMessageView::OnUpdateMessageDelete(CCmdUI* pCmdUI)
 {
 	// Only if not sub-message and not read only
@@ -2176,6 +2193,10 @@ void CMessageView::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateMessageJunk(cmdui);
 		return;
 
+	case CCommand::eMessagesCopyLink:
+		OnUpdateMessageCopyLink(cmdui);
+		return;
+
 	case CCommand::eMessagesShowHeader:
 		OnUpdateMessageShowHeader(cmdui);
 		return;
@@ -2430,6 +2451,10 @@ bool CMessageView::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eMessagesJunk:
 		OnMessageJunk();
+		return true;
+
+	case CCommand::eMessagesCopyLink:
+		OnMessageCopyLink();
 		return true;
 
 	case CCommand::eMessagesShowHeader:

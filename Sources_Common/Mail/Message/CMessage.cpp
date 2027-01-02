@@ -28,6 +28,7 @@
 #include "CDataAttachment.h"
 #include "CFilter.h"
 #include "CFullFileStream.h"
+#include "CIMAPUrl.h"
 #include "CMbox.h"
 #include "CMboxProtocol.h"
 #include "CMessageAttachment.h"
@@ -678,6 +679,23 @@ cdstring CMessage::GetURL(bool full) const
 	url += cdstring(mUID);
 	
 	return url;
+}
+
+// Can link to message be made
+bool CMessage::HasLink() const
+{
+	return !IsSubMessage() && GetMbox() && (GetMbox()->GetProtocol()->GetAccountType() == CINETAccount::eIMAP) &&
+			GetUID() && !GetMbox()->IsUIDNoSticky();
+}
+
+// Get link to message for the user (RFC 5092)
+cdstring CMessage::GetLink() const
+{
+	CIMAPUrl url;
+	GetMbox()->GetIMAPUrl(url);
+	url.SetUID(GetUID());
+
+	return url.ToFullUrl();
 }
 
 // Set UID

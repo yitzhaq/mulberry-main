@@ -87,6 +87,8 @@ BEGIN_MESSAGE_MAP(CMailboxTable, CTableDragAndDrop)
 
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_DELETE, OnUpdateMessageDelete)
 	ON_COMMAND(IDM_MESSAGES_DELETE, OnMessageDelete)
+	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_COPY_LINK, OnUpdateMessageCopyLink)
+	ON_COMMAND(IDM_MESSAGES_COPY_LINK, OnMessageCopyLink)
 
 	ON_UPDATE_COMMAND_UI(IDM_ADDR_CAPTURE, OnUpdateSelection)
 	ON_COMMAND(IDM_ADDR_CAPTURE, OnCaptureAddress)
@@ -514,6 +516,43 @@ void CMailboxTable::OnUpdateMessageCopy(CCmdUI* pCmdUI)
 		else
 			OnUpdateMenuTitle(pCmdUI, txt);
 	}
+}
+
+void CMailboxTable::OnUpdateMessageCopyLink(CCmdUI* pCmdUI)
+{
+	CMessage* msg = GetSingleSelectedMessage();
+	pCmdUI->Enable(msg && msg->HasLink());
+}
+
+// Put link to the message on the clipboard
+void CMailboxTable::OnMessageCopyLink()
+{
+	CMessage* msg = GetSingleSelectedMessage();
+	if (!msg || !msg->HasLink())
+		return;
+
+	cdstring link = msg->GetLink();
+
+	// Convert to utf16
+	cdustring utf16(link);
+
+	// Now copy to scrap
+	if (!::OpenClipboard(*this))
+		return;
+	::EmptyClipboard();
+
+	// Allocate global memory for the text
+	HANDLE hglb = ::GlobalAlloc(GMEM_DDESHARE, (utf16.length() + 1) * sizeof(unichar_t));
+	if (hglb)
+	{
+		// Copy to global after lock
+		unichar_t* lptstr = (unichar_t*) ::GlobalLock(hglb);
+		::unistrcpy(lptstr, utf16);
+		::GlobalUnlock(hglb);
+
+		::SetClipboardData(CF_UNICODETEXT, hglb);
+	}
+	::CloseClipboard();
 }
 
 void CMailboxTable::OnUpdateMessageDelete(CCmdUI* pCmdUI)
@@ -1328,7 +1367,7 @@ int CMailboxTable::GetPlotFlag(const CMessage* aMsg) const
 		return eDeleted_Flag;
 	else if (aMsg->IsJunk())
 		return eJunk_Flag;
-	else if (aMsg->IsDraft())
+	else if (aMsg->IsUnsent())
 		return eDraft_Flag;
 	else if (aMsg->IsForwarded())
 		return eForwarded_Flag;

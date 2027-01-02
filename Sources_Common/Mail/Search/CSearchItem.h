@@ -100,6 +100,9 @@ public:
 
 		// This is used by rules being applied manually
 		eSelected,		// -
+
+		// This is used by links, and is sent to the server as it is
+		eServerText,	// cdstring*
 		
 		eLast
 	};

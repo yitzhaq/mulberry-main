@@ -154,6 +154,8 @@ BEGIN_MESSAGE_MAP(CMessageView, CBaseView)
 	ON_COMMAND(IDM_MESSAGES_DELETE, OnMessageDelete)
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_JUNK, OnUpdateMessageJunk)
 	ON_COMMAND(IDM_MESSAGES_JUNK, OnMessageJunk)
+	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_COPY_LINK, OnUpdateMessageCopyLink)
+	ON_COMMAND(IDM_MESSAGES_COPY_LINK, OnMessageCopyLink)
 
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_SHOW_HEADER, OnUpdateMessageShowHeader)
 	ON_COMMAND(IDM_MESSAGES_SHOW_HEADER, OnMessageShowHeader)
@@ -1568,6 +1570,41 @@ void CMessageView::OnUpdateMessageJunk(CCmdUI* pCmdUI)
 	CString txt;
 	txt.LoadString(enable && mItsMsg->GetMbox()->MarksNotJunk(mItsMsg->IsJunk()) ? IDS_NOTJUNK_CMD_TEXT : IDS_JUNK_CMD_TEXT);
 	pCmdUI->SetText(txt);
+}
+
+void CMessageView::OnUpdateMessageCopyLink(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(mItsMsg && mItsMsg->HasLink());
+}
+
+// Put link to the message on the clipboard
+void CMessageView::OnMessageCopyLink()
+{
+	if (!mItsMsg || !mItsMsg->HasLink())
+		return;
+
+	cdstring link = mItsMsg->GetLink();
+
+	// Convert to utf16
+	cdustring utf16(link);
+
+	// Now copy to scrap
+	if (!::OpenClipboard(*this))
+		return;
+	::EmptyClipboard();
+
+	// Allocate global memory for the text
+	HANDLE hglb = ::GlobalAlloc(GMEM_DDESHARE, (utf16.length() + 1) * sizeof(unichar_t));
+	if (hglb)
+	{
+		// Copy to global after lock
+		unichar_t* lptstr = (unichar_t*) ::GlobalLock(hglb);
+		::unistrcpy(lptstr, utf16);
+		::GlobalUnlock(hglb);
+
+		::SetClipboardData(CF_UNICODETEXT, hglb);
+	}
+	::CloseClipboard();
 }
 
 void CMessageView::OnUpdateMessageDelete(CCmdUI* pCmdUI)

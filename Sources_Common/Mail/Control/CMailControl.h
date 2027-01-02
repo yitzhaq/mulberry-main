@@ -139,6 +139,7 @@ public:
 	// New mail notification
 	static void		NewMailUpdate(CMbox* mbox, long num_new, const CMailNotification& notifier);
 	static void		NewMailAlert(const CMailNotification& notifier);
+	static void		OpenLink(const cdstring& link);					// Open mailbox or message that a link is to
 	static void		NewMailOpen();
 	static void		NewMailAlertSpeakMbox(const CMbox* mbox, cdstring& speak);
 

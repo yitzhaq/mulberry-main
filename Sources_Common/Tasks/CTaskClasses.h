@@ -316,6 +316,22 @@ protected:
 	virtual void Work();
 };
 
+// Open mailbox or message that a link is to
+class COpenMailLinkTask : public CTaskAlwaysQueued
+{
+public:
+	COpenMailLinkTask(const cdstring& link)
+		: mLink(link) {}
+
+protected:
+	cdstring	mLink;
+
+	// Protect to ensure it cannot be created on the stack
+	virtual ~COpenMailLinkTask() {}
+
+	virtual void Work();
+};
+
 // Generate message preview at idle time
 class CMessagePreviewTask : public CTaskAlwaysQueued
 {

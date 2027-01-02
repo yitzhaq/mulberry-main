@@ -39,6 +39,7 @@
 #include "CMulberryApp.h"
 #include "CMulberryCommon.h"
 #include "CPreferences.h"
+#include "CSearchItem.h"
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include "CResources.h"
 #endif
@@ -69,6 +70,7 @@
 //#include <string.h>
 
 #include <numeric>
+#include <ctype.h>
 
 // Handle close of protocol
 void CMailboxInfoView::DoProtocolLogoff(const CMboxProtocol* proto)
@@ -1304,3 +1306,46 @@ void CMailboxInfoView::SelectNextNew(bool backwards)
 	GetInfoTable()->SelectNextNew(backwards);
 }
 
+// Show messages that a link searches for (RFC 5092)
+void CMailboxInfoView::ShowLinkSearch(const cdstring& search)
+{
+	// Text goes to the server as it is, so must not have a second command or the start of a literal in it
+	for(const char* p = search; *p; p++)
+	{
+		if (iscntrl(static_cast<unsigned char>(*p)) || ((*p == '}') && !p[1]))
+		{
+			CErrorHandler::PutStopAlertRsrc("Alerts::Mailbox::LinkGone");
+			return;
+		}
+	}
+
+	CSearchItem spec(CSearchItem::eServerText, search);
+	GetInfoTable()->SetMatch(NMbox::eViewMode_ShowMatch, &spec, false);
+}
+
+// Show message that a link is to (RFC 5092)
+void CMailboxInfoView::ShowLinkMessage(unsigned long uid)
+{
+	// UID may not be cached yet
+	ulvector uids;
+	uids.push_back(uid);
+	CSearchItem spec(CSearchItem::eUID, uids);
+	ulvector nums;
+	GetMbox()->Search(&spec, &nums, false, true);
+	if (nums.empty())
+	{
+		CErrorHandler::PutStopAlertRsrc("Alerts::Mailbox::LinkGone");
+		return;
+	}
+
+	CMessage* msg = GetMbox()->GetMessage(nums.front());
+	if (msg && !msg->IsFullyCached())
+		GetMbox()->CacheMessage(nums.front());
+
+	// Must be in view
+	if (msg && !GetMbox()->GetMessageIndex(msg, true))
+		GetInfoTable()->SetMatch(NMbox::eViewMode_All, NULL, false);
+
+	SelectMessage(msg);
+	GetInfoTable()->DoFileOpenMessage(false);
+}

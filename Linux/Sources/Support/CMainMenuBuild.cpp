@@ -160,6 +160,7 @@ const SMenuBuilder cMessagesMenuBuilder[] =
 	{"Verify/Decrypt %h v %l", CCommand::cMessagesVerifyDecrypt},
 	{"Delete %h e %k Meta-D", CCommand::cMessagesDelete},
 	{"Mark as Junk %h k %l", CCommand::cMessagesJunk},
+	{"Copy Link %h l", CCommand::cMessagesCopyLink},
 	{"Show Header %h h %k Meta-Ctrl-H", CCommand::cMessagesShowHeader},
 	{NULL, NULL}
 };

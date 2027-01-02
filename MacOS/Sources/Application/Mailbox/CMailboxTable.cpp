@@ -1324,7 +1324,7 @@ ResIDT CMailboxTable::GetPlotFlag(const CMessage* aMsg) const
 {
 	if (aMsg->IsDeleted())
 		return ICNx_Deleted_Flag;
-	else if (aMsg->IsDraft())
+	else if (aMsg->IsUnsent())
 		return ICNx_Draft_Flag;
 	else if (aMsg->IsForwarded())
 		return ICNx_Forwarded_Flag;

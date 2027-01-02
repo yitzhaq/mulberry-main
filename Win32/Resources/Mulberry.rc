@@ -785,6 +785,7 @@ BEGIN
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
     POPUP "&Address"
@@ -1306,6 +1307,7 @@ BEGIN
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
     POPUP "&Address"
@@ -1500,6 +1502,7 @@ BEGIN
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
     POPUP "&Address"
@@ -4325,6 +4328,8 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
+        MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
     END
 END
 
@@ -4375,6 +4380,8 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
+        MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
     END
 END
 
@@ -4423,6 +4430,8 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
         MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
+        MENUITEM SEPARATOR
+        MENUITEM "Copy &Link",                  IDM_MESSAGES_COPY_LINK
     END
 END
 
@@ -5432,6 +5441,7 @@ BEGIN
     LTEXT           "Size:",IDC_STATIC,8,115,52,8
     EDITTEXT        IDC_MAILBOXGENERAL_SIZE,64,113,64,12,ES_AUTOHSCROLL | ES_READONLY
     PUSHBUTTON      "Calculate",IDC_MAILBOXGENERAL_CALCULATE,132,112,50,14
+    PUSHBUTTON      "Withdraw Links...",IDC_MAILBOXGENERAL_WITHDRAW,206,112,66,14
     LTEXT           "Status:",IDC_STATIC,8,130,52,8
     EDITTEXT        IDC_MAILBOXGENERAL_STATUS,64,128,208,12,ES_AUTOHSCROLL | ES_READONLY
     LTEXT           "UID Validity:",IDC_STATIC,8,142,52,8
@@ -9424,6 +9434,7 @@ BEGIN
                             "Verify or decrypt a signed or encrypted message\nVerify/Decrypt"
     IDM_MESSAGES_DELETE     "Delete the current message\nDelete"
     IDM_MESSAGES_JUNK       "Mark the current message as junk or not junk and move it\nMark as Junk"
+    IDM_MESSAGES_COPY_LINK  "Put a link to the current message on the clipboard\nCopy Link"
     IDM_MESSAGES_SHOW_HEADER 
                             "Toggle the display of the current message's header\nShow Header"
 END

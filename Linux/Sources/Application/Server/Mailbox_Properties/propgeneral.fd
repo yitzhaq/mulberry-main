@@ -571,6 +571,24 @@ callback:
 argument: 
 
 --------------------
+class: FL_BUTTON
+type: NORMAL_BUTTON
+box: 295 216 110 19
+boxtype: FL_UP_BOX
+colors: FL_COL1 FL_COL1
+alignment: FL_ALIGN_CENTER
+style: FL_NORMAL_STYLE
+size: FL_DEFAULT_SIZE
+lcol: FL_BLACK
+label: Withdraw Links...
+shortcut: 
+resize: FL_RESIZE_ALL
+gravity: FL_NoGravity FL_NoGravity
+name: mWithdrawBtn
+callback: 
+argument: 
+
+--------------------
 class: FL_TEXT
 type: NORMAL_TEXT
 box: 5 240 55 22

@@ -161,6 +161,7 @@ void CSearchItem::_copy(const CSearchItem& copy)
 	case eNamedStyle:
 	case eEmailId:
 	case eThreadId:
+	case eServerText:
 		mData = (copy.mData ? new cdstring(*reinterpret_cast<cdstring*>(copy.mData)) : NULL);
 		break;
 
@@ -218,6 +219,7 @@ void CSearchItem::_tidy()
 	case eNamedStyle:
 	case eEmailId:
 	case eThreadId:
+	case eServerText:
 		delete reinterpret_cast<cdstring*>(mData);
 		break;
 
@@ -840,6 +842,10 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned l
 
 	case eSelected:			// -
 		items.push_back(cdstrbool(cSEARCH_SELECTED, true));
+		break;
+
+	case eServerText:		// cdstring*
+		items.push_back(cdstrbool(GetData() ? *reinterpret_cast<const cdstring*>(GetData()) : cdstring::null_str, false));
 		break;
 
 	case eSentBefore:	// date

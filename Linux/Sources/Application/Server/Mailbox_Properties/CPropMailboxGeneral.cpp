@@ -19,6 +19,7 @@
 
 #include "CPropMailboxGeneral.h"
 
+#include "CErrorDialog.h"
 #include "CIconLoader.h"
 #include "CMbox.h"
 #include "CMboxProtocol.h"
@@ -240,6 +241,13 @@ void CPropMailboxGeneral::OnCreate()
     assert( mCalculateBtn != NULL );
     mCalculateBtn->SetFontSize(10);
 
+    mWithdrawBtn =
+        new JXTextButton("Withdraw Links...", this,
+                    JXWidget::kHElastic, JXWidget::kVElastic,
+                    JXWidget::ScaleLayout(295),JXWidget::ScaleLayout(216), JXWidget::ScaleLayoutSpan(295,110),JXWidget::ScaleLayoutSpan(216,19));
+    assert( mWithdrawBtn != NULL );
+    mWithdrawBtn->SetFontSize(10);
+
     JXStaticText* obj17 =
         new JXStaticText("Status:", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
@@ -282,6 +290,7 @@ void CPropMailboxGeneral::OnCreate()
 // end JXLayout1
 
 	ListenTo(mCalculateBtn);
+	ListenTo(mWithdrawBtn);
 }
 
 // Handle buttons
@@ -290,6 +299,10 @@ void CPropMailboxGeneral::Receive(JBroadcaster* sender, const Message& message)
 	if (message.Is(JXTextButton::kPushed) && (sender == mCalculateBtn))
 	{
 		OnCalculateSize();
+	}
+	else if (message.Is(JXTextButton::kPushed) && (sender == mWithdrawBtn))
+	{
+		OnWithdrawLinks();
 	}
 
 	CMailboxPropPanel::Receive(sender, message);
@@ -430,6 +443,8 @@ void CPropMailboxGeneral::SetMbox(CMbox* mbox)
 	// Disable size calculate if a directory
 	if (mbox->IsDirectory())
 		mCalculateBtn->Deactivate();
+	if (mbox->IsDirectory() || !mbox->GetProtocol()->HasUrlAuth())
+		mWithdrawBtn->Deactivate();
 
 	copyStr = cdstring::null_str;
 	cdstring s;
@@ -500,5 +515,25 @@ void CPropMailboxGeneral::OnCalculateSize()
 		}
 		else
 			mSize->SetText(cdstring::null_str);
+	}
+}
+
+// Make authorised links to messages in these mailboxes invalid (RFC 4467)
+void CPropMailboxGeneral::OnWithdrawLinks()
+{
+	if (CErrorDialog::PoseDialog(CErrorDialog::eErrDialog_Caution,
+									"ErrorDialog::Btn::OK",
+									"ErrorDialog::Btn::Cancel",
+									NULL,
+									NULL,
+									"ErrorDialog::Text::WithdrawLinks", 2) != CErrorDialog::eBtn1)
+		return;
+
+	// Iterate over all mailboxes
+	for(CMboxList::iterator iter = mMboxList->begin(); iter != mMboxList->end(); iter++)
+	{
+		CMbox* mbox = static_cast<CMbox*>(*iter);
+		if (!mbox->IsDirectory())
+			mbox->GetProtocol()->ResetKey(mbox->GetName());
 	}
 }

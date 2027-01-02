@@ -116,6 +116,7 @@ public:
 	afx_msg void	OnUpdateSelectionNotDeleted(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageCopy(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageDelete(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageCopyLink(CCmdUI* pCmdUI);
 
 	// Command handlers
 	virtual void	DoSingleClick(TableIndexT row, TableIndexT col, const CKeyModifiers& mods);					// Single click on a message
@@ -145,12 +146,14 @@ public:
 	afx_msg void	OnMessageCopyCmd();							// Explicit copy
 	afx_msg void	OnMessageMoveCmd();							// Explicit move
 			void	OnMessageCopyIt(bool option_key);				// Common copy behaviour
+			CMessage*	GetSingleSelectedMessage();				// Get the message if only one is selected
 			void	DoMessageJunk();							// Mark selected mail messages as junk/not junk
 			bool	TestSelectionNotJunk();
 			void	DoMessageCopy(CMbox* mbox_copy,
 									bool option_key,
 									bool force_delete = false);		// Copy selected messages
 	afx_msg void	OnMessageDelete();
+	afx_msg void	OnMessageCopyLink();
 	virtual void	DoFlagMailMessage(NMessage::EFlags flag,		// Change selected mail messages flag
 										bool set = true);
 

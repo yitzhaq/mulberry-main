@@ -27,6 +27,7 @@
 #include "CClickElement.h"
 #include "CErrorHandler.h"
 #include "CMailAccountManager.h"
+#include "CMailControl.h"
 #include "CMailboxInfoView.h"
 #include "CMailboxWindow.h"
 #include "CMessageView.h"
@@ -367,6 +368,13 @@ void CCloseMessageViewTask::Work()
 void COpenLinkTask::Work()
 {
 	CURLClickElement::ConfirmLink(mScheme, mAddress);
+}
+
+#pragma mark ____________________________COpenMailLinkTask
+
+void COpenMailLinkTask::Work()
+{
+	CMailControl::OpenLink(mLink);
 }
 
 #pragma mark ____________________________CMessagePreviewTask

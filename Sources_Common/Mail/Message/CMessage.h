@@ -395,6 +395,8 @@ public:
 	void ReadCache();											// Read in message cache info from server
 
 	cdstring GetURL(bool full = false) const;					// Get message URL
+	bool HasLink() const;										// Can link to message be made
+	cdstring GetLink() const;									// Get link to message for the user
 
 	void SetUID(unsigned long uid, bool dont_sync = false);		// Set UID
 	void RemapUID(unsigned local_uid, unsigned long uid);		// Change UID based on local UID

@@ -91,6 +91,7 @@ protected:
 	void	OnUpdateSortMenu(CCmdUI* cmdui);
 	void	OnUpdateMessageCopy(CCmdUI* cmdui);
 	void	OnUpdateMessageDelete(CCmdUI* cmdui);
+	void	OnUpdateMessageCopyLink(CCmdUI* pCmdUI);
 
 	typedef std::pair<bool, bool> (CMailboxTable::*TestSelectionIgnorePP)(TableIndexT);
 	typedef std::pair<bool, bool> (CMailboxTable::*TestSelectionIgnore1PP)(TableIndexT, NMessage::EFlags);
@@ -157,6 +158,7 @@ protected:
 	void OnMessageCopyIt(bool option_key);				// Common copy behaviour
 
 	virtual void	OnMessageDelete();
+	void	OnMessageCopyLink();
 
 	virtual void	OnCaptureAddress();
 	virtual void	DoCaptureAddress();								// Capture address from selected messages
@@ -168,6 +170,7 @@ protected:
 	virtual void	DoFlagMailMessage(NMessage::EFlags flag,	// Change selected mail messages flag
 																	bool set = true);
 
+			CMessage*	GetSingleSelectedMessage();				// Get the message if only one is selected
 			void	DoMessageJunk();							// Mark selected mail messages as junk/not junk
 			bool	TestSelectionNotJunk();
 	virtual void	DoMessageCopy(CMbox* copy_mbox,

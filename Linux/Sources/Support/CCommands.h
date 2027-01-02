@@ -166,6 +166,7 @@ enum
 	DECLARE_ENUM(MessagesVerifyDecrypt)
 	DECLARE_ENUM(MessagesDelete)
 	DECLARE_ENUM(MessagesJunk)
+	DECLARE_ENUM(MessagesCopyLink)
 	DECLARE_ENUM(MessagesShowHeader)
 
 	DECLARE_ENUM(DraftIncludeOrig)
@@ -584,6 +585,7 @@ enum
 	DECLARE_STR(MessagesVerifyDecrypt)
 	DECLARE_STR(MessagesDelete)
 	DECLARE_STR(MessagesJunk)
+	DECLARE_STR(MessagesCopyLink)
 	DECLARE_STR(MessagesShowHeader)
 
 	DECLARE_STR(DraftIncludeOrig)

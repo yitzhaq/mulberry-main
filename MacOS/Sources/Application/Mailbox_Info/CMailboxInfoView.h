@@ -152,6 +152,9 @@ public:
 
 	virtual void	SetUseSubstitute(bool use_substitute);
 
+	void	ShowLinkSearch(const cdstring& search);
+	void	ShowLinkMessage(unsigned long uid);
+
 	virtual CMailboxInfoTable* GetInfoTable()
 		{ return static_cast<CMailboxInfoTable*>(mTable); }
 

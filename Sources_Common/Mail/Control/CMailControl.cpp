@@ -24,6 +24,7 @@
 
 #include "CMailControl.h"
 
+#include "C3PaneWindow.h"
 #include "CActionManager.h"
 #include "CAdbkProtocol.h"
 #include "CAddressBookManager.h"
@@ -38,8 +39,10 @@
 #include "CCancelDialog.h"
 #include "CErrorHandler.h"
 #include "CFilterManager.h"
+#include "CIMAPUrl.h"
 #include "CLetterWindow.h"
 #include "CMailAccountManager.h"
+#include "CMailboxInfoView.h"
 #include "CMailboxInfoWindow.h"
 #include "CMbox.h"
 #include "CMboxProtocol.h"
@@ -1457,6 +1460,71 @@ void CMailControl::NewMailOpen()
 	
 	// Clear the list
 	sMboxToOpen.DeleteAll();
+}
+
+// Open mailbox or message that a link is to (RFC 5092)
+void CMailControl::OpenLink(const cdstring& link)
+{
+	// WARNING this must only be called from the main thread
+
+	// Never log on to a server that the user has no account for
+	CIMAPUrl url(link);
+	CMboxProtocol* proto = CMailAccountManager::sMailAccountManager->FindProtocol(url);
+	if (!proto)
+	{
+		CErrorHandler::PutStopAlertRsrcStr(url.HasUrlAuth() ? "Alerts::Mailbox::LinkOtherUser" : "Alerts::Mailbox::LinkNoAccount", url.GetServer());
+		return;
+	}
+
+	try
+	{
+		// Mailboxes are only known when logged on
+		if (!proto->IsLogonIntended())
+		{
+			CMailAccountManager::sMailAccountManager->StartProtocol(proto);
+			CMailAccountManager::sMailAccountManager->StartedProtocol(proto);
+		}
+		if (!proto->IsLoggedOn() || url.GetMailbox().empty())
+			return;
+
+		cdstring name = proto->GetAccountName();
+		name += cMailAccountSeparator;
+		name += url.GetMailbox();
+		CMboxRef ref(name, proto->GetMailAccount()->GetDirDelim(), false);
+		CMbox* mbox = ref.ResolveMbox(true);
+
+		if (mbox && !mbox->IsDirectory())
+		{
+			// Cannot queue the preview as the rest needs the open mailbox
+			CMailboxInfoView* preview = C3PaneWindow::s3PaneWindow ? C3PaneWindow::s3PaneWindow->GetServerView()->GetPreview() : NULL;
+			if (preview)
+			{
+				preview->ViewMbox(mbox, true);
+				preview->Focus();
+				FRAMEWORK_WINDOW_TO_TOP(C3PaneWindow::s3PaneWindow)
+			}
+			else
+				CActionManager::OpenMailbox(mbox, false);
+		}
+
+		// Resolve to open mailbox
+		mbox = proto->FindOpenMbox(url.GetMailbox());
+		CMailboxInfoView* view = mbox ? static_cast<CMailboxInfoView*>(CMailboxView::FindView(mbox)) : NULL;
+
+		// Must not be a new mailbox of the same name
+		if (!view || (url.GetUIDValidity() && (url.GetUIDValidity() != mbox->GetUIDValidity())))
+			CErrorHandler::PutStopAlertRsrc("Alerts::Mailbox::LinkGone");
+		else if (!url.GetSearch().empty())
+			view->ShowLinkSearch(url.GetSearch());
+		else if (url.GetUID())
+			view->ShowLinkMessage(url.GetUID());
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Error has been reported
+	}
 }
 
 void CMailControl::NewMailAlertSpeakMbox(const CMbox* mbox, cdstring& speak)

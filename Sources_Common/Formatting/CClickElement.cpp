@@ -212,6 +212,14 @@ bool CURLClickElement::OpenLink(const cdstring& scheme, const cdstring& address)
 	{
 		cdstring st = scheme + address;
 
+		if (::strncmpnocase(st, cIMAPURLScheme, ::strlen(cIMAPURLScheme)) == 0)
+		{
+			// Must do at idle time as opening a mailbox may delete the text that this is in
+			COpenMailLinkTask* task = new COpenMailLinkTask(st);
+			task->Go();
+			return true;
+		}
+
 		return CDisplayFormatter::LaunchURL(st);
 	}
 }

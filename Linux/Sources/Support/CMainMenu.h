@@ -102,7 +102,7 @@ public:
 				kMessagesBounce, kMessagesReject, kMessagesSendAgain, kMessagesCreateDigest,
 				kMessagesCopyTo, kMessagesCopyNow, kMessagesFlags,
 				kMessagesViewParts, kMessagesExtractParts, kMessagesDecodeEmbedded,
-				kMessagesVerifyDecrypt, kMessagesDelete, kMessagesJunk, kMessagesShowHeader};
+				kMessagesVerifyDecrypt, kMessagesDelete, kMessagesJunk, kMessagesCopyLink, kMessagesShowHeader};
 	enum {kFlagsSeen = 1, kFlagsFlagged, kFlagsAnswered, kFlagsDeleted, 
 				kFlagsDraft, kFlagsLabel1, kFlagsLabel2, kFlagsLabel3, kFlagsLabel4, kFlagsLabel5, kFlagsLabel6, kFlagsLabel7, kFlagsLabel8};
 	enum {kDecodeBinHex = 1, kDecodeUU};

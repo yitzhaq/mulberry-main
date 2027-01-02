@@ -190,6 +190,7 @@ public:
 	void	OnUpdateMessageCopy(CCmdUI* cmdui);
 	void	OnUpdateMessageDelete(CCmdUI* cmdui);
 	void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
+	void	OnUpdateMessageCopyLink(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsTop(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsSeen(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsFlagged(CCmdUI* cmdui);
@@ -255,6 +256,7 @@ public:
 
 	void	OnMessageDelete();
 	void	OnMessageJunk();
+	void	OnMessageCopyLink();
 	void	OnMessageShowHeader();
 
 	void	OnMessageFromTwister();

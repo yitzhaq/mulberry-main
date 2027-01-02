@@ -113,6 +113,7 @@
 	<string id="ErrorDialog::Text::IllegalToAddr">The text '%s' in the 'To:' field is an illegal email address. This message cannot be sent."</string>
 	<string id="ErrorDialog::Text::IllegalCcAddr">The text '%s' in the 'Cc:' field is an illegal email address. This message cannot be sent."</string>
 	<string id="ErrorDialog::Text::IllegalBccAddr">The text '%s' in the 'Bcc:' field is an illegal email address. This message cannot be sent."</string>
+	<string id="ErrorDialog::Text::WithdrawLinks">All links that let others read messages in this mailbox without its password will stop working. This cannot be undone. Do you want to continue?</string>
 	<string id="ErrorDialog::Text::PhishingLink">This message may be trying to steal your personal information. Do you still want to open this link?\n\n%s</string>
 
 </stringlist>

@@ -22,6 +22,7 @@
 #include "CActionManager.h"
 #include "CAddress.h"
 #include "CAddressList.h"
+#include "CClipboard.h"
 #include "CCommands.h"
 #include "CCopyToMenu.h"
 #include "CEnvelope.h"
@@ -797,7 +798,7 @@ long CMailboxTable::GetPlotFlag(const CMessage* aMsg) const
 		return eDeleted_Flag;
 	else if (aMsg->IsJunk())
 		return eJunk_Flag;
-	else if (aMsg->IsDraft())
+	else if (aMsg->IsUnsent())
 		return eDraft_Flag;
 	else if (aMsg->IsForwarded())
 		return eForwarded_Flag;
@@ -1084,6 +1085,10 @@ void CMailboxTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateMessageDelete(cmdui);
 		return;
 
+	case CCommand::eMessagesCopyLink:
+		OnUpdateMessageCopyLink(cmdui);
+		return;
+
 	case CCommand::eAddressesCaptureAddress:
 		OnUpdateSelection(cmdui);
 		return;
@@ -1172,6 +1177,10 @@ bool CMailboxTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		OnMessageDelete();
 		return true;
 
+	case CCommand::eMessagesCopyLink:
+		OnMessageCopyLink();
+		return true;
+
 	case CCommand::eAddressesCaptureAddress:
 		OnCaptureAddress();
 		return true;
@@ -1246,6 +1255,24 @@ void CMailboxTable::OnUpdateMessageCopy(CCmdUI* pCmdUI)
 
 	if (!txt.empty())
 		pCmdUI->SetText(txt);
+}
+
+void CMailboxTable::OnUpdateMessageCopyLink(CCmdUI* pCmdUI)
+{
+	CMessage* msg = GetSingleSelectedMessage();
+	pCmdUI->Enable(msg && msg->HasLink());
+}
+
+// Put link to the message on the clipboard
+void CMailboxTable::OnMessageCopyLink()
+{
+	CMessage* msg = GetSingleSelectedMessage();
+	if (!msg || !msg->HasLink())
+		return;
+
+	cdstring link = msg->GetLink();
+	CClipboard::CopyToPrimaryClipboard(GetDisplay(), link);
+	CClipboard::CopyToSecondaryClipboard(GetDisplay(), link);
 }
 
 void CMailboxTable::OnUpdateMessageDelete(CCmdUI* pCmdUI)

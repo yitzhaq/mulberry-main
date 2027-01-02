@@ -60,6 +60,7 @@ protected:
     CStaticText*   mMissingSync;
     CStaticText*   mSize;
     JXTextButton*  mCalculateBtn;
+    JXTextButton*  mWithdrawBtn;
     CStaticText*   mStatus;
     CStaticText*   mUIDValidity;
     CStaticText*   mLastSync;
@@ -71,6 +72,7 @@ protected:
 private:
 			void	SetMbox(CMbox* mbox);					// Set mbox item
 			void	OnCalculateSize();
+			void	OnWithdrawLinks();
 
 };
 

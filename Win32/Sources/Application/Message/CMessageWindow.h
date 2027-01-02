@@ -182,6 +182,7 @@ public:
 	afx_msg void	OnUpdateMessageCopy(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageDelete(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageCopyLink(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsAnswered(CCmdUI* pCmdUI);
@@ -259,6 +260,7 @@ public:
 			void	DoVerifyDecrypt();
 	afx_msg void	OnMessageDelete();
 	afx_msg void	OnMessageJunk();
+	afx_msg void	OnMessageCopyLink();
 	afx_msg void	OnMessageShowHeader();
 
 	afx_msg void	OnWindowsExpandHeader();

@@ -23,6 +23,7 @@
 #include "CConnectionManager.h"
 #include "CMbox.h"
 #include "CMboxList.h"
+#include "CErrorDialog.h"
 #include "CMboxProtocol.h"
 #include "CMulberryCommon.h"
 #include "CRFC822.h"
@@ -42,6 +43,7 @@ CPropMailboxGeneral::CPropMailboxGeneral() : CHelpPropertyPage(CPropMailboxGener
 	mMboxList = NULL;
 	mUseSynchronise = false;
 	mIsDir = false;
+	mHasLinks = false;
 }
 
 CPropMailboxGeneral::~CPropMailboxGeneral()
@@ -75,6 +77,7 @@ void CPropMailboxGeneral::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CPropMailboxGeneral, CHelpPropertyPage)
 	//{{AFX_MSG_MAP(CPropMailboxGeneral)
 	ON_BN_CLICKED(IDC_MAILBOXGENERAL_CALCULATE, OnCalculateSize)
+	ON_BN_CLICKED(IDC_MAILBOXGENERAL_WITHDRAW, OnWithdrawLinks)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -93,6 +96,8 @@ BOOL CPropMailboxGeneral::OnInitDialog()
 	// Disable size calculate if a directory
 	if (mIsDir)
 		GetDlgItem(IDC_MAILBOXGENERAL_CALCULATE)->EnableWindow(false);
+	if (!mHasLinks)
+		GetDlgItem(IDC_MAILBOXGENERAL_WITHDRAW)->EnableWindow(false);
 		
 	return true;
 }
@@ -226,6 +231,7 @@ void CPropMailboxGeneral::SetMbox(CMbox* mbox)
 	
 	// Disable size calculate if a directory
 	mIsDir = mbox->IsDirectory();
+	mHasLinks = !mIsDir && mbox->GetProtocol()->HasUrlAuth();
 
 	cdstring copyStr;
 	cdstring s;
@@ -285,5 +291,25 @@ void CPropMailboxGeneral::OnCalculateSize()
 		}
 		else
 			CUnicodeUtils::SetWindowTextUTF8(GetDlgItem(IDC_MAILBOXGENERAL_SIZE), cdstring::null_str);
+	}
+}
+
+// Make authorised links to messages in these mailboxes invalid (RFC 4467)
+void CPropMailboxGeneral::OnWithdrawLinks()
+{
+	if (CErrorDialog::PoseDialog(CErrorDialog::eErrDialog_Caution,
+									"ErrorDialog::Btn::OK",
+									"ErrorDialog::Btn::Cancel",
+									NULL,
+									NULL,
+									"ErrorDialog::Text::WithdrawLinks", 2) != CErrorDialog::eBtn1)
+		return;
+
+	// Iterate over all mailboxes
+	for(CMboxList::iterator iter = mMboxList->begin(); iter != mMboxList->end(); iter++)
+	{
+		CMbox* mbox = static_cast<CMbox*>(*iter);
+		if (!mbox->IsDirectory())
+			mbox->GetProtocol()->ResetKey(mbox->GetName());
 	}
 }

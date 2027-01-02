@@ -160,6 +160,7 @@ DECLARE_CMD(MessagesDecodeEmbedded)
 DECLARE_CMD(MessagesVerifyDecrypt)
 DECLARE_CMD(MessagesDelete)
 DECLARE_CMD(MessagesJunk)
+DECLARE_CMD(MessagesCopyLink)
 DECLARE_CMD(MessagesShowHeader)
 
 DECLARE_CMD(DraftIncludeOrig)
@@ -581,6 +582,7 @@ static SCommandMap sCmdMap[] =
 	DECLARE_MAP(MessagesVerifyDecrypt)
 	DECLARE_MAP(MessagesDelete)
 	DECLARE_MAP(MessagesJunk)
+	DECLARE_MAP(MessagesCopyLink)
 	DECLARE_MAP(MessagesShowHeader)
 
 	DECLARE_MAP(DraftIncludeOrig)

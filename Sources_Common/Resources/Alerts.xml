@@ -161,6 +161,9 @@
 	<string id="Alerts::Server::DeleteACLButton">Delete</string>
 
 <!-- Mailbox Window -->
+	<string id="Alerts::Mailbox::LinkNoAccount">None of your accounts fits this link to the mail server %s. To open it, first add the account in the preferences.</string>
+	<string id="Alerts::Mailbox::LinkOtherUser">This link leads to a message in another user's mailbox on the server %s. Mulberry cannot show those yet.</string>
+	<string id="Alerts::Mailbox::LinkGone">The mailbox or message that this link leads to no longer exists.</string>
 	<string id="Alerts::Mailbox::NoClearMailbox">The seen messages in the INBOX cannot be copied to the specified mailbox because it does not exist. Please create the mailbox to copy to first.</string>
 	<string id="Alerts::Mailbox::NoCloseMailbox">You cannot close this mailbox because some of its messages are in use in a draft window. You must finish composing the draft and either close it or send it before this mailbox can be closed.</string>
 	<string id="Alerts::Mailbox::MailboxRollover">Do you want to view the next mailbox with recent messages?</string>

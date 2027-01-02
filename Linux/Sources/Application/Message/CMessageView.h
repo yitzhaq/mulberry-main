@@ -270,6 +270,7 @@ public:
 	void	OnUpdateMessageCopy(CCmdUI* pCmdUI);
 	void	OnUpdateMessageDelete(CCmdUI* pCmdUI);
 	void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
+	void	OnUpdateMessageCopyLink(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsTop(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI);
@@ -335,6 +336,7 @@ public:
 
 	void	OnMessageDelete();
 	void	OnMessageJunk();
+	void	OnMessageCopyLink();
 	void	OnMessageShowHeader();
 
 	void    OnTextFormatPopup(JIndex nID);

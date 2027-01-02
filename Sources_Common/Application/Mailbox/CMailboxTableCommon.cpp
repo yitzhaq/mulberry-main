@@ -765,6 +765,17 @@ void CMailboxTable::DoFlagMailMessage(NMessage::EFlags flags, bool set)
 		SelectionChanged();
 }
 
+// Get the message if only one is selected
+CMessage* CMailboxTable::GetSingleSelectedMessage()
+{
+	if (!GetMbox() || !mIsSelectionValid || !IsSingleSelection())
+		return NULL;
+
+	ulvector rows;
+	GetSelectedRows(rows);
+	return rows.size() ? GetMbox()->GetMessage(rows.front() + TABLE_ROW_ADJUST, true) : NULL;
+}
+
 // Mark selected mail messages as junk or not junk and move them
 void CMailboxTable::DoMessageJunk()
 {
