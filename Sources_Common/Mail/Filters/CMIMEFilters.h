@@ -24,6 +24,7 @@
 #include "CCharsetCodes.h"
 
 const unsigned long cWrapLength = 76;
+const long cFlowReserve = 16;		// Buffer space for all that is output when a character is processed
 
 class CMIMEFilter : public CFilter
 {
@@ -61,8 +62,14 @@ protected:
 	bool				mLineQuoted;
 	ESigDashState		mSigDashState;
 	bool				mPendingSpace;		// For delsp lookahead
+	bool				mPendingEndl;		// Soft line end waiting for the start of the next line
+	bool				mStuffedSpace;		// Space at start of line not output yet
 
 			bool	FlowProcess(unsigned char c);
+			void	FlowAdd(unsigned char c);
+			void	FlowEndl();
+			void	FlowPending(bool paragraph_end);
+			void	FlowFlush();
 };
 
 class C8bitFilter : public CMIMEFilter {		// Convert to/from 8bit with charset

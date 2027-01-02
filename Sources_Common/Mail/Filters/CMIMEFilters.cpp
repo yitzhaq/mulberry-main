@@ -52,6 +52,8 @@ CMIMEFilter::CMIMEFilter(i18n::ECharsetCode charset, bool is_text, bool is_flowe
 	mLineQuoted = false;
 	mSigDashState = eSigDashNone;
 	mPendingSpace = false;
+	mPendingEndl = false;
+	mStuffedSpace = false;
 }
 
 CMIMEFilter::~CMIMEFilter()
@@ -81,53 +83,105 @@ bool CMIMEFilter::FlowProcess(unsigned char c)
 		return false;
 #endif
 
-	// Handle pending space from previous call (delsp lookahead)
-	if (mPendingSpace)
+	// RFC 3676: format=flowed
+	if (mIsText && mIsFlowed)
 	{
-		// If current char is start of CRLF, skip both space and CRLF (format=flowed with delsp)
-		if (mIsText && mIsFlowed && !mLineQuoted &&
-#if OS_LINE_END != OS_CRLF
-			(c == lendl1) &&
-#else
-			((c == lendl1) || (c == lendl2)) &&
-#endif
-			(mSigDashState != eSigDash3))
+#if OS_LINE_END == OS_CRLF
+		// Whole line end was processed with its first character
+		if ((c == lendl2) && (mLastChar == lendl1))
 		{
-			// Skip the pending space and the line ending
-			mPendingSpace = false;
-#if OS_LINE_END != OS_CRLF
 			mLastChar = c;
-#else
-			if (c == lendl2)
-				mLastChar = c;
-			else
-				mPendingSpace = true;
-#endif
 			return false;
 		}
-		else
+#endif
+
+		if (mPendingEndl)
 		{
-			// Not a line ending - output the pending space first
+			// Punt over stuffed space
+			if ((c == ' ') && !mStuffedSpace && (mSigDashState == eSigDashNone))
+			{
+				mStuffedSpace = true;
+				return false;
+			}
+
+			// Look for sig dashes
+			if ((mSigDashState != eSigDash3) && (c == ((mSigDashState == eSigDash2) ? ' ' : '-')))
+			{
+				mSigDashState = static_cast<ESigDashState>(mSigDashState + 1);
+				return false;
+			}
+
+			// Paragraph ends before an empty line, sig dashes or a quote
+			if (c == lendl1)
+				FlowPending((mSigDashState == eSigDashNone) || (mSigDashState == eSigDash3));
+			else
+				FlowPending((c == '>') && !mStuffedSpace && (mSigDashState == eSigDashNone));
+		}
+		else if (mStuffedSpace)
+		{
+			// Keep the space if the line would look quoted without it
+			mStuffedSpace = false;
+			if (c == '>')
+				FlowAdd(' ');
+		}
+		else if (mGotCRLF && (c == ' '))
+		{
+			mStuffedSpace = true;
+			mLineQuoted = false;
+			return false;
+		}
+
+		if (mPendingSpace)
+		{
 			mPendingSpace = false;
-			*mBufferPos++ = ' ';
-			mBufferLength++;
-			// mLastChar stays as ' ', continue to process current char below
+			if (c != lendl1)
+				FlowAdd(' ');
+			else if (!mLineQuoted)
+			{
+				mPendingEndl = true;
+				mLastChar = c;
+				return false;
+			}
+
+			// Quoted lines are not joined here, so must still look flowed
+			else if (mLastChar != ' ')
+				FlowAdd(' ');
+		}
+
+		// Look for flowed and unquoted
+		else if ((c == lendl1) && (mLastChar == ' ') && !mLineQuoted && (mSigDashState != eSigDash3))
+		{
+			mPendingEndl = true;
+			mLastChar = c;
+			return false;
+		}
+
+		if (c == lendl1)
+		{
+			FlowEndl();
+			mLastChar = c;
+			return true;
+		}
+
+		// Defer the space if it could be the one to delete, but not that of sig dashes
+		if ((c == ' ') && mIsDelsp && (mSigDashState != eSigDash2))
+		{
+			mPendingSpace = true;
+			mGotCRLF = false;
+			mSigDashState = eSigDashNone;
+			return false;
 		}
 	}
 
-	// Check if we should defer this space (delsp lookahead)
-	// Exclude eSigDash2: space after "--" completes the signature separator
-	// and must not be deferred, or the state machine never reaches eSigDash3
-	if (c == ' ' && mIsText && mIsFlowed && mIsDelsp && !mLineQuoted &&
-		(mSigDashState != eSigDash3) && (mSigDashState != eSigDash2))
-	{
-		// Defer the space - don't output it yet
-		mPendingSpace = true;
-		mLastChar = ' ';
-		return false;
-	}
+	FlowAdd(c);
 
-	// Normal character processing
+	// Added
+	return true;
+}
+
+// Copy a byte
+void CMIMEFilter::FlowAdd(unsigned char c)
+{
 	mLastChar = c;
 	*mBufferPos++ = c;
 	mBufferLength++;
@@ -171,9 +225,35 @@ bool CMIMEFilter::FlowProcess(unsigned char c)
 		mGotCRLF = false;
 		break;
 	}
+}
 
-	// Added
-	return true;
+// Output a line end
+void CMIMEFilter::FlowEndl()
+{
+	FlowAdd(os_endl[0]);
+	if (os_endl_len == 2)
+		FlowAdd(os_endl[1]);
+}
+
+// Output what was held back after a soft line end
+void CMIMEFilter::FlowPending(bool paragraph_end)
+{
+	long dashes = mSigDashState - eSigDashNone;
+	mPendingEndl = false;
+	mStuffedSpace = false;
+	mSigDashState = eSigDashNone;
+
+	if (paragraph_end)
+		FlowEndl();
+	for(long i = 0; i < dashes; i++)
+		FlowAdd("-- "[i]);
+}
+
+// Do not hold back characters at the end of the data as there may be no more
+void CMIMEFilter::FlowFlush()
+{
+	if (mPendingEndl && (mSigDashState != eSigDashNone))
+		FlowPending(true);
 }
 
 #pragma mark ____________________________C8bitFilter
@@ -201,8 +281,8 @@ ExceptionCode C8bitFilter::GetBytes(void* outBuffer, SInt32& inByteCount)
 
 	unsigned long prefs_wrap = CPreferences::sPrefs->wrap_length.GetValue();
 
-	// Make wrap safe
-	if (prefs_wrap == 0)
+	// Make wrap safe (flowed text has already been wrapped by CTextEngine::WrapLines)
+	if ((prefs_wrap == 0) || mIsFlowed)
 		prefs_wrap = 1000;
 
 	while((total < inByteCount) && !done)
@@ -394,8 +474,8 @@ ExceptionCode C8bitFilter::PutBytes(const void* inBuffer, SInt32& inByteCount)
 		else
 #endif
 		{
-			// Check for nearly full buffer before FlowProcess (which may write up to 2 bytes)
-			if (mBufferLength >= cMaxBuffer - 1)
+			// Check for nearly full buffer before FlowProcess
+			if (mBufferLength >= cMaxBuffer - cFlowReserve)
 				CheckBuffer(true, total_out);
 
 			// Process char - possibly flowed
@@ -410,6 +490,7 @@ ExceptionCode C8bitFilter::PutBytes(const void* inBuffer, SInt32& inByteCount)
 	}
 
 	// Flush remainder to stream
+	FlowFlush();
 	CheckBuffer(true, total_out);
 
 	inByteCount = total_out;
@@ -697,8 +778,8 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				else
 #endif
 				{
-					// Check buffer before FlowProcess (may write up to 2 bytes)
-					if (mBufferLength >= cMaxBuffer - 1)
+					// Check buffer before FlowProcess
+					if (mBufferLength >= cMaxBuffer - cFlowReserve)
 						CheckBuffer(true, total_out);
 
 					// Process char - possibly flowed
@@ -721,7 +802,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				mEndlLast = *p++;
 				total--;
 				mWriteStatus = eQuoteEndlLast;
-				mSigDashState = eSigDashNone;
+				//mSigDashState = eSigDashNone;
 				break;
 
 			default:
@@ -734,8 +815,8 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 					total--;
 					if (hex == 0xFF)
 					{
-						// Check buffer before multiple FlowProcess calls (may write up to 4 bytes)
-						if (mBufferLength >= cMaxBuffer - 3)
+						// Check buffer before multiple FlowProcess calls
+						if (mBufferLength >= cMaxBuffer - cFlowReserve)
 							CheckBuffer(true, total_out);
 
 						// Write out the '=' followed by invalid QP character
@@ -769,8 +850,8 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				total--;
 				if (hex == 0xFF)
 				{
-					// Check buffer before multiple FlowProcess calls (may write up to 6 bytes)
-					if (mBufferLength >= cMaxBuffer - 5)
+					// Check buffer before multiple FlowProcess calls
+					if (mBufferLength >= cMaxBuffer - cFlowReserve)
 						CheckBuffer(true, total_out);
 
 					// Write out the '=' followed by invalid QP characters
@@ -800,7 +881,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 						else if ((mQuotedChar == '\n') && (mQuotedCharLast == '\r'))
 						{
 							// \n after dropped \r — this is an encoded CRLF, output one line ending
-							if (mBufferLength >= cMaxBuffer - 3)
+							if (mBufferLength >= cMaxBuffer - cFlowReserve)
 								CheckBuffer(true, total_out);
 
 							FlowProcess(os_endl[0]);
@@ -810,7 +891,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 						else
 						{
 							// Bare \n — output line ending
-							if (mBufferLength >= cMaxBuffer - 3)
+							if (mBufferLength >= cMaxBuffer - cFlowReserve)
 								CheckBuffer(true, total_out);
 
 							FlowProcess(os_endl[0]);
@@ -820,8 +901,8 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 					}
 					else
 					{
-						// Check buffer before FlowProcess (may write up to 2 bytes)
-						if (mBufferLength >= cMaxBuffer - 1)
+						// Check buffer before FlowProcess
+						if (mBufferLength >= cMaxBuffer - cFlowReserve)
 							CheckBuffer(true, total_out);
 
 						// Process char - possibly flowed
@@ -842,6 +923,7 @@ ExceptionCode CQPFilter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 	}
 
 	// Flush remainder to stream
+	FlowFlush();
 	CheckBuffer(true, total_out);
 
 	inByteCount = total_out;
@@ -1049,8 +1131,8 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				mAtom.base64.b1 = cdebase64[c];
 				mAtomPos++;
 
-				// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
-				if (mBufferLength >= cMaxBuffer - 3)
+				// Check buffer before PutChar
+				if (mBufferLength >= cMaxBuffer - cFlowReserve)
 					CheckBuffer(true, total_out);
 
 				// Now write it out to buffer
@@ -1069,8 +1151,8 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				// Now write it out to buffer if not pad
 				if (!got_pad2)
 				{
-					// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
-					if (mBufferLength >= cMaxBuffer - 3)
+					// Check buffer before PutChar
+					if (mBufferLength >= cMaxBuffer - cFlowReserve)
 						CheckBuffer(true, total_out);
 
 #ifdef big_endian
@@ -1089,8 +1171,8 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 				// Now write it out to buffer if not pad
 				if (!got_pad3)
 				{
-					// Check buffer before PutChar (may write up to 4 bytes via FlowProcess)
-					if (mBufferLength >= cMaxBuffer - 3)
+					// Check buffer before PutChar
+					if (mBufferLength >= cMaxBuffer - cFlowReserve)
 						CheckBuffer(true, total_out);
 
 #ifdef big_endian
@@ -1109,6 +1191,7 @@ ExceptionCode CBase64Filter::PutBytes(const void *inBuffer, SInt32& inByteCount)
 	}
 
 	// Flush remainder to stream
+	FlowFlush();
 	CheckBuffer(true, total_out);
 
 	inByteCount = total_out;

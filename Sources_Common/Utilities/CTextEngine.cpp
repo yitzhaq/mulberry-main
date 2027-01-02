@@ -40,6 +40,72 @@ long CTextEngine::UTF8Break(const char* text, long count)
 	return result ? result : count;
 }
 
+// Is this line a usenet signature separator
+bool CTextEngine::IsSigDash(const char* text, long remaining)
+{
+	return (remaining >= 3) && (::strncmp(text, "-- ", 3) == 0) && ((remaining == 3) || (text[3] == lendl1));
+}
+
+// Flowed text has no lines longer than 78 (RFC 3676) unless its paragraphs have been joined
+bool CTextEngine::IsJoined(const char* text, unsigned long length)
+{
+	const unsigned long cMaxFlowed = 78;
+	unsigned long line_length = 0;
+	bool can_wrap = false;
+	for(unsigned long i = 0; i < length; i++)
+	{
+		if ((text[i] == '\r') || (text[i] == '\n'))
+		{
+			line_length = 0;
+			can_wrap = false;
+		}
+
+		// Count characters not bytes
+		else if (((text[i] & 0xC0) != 0x80) && (++line_length > cMaxFlowed) && can_wrap)
+			return true;
+		else if ((text[i] == ' ') && (line_length > 1))
+			can_wrap = true;
+
+		// Quoted lines are never joined
+		else if ((text[i] == '>') && (line_length == 1))
+		{
+			while((i + 1 < length) && (text[i + 1] != '\r') && (text[i + 1] != '\n'))
+				i++;
+		}
+	}
+
+	return false;
+}
+
+// Get what must be in front of a line of flowed text (RFC 3676)
+cdstring CTextEngine::FlowedStart(const char* text, long remaining, bool soft, cdstring& quote, long& quoted)
+{
+	quoted = 0;
+	if (!soft)
+	{
+		// Look for quote marks already in text
+		while((quoted < remaining) && (text[quoted] == '>'))
+			quoted++;
+		quote.assign(text, quoted);
+		if (quoted)
+		{
+			quote += ' ';
+			if ((quoted < remaining) && (text[quoted] == ' '))
+				quoted++;
+		}
+	}
+
+	// All lines of a paragraph must have the same quote marks
+	else if (!quote.empty())
+		return quote;
+
+	// Stuff a space if the text would look like something else
+	if (remaining && ((*text == ' ') || (soft && (*text == '>')) || (::strncmp(text, "From ", 5) == 0)))
+		return " ";
+	else
+		return cdstring::null_str;
+}
+
 const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsigned long wrap_len, bool flowed, bool delsp)
 {
 	// Create stream to handle writing
@@ -57,12 +123,29 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 	long count = 0;
 	const char* endLine = text;
 
+	// Quote marks and extra spaces of flowed text
+	bool soft = false;
+	cdstring quote;
+	long quoted = 0;
+	cdstring start;
+	if (flowed)
+		start = FlowedStart(text, remaining, soft, quote, quoted);
+
 	// Loop while waiting for line break or exceed of wrap length
 	while(true)
 	{
 		if (remaining - count == 0)
 		{
+			// If flowed don't output trailing spaces
+			if (flowed && (soft || !IsSigDash(text + quoted, count - quoted)))
+			{
+				while(count && (text[count - 1] == ' '))
+					count--;
+			}
+
 			// Output remainder of entire text
+			if (count)
+				out << start;
 			out.write(text, count);
 			remaining = 0;
 			break;
@@ -74,10 +157,7 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 			if (flowed)
 			{
 				// Special case usenet signature
-				if ((count == 3) &&
-					(text[0] == '-') &&
-					(text[1] == '-') &&
-					(text[2] == ' '))
+				if (!soft && IsSigDash(text + quoted, count - quoted))
 				{
 					// Allow this to be passed through
 				}
@@ -93,6 +173,8 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 			}
 
 			// Output remainder of line
+			if (write_count)
+				out << start;
 			out.write(text, write_count);
 			remaining -= count;
 			text += count;
@@ -113,14 +195,32 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 			// Reset line counters
 			endLine = text;
 			lastSpace = -1;
+			soft = false;
+			if (flowed)
+				start = FlowedStart(text, remaining, soft, quote, quoted);
 		}
 		
-		// Now allow lines without spaces upto 500 characters long to prevent wrapping
+		// Now allow lines without spaces upto 990 characters long to prevent wrapping
 		// of long URLs
-		else if ((((unsigned long)count >= wrap_len) && (lastSpace > 0)) || (count > 500))
+		else if ((((unsigned long)(start.length() + count) >= wrap_len) && (lastSpace > quoted) && (!flowed || (lastSpace < count - 1))) ||
+				(start.length() + count > 990))
 		{
+			// Flowed lines keep their spaces so that the text is the same when joined
+			if (flowed)
+			{
+				bool at_space = (lastSpace > quoted) && (lastSpace < count - 1);
+				count = at_space ? lastSpace + 1 : UTF8Break(text, count - 1);
+				out << start;
+				out.write(text, count);
+
+				// RFC 3676: Add space to be deleted to mark line as flowed
+				if (delsp)
+					out.put(' ');
+				soft = true;
+			}
+
 			// Output upto last space
-			if (lastSpace > 0)
+			else if (lastSpace > 0)
 			{
 				// Adjust count
 				count = lastSpace;
@@ -147,14 +247,6 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 					s++;
 					count++;
 				}
-
-				// RFC 3676: Add trailing space(s) to mark line as flowed
-				if (flowed)
-				{
-					out.put(' ');
-					if (delsp)
-						out.put(' ');
-				}
 			}
 			else
 			{
@@ -173,13 +265,57 @@ const char* CTextEngine::WrapLines(const char* text, unsigned long length, unsig
 			// Reset line counters
 			endLine = text;
 			lastSpace = -1;
+			if (flowed)
+				start = FlowedStart(text, remaining, soft, quote, quoted);
 		}
 		else
 		{
-			if (isspace((unsigned char)*endLine))
+			if (flowed ? (*endLine == ' ') : isspace((unsigned char)*endLine))
 				lastSpace = count;
 			endLine++;
 			count++;
+		}
+	}
+
+	out << std::ends;
+	return out.str();
+}
+
+// Remove what was only added to lines for flowed text (RFC 3676)
+const char* CTextEngine::UnflowLines(const char* text, unsigned long length)
+{
+	std::ostrstream out;
+
+	const char* s = text;
+	const char* end = text + length;
+	while(s < end)
+	{
+		// Punt over stuffed space
+		if (*s == ' ')
+			s++;
+
+		const char* line_end = std::find(s, end, lendl1);
+
+		// Do not output trailing spaces, except for usenet signature
+		const char* write_end = line_end;
+		const char* p = s;
+		while((p < line_end) && (*p == '>'))
+			p++;
+		if ((p > s) && (p < line_end) && (*p == ' '))
+			p++;
+		if (!IsSigDash(p, end - p))
+		{
+			while((write_end > s) && (write_end[-1] == ' '))
+				write_end--;
+		}
+		out.write(s, write_end - s);
+
+		// Copy line end
+		s = line_end;
+		if (s < end)
+		{
+			out.write(os_endl, os_endl_len);
+			s += os_endl_len;
 		}
 	}
 
@@ -302,6 +438,9 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 	bool add_space = false;
 	bool last_line_flowed = false;
 
+	// Every line end of joined text is the end of a paragraph
+	bool joined = original_flowed && IsJoined(text, length);
+
 	// Loop while waiting for line break or exceed of wrap length
 	while(true)
 	{
@@ -324,10 +463,8 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 			{
 				// Detect flowed line: ends with trailing space before CRLF
 				// But not signature separator "-- "
-				bool is_sig_dash = (count == 3) &&
-					(text[0] == '-') && (text[1] == '-') && (text[2] == ' ');
 				last_line_flowed = original_flowed && (count > 0) &&
-					(text[count - 1] == ' ') && !is_sig_dash;
+					(text[count - 1] == ' ') && !IsSigDash(text, remaining);
 
 				// Output remainder of line
 				if (add_space)
@@ -375,7 +512,9 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 			// Check current prefix depth against last prefix depth
 			// For original flowed text, join consecutive flowed lines at same depth
 			if ((prefix_depth != last_prefix_depth) ||
-				(!rewrap && !last_line_flowed))
+				(joined && !sCurrentPrefix.compare_start(">")) ||
+				(!rewrap && !last_line_flowed) ||
+				IsSigDash(text, remaining))
 			{
 				// Output line end if not first line
 				if (!first)
@@ -718,6 +857,22 @@ void CTextEngine::AddPrefix(std::ostream& out, const cdstring& prefix, long pref
 			prefixed++;
 		}
 	}
+
+	// Keep the previous prefix as it is if there is nothing to replace it with
+	else if (!prefix_length && !sCurrentPrefix.empty())
+	{
+		size_t prev_length = sCurrentPrefix.length();
+		out.write(sCurrentPrefix.c_str(), prev_length);
+		prefixed += prev_length;
+
+		// Add space after prefix if it doesn't already end with one
+		char c = sCurrentPrefix.c_str()[prev_length - 1];
+		if ((c != ' ') && (c != '\t'))
+		{
+			out.put(' ');
+			prefixed++;
+		}
+	}
 }
 
 void CTextEngine::RemoveSigDashes(char* text)
@@ -811,6 +966,7 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 
 	// Current paragraph state
 	long para_depth = 0;
+	cdstring para_prefix;
 	cdstring para_content;
 	long prev_depth = -1;
 	bool first_output = true;
@@ -828,6 +984,8 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 		if (para_content.empty())
 		{
 			// Blank quoted line
+			if (prefix.empty())
+				out.write(para_prefix.c_str(), para_prefix.length());
 			for (long d = 0; d < para_depth; d++)
 				out.write(prefix.c_str(), prefix.length());
 			return;
@@ -845,6 +1003,7 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 		{
 			std::ostrstream temp;
 			long prefixed = 0;
+			sCurrentPrefix = para_prefix;
 			AddPrefix(temp, prefix, prefix.length(), 0, para_depth, prefixed);
 			temp << std::ends;
 			line_prefix.steal(temp.str());
@@ -878,6 +1037,7 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 		const char* content_start = p;
 		long content_remaining = line_len;
 		long depth = GetPrefixDepth(content_start, content_remaining, prefix_matches);
+		cdstring line_quote = sCurrentPrefix;
 
 		// Trim trailing whitespace from content
 		long content_len = content_remaining;
@@ -905,11 +1065,13 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 			if (blank)
 			{
 				para_depth = depth > 0 ? depth : para_depth;
+				para_prefix = depth > 0 ? line_quote : para_prefix;
 				// FlushParagraph will output blank line with prefix
 			}
 			else if (depth > 0)
 			{
 				para_depth = depth;
+				para_prefix = line_quote;
 				para_content.assign(content_start, content_len);
 			}
 			else
@@ -935,6 +1097,7 @@ const char* CTextEngine::ReflowLines(const char* text, unsigned long length,
 					if (look_depth > 0)
 					{
 						target_depth = look_depth;
+						para_prefix = sCurrentPrefix;
 						break;
 					}
 					// Skip blank lines in lookahead

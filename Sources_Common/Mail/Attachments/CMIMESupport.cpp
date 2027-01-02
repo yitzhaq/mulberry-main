@@ -612,7 +612,7 @@ void  CMIMESupport::RedoBoundary(const CAttachment* attach, cdstring& hdr, unsig
 }
 
 // Determine best encoding type for text
-EContentTransferEncoding CMIMESupport::DetermineTextEncoding(LFileStream& text, EContentDisposition disposition)
+EContentTransferEncoding CMIMESupport::DetermineTextEncoding(LFileStream& text)
 {
 	const long cBufferSize = 8192;
 	cdstring cbuffer;
@@ -665,8 +665,8 @@ EContentTransferEncoding CMIMESupport::DetermineTextEncoding(LFileStream& text, 
 				if (c > 0x7F)
 					qp_encoding = true;
 				
-				// Check line wrap for attachments and force qp if wrap exceed
-				else if (disposition == eContentDispositionAttachment)
+				// Check line wrap and force qp if wrap exceed
+				else
 				{
 					switch(c)
 					{

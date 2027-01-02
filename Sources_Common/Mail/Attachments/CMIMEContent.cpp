@@ -843,6 +843,10 @@ bool CMIMEContent::IsUUed() const
 // Is it 'format=flowed'?
 bool CMIMEContent::IsFlowed() const
 {
+	// Only plain text can be (RFC 3676)
+	if (mSubtype != eContentSubPlain)
+		return false;
+
 	for(cdstrpairvect::const_iterator iter = mContentParams.begin(); iter != mContentParams.end(); iter++)
 	{
 		if (!::strcmpnocase((*iter).first, cMIMEParameter[eFormat]))

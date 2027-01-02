@@ -753,7 +753,7 @@ void CMessageWindow::ForwardThisMessage(bool option_key)
 	cdstring quote;
 	mText->GetSelectedText(quote);
 
-	CActionManager::ForwardMessage(mItsMsg, true, quote, eContentSubPlain, option_key);
+	CActionManager::ForwardMessage(mItsMsg, true, quote, eContentSubPlain, (mCurrentPart != NULL) && mCurrentPart->GetContent().IsTextFlowed(), option_key);
 }
 
 // Bounce this message

@@ -875,8 +875,8 @@ void CTextDisplay::OnWrapLines()
 	cdstring selected;
 	PrepareTextProcessing(sel_start, sel_end, selected);
 
-	// Now do wrap - in flowed mode
-	const char* wrapped = CTextEngine::WrapLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), CPreferences::sPrefs->mFormatFlowed.GetValue());
+	// Now do wrap
+	const char* wrapped = CTextEngine::WrapLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), false);
 
 	// Replace selection and reselect
 	EndTextProcessing(wrapped, sel_start, sel_end);

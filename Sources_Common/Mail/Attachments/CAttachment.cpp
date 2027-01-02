@@ -855,8 +855,10 @@ void CAttachment::ProcessSend()
 			const char* wrapped = CTextEngine::WrapLines(mData, ::strlen(mData), CRFC822::GetWrapLength(), flowed, delsp);
 			SetData(const_cast<char*>(wrapped));
 
-			// Add flowed parameter if not already
-			if (flowed && !mContent.IsFlowed())
+			// Parameters must match what was just done
+			mContent.RemoveContentParameter(cMIMEParameter[eFormat]);
+			mContent.RemoveContentParameter(cMIMEParameter[eDelsp]);
+			if (flowed)
 			{
 				mContent.SetContentParameter(cMIMEParameter[eFormat], cMIMEParameter[eFlowed]);
 				if (delsp)
@@ -947,8 +949,11 @@ void CAttachment::ProcessSendCrypto(CSecurityPlugin::ESecureMessage mode, bool u
 				}
 				else
 				{
-					// Turn off QP
+					// Turn off flowed
+					if (mData)
+						SetData(const_cast<char*>(CTextEngine::UnflowLines(mData, ::strlen(mData))));
 					GetContent().RemoveContentParameter(cMIMEParameter[eFormat]);
+					GetContent().RemoveContentParameter(cMIMEParameter[eDelsp]);
 				}
 			}
 			break;

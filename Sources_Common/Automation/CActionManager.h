@@ -53,7 +53,7 @@ public:
 	static void	MessageSeenChange(CMessage* msg);			// User 'saw' the message for the first time
 
 	static bool ForwardMessage(CMessage* msg, bool msg_wnd = false,
-								const cdstring& quote = cdstring::null_str, EContentSubType subtype = eContentSubPlain,
+								const cdstring& quote = cdstring::null_str, EContentSubType subtype = eContentSubPlain, bool is_flowed = false,
 								bool use_dialog = false);
 	static bool ForwardMessages(CMessageList* msgs, bool use_dialog);
 

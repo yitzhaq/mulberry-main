@@ -921,7 +921,7 @@ bool CMailboxInfoTable::ForwardMessage(TableIndexT row, bool* option_key)
 	if (!CMailControl::CheckSizeWarning(theMsg))
 		return false;
 
-	CActionManager::ForwardMessage(theMsg, false, cdstring::null_str, eContentSubPlain, *option_key);
+	CActionManager::ForwardMessage(theMsg, false, cdstring::null_str, eContentSubPlain, false, *option_key);
 
 	return true;
 }

@@ -28,7 +28,6 @@
 #include "CLocalCommon.h"
 #endif
 #include "CMIMESupport.h"
-#include "CPreferences.h"
 #include "CProgress.h"
 #include "CStreamType.h"
 #include "CUnicodeStdLib.h"
@@ -213,7 +212,7 @@ void CFileAttachment::ProcessContent()
 #else
 #error __dest_os
 #endif
-			non_ascii = CMIMESupport::DetermineTextEncoding(stream, mContent.GetContentDisposition()) != e7bitEncoding;
+			non_ascii = CMIMESupport::DetermineTextEncoding(stream) != e7bitEncoding;
 		}
 
 		if((mContent.GetContentSubtype() == eContentSubEnriched) || (mContent.GetContentSubtype() == eContentSubHTML))
@@ -223,15 +222,9 @@ void CFileAttachment::ProcessContent()
 		{
 			encoding = non_ascii ? eQuotedPrintableEncoding : e7bitEncoding;
 			
-			// Inline text parts use format=flowed
-			if (CPreferences::sPrefs->mFormatFlowed.GetValue() &&
-				(mContent.GetContentDisposition() == eContentDispositionInline) &&
-				!mContent.IsFlowed())
-			{
-				mContent.SetContentParameter(cMIMEParameter[eFormat], cMIMEParameter[eFlowed]);
-				// RFC 3676 recommends delsp=yes for better readability in non-flowed clients
-				mContent.SetContentParameter(cMIMEParameter[eDelsp], cMIMEParameter[eDelspYes]);
-			}
+			// Files are sent as they are so must not be flowed
+			mContent.RemoveContentParameter(cMIMEParameter[eFormat]);
+			mContent.RemoveContentParameter(cMIMEParameter[eDelsp]);
 		}
 
 		mContent.SetTransferEncoding(encoding);

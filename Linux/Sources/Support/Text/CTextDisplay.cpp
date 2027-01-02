@@ -659,7 +659,7 @@ void CTextDisplay::OnWrapLines()
 	PrepareTextProcessing(sel_start, sel_end, selected);
 	
 	// Now do wrap
-	const char* wrapped = CTextEngine::WrapLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), CPreferences::sPrefs->mFormatFlowed.GetValue());
+	const char* wrapped = CTextEngine::WrapLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), false);
 	
 	// Replace selection and reselect
 	EndTextProcessing(wrapped, sel_start, sel_end);
@@ -691,7 +691,7 @@ void CTextDisplay::OnQuoteLines()
 	// Now do wrap with quote
 	const char* wrapped = CTextEngine::QuoteLines(selected.c_str(),
 								selected.length(), CRFC822::GetWrapLength(),
-								mQuotation, &CPreferences::sPrefs->mRecognizeQuotes.GetValue());
+								mQuotation, &CPreferences::sPrefs->mRecognizeQuotes.GetValue(), true);
 	
 	// Replace selection and reselect
 	EndTextProcessing(wrapped, sel_start, sel_end);
@@ -727,7 +727,7 @@ void CTextDisplay::OnRequoteLines()
 	selected.steal(const_cast<char*>(txt));
 	txt = CTextEngine::QuoteLines(selected.c_str(), selected.length(),
 									CRFC822::GetWrapLength(), mQuotation,
-									&CPreferences::sPrefs->mRecognizeQuotes.GetValue());
+									&CPreferences::sPrefs->mRecognizeQuotes.GetValue(), true);
 	
 	// Replace selection
 	EndTextProcessing(txt, sel_start, sel_end);
@@ -794,7 +794,7 @@ void CTextDisplay::OnShiftRight()
 		shift = '\t';
 
 	// Now do wrap with quote
-	const char* wrapped = CTextEngine::QuoteLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), shift);
+	const char* wrapped = CTextEngine::QuoteLines(selected.c_str(), selected.length(), CRFC822::GetWrapLength(), shift, NULL, true);
 	
 	// Replace selection and reselect
 	EndTextProcessing(wrapped, sel_start, sel_end);

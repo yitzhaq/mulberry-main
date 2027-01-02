@@ -67,8 +67,7 @@ public:
 									cdstring& hdr,
 									unsigned long level);
 
-	static EContentTransferEncoding DetermineTextEncoding(LFileStream& text,	// Determine best encoding type for text file
-									EContentDisposition disposition);
+	static EContentTransferEncoding DetermineTextEncoding(LFileStream& text);	// Determine best encoding type for text file
 	static EContentTransferEncoding DetermineTextEncoding(const char* text);	// Determine best encoding type for text
 
 	static CFilter*	GetFilter(const CAttachment* attach, bool decoding,

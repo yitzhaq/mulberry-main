@@ -160,7 +160,7 @@ void CActionManager::MessageSeenChange(CMessage* msg)
 }
 
 // Forward a message from a message window
-bool CActionManager::ForwardMessage(CMessage* msg, bool msg_wnd, const cdstring& quote, EContentSubType subtype, bool use_dialog)
+bool CActionManager::ForwardMessage(CMessage* msg, bool msg_wnd, const cdstring& quote, EContentSubType subtype, bool is_flowed, bool use_dialog)
 {
 	// Generate forward options
 	EForwardOptions forward = static_cast<EForwardOptions>(0);
@@ -208,7 +208,7 @@ bool CActionManager::ForwardMessage(CMessage* msg, bool msg_wnd, const cdstring&
 				const char* hdr = NULL;
 				if (forward & eForwardHeaders)
 					hdr = msg->GetHeader();
-				newWindow->IncludeMessageTxt(msg, hdr, quote, true, subtype);
+				newWindow->IncludeMessageTxt(msg, hdr, quote, true, subtype, is_flowed);
 			}
 			else if (quote_option == eQuoteAll)
 				newWindow->IncludeFromReply(true, forward & eForwardHeaders);
