@@ -145,6 +145,8 @@ private:
 	void _copy(const CMailAction& copy);
 	void _tidy();
 	
+	uint64_t ReadHighFlags(std::istream& in, char first) const;
+
 	void WriteUIDS(std::ostream& out, const ulvector& uids, bool text) const;
 	void ReadUIDS(std::istream& in, unsigned long vers, ulvector& uids);
 

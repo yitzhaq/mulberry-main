@@ -27,6 +27,9 @@
 extern const char* cValueBoolTrue;
 extern const char* cValueBoolFalse;
 
+// Not possible as a flag, state or line end
+const char cFlagsMark = '\xFF';
+
 const char* cMailActionDescriptors[] =
 	{"None",
 	 "Create",
@@ -189,7 +192,14 @@ void CMailAction::WriteToStream(std::ostream& out, bool text) const
 		if (text)
 			out << GetFlagAction().mFlags;
 		else
-			out.write(reinterpret_cast<const char*>(&GetFlagAction().mFlags), 8);
+		{
+			// Write a mark between the two halves of the flags so we can tell we have the new format
+			uint32_t flags = static_cast<uint32_t>(GetFlagAction().mFlags);
+			out.write(reinterpret_cast<const char*>(&flags), 4);
+			out.write(&cFlagsMark, 1);
+			flags = static_cast<uint32_t>(GetFlagAction().mFlags >> 32);
+			out.write(reinterpret_cast<const char*>(&flags), 4);
+		}
 		if (text)
 			out << " set=" << (GetFlagAction().mSet ? cValueBoolTrue : cValueBoolFalse);
 		else
@@ -213,10 +223,10 @@ void CMailAction::WriteToStream(std::ostream& out, bool text) const
 		}
 		else
 		{
-			// Write a null between the uid and flag so we can tell we have the new format
+			// Write a mark between the uid and flag so we can tell we have the new format
+			// NB This was a null when flags had 32 bits
 			out.write(reinterpret_cast<const char*>(&GetAppendAction().mUid), 4);
-			char temp = 0;
-			out.write(&temp, 1);
+			out.write(&cFlagsMark, 1);
 			out.write(reinterpret_cast<const char*>(&GetAppendAction().mFlags), 8);
 		}
 		out << std::endl;
@@ -267,14 +277,33 @@ void CMailAction::ReadFromStream(std::istream& in, unsigned long vers)
 		in.ignore();
 		break;
 	case eFlag:
-		mData = static_cast<void*>(new SFlagAction);
-		ReadUIDS(in, vers, const_cast<ulvector&>(GetFlagAction().mUids.first));
-		ReadUIDS(in, vers, const_cast<ulvector&>(GetFlagAction().mUids.second));
-		in.read(const_cast<char*>(reinterpret_cast<const char*>(&GetFlagAction().mFlags)), 8);
-		char set;
-		in.read(&set, 1);
-		*const_cast<bool*>(&GetFlagAction().mSet) = set;
-		in.ignore();
+		// Format of this changed in v4.2a1
+		{
+			mData = static_cast<void*>(new SFlagAction);
+			ReadUIDS(in, vers, const_cast<ulvector&>(GetFlagAction().mUids.first));
+			ReadUIDS(in, vers, const_cast<ulvector&>(GetFlagAction().mUids.second));
+			uint32_t flags = 0;
+			in.read(reinterpret_cast<char*>(&flags), 4);
+			uint64_t all_flags = flags;
+
+			// Check next character to see if its the mark, otherwise it is the set state (old format)
+			char set = 0;
+			in.read(&set, 1);
+			if (set == cFlagsMark)
+			{
+				in.read(reinterpret_cast<char*>(&flags), 4);
+				all_flags |= static_cast<uint64_t>(flags) << 32;
+				in.read(&set, 1);
+			}
+			else if (in.peek() != '\n')
+			{
+				all_flags |= ReadHighFlags(in, set);
+				in.read(&set, 1);
+			}
+			*const_cast<uint64_t*>(&GetFlagAction().mFlags) = all_flags;
+			*const_cast<bool*>(&GetFlagAction().mSet) = set;
+			in.ignore();
+		}
 		break;
 	case eCopy:
 		mData = static_cast<void*>(new SCopyAction);
@@ -283,7 +312,7 @@ void CMailAction::ReadFromStream(std::istream& in, unsigned long vers)
 		ReadUIDMap(in, vers, const_cast<ulmap&>(GetCopyAction().second.second));
 		break;
 	case eAppend:
-		// Format of this changed in v2.2
+		// Format of this changed in v2.2 and v4.2a1
 		{
 			mData = static_cast<void*>(new SAppendAction);
 			getline(in, const_cast<cdstring&>(GetAppendAction().mName));
@@ -293,10 +322,23 @@ void CMailAction::ReadFromStream(std::istream& in, unsigned long vers)
 			// Otherwise read a flag
 			char test = 0;
 			in.read(&test, 1);
-			if (test != '\n')
+			if (test == cFlagsMark)
 			{
 				in.read(const_cast<char*>(reinterpret_cast<const char*>(&GetAppendAction().mFlags)), 8);
 				in.ignore();
+			}
+			else if (test != '\n')
+			{
+				uint32_t flags = 0;
+				in.read(reinterpret_cast<char*>(&flags), 4);
+				uint64_t all_flags = flags;
+				in.read(&test, 1);
+				if (test != '\n')
+				{
+					all_flags |= ReadHighFlags(in, test);
+					in.ignore();
+				}
+				*const_cast<uint64_t*>(&GetAppendAction().mFlags) = all_flags;
 			}
 		}
 		break;
@@ -307,6 +349,15 @@ void CMailAction::ReadFromStream(std::istream& in, unsigned long vers)
 		break;
 	default:;
 	}
+}
+
+// Early builds of v4.2a1 wrote 64 bits without the mark
+uint64_t CMailAction::ReadHighFlags(std::istream& in, char first) const
+{
+	uint32_t flags = 0;
+	reinterpret_cast<char*>(&flags)[0] = first;
+	in.read(reinterpret_cast<char*>(&flags) + 1, 3);
+	return static_cast<uint64_t>(flags) << 32;
 }
 
 void CMailAction::WriteUIDS(std::ostream& out, const ulvector& uids, bool text) const
