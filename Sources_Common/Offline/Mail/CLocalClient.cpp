@@ -4500,6 +4500,9 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 	case CSearchItem::eOld:
 		return !(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eRecent);
 
+	case CSearchItem::eOlder:
+		return ::time(NULL) - UTCInternalDateRead(lmsg) >= static_cast<time_t>(reinterpret_cast<intptr_t>(spec->GetData()));
+
 	case CSearchItem::eOn:
 		return DateCompare(InternalDateRead(lmsg), spec->ResolveDate(), 0);
 
@@ -4590,6 +4593,9 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 	case CSearchItem::eGroup:
 	case CSearchItem::eFuzzy:
 		return spec->GetData() && SearchMessage(lmsg, static_cast<const CSearchItem*>(spec->GetData()));
+
+	case CSearchItem::eYounger:
+		return ::time(NULL) - UTCInternalDateRead(lmsg) < static_cast<time_t>(reinterpret_cast<intptr_t>(spec->GetData()));
 
 	case CSearchItem::eUnseen:
 		return !(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eSeen);
@@ -4898,6 +4904,15 @@ time_t CLocalClient::InternalDateRead(const CLocalMessage* lmsg)
 
 	mCache.seekg(mIndexList[GetIndex(lmsg)].Cache());
 	return static_cast<time_t>(::ReadHost64(mCache));
+}
+
+time_t CLocalClient::UTCInternalDateRead(const CLocalMessage* lmsg)
+{
+	// Zone follows date in cache
+	time_t date = InternalDateRead(lmsg);
+	long zone = 0;
+	::ReadHost(mCache, zone);
+	return CRFC822::GetUTCDate(date, zone);
 }
 
 bool CLocalClient::StreamSearch(std::istream& in, unsigned long start, unsigned long length, const cdstring& txt, EContentTransferEncoding cte)

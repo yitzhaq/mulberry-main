@@ -37,6 +37,7 @@ public:
 protected:
 	virtual void	OnCreate(JXWindowDirector* parent, JXWidgetSet* container, JXWidgetSet* stop_resize);
 
+	virtual void	ResetMailboxList(const CMboxRefList& targets, const ulvector& target_hits);
 	virtual void	AddMboxList(const CMboxList* list);				// Add a list of mailboxes
 	virtual void	OnClearMailboxList();
 	virtual void	OnOpenMailboxList();

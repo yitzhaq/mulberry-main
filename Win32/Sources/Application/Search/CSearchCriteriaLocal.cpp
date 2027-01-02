@@ -25,6 +25,7 @@
 #include "CPreferences.h"
 #include "CRFC822.h"
 #include "CIMAPCommon.h"
+#include "CMailAccountManager.h"
 #include "CSearchBase.h"
 #include "CSearchCriteriaContainer.h"
 #include "CSearchStyle.h"
@@ -66,6 +67,7 @@ enum
 	eCriteria_Label7,
 	eCriteria_Label8,
 	eCriteria_Important,
+	eCriteria_DateSaved,
 	eCriteria_Separator3 = IDM_SEARCH_CRITERIA_SEPARATOR3,
 	eCriteria_Group,
 	eCriteria_Separator4,
@@ -107,6 +109,7 @@ enum
 
 enum
 {
+	eDateWithin_Hours = IDM_SEARCH_DATEWITHIN_HOURS,
 	eDateWithin_Days = IDM_SEARCH_DATEWITHIN_DAYS,
 	eDateWithin_Weeks,
 	eDateWithin_Months,
@@ -144,6 +147,8 @@ enum
 	eSearchSetMethod_IsNot
 };
 
+const long cHourSeconds = 60L * 60L;
+
 enum
 {
 	eMode_Or = IDM_SEARCH_MODE_OR,
@@ -154,7 +159,7 @@ BEGIN_MESSAGE_MAP(CSearchCriteriaLocal, CSearchCriteria)
 	ON_WM_CREATE()
 	
 	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_FROM, IDM_SEARCH_CRITERIA_SELECTED, OnSetCriteria)
-	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_LABEL1, IDM_SEARCH_CRITERIA_IMPORTANT, OnSetCriteria)
+	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_LABEL1, IDM_SEARCH_CRITERIA_DATESAVED, OnSetCriteria)
 	ON_COMMAND_RANGE(IDM_SEARCH_ADDRESSMETHOD_CONTAINS, IDM_SEARCH_ADDRESSMETHOD_ISNOTME, OnSetMethod)
 	ON_COMMAND_RANGE(IDM_SEARCH_DATEMETHOD_BEFORE, IDM_SEARCH_DATEMETHOD_ISNOTWITHIN, OnSetMethod)
 	ON_COMMAND_RANGE(IDM_SEARCH_TEXTMETHOD_CONTAINS, IDM_SEARCH_TEXTMETHOD_NOTCONTAINS, OnSetMethod)
@@ -163,6 +168,7 @@ BEGIN_MESSAGE_MAP(CSearchCriteriaLocal, CSearchCriteria)
 	ON_COMMAND_RANGE(IDM_SEARCH_SIZE_BYTES, IDM_SEARCH_SIZE_MBYTES, OnSetSize)
 	ON_COMMAND_RANGE(IDM_SEARCH_DATERELMETHOD_TODAY, IDM_SEARCH_DATERELMETHOD_YEAR, OnSetDateRel)
 	ON_COMMAND_RANGE(IDM_SEARCH_DATEWITHIN_DAYS, IDM_SEARCH_DATEWITHIN_YEARS, OnSetDateWithin)
+	ON_COMMAND_RANGE(IDM_SEARCH_DATEWITHIN_HOURS, IDM_SEARCH_DATEWITHIN_HOURS, OnSetDateWithin)
 	ON_COMMAND_RANGE(IDM_SEARCH_SEARCHMETHOD_Start, IDM_SEARCH_SEARCHMETHOD_End, OnSetSearchSet)
 	ON_COMMAND_RANGE(IDM_SEARCH_SETMETHOD_IS, IDM_SEARCH_SETMETHOD_ISNOT, OnSetSearchSetMethod)
 	ON_COMMAND_RANGE(IDM_SEARCH_MODE_OR, IDM_SEARCH_MODE_AND, OnSetMode)
@@ -378,6 +384,8 @@ int CSearchCriteriaLocal::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	mHeader.AddAlignment(new CWndAlignment(&mDate, CWndAlignment::eAlign_TopWidth));
 
 	InitLabelNames();
+	if (CMailAccountManager::sMailAccountManager->HasDateSaved())
+		ShowDateSaved();
 
 	return 0;
 }
@@ -473,6 +481,7 @@ void CSearchCriteriaLocal::OnSetCriteria(UINT nID)
 		break;
 	case eCriteria_DateSent:
 	case eCriteria_DateReceived:
+	case eCriteria_DateSaved:
 		if (mPopup2.GetMenuID() != IDR_POPUP_SEARCH_DATEMETHOD)
 		{
 			mPopup2.SetMenu(IDR_POPUP_SEARCH_DATEMETHOD);
@@ -645,6 +654,7 @@ void CSearchCriteriaLocal::OnSetMethod(UINT nID)
 		break;
 	case eCriteria_DateSent:
 	case eCriteria_DateReceived:
+	case eCriteria_DateSaved:
 		switch(nID)
 		{
 		case eDateMethod_Before:
@@ -667,6 +677,7 @@ void CSearchCriteriaLocal::OnSetMethod(UINT nID)
 			mText3.ShowWindow(SW_SHOW);
 			mDate.ShowWindow(SW_HIDE);
 			mPopup5.ShowWindow(SW_HIDE);
+			SetWithinHours(mPopup1.GetValue() == eCriteria_DateReceived);
 			mPopup6.ShowWindow(SW_SHOW);
 			break;
 		}
@@ -728,6 +739,35 @@ void CSearchCriteriaLocal::InitLabelNames()
 		CUnicodeUtils::ModifyMenuUTF8(mPopup1.GetPopupMenu(), i, MF_BYCOMMAND | MF_STRING, i, CPreferences::sPrefs->mLabels.GetValue()[i - eCriteria_Label1]->name);
 }
 
+// Add item for date saved after date received
+void CSearchCriteriaLocal::ShowDateSaved()
+{
+	if (mPopup1.GetPopupMenu()->GetMenuState(eCriteria_DateSaved, MF_BYCOMMAND) != (UINT) -1)
+		return;
+
+	CString s;
+	s.LoadString(IDS_SEARCH_DATESAVED);
+	mPopup1.GetPopupMenu()->InsertMenu(eCriteria_Subject, MF_BYCOMMAND | MF_STRING, eCriteria_DateSaved, s);
+}
+
+// Server only has hours for date received
+void CSearchCriteriaLocal::SetWithinHours(bool hours)
+{
+	bool has_hours = (mPopup6.GetPopupMenu()->GetMenuState(eDateWithin_Hours, MF_BYCOMMAND) != (UINT) -1);
+	if (hours && !has_hours)
+	{
+		CString s;
+		s.LoadString(IDS_SEARCH_HOURS);
+		mPopup6.GetPopupMenu()->InsertMenu(eDateWithin_Days, MF_BYCOMMAND | MF_STRING, eDateWithin_Hours, s);
+	}
+	else if (!hours && has_hours)
+	{
+		if (mPopup6.GetValue() == eDateWithin_Hours)
+			mPopup6.SetValue(eDateWithin_Days);
+		mPopup6.GetPopupMenu()->RemoveMenu(eDateWithin_Hours, MF_BYCOMMAND);
+	}
+}
+
 void CSearchCriteriaLocal::InitSearchSets()
 {
 	// Remove any existing items from main menu
@@ -764,9 +804,11 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 	case eCriteria_Sender:
 		return ParseAddress(CSearchItem::eSender);
 	case eCriteria_DateSent:
-		return ParseDate(true);
+		return ParseDate(CSearchItem::eSentBefore, CSearchItem::eSentOn, CSearchItem::eSentSince);
 	case eCriteria_DateReceived:
-		return ParseDate(false);
+		return ParseDate(CSearchItem::eBefore, CSearchItem::eOn, CSearchItem::eSince);
+	case eCriteria_DateSaved:
+		return ParseDate(CSearchItem::eSavedBefore, CSearchItem::eSavedOn, CSearchItem::eSavedSince);
 	case eCriteria_Subject:
 		return ParseText(CSearchItem::eSubject);
 	case eCriteria_Body:
@@ -861,16 +903,16 @@ CSearchItem* CSearchCriteriaLocal::ParseAddress(CSearchItem::ESearchType type) c
 	}
 }
 
-CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
+CSearchItem* CSearchCriteriaLocal::ParseDate(CSearchItem::ESearchType before, CSearchItem::ESearchType on, CSearchItem::ESearchType since) const
 {
 	switch(mPopup2.GetValue())
 	{
 	case eDateMethod_Before:
-		return new CSearchItem(sent ? CSearchItem::eSentBefore : CSearchItem::eBefore, (unsigned long)mDate.GetDate());
+		return new CSearchItem(before, (unsigned long)mDate.GetDate());
 	case eDateMethod_On:
-		return new CSearchItem(sent ? CSearchItem::eSentOn : CSearchItem::eOn, (unsigned long)mDate.GetDate());
+		return new CSearchItem(on, (unsigned long)mDate.GetDate());
 	case eDateMethod_After:
-		return new CSearchItem(sent ? CSearchItem::eSentSince : CSearchItem::eSince, (unsigned long)mDate.GetDate());
+		return new CSearchItem(since, (unsigned long)mDate.GetDate());
 
 	// Look at relative date popup
 	case eDateMethod_Is:
@@ -879,9 +921,9 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 		bool is = (mPopup2.GetValue() == eDateMethod_Is);
 
 		// Set up types for different categories
-		CSearchItem::ESearchType typeToday = (sent ? CSearchItem::eSentOn : CSearchItem::eOn);
-		CSearchItem::ESearchType typeOther = (sent ? CSearchItem::eSentSince : CSearchItem::eSince);
-		CSearchItem::ESearchType typeNot = (sent ? CSearchItem::eSentBefore : CSearchItem::eBefore);
+		CSearchItem::ESearchType typeToday = on;
+		CSearchItem::ESearchType typeOther = since;
+		CSearchItem::ESearchType typeNot = before;
 
 		// Look at menu item chosen
 		switch(mPopup5.GetValue())
@@ -911,8 +953,8 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 		bool is = (mPopup2.GetValue() == eDateMethod_IsWithin);
 
 		// Set up types for different categories
-		CSearchItem::ESearchType typeIs = (sent ? CSearchItem::eSentSince : CSearchItem::eSince);
-		CSearchItem::ESearchType typeIsNot = (sent ? CSearchItem::eSentBefore : CSearchItem::eBefore);
+		CSearchItem::ESearchType typeIs = since;
+		CSearchItem::ESearchType typeIsNot = before;
 
 		// Get numeric value
 		cdstring text;
@@ -925,6 +967,8 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 		// Look at menu item chosen
 		switch(mPopup6.GetValue())
 		{
+		case eDateWithin_Hours:
+			return new CSearchItem(is ? CSearchItem::eYounger : CSearchItem::eOlder, static_cast<long>(within * cHourSeconds));
 		case eDateWithin_Days:
 			return new CSearchItem(is ? typeIs : typeIsNot, static_cast<unsigned long>(CSearchItem::eWithinDays) | within);
 		case eDateWithin_Weeks:
@@ -1137,6 +1181,14 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup2 = eFlagMethod_NotSet;
 			break;
 
+		case CSearchItem::eOlder:		// long (seconds)
+		case CSearchItem::eYounger:		// long (seconds)
+			popup1 = eCriteria_DateReceived;
+			popup2 = (spec->GetType() == CSearchItem::eYounger) ? eDateMethod_IsWithin : eDateMethod_IsNotWithin;
+			popup6 = eDateWithin_Hours;
+			text3 = (static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData())) + cHourSeconds - 1) / cHourSeconds;
+			break;
+
 		case CSearchItem::eOn:			// date
 			popup1 = eCriteria_DateReceived;
 			popup2 = GetDatePopup(spec, eDateMethod_On, text1, text3, popup5, popup6);
@@ -1166,6 +1218,24 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 
 		case CSearchItem::eSelected:	// -
 			popup1 = eCriteria_Selected;
+			break;
+
+		case CSearchItem::eSavedBefore:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_Before, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
+			break;
+
+		case CSearchItem::eSavedOn:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_On, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
+			break;
+
+		case CSearchItem::eSavedSince:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_After, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
 			break;
 
 		case CSearchItem::eSentBefore:	// date
@@ -1293,6 +1363,8 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 		}
 	}
 
+	if (popup1 == eCriteria_DateSaved)
+		ShowDateSaved();
 	OnSetCriteria(popup1);
 	OnSetMethod(popup2);
 	OnSetSize(popup3);
@@ -1301,6 +1373,7 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 	CUnicodeUtils::SetWindowTextUTF8(&mText3, text3);
 	mDate.SetDate(date);
 	mPopup5.SetValue(popup5);
+	OnSetDateWithin(popup6);
 
 	// Keep one that no longer exists
 	if (!search_set.empty() && (popup7 < IDM_SEARCH_SEARCHMETHOD_Start))

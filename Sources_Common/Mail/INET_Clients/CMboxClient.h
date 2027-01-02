@@ -179,6 +179,8 @@ public:
 									bool use_saved = false) {}		// Move message (default: no-op)
 	virtual bool	_HasMove() const { return false; }				// Does server support MOVE?
 	virtual bool	_HasBinary() const { return false; }			// Does server support BINARY?
+	virtual bool	_HasSaveDate() const { return false; }			// Does server support SAVEDATE?
+	virtual bool	_HasFuzzySearch() const { return false; }		// Does server support SEARCH=FUZZY?
 	virtual bool	_HasReplace() const { return false; }		// Does server support REPLACE?
 	virtual bool	_HasCondstore() const { return false; }		// Does server support CONDSTORE?
 	virtual bool	_HasQResync() const { return false; }		// Does server support QRESYNC?

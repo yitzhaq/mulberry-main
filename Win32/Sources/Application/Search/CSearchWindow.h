@@ -82,6 +82,7 @@ protected:
 	CGrayBackground			mHeader;						// Header pane
 	CStatic					mSearchStylesTitle;
 	CPopupButton			mSearchStyles;
+	CButton					mSimilarWords;
 	CGrayBackground			mScroller;
 	CGrayBorder				mCriteria;
 	CGrayBackground			mBottomArea;
@@ -118,6 +119,9 @@ protected:
 	void	SaveStyleAs();
 	void	DeleteStyle();
 	void	SetStyle(const CSearchItem* spec);
+	void	InitSearch();
+	CSearchItem*	GetSearch() const;
+	void	ShowSimilarWords();
 
 	virtual CWnd* GetContainerWnd()
 		{ return &mCriteria; }

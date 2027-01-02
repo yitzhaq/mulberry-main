@@ -649,6 +649,18 @@ bool CMailAccountManager::HasOpenProtocols() const
 	return false;
 }
 
+// Determine if any open protocol can search for the date messages were saved
+bool CMailAccountManager::HasDateSaved() const
+{
+	for(CMboxProtocolList::const_iterator iter = mProtos.begin(); iter != mProtos.end(); iter++)
+	{
+		if ((*iter)->IsLoggedOn() && (*iter)->HasSaveDate())
+			return true;
+	}
+
+	return false;
+}
+
 // Move protocol
 void CMailAccountManager::MoveProtocol(long old_index, long new_index)
 {

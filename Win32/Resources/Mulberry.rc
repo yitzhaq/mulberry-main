@@ -9237,6 +9237,9 @@ BEGIN
     IDS_SEARCH_MESSAGESTITLE "Messages:"
     IDS_SEARCH_SHOWCAPTION  "Show Mailbox Information"
     IDS_SEARCH_HIDECAPTION  "Hide Mailbox Information"
+    IDS_SEARCH_SIMILAR      "Also find similar words"
+    IDS_SEARCH_DATESAVED    "Date Saved"
+    IDS_SEARCH_HOURS        "Hours"
     IDC_SEARCHCRITERIA_POPUP1 
                             "To choose which component of a message to search for, click here."
     IDC_SEARCHCRITERIA_POPUP2 

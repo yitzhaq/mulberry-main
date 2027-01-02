@@ -141,6 +141,7 @@ public:
 	void RemoveProtocol(CMboxProtocol* proto, bool full = false);			// Remove an mbox protocol
 
 	bool HasOpenProtocols() const;					// Determine if any open protocols
+	bool HasDateSaved() const;						// Determine if any open protocol can search for it
 
 	void OpenProtocol(CMboxProtocol* proto);			// Open protocol
 	void StartProtocol(CMboxProtocol* proto, bool silent = true);			// Start protocol

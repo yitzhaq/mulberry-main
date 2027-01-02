@@ -3161,6 +3161,16 @@ bool CMboxProtocol::HasMove() const
 	return mClient->_HasMove();
 }
 
+bool CMboxProtocol::HasSaveDate() const
+{
+	return mClient->_HasSaveDate();
+}
+
+bool CMboxProtocol::HasFuzzySearch() const
+{
+	return mClient->_HasFuzzySearch();
+}
+
 bool CMboxProtocol::HasBinary() const
 {
 	return mClient->_HasBinary();

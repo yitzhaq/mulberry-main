@@ -85,9 +85,11 @@ protected:
 	
 	void	InitLabelNames();
 	void	InitSearchSets();
+	void	ShowDateSaved();
+	void	SetWithinHours(bool hours);
 
 	CSearchItem* ParseAddress(CSearchItem::ESearchType type) const;
-	CSearchItem* ParseDate(bool sent) const;
+	CSearchItem* ParseDate(CSearchItem::ESearchType before, CSearchItem::ESearchType on, CSearchItem::ESearchType since) const;
 	CSearchItem* ParseText(CSearchItem::ESearchType type) const;
 	CSearchItem* ParseSize() const;
 	CSearchItem* ParseFlag(CSearchItem::ESearchType type1, CSearchItem::ESearchType type2) const;

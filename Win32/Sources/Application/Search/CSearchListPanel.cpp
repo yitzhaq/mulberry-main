@@ -88,6 +88,14 @@ void CSearchListPanel::OnClearMailboxList()
 										CSearchEngine::sSearchEngine.GetTargetHits());
 }
 
+void CSearchListPanel::ResetMailboxList(const CMboxRefList& targets, const ulvector& target_hits)
+{
+	CMailboxListPanel::ResetMailboxList(targets, target_hits);
+
+	// Depends on the servers used
+	CSearchWindow::sSearchWindow->ShowSimilarWords();
+}
+
 // Add a list of mailboxes
 void CSearchListPanel::AddMboxList(const CMboxList* list)
 {

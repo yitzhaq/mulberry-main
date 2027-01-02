@@ -53,6 +53,7 @@
 #include <JXProgressIndicator.h>
 #include <JXStaticText.h>
 #include <JXTextButton.h>
+#include <JXTextCheckbox.h>
 #include <JXUpRect.h>
 #include <JXWindow.h>
 #include <JXWindowPainter.h>
@@ -271,6 +272,12 @@ void CSearchWindow::OnCreate()
                     JXWidget::ScaleLayout(510),JXWidget::ScaleLayoutSpan(30,10), JXWidget::ScaleLayoutSpan(510,30),JXWidget::ScaleLayoutSpan(40,20));
     assert( mSearchStyles != NULL );
 
+    mSimilarWords =
+        new JXTextCheckbox("Also find similar words", container,
+                    JXWidget::kFixedLeft, JXWidget::kFixedTop,
+                    JXWidget::ScaleLayout(10),JXWidget::ScaleLayoutSpan(30,10), JXWidget::ScaleLayoutSpan(10,200),JXWidget::ScaleLayoutSpan(40,20));
+    assert( mSimilarWords != NULL );
+
     mBottomArea =
         new JXWidgetSet(container,
                     JXWidget::kHElastic, JXWidget::kFixedBottom,
@@ -379,7 +386,7 @@ void CSearchWindow::OnCreate()
 
 	// Initialise styles and criteria
 	InitStyles();
-	InitCriteria(CSearchEngine::sSearchEngine.GetSearchItem());
+	InitSearch();
 
 	// Listen to UI items
 	ListenTo(container);
@@ -482,6 +489,7 @@ void CSearchWindow::Receive(JBroadcaster* sender, const Message& message)
 		else if (sender == mClearBtn)
 		{
 			OnClear();
+			mSimilarWords->SetState(kFalse);
 			return;
 		}
 		else if (sender == mSearchBtn)
@@ -564,6 +572,7 @@ void CSearchWindow::SearchInProgress(bool searching)
 	{
 		// Disable controls
 		mSearchStyles->Deactivate();
+		mSimilarWords->Deactivate();
 		mCriteria->Deactivate();
 		mMoreBtn->Deactivate();
 		mFewerBtn->Deactivate();
@@ -577,6 +586,7 @@ void CSearchWindow::SearchInProgress(bool searching)
 	{
 		// Enable controls
 		mSearchStyles->Activate();
+		mSimilarWords->Activate();
 		mCriteria->Activate();
 		mMoreBtn->Activate();
 		mFewerBtn->Activate();
@@ -615,7 +625,7 @@ void CSearchWindow::OnSearch()
 	if (!GetWindow()->OKToUnfocusCurrentWidget())
 		return;
 
-	CSearchItem* spec = ConstructSearch();
+	CSearchItem* spec = GetSearch();
 	if (spec == NULL)
 		return;
 
@@ -651,7 +661,7 @@ void CSearchWindow::SaveStyleAs()
 		return;
 
 	// Must have something to save
-	std::unique_ptr<CSearchItem> spec(ConstructSearch());
+	std::unique_ptr<CSearchItem> spec(GetSearch());
 	if (spec.get() == NULL)
 		return;
 
@@ -703,7 +713,35 @@ void CSearchWindow::SetStyle(const CSearchItem* spec)
 	// Reset current item
 	CSearchEngine::sSearchEngine.SetSearchItem(spec);
 	
-	InitCriteria(CSearchEngine::sSearchEngine.GetSearchItem());
+	InitSearch();
+}
+
+// Show current search item
+void CSearchWindow::InitSearch()
+{
+	// Similar words are for the whole search, not each criteria
+	CSearchItem spec(*CSearchEngine::sSearchEngine.GetSearchItem());
+	mSimilarWords->SetState(JBoolean(spec.IsFuzzy()));
+	spec.SetFuzzy(false);
+	InitCriteria(&spec);
+}
+
+// Get search item for criteria shown
+CSearchItem* CSearchWindow::GetSearch() const
+{
+	CSearchItem* spec = ConstructSearch();
+	if (spec && mSimilarWords->IsChecked())
+		spec->SetFuzzy(true);
+	return spec;
+}
+
+// Only when server of a mailbox in the list can do it
+void CSearchWindow::ShowSimilarWords()
+{
+	if (CSearchEngine::sSearchEngine.TargetsHaveFuzzySearch())
+		mSimilarWords->Show();
+	else
+		mSimilarWords->Hide();
 }
 
 #pragma mark ____________________________Criteria Panels

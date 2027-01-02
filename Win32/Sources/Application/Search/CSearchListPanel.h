@@ -41,6 +41,7 @@ protected:
 	// message handlers
 	afx_msg void OnOptions();
 
+	virtual void ResetMailboxList(const CMboxRefList& targets, const ulvector& target_hits);
 	virtual void AddMboxList(const CMboxList* list);				// Add a list of mailboxes
 	afx_msg void OnClearMailboxList();
 	afx_msg void OnOpenMailboxList();

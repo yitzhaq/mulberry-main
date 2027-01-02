@@ -563,6 +563,7 @@ protected:
 			bool	DateCompare(time_t date1, time_t date2, int comp) const;
 			time_t	DateRead(const CLocalMessage* lmsg);
 			time_t	InternalDateRead(const CLocalMessage* lmsg);
+			time_t	UTCInternalDateRead(const CLocalMessage* lmsg);
 
 			bool	StreamSearch(std::istream& in, unsigned long start, unsigned long length, const cdstring& txt, EContentTransferEncoding cte);
 

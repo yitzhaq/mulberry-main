@@ -24,6 +24,8 @@
 #include "CIMAPCommon.h"
 #include "CIMAPUrl.h"
 
+#include <memory>
+
 // consts
 // Others
 enum EIMAPVersion
@@ -142,6 +144,8 @@ private:
 		eIdleEnding
 	};
 	EIdleState		mIdleState;
+	ulmap*			mInternalDates;					// Dates received being collected
+	unsigned long	mFetchNum;						// Message number of current FETCH response
 	time_t			mIdleStartTime;
 	char			mIdleTag[16];
 
@@ -268,6 +272,10 @@ protected:
 			unsigned long GetSearchMin() const { return mSearchMin; }
 			unsigned long GetSearchMax() const { return mSearchMax; }
 
+			const CSearchItem*	ResolveSearchItem(const CSearchItem* spec,	// Replace search items which the server does not support
+									std::unique_ptr<CSearchItem>& resolved,
+									bool& numbers);
+			void	FetchInternalDates(time_t since, ulmap& dates);	// Get date received of messages that may be newer
 			void	AddSearchItem(const CSearchItem* spec,	// Add search item to command line
 									bool force_charset = false);
 			void	AddSearchAddress(const CSearchItem* spec,
@@ -352,6 +360,8 @@ protected:
 		{ return mHasReplace; }
 	virtual bool	_HasSaveDate() const						// Does server support SAVEDATE?
 		{ return mHasSaveDate; }
+	virtual bool	_HasFuzzySearch() const						// Does server support SEARCH=FUZZY?
+		{ return mHasFuzzySearch; }
 	virtual bool	_HasObjectId() const						// Does server support OBJECTID?
 		{ return mHasObjectId; }
 	virtual bool	_HasCondstore() const						// Does server support CONDSTORE?
@@ -453,7 +463,6 @@ protected:
 	void	IMAPParseBodySectionHeader(char** txt);				// Parse IMAP BODY[HEADER.XXX] reply
 	void	IMAPParseBinarySize(char** txt);					// Parse IMAP BINARY.SIZE[#] reply
 	void	IMAPParseInternalDate(char** txt);					// Parse IMAP INTERNALDATE reply
-	void	IMAPParseSaveDate(char** txt);						// Parse IMAP SAVEDATE reply (RFC 8514)
 	void	IMAPParseEmailId(char** txt);						// Parse IMAP EMAILID reply (RFC 8474)
 	void	IMAPParseThreadId(char** txt);						// Parse IMAP THREADID reply (RFC 8474)
 	void	IMAPParseUID(char** txt);							// Parse IMAP UID reply

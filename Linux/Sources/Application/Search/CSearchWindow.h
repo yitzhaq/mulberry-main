@@ -46,6 +46,7 @@ class CSearchListPanel;
 class JXEngravedRect;
 class CBetterScrollbarSet;
 class JXTextButton;
+class JXTextCheckbox;
 class JXWidgetSet;
 
 class CBlankScrollable;
@@ -83,6 +84,7 @@ protected:
 // begin JXLayout
 
     HPopupMenu*          mSearchStyles;
+    JXTextCheckbox*      mSimilarWords;
     JXWidgetSet*         mBottomArea;
     JXTextButton*        mMoreBtn;
     JXTextButton*        mFewerBtn;
@@ -126,6 +128,9 @@ protected:
 	void	SaveStyleAs();
 	void	DeleteStyle();
 	void	SetStyle(const CSearchItem* spec);
+	void	InitSearch();
+	CSearchItem*	GetSearch() const;
+	void	ShowSimilarWords();
 
 	void	SearchInProgress(bool searching);
 

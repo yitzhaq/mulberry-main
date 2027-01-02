@@ -310,6 +310,8 @@ public:
 								bool subscribe);
 
 			bool	HasBinary() const;						// Does server support BINARY?
+			bool	HasSaveDate() const;					// Does server support SAVEDATE?
+			bool	HasFuzzySearch() const;					// Does server support SEARCH=FUZZY?
 			bool	HasReplace() const;						// Does server support REPLACE?
 			bool	HasCondstore() const;					// Does server support CONDSTORE?
 			bool	HasQResync() const;						// Does server support QRESYNC?

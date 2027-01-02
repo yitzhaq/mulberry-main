@@ -2410,6 +2410,20 @@ long CRFC822::GetZone(char* zone)
 		return 0;
 }
 
+// Get actual time from numeric date and zone
+time_t CRFC822::GetUTCDate(time_t date, long zone)
+{
+	// Convert time zone into seconds
+	long zone_secs = ((zone / 100) * 60 + (zone % 100)) * 60;
+
+#if __dest_os == __mac_os_x
+	return date - zone_secs;
+#else
+	// NB Numeric date was created using the local time zone
+	return date + GetLocalZone(date) - zone_secs;
+#endif
+}
+
 // Get local timezone offset in secs
 long CRFC822::GetLocalZone(time_t date)
 {
@@ -2446,20 +2460,9 @@ long CRFC822::GetLocalZone(time_t date)
 		diff = (long) (static_cast<LONGLONG>(local_time.QuadPart - utc_time.QuadPart) / 10000000);
 	}
 #else
-	// Get struct tm's for local and UTC
+	// The OS knows the offset at that time
 	time_t local = date ? date : ::time(NULL);
-	struct tm utc_now = *::gmtime(&local);
-	struct tm local_now = *::localtime(&local);
-
-	// Stupid correction because mktime needs this!
-	utc_now.tm_isdst = -1;
-
-	// Convert struct tm's to time_t's
-	time_t utcnow = ::mktime(&utc_now);  
-	time_t localnow = ::mktime(&local_now);
-
-	// Get offset in time_t's
-	diff = (long) ::difftime(localnow, utcnow);
+	diff = ::localtime(&local)->tm_gmtoff;
 #endif
 
 	return diff;

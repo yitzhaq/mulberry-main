@@ -136,6 +136,8 @@ void CIMAPClient::InitIMAPClient()
 	mHasBinary = false;
 	mRetryBinary = false;
 	mIdleState = eIdleOff;
+	mInternalDates = NULL;
+	mFetchNum = 0;
 	mIdleStartTime = 0;
 	mIdleTag[0] = 0;
 	mHasSort = false;
@@ -2448,8 +2450,13 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 	if (save && mHasSearchRes)
 		prevSavedResults = mSavedSearchResults;
 
+	// Replace what the server cannot do
+	std::unique_ptr<CSearchItem> resolved;
+	bool numbers = false;
+	spec = ResolveSearchItem(spec, resolved, numbers);
+
 	// Server reports changes to the results using message numbers (RFC 5267)
-	bool context_update = update && mHasContextSearch && !uids;
+	bool context_update = update && mHasContextSearch && !uids && !numbers;
 
 	// Set results pointer
 	StValueChanger<ulvector*> change(mCurrentResults, results);
@@ -2529,6 +2536,55 @@ void CIMAPClient::_CancelUpdate()
 	INETSendString("\"");
 	INETSendString(tag);
 	INETSendString("\"");
+	INETFinishSend();
+}
+
+// Replace search items which the server does not support
+const CSearchItem* CIMAPClient::ResolveSearchItem(const CSearchItem* spec, std::unique_ptr<CSearchItem>& resolved, bool& numbers)
+{
+	numbers = false;
+	if (!spec || (mHasWithin && mHasSaveDate && mHasFuzzySearch))
+		return spec;
+
+	resolved.reset(new CSearchItem(*spec));
+	resolved->ResolveUnsupported(mHasSaveDate, mHasFuzzySearch);
+
+	// Server can only find days so look at the times of those messages here
+	long within = mHasWithin ? 0 : resolved->GetWithin();
+	if (within > 0)
+	{
+		time_t now = ::time(NULL);
+		ulmap dates;
+		FetchInternalDates(now - within, dates);
+		resolved->ResolveWithin(dates, now);
+		numbers = true;
+	}
+
+	return resolved.get();
+}
+
+// Get date received of messages that may be newer than the specified time
+void CIMAPClient::FetchInternalDates(time_t since, ulmap& dates)
+{
+	// NB Server ignores the time zone so go back another day
+	CSearchItem spec(CSearchItem::eSince, static_cast<unsigned long>(since - 24 * 60 * 60));
+	ulvector nums;
+	_SearchMbox(&spec, &nums, false, false, false);
+	if (nums.empty())
+		return;
+	std::sort(nums.begin(), nums.end());
+
+	StValueChanger<ulmap*> change(mInternalDates, &dates);
+
+	CSequence sequence(nums);
+	INETStartSend("Status::IMAP::Searching", "Error::IMAP::OSErrSearch", "Error::IMAP::NoBadSearch", GetCurrentMbox()->GetName());
+	INETSendString(cFETCH);
+	INETSendString(cSpace);
+	INETSendString(sequence.GetSequenceText());
+	INETSendString(cSpace);
+	INETSendString("(");
+	INETSendString(cINTERNALDATE);
+	INETSendString(")");
 	INETFinishSend();
 }
 
@@ -2658,14 +2714,11 @@ void CIMAPClient::_FetchItems(const ulvector& nums, bool uids, CMboxProtocol::EF
 		case eIMAP4:
 		case eIMAP4rev2:
 		case eIMAP4rev1:
-			if (!mHasCondstore && !mHasSaveDate && !mHasObjectId)
+			if (!mHasCondstore && !mHasObjectId)
 				INETSendString(cSUMMARY4);
 			else
 			{
-				cdstring summary = "(FLAGS RFC822.SIZE UID INTERNALDATE";
-				if (mHasSaveDate)
-					summary += " SAVEDATE";
-				summary += " ENVELOPE BODYSTRUCTURE";
+				cdstring summary = "(FLAGS RFC822.SIZE UID INTERNALDATE ENVELOPE BODYSTRUCTURE";
 				if (mHasCondstore)
 					summary += " MODSEQ";
 				if (mHasObjectId)
@@ -3728,6 +3781,11 @@ bool CIMAPClient::_DoesSort(ESortMessageBy sortby) const
 // Do server-side sort
 void CIMAPClient::_Sort(ESortMessageBy sortby, EShowMessageBy show_by, const CSearchItem* search, ulvector* results, bool uids)
 {
+	// Replace what the server cannot do
+	std::unique_ptr<CSearchItem> resolved;
+	bool numbers = false;
+	search = ResolveSearchItem(search, resolved, numbers);
+
 	StValueChanger<ulvector*> change(mCurrentResults, results);
 	
 	INETStartSend("Status::IMAP::Sort", "Error::IMAP::OSErrSort", "Error::IMAP::NoBadSort", GetCurrentMbox()->GetName());
@@ -3816,6 +3874,11 @@ bool CIMAPClient::_DoesThreading(EThreadMessageBy threadby) const
 // Do server-side thread
 void CIMAPClient::_Thread(EThreadMessageBy threadby, const CSearchItem* search, threadvector* results, bool uids)
 {
+	// Replace what the server cannot do
+	std::unique_ptr<CSearchItem> resolved;
+	bool numbers = false;
+	search = ResolveSearchItem(search, resolved, numbers);
+
 	StValueChanger<threadvector*> change(mThreadResults, results);
 	
 	INETStartSend("Status::IMAP::Thread", "Error::IMAP::OSErrThread", "Error::IMAP::NoBadThread", GetCurrentMbox()->GetName());
@@ -4507,6 +4570,7 @@ void CIMAPClient::IMAPParseMessageResponse(char** txt, CINETClientResponse* resp
 	else if (::stradvtokcmp(txt, cMSGFETCH)==0)
 	{
 		response->code = cMsgFETCH;
+		mFetchNum = num;
 		// Guard against EXISTS arriving after response references new messages
 		if (GetCurrentMbox() && num <= GetCurrentMbox()->GetNumberFound())
 			SetMessage(num);
@@ -5422,9 +5486,6 @@ void CIMAPClient::IMAPParseFetch(char** txt)
 
 		else if (::CheckStrAdv(&q, cINTERNALDATE))
 			IMAPParseInternalDate(&q);
-
-		else if (::CheckStrAdv(&q, cIMAP_SAVEDATE))
-			IMAPParseSaveDate(&q);
 
 		else if (::CheckStrAdv(&q, cEMAILID))
 			IMAPParseEmailId(&q);
@@ -6456,30 +6517,20 @@ void CIMAPClient::IMAPParseInternalDate(char** txt)
 		throw CINETException(CINETException::err_BadParse);
 	}
 
+	// Only the date is wanted
+	if (mInternalDates)
+	{
+		time_t date = 0;
+		long zone = 0;
+		CRFC822::SetDate(p, date, zone);
+		(*mInternalDates)[mFetchNum] = CRFC822::GetUTCDate(date, zone);
+	}
+
 	// Set messages size
-	if (mCurrent_msg && mCurrent_msg->IsCached())
+	else if (mCurrent_msg && mCurrent_msg->IsCached())
 		mCurrent_msg->SetInternalDate(p);
 
 } // CIMAPClient::IMAPParseInternalDate
-
-// Parse IMAP SAVEDATE reply (RFC 8514)
-void CIMAPClient::IMAPParseSaveDate(char** txt)
-{
-	// SAVEDATE can be NIL when storage doesn't support it
-	if (::CheckStrAdv(txt, cNIL))
-		return;
-
-	char* p = ::strgetquotestr(txt);
-
-	if (!p)
-	{
-		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
-		throw CINETException(CINETException::err_BadParse);
-	}
-
-	if (mCurrent_msg && mCurrent_msg->IsCached())
-		mCurrent_msg->SetSaveDate(p);
-}
 
 // Parse IMAP EMAILID reply (RFC 8474)
 // Format: EMAILID (objectid)

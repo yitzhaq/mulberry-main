@@ -187,6 +187,11 @@ public:
 	bool IsMultiple(bool expand_me) const;									// Will it expand to more than one?
 	void ResolveSelected(bool selected);									// Replace items for selected messages
 	bool HasAllStyles(unsigned long depth = 0) const;						// Do all search styles used here exist?
+	void ResolveUnsupported(bool date_saved, bool fuzzy, unsigned long depth = 0);	// Replace items the server cannot do
+	long GetWithin() const;													// Get longest time before now used here
+	void ResolveWithin(const ulmap& dates, time_t now);						// Replace times before now by message numbers
+	bool IsFuzzy() const;													// Look for similar words?
+	void SetFuzzy(bool fuzzy);												// Look for similar words
 
 	void GenerateItems(cdstrboolvect& items, bool expand_me = true, unsigned long depth = 0) const;	// Generate list of expanded text items
 	cdstring GenerateDate(bool expand_me = true) const;												// Generate date string
@@ -202,6 +207,8 @@ protected:
 	void GenerateAddress(cdstrboolvect& items, const char* search_key1,				// Generate list of expanded address items
 							const char* search_key2, bool expand_me = true) const;
 	void AddSmartAddressToList(CSearchItemList* list, ESearchType type) const;		// Add smart address items to list
+	void GenerateDateSaved(cdstrboolvect& items, const char* search_key,
+							bool expand_me) const;									// Generate list of expanded date items
 
 	CSearchItem* ParseItem(char_stream& txt, bool convert, bool& damaged);			// Parse single item from stream
 	CSearchItem* ParseSubItem(char_stream& txt, bool convert, bool& damaged);		// Parse item that must be there
@@ -218,6 +225,8 @@ protected:
 	void GenerateSIEVENumber(std::ostream& out) const;									// Generate number
 
 private:
+	void MatchNothing();															// Replace by item that never matches
+	void RemoveFuzzy();																// Replace by item to search for
 	void _copy(const CSearchItem& copy);
 	void _tidy();
 };

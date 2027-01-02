@@ -88,7 +88,7 @@ protected:
 	void	InitCabinets();
 	afx_msg void OnCabinet(UINT nID);
 
-	void	ResetMailboxList(const CMboxRefList& targets, const ulvector& target_hits);
+	virtual void	ResetMailboxList(const CMboxRefList& targets, const ulvector& target_hits);
 	afx_msg void OnAddMailboxList();
 	virtual void AddMboxList(const CMboxList* list);				// Add a list of mailboxes
 	afx_msg void OnClearMailboxList();

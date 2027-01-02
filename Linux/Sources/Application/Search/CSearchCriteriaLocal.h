@@ -71,6 +71,8 @@ protected:
 
 // end JXLayout1
 	int	mPopup2ID;
+	bool	mDateSaved;
+	bool	mWithinHours;
 	
 	virtual void	Receive(JBroadcaster* sender, const Message& message);
 
@@ -79,9 +81,16 @@ protected:
 	
 	void	InitLabelNames();
 	void	InitSearchSets();
+	void	ShowDateSaved();
+	void	SetWithinHours(bool hours);
+
+	long	GetCriteria(long item) const;
+	long	GetCriteriaItem(long criteria) const;
+	long	GetDateWithin() const;
+	long	GetDateWithinItem(long within) const;
 
 	CSearchItem* ParseAddress(CSearchItem::ESearchType type) const;
-	CSearchItem* ParseDate(bool sent) const;
+	CSearchItem* ParseDate(CSearchItem::ESearchType before, CSearchItem::ESearchType on, CSearchItem::ESearchType since) const;
 	CSearchItem* ParseText(CSearchItem::ESearchType type) const;
 	CSearchItem* ParseSize() const;
 	CSearchItem* ParseFlag(CSearchItem::ESearchType type1, CSearchItem::ESearchType type2) const;

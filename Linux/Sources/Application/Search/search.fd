@@ -11,7 +11,7 @@ SnapGrid: 5
 Name: CSearchWindow
 Width: 550
 Height: 385
-Number of Objects: 15
+Number of Objects: 16
 
 --------------------
 class: FL_BOX
@@ -83,6 +83,24 @@ resize: FL_RESIZE_ALL
 gravity: FL_North FL_East
 name: mSearchStyles
 callback: HPopupMenu("",
+argument: 0
+
+--------------------
+class: FL_CHECKBUTTON
+type: PUSH_BUTTON
+box: 10 40 200 20
+boxtype: FL_NO_BOX
+colors: FL_COL1 FL_YELLOW
+alignment: FL_ALIGN_CENTER
+style: FL_NORMAL_STYLE
+size: FL_NORMAL_SIZE
+lcol: FL_BLACK
+label: Also find similar words
+shortcut: 
+resize: FL_RESIZE_ALL
+gravity: FL_North FL_West
+name: mSimilarWords
+callback: JXTextCheckbox(
 argument: 0
 
 --------------------

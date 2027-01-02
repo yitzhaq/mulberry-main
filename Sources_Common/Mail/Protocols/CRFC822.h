@@ -204,6 +204,7 @@ public:
 	static unsigned long GetMonth(char* month);										// Get month (Jan = 1)
 	
 	static long GetZone(char* zone);												// Get zone
+	static time_t GetUTCDate(time_t date, long zone);								// Get actual time from numeric date and zone
 	static long GetLocalZone(time_t date = 0);														// Get local timezone offset in secs
 };
 

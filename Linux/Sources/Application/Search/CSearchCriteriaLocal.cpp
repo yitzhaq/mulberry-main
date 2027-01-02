@@ -22,6 +22,7 @@
 #include "CDateControl.h"
 #include "CFilterItem.h"
 #include "CIMAPCommon.h"
+#include "CMailAccountManager.h"
 #include "CMulberryCommon.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
@@ -78,7 +79,10 @@ enum
 	eCriteria_SearchSet,
 	//eCriteria_Separator,
 	eCriteria_All,
-	eCriteria_Selected
+	eCriteria_Selected,
+
+	// Only in menu when a server supports it
+	eCriteria_DateSaved
 };
 
 const char* cSearchCriteria = 
@@ -89,6 +93,8 @@ const char* cSearchCriteria =
 	"Deleted Flag %r| Draft Flag %r| Important Flag %l %r| "
 	"Label1 %r | Label2 %r | Label3 %r | Label4 %r | Label5 %r | Label6 %r | Label7 %r | Label8 %r %l |"
 	"Grouped %r %l| Saved Search %r %l| All %r | Selected Only %r";
+
+const char* cSearchCriteriaDateSaved = "Date Saved";
 
 enum
 {
@@ -132,7 +138,8 @@ const char* cSearchDateRelMethod =
 
 enum
 {
-	eDateWithin_Days = 1,
+	eDateWithin_Hours = 0,		// Only in menu for date received
+	eDateWithin_Days,
 	eDateWithin_Weeks,
 	eDateWithin_Months,
 	eDateWithin_Years
@@ -140,6 +147,11 @@ enum
 
 const char* cSearchDateWithin =
 	"Days %r| Weeks %r| Months %r| Years %r";
+
+const char* cSearchDateWithinHours =
+	"Hours %r| Days %r| Weeks %r| Months %r| Years %r";
+
+const long cHourSeconds = 60L * 60L;
 
 enum
 {
@@ -221,6 +233,8 @@ CSearchCriteriaLocal::CSearchCriteriaLocal(JXContainer* enclosure,
 	mPopup7 = NULL;
 	mPopup8 = NULL;
 	mPopup2ID = 0;
+	mDateSaved = false;
+	mWithinHours = false;
 }
 
 // Default destructor
@@ -355,6 +369,8 @@ void CSearchCriteriaLocal::OnCreate()
 	mPopup7->Hide();
 	mPopup8->Hide();
 
+	if (CMailAccountManager::sMailAccountManager->HasDateSaved())
+		ShowDateSaved();
 	InitLabelNames();
 
 	// Listen to certain items
@@ -374,7 +390,7 @@ void CSearchCriteriaLocal::Receive(JBroadcaster* sender, const Message& message)
 		JIndex index = menu_sel->GetIndex();
     	if (sender == mPopup1)
     	{
-			OnSetCriteria(index);
+			OnSetCriteria(GetCriteria(index));
 			return;
 		}
     	else if (sender == mPopup2)
@@ -394,7 +410,7 @@ void CSearchCriteriaLocal::SetRules(bool rules)
 	// Remove select item from popup if not rules
 	if (!mRules)
 	{
-		mPopup1->RemoveItem(eCriteria_Selected);
+		mPopup1->RemoveItem(GetCriteriaItem(eCriteria_Selected));
 	}
 }
 
@@ -451,6 +467,7 @@ void CSearchCriteriaLocal::OnSetCriteria(long item1)
 		break;
 	case eCriteria_DateSent:
 	case eCriteria_DateReceived:
+	case eCriteria_DateSaved:
 		if (mPopup2ID != ePopup2_DateMethod)
 		{
 			mPopup2->SetMenuItems(cSearchDateMethod);
@@ -600,7 +617,7 @@ void CSearchCriteriaLocal::OnSetCriteria(long item1)
 void CSearchCriteriaLocal::OnSetMethod(long item)
 {
 	// Show/hide text field as appropriate
-	switch(mPopup1->GetValue())
+	switch(GetCriteria(mPopup1->GetValue()))
 	{
 	case eCriteria_From:
 	case eCriteria_To:
@@ -624,6 +641,7 @@ void CSearchCriteriaLocal::OnSetMethod(long item)
 		break;
 	case eCriteria_DateSent:
 	case eCriteria_DateReceived:
+	case eCriteria_DateSaved:
 		switch(item)
 		{
 		case eDateMethod_Before:
@@ -646,6 +664,7 @@ void CSearchCriteriaLocal::OnSetMethod(long item)
 			mText3->Show();
 			mDate->Hide();
 			mPopup5->Hide();
+			SetWithinHours(GetCriteria(mPopup1->GetValue()) == eCriteria_DateReceived);
 			mPopup6->Show();
 			break;
 		}
@@ -661,9 +680,59 @@ void CSearchCriteriaLocal::InitLabelNames()
 	for(int i = eCriteria_Label1; i < eCriteria_Label1 + static_cast<int>(NMessage::eMaxLabels); i++)
 	{
 		cdstring labelName(CPreferences::sPrefs->mLabels.GetValue()[i - eCriteria_Label1]->name);
-		mPopup1->SetItemText(i, labelName);
+		mPopup1->SetItemText(GetCriteriaItem(i), labelName);
 	}
 
+}
+
+// Add item for date saved after date received
+void CSearchCriteriaLocal::ShowDateSaved()
+{
+	mPopup1->InsertItem(eCriteria_DateReceived + 1, cSearchCriteriaDateSaved, kFalse, kTrue);
+	mDateSaved = true;
+}
+
+// Convert menu item to criteria
+long CSearchCriteriaLocal::GetCriteria(long item) const
+{
+	if (!mDateSaved || (item <= eCriteria_DateReceived))
+		return item;
+	else
+		return (item == eCriteria_DateReceived + 1) ? eCriteria_DateSaved : item - 1;
+}
+
+// Convert criteria to menu item
+long CSearchCriteriaLocal::GetCriteriaItem(long criteria) const
+{
+	if (criteria == eCriteria_DateSaved)
+		return eCriteria_DateReceived + 1;
+	else
+		return (mDateSaved && (criteria > eCriteria_DateReceived)) ? criteria + 1 : criteria;
+}
+
+// Server only has hours for date received
+void CSearchCriteriaLocal::SetWithinHours(bool hours)
+{
+	if (hours != mWithinHours)
+	{
+		long within = GetDateWithin();
+		mPopup6->SetMenuItems(hours ? cSearchDateWithinHours : cSearchDateWithin);
+		mWithinHours = hours;
+		mPopup6->SetToPopupChoice(kTrue, GetDateWithinItem(within));
+	}
+}
+
+long CSearchCriteriaLocal::GetDateWithin() const
+{
+	return mPopup6->GetValue() - (mWithinHours ? 1 : 0);
+}
+
+long CSearchCriteriaLocal::GetDateWithinItem(long within) const
+{
+	if (mWithinHours)
+		return within + 1;
+	else
+		return (within == eDateWithin_Hours) ? eDateWithin_Days : within;
 }
 
 void CSearchCriteriaLocal::InitSearchSets()
@@ -681,7 +750,7 @@ void CSearchCriteriaLocal::InitSearchSets()
 
 CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 {
-	switch(mPopup1->GetValue())
+	switch(GetCriteria(mPopup1->GetValue()))
 	{
 	case eCriteria_From:
 		return ParseAddress(CSearchItem::eFrom);
@@ -698,9 +767,11 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 	case eCriteria_Sender:
 		return ParseAddress(CSearchItem::eSender);
 	case eCriteria_DateSent:
-		return ParseDate(true);
+		return ParseDate(CSearchItem::eSentBefore, CSearchItem::eSentOn, CSearchItem::eSentSince);
 	case eCriteria_DateReceived:
-		return ParseDate(false);
+		return ParseDate(CSearchItem::eBefore, CSearchItem::eOn, CSearchItem::eSince);
+	case eCriteria_DateSaved:
+		return ParseDate(CSearchItem::eSavedBefore, CSearchItem::eSavedOn, CSearchItem::eSavedSince);
 	case eCriteria_Subject:
 		return ParseText(CSearchItem::eSubject);
 	case eCriteria_Body:
@@ -748,7 +819,7 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 	case eCriteria_Label6:
 	case eCriteria_Label7:
 	case eCriteria_Label8:
-		return ParseLabel(CSearchItem::eLabel, mPopup1->GetValue() - eCriteria_Label1);
+		return ParseLabel(CSearchItem::eLabel, GetCriteria(mPopup1->GetValue()) - eCriteria_Label1);
 	case eCriteria_SearchSet:
 		{
 			// There may not be any or the one in use may have been deleted
@@ -793,16 +864,16 @@ CSearchItem* CSearchCriteriaLocal::ParseAddress(CSearchItem::ESearchType type) c
 	}
 }
 
-CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
+CSearchItem* CSearchCriteriaLocal::ParseDate(CSearchItem::ESearchType before, CSearchItem::ESearchType on, CSearchItem::ESearchType since) const
 {
 	switch(mPopup2->GetValue())
 	{
 	case eDateMethod_Before:
-		return new CSearchItem(sent ? CSearchItem::eSentBefore : CSearchItem::eBefore, mDate->GetDate());
+		return new CSearchItem(before, mDate->GetDate());
 	case eDateMethod_On:
-		return new CSearchItem(sent ? CSearchItem::eSentOn : CSearchItem::eOn, mDate->GetDate());
+		return new CSearchItem(on, mDate->GetDate());
 	case eDateMethod_After:
-		return new CSearchItem(sent ? CSearchItem::eSentSince : CSearchItem::eSince, mDate->GetDate());
+		return new CSearchItem(since, mDate->GetDate());
 
 	// Look at relative date popup
 	case eDateMethod_Is:
@@ -811,9 +882,9 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 		bool is = (mPopup2->GetValue() == eDateMethod_Is);
 
 		// Set up types for different categories
-		CSearchItem::ESearchType typeToday = (sent ? CSearchItem::eSentOn : CSearchItem::eOn);
-		CSearchItem::ESearchType typeOther = (sent ? CSearchItem::eSentSince : CSearchItem::eSince);
-		CSearchItem::ESearchType typeNot = (sent ? CSearchItem::eSentBefore : CSearchItem::eBefore);
+		CSearchItem::ESearchType typeToday = on;
+		CSearchItem::ESearchType typeOther = since;
+		CSearchItem::ESearchType typeNot = before;
 
 		// Look at menu item chosen
 		switch(mPopup5->GetValue())
@@ -843,8 +914,8 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 		bool is = (mPopup2->GetValue() == eDateMethod_IsWithin);
 
 		// Set up types for different categories
-		CSearchItem::ESearchType typeIs = (sent ? CSearchItem::eSentSince : CSearchItem::eSince);
-		CSearchItem::ESearchType typeIsNot = (sent ? CSearchItem::eSentBefore : CSearchItem::eBefore);
+		CSearchItem::ESearchType typeIs = since;
+		CSearchItem::ESearchType typeIsNot = before;
 
 		// Get numeric value
 		cdstring text = mText3->GetText();
@@ -854,8 +925,10 @@ CSearchItem* CSearchCriteriaLocal::ParseDate(bool sent) const
 			within = 0x0000FFFF;
 
 		// Look at menu item chosen
-		switch(mPopup6->GetValue())
+		switch(GetDateWithin())
 		{
+		case eDateWithin_Hours:
+			return new CSearchItem(is ? CSearchItem::eYounger : CSearchItem::eOlder, static_cast<long>(within * cHourSeconds));
 		case eDateWithin_Days:
 			return new CSearchItem(is ? typeIs : typeIsNot, static_cast<unsigned long>(CSearchItem::eWithinDays) | within);
 		case eDateWithin_Weeks:
@@ -1065,6 +1138,14 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			popup2 = eFlagMethod_NotSet;
 			break;
 
+		case CSearchItem::eOlder:		// long (seconds)
+		case CSearchItem::eYounger:		// long (seconds)
+			popup1 = eCriteria_DateReceived;
+			popup2 = (spec->GetType() == CSearchItem::eYounger) ? eDateMethod_IsWithin : eDateMethod_IsNotWithin;
+			popup6 = eDateWithin_Hours;
+			text3 = (static_cast<long>(reinterpret_cast<intptr_t>(spec->GetData())) + cHourSeconds - 1) / cHourSeconds;
+			break;
+
 		case CSearchItem::eOn:			// date
 			popup1 = eCriteria_DateReceived;
 			popup2 = GetDatePopup(spec, eDateMethod_On, text1, text3, popup5, popup6);
@@ -1094,6 +1175,24 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 
 		case CSearchItem::eSelected:	// -
 			popup1 = eCriteria_Selected;
+			break;
+
+		case CSearchItem::eSavedBefore:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_Before, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
+			break;
+
+		case CSearchItem::eSavedOn:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_On, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
+			break;
+
+		case CSearchItem::eSavedSince:	// date
+			popup1 = eCriteria_DateSaved;
+			popup2 = GetDatePopup(spec, eDateMethod_After, text1, text3, popup5, popup6);
+			date = reinterpret_cast<time_t>(spec->GetData());
 			break;
 
 		case CSearchItem::eSentBefore:	// date
@@ -1220,7 +1319,9 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 		}
 	}
 
-	mPopup1->SetValue(popup1);
+	if ((popup1 == eCriteria_DateSaved) && !mDateSaved)
+		ShowDateSaved();
+	mPopup1->SetValue(GetCriteriaItem(popup1));
 	OnSetCriteria(popup1);
 	mPopup2->SetValue(popup2);
 	OnSetMethod(popup2);
@@ -1230,7 +1331,7 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 	mText3->SetText(text3.c_str());
 	mDate->SetDate(date);
 	mPopup5->SetValue(popup5);
-	mPopup6->SetValue(popup6);
+	mPopup6->SetValue(GetDateWithinItem(popup6));
 
 	// Keep one that no longer exists
 	if (!search_set.empty() && (popup7 == 0))

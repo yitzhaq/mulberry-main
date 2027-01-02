@@ -64,6 +64,10 @@ const int cSearchStyleTitleWidth = 64;
 const int cSearchStyleTitleHOffset = cSearchStyleHOffset + cSearchStyleTitleWidth;
 const int cSearchStyleTitleVOffset = cSearchStyleVOffset + 2;
 
+const int cSimilarWidth = 200;
+const int cSimilarHOffset = 8;
+const int cSimilarVOffset = cSearchStyleTitleVOffset;
+
 const int cScrollerHOffset = 2;
 const int cScrollerVOffset = cSearchStyleVOffset + 22;
 const int cScrollerWidth = cWindowWidth - 2 * cScrollerHOffset;
@@ -208,6 +212,13 @@ int CSearchWindow::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	mSearchStyles.SetFont(CMulberryApp::sAppFont);
 	mHeader.AddAlignment(new CWndAlignment(&mSearchStyles, CWndAlignment::eAlign_TopRight));
 	
+	// Similar words
+	s.LoadString(IDS_SEARCH_SIMILAR);
+	r = CRect(cSimilarHOffset, cSimilarVOffset - small_offset, cSimilarHOffset + cSimilarWidth + 4*large_offset, cSimilarVOffset + cCaptionHeight);
+	mSimilarWords.Create(s, WS_CHILD | WS_TABSTOP | BS_AUTOCHECKBOX, r, &mHeader, IDC_SEARCH_SIMILAR);
+	mSimilarWords.SetFont(CMulberryApp::sAppFont);
+	mHeader.AddAlignment(new CWndAlignment(&mSimilarWords, CWndAlignment::eAlign_TopLeft));
+
 	r = CRect(cScrollerHOffset, cScrollerVOffset, cScrollerHOffset + cScrollerWidth, cScrollerVOffset + cScrollerHeight + large_offset);
 	mScroller.CreateEx(WS_EX_CLIENTEDGE | WS_EX_CONTROLPARENT, NULL, _T(""), WS_CHILD | WS_VISIBLE| WS_BORDER | WS_VSCROLL, r, &mHeader, IDC_STATIC);
 	mScroller.GetClientRect(r);
@@ -501,6 +512,7 @@ void CSearchWindow::ListenTo_Message(long msg, void* param)
 void CSearchWindow::SearchInProgress(bool searching)
 {
 	mSearchStyles.EnableWindow(!searching);
+	mSimilarWords.EnableWindow(!searching);
 	mCriteria.EnableWindow(!searching);
 	mMoreBtn.EnableWindow(!searching);
 	mFewerBtn.EnableWindow(!searching);
@@ -541,11 +553,12 @@ void CSearchWindow::OnFewerBtn()
 void CSearchWindow::OnClearBtn()
 {
 	OnClear();
+	mSimilarWords.SetCheck(0);
 }
 
 void CSearchWindow::OnSearch()
 {
-	CSearchItem* spec = ConstructSearch();
+	CSearchItem* spec = GetSearch();
 	if (spec == NULL)
 		return;
 
@@ -603,7 +616,7 @@ void CSearchWindow::InitStyles()
 void CSearchWindow::SaveStyleAs()
 {
 	// Must have something to save
-	std::unique_ptr<CSearchItem> spec(ConstructSearch());
+	std::unique_ptr<CSearchItem> spec(GetSearch());
 	if (spec.get() == NULL)
 		return;
 
@@ -656,7 +669,32 @@ void CSearchWindow::SetStyle(const CSearchItem* spec)
 	// Reset current item
 	CSearchEngine::sSearchEngine.SetSearchItem(spec);
 	
-	InitCriteria(CSearchEngine::sSearchEngine.GetSearchItem());
+	InitSearch();
+}
+
+// Show current search item
+void CSearchWindow::InitSearch()
+{
+	// Similar words are for the whole search, not each criteria
+	CSearchItem spec(*CSearchEngine::sSearchEngine.GetSearchItem());
+	mSimilarWords.SetCheck(spec.IsFuzzy() ? 1 : 0);
+	spec.SetFuzzy(false);
+	InitCriteria(&spec);
+}
+
+// Get search item for criteria shown
+CSearchItem* CSearchWindow::GetSearch() const
+{
+	CSearchItem* spec = ConstructSearch();
+	if (spec && (mSimilarWords.GetCheck() == 1))
+		spec->SetFuzzy(true);
+	return spec;
+}
+
+// Only when server of a mailbox in the list can do it
+void CSearchWindow::ShowSimilarWords()
+{
+	mSimilarWords.ShowWindow(CSearchEngine::sSearchEngine.TargetsHaveFuzzySearch() ? SW_SHOW : SW_HIDE);
 }
 
 #pragma mark ____________________________Criteria Panels
@@ -704,7 +742,7 @@ void CSearchWindow::ResetState(bool force)
 
 	// Initialise items
 	InitStyles();
-	InitCriteria(CSearchEngine::sSearchEngine.GetSearchItem());
+	InitSearch();
 	mMailboxListPanel.InitCabinets();
 
 	if (force) 

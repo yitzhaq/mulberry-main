@@ -76,6 +76,7 @@ public:
 	void ClearTargets()
 		{ if (GetRunning()) return; mTargets.DeleteAll(); mTargetHits.clear(); }
 	bool TargetsAddMbox(const CMbox* mbox);
+	bool TargetsHaveFuzzySearch() const;						// Can any server look for similar words?
 	long TargetSize() const
 		{ return mTargetHits.size(); }
 	const cdstring& GetTargetName(unsigned long i) const

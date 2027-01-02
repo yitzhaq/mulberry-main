@@ -74,6 +74,18 @@ bool CSearchEngine::TargetsAddMbox(const CMbox* mbox)
 	return result;
 }
 
+bool CSearchEngine::TargetsHaveFuzzySearch() const
+{
+	for(CMboxRefList::const_iterator iter = mTargets.begin(); iter != mTargets.end(); iter++)
+	{
+		const CMbox* mbox = static_cast<const CMboxRef*>(*iter)->ResolveMbox();
+		if (mbox && mbox->GetProtocol()->IsLoggedOn() && mbox->GetProtocol()->HasFuzzySearch())
+			return true;
+	}
+
+	return false;
+}
+
 const CMboxRef* CSearchEngine::GetCurrentTargetMbox() const
 {
 	return (mCurrentTarget >= 0 ? static_cast<const CMboxRef*>(mTargets.at(mCurrentTarget)) : NULL);

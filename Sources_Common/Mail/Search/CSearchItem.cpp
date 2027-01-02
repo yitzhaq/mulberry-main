@@ -356,6 +356,262 @@ bool CSearchItem::HasAllStyles(unsigned long depth) const
 	}
 }
 
+// Replace by item that never matches
+void CSearchItem::MatchNothing()
+{
+	_tidy();
+	mType = eNot;
+	mData = new CSearchItem(eAll);
+}
+
+// Replace by item to search for
+void CSearchItem::RemoveFuzzy()
+{
+	CSearchItem* item = reinterpret_cast<CSearchItem*>(mData);
+	mType = eAll;
+	mData = NULL;
+	if (item)
+	{
+		_copy(*item);
+		delete item;
+	}
+}
+
+// Replace items the server cannot do
+void CSearchItem::ResolveUnsupported(bool date_saved, bool fuzzy, unsigned long depth)
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		CSearchItemList* items = reinterpret_cast<CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::iterator iter = items->begin(); iter != items->end(); iter++)
+				(*iter)->ResolveUnsupported(date_saved, fuzzy, depth);
+		}
+		break;
+	  }
+
+	case eGroup:
+	case eNot:
+		if (mData)
+			reinterpret_cast<CSearchItem*>(mData)->ResolveUnsupported(date_saved, fuzzy, depth);
+		break;
+
+	case eFuzzy:
+		if (!fuzzy)
+			RemoveFuzzy();
+		break;
+
+	case eSavedBefore:
+	case eSavedOn:
+	case eSavedSince:
+	case eSavedDateSupported:
+		if (!date_saved)
+			MatchNothing();
+		break;
+
+	case eNamedStyle:
+	  {
+		const CSearchStyle* style = mData ? CPreferences::sPrefs->mSearchStyles.GetValue().FindStyle(*reinterpret_cast<const cdstring*>(mData)) : NULL;
+
+		// NB Styles may refer to each other so must stop somewhere
+		if (style && style->GetSearchItem() && (depth < cMaxStyleDepth))
+		{
+			CSearchItem* item = new CSearchItem(*style->GetSearchItem());
+			_tidy();
+			mType = eGroup;
+			mData = item;
+			item->ResolveUnsupported(date_saved, fuzzy, depth + 1);
+		}
+		else
+			MatchNothing();
+		break;
+	  }
+
+	default:;
+	}
+}
+
+// Get longest time before now used here
+long CSearchItem::GetWithin() const
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		long within = 0;
+		const CSearchItemList* items = reinterpret_cast<const CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::const_iterator iter = items->begin(); iter != items->end(); iter++)
+				within = std::max(within, (*iter)->GetWithin());
+		}
+		return within;
+	  }
+
+	case eGroup:
+	case eNot:
+	case eFuzzy:
+		return mData ? reinterpret_cast<const CSearchItem*>(mData)->GetWithin() : 0;
+
+	case eOlder:
+	case eYounger:
+		return static_cast<long>(reinterpret_cast<intptr_t>(mData));
+
+	default:
+		return 0;
+	}
+}
+
+// Replace times before now by message numbers
+void CSearchItem::ResolveWithin(const ulmap& dates, time_t now)
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		CSearchItemList* items = reinterpret_cast<CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::iterator iter = items->begin(); iter != items->end(); iter++)
+				(*iter)->ResolveWithin(dates, now);
+		}
+		break;
+	  }
+
+	case eGroup:
+	case eNot:
+	case eFuzzy:
+		if (mData)
+			reinterpret_cast<CSearchItem*>(mData)->ResolveWithin(dates, now);
+		break;
+
+	case eOlder:
+	case eYounger:
+	  {
+		bool younger = (mType == eYounger);
+		time_t since = now - GetWithin();
+
+		ulvector nums;
+		for(ulmap::const_iterator iter = dates.begin(); iter != dates.end(); iter++)
+		{
+			if (static_cast<time_t>((*iter).second) > since)
+				nums.push_back((*iter).first);
+		}
+
+		if (younger && nums.empty())
+			MatchNothing();
+		else
+		{
+			_tidy();
+			if (younger)
+			{
+				mType = eNumber;
+				mData = new ulvector(nums);
+			}
+			else if (nums.size())
+			{
+				mType = eNot;
+				mData = new CSearchItem(eNumber, nums);
+			}
+		}
+		break;
+	  }
+
+	default:;
+	}
+}
+
+// Look for similar words?
+bool CSearchItem::IsFuzzy() const
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		const CSearchItemList* items = reinterpret_cast<const CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::const_iterator iter = items->begin(); iter != items->end(); iter++)
+			{
+				if ((*iter)->IsFuzzy())
+					return true;
+			}
+		}
+		return false;
+	  }
+
+	case eGroup:
+	case eNot:
+		return mData && reinterpret_cast<const CSearchItem*>(mData)->IsFuzzy();
+
+	case eFuzzy:
+		return true;
+
+	default:
+		return false;
+	}
+}
+
+// Look for similar words
+void CSearchItem::SetFuzzy(bool fuzzy)
+{
+	switch(mType)
+	{
+	case eAnd:
+	case eOr:
+	  {
+		CSearchItemList* items = reinterpret_cast<CSearchItemList*>(mData);
+		if (items)
+		{
+			for(CSearchItemList::iterator iter = items->begin(); iter != items->end(); iter++)
+				(*iter)->SetFuzzy(fuzzy);
+		}
+		break;
+	  }
+
+	case eGroup:
+	case eNot:
+		if (mData)
+			reinterpret_cast<CSearchItem*>(mData)->SetFuzzy(fuzzy);
+		break;
+
+	case eFuzzy:
+		if (!fuzzy)
+			RemoveFuzzy();
+		break;
+
+	case eBcc:
+	case eBody:
+	case eCC:
+	case eCorrespondent:
+	case eFrom:
+	case eHeader:
+	case eRecipient:
+	case eSender:
+	case eSubject:
+	case eText:
+	case eTo:
+		// Only makes sense for text
+		if (fuzzy && mData)
+		{
+			CSearchItem* item = new CSearchItem(*this);
+			_tidy();
+			mType = eFuzzy;
+			mData = item;
+		}
+		break;
+
+	default:;
+	}
+}
+
 void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned long depth) const
 {
 	cdstring temp;
@@ -692,18 +948,15 @@ void CSearchItem::GenerateItems(cdstrboolvect& items, bool expand_me, unsigned l
 		break;
 
 	case eSavedBefore:	// date (RFC 8514)
-		items.push_back(cdstrbool(cSEARCH_SAVEDBEFORE, true));
-		items.push_back(cdstrbool(GenerateDate(expand_me), true));
+		GenerateDateSaved(items, cSEARCH_SAVEDBEFORE, expand_me);
 		break;
 
 	case eSavedOn:		// date (RFC 8514)
-		items.push_back(cdstrbool(cSEARCH_SAVEDON, true));
-		items.push_back(cdstrbool(GenerateDate(expand_me), true));
+		GenerateDateSaved(items, cSEARCH_SAVEDON, expand_me);
 		break;
 
 	case eSavedSince:	// date (RFC 8514)
-		items.push_back(cdstrbool(cSEARCH_SAVEDSINCE, true));
-		items.push_back(cdstrbool(GenerateDate(expand_me), true));
+		GenerateDateSaved(items, cSEARCH_SAVEDSINCE, expand_me);
 		break;
 
 	case eSavedDateSupported:	// - (RFC 8514)
@@ -918,6 +1171,20 @@ void CSearchItem::AddSmartAddressToList(CSearchItemList* list, ESearchType type)
 	const cdstrvect& addrs = CPreferences::sPrefs->mSmartAddressList.GetValue();
 	for(cdstrvect::const_iterator iter = addrs.begin(); iter != addrs.end(); iter++)
 		list->push_back(new CSearchItem(type, *iter));
+}
+
+void CSearchItem::GenerateDateSaved(cdstrboolvect& items, const char* search_key, bool expand_me) const
+{
+	// Server uses the date received for mailboxes without this date (RFC 8514)
+	if (expand_me)
+	{
+		items.push_back(cdstrbool("(", false));
+		items.push_back(cdstrbool(cSEARCH_SAVEDATESUPPORTED, true));
+	}
+	items.push_back(cdstrbool(search_key, true));
+	items.push_back(cdstrbool(GenerateDate(expand_me), true));
+	if (expand_me)
+		items.push_back(cdstrbool(")", false));
 }
 
 static const char *search_month_name[]
@@ -1375,6 +1642,9 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert, bool& damage
 		else if (::strcmp(str, cSEARCH_OLD) == 0)			// -
 			return new CSearchItem(eOld, match);
 
+		else if (::strcmp(str, cSEARCH_OLDER) == 0)		// long (seconds)
+			return new CSearchItem(eOlder, ParseNumber(txt, damaged), match);
+
 		else if (::strcmp(str, cSEARCH_ON) == 0)			// date
 			return new CSearchItem(eOn, ParseDate(txt, damaged), match);
 
@@ -1500,6 +1770,9 @@ CSearchItem* CSearchItem::ParseItem(char_stream& txt, bool convert, bool& damage
 
 		else if (::strcmp(str, cSEARCH_UNSEEN) == 0)		// -
 			return new CSearchItem(eUnseen, match);
+
+		else if (::strcmp(str, cSEARCH_YOUNGER) == 0)		// long (seconds)
+			return new CSearchItem(eYounger, ParseNumber(txt, damaged), match);
 
 		else if (::strcmp(str, cSEARCH_RECIPIENT) == 0)			// cdstring*
 			return ParseAddress(txt, eRecipient, match, convert, damaged);
