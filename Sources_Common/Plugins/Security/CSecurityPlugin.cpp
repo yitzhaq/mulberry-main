@@ -1248,17 +1248,8 @@ void CSecurityPlugin::ProcessAttachment(CMessage* msg, CAttachment* part, ESecur
 			char* out = nil;
 			unsigned long out_len = 0;
 
-			// RFC 9580 §7: strip trailing whitespace for clearsign (defense-in-depth)
-			cdstring stripped_data;
-			const char* in_data = part->GetData();
-			if ((mode == eSign || mode == eEncryptSign) && in_data)
-			{
-				stripped_data = in_data;
-				StripTrailingWhitespace(stripped_data);
-				in_data = stripped_data.c_str();
-			}
-
-			Process(msg, mode, in_data, NULL, key, &out, NULL, &out_len, false, !part->IsText());
+			// NB White space at the end of lines is not part of a clear signature (RFC 9580 §7) so keep it
+			Process(msg, mode, part->GetData(), NULL, key, &out, NULL, &out_len, false, !part->IsText());
 
 			// Make a copy of the data
 			char* local = new char[out_len + 1];

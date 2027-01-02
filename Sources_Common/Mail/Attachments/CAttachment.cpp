@@ -904,7 +904,7 @@ void CAttachment::ProcessSendCrypto(CSecurityPlugin::ESecureMessage mode, bool u
 				}
 			}
 
-			// RFC 3156 §3: force QP if text has "From " at line start or 8-bit bytes
+			// RFC 3156 §3, §5: force QP if text has "From " at line start, 8-bit bytes or white space at line end
 			if (use_mime && IsText() && mData &&
 				GetContent().GetTransferEncoding() != eQuotedPrintableEncoding &&
 				GetContent().GetTransferEncoding() != eBase64Encoding)
@@ -918,6 +918,8 @@ void CAttachment::ProcessSendCrypto(CSecurityPlugin::ESecureMessage mode, bool u
 					if (*p == '\n' && *(p + 1) && ::strncmp(p + 1, "From ", 5) == 0)
 						needs_qp = true;
 					else if (static_cast<unsigned char>(*p) > 0x7F)
+						needs_qp = true;
+					else if (((*p == ' ') || (*p == '\t')) && ((*(p + 1) == '\r') || (*(p + 1) == '\n') || !*(p + 1)))
 						needs_qp = true;
 					p++;
 				}
