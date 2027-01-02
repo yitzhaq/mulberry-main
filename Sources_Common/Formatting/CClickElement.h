@@ -77,6 +77,9 @@ public:
 	virtual bool Act(CDisplayFormatter* display);
 	virtual bool IsAnchor() const;
 
+	static bool OpenLink(const cdstring& scheme, const cdstring& address);
+	static void ConfirmLink(const cdstring& scheme, const cdstring& address);
+
 private:
 	cdstring mScheme;
 	cdstring mAddress;

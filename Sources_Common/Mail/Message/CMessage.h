@@ -595,6 +595,8 @@ public:
 		{ return mCache ? mCache->mCryptoInfo : NULL; }
 	CMessageCryptoInfo* GetCryptoInfo()
 		{ return mCache ? mCache->mCryptoInfo : NULL; }
+	void GetSecuritySummary(cdstring& summary, cdstring& detail,
+							CMessageCryptoInfo::ECryptoSeverity& severity) const;	// What to show above the text
 	void MakeCryptoInfo()
 		{ if (mCache && (mCache->mCryptoInfo == NULL)) mCache->mCryptoInfo = new CMessageCryptoInfo(); }
 };

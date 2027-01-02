@@ -559,6 +559,22 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateFlags(cmdui, NMessage::eImportant);
 		return;
 
+	case CCommand::eMessagesJunk:
+		OnUpdateMessageJunk(cmdui);
+		return;
+
+	case CCommand::eFlagsJunk:
+		OnUpdateFlags(cmdui, NMessage::eJunk);
+		return;
+
+	case CCommand::eFlagsNotJunk:
+		OnUpdateFlags(cmdui, NMessage::eNotJunk);
+		return;
+
+	case CCommand::eFlagsPhishing:
+		OnUpdateFlags(cmdui, NMessage::ePhishing);
+		return;
+
 	case CCommand::eFlagsLabel1:
 	case CCommand::eFlagsLabel2:
 	case CCommand::eFlagsLabel3:
@@ -779,6 +795,22 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eFlagsImportant:
 		DoFlagMailMessage(NMessage::eImportant);
+		return true;
+
+	case CCommand::eMessagesJunk:
+		DoMessageJunk();
+		return true;
+
+	case CCommand::eFlagsJunk:
+		DoFlagMailMessage(NMessage::eJunk);
+		return true;
+
+	case CCommand::eFlagsNotJunk:
+		DoFlagMailMessage(NMessage::eNotJunk);
+		return true;
+
+	case CCommand::eFlagsPhishing:
+		DoFlagMailMessage(NMessage::ePhishing);
 		return true;
 
 	case CCommand::eFlagsLabel1:
@@ -1056,6 +1088,15 @@ void CMailboxInfoTable::OnUpdateMessageSendAgain(CCmdUI* pCmdUI)
 	// Must be one undeleted and smart
 	pCmdUI->Enable((!mTestSelectionAndDeleted || CPreferences::sPrefs->mOpenDeleted.GetValue()) &&
 						TestSelectionIgnoreOr(&CMailboxInfoTable::TestSelectionSmart));
+}
+
+void CMailboxInfoTable::OnUpdateMessageJunk(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(mIsSelectionValid && GetMbox() && GetMbox()->CanMarkJunk());
+
+	cdstring txt;
+	txt.FromResource(mIsSelectionValid && GetMbox() && TestSelectionNotJunk() ? IDS_NOTJUNK_CMD_TEXT : IDS_JUNK_CMD_TEXT);
+	pCmdUI->SetText(txt);
 }
 
 void CMailboxInfoTable::OnUpdateFlags(CCmdUI* pCmdUI)

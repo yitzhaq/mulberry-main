@@ -129,7 +129,13 @@ BEGIN_MESSAGE_MAP(CMessageView, CBaseView)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_MDNSENT, OnUpdateMessageFlagsMDNSent)
 	ON_COMMAND(IDM_FLAGS_MDNSENT, OnMessageFlagsMDNSent)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateMessageFlagsImportant)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_JUNK, OnUpdateMessageFlagsJunk)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_NOTJUNK, OnUpdateMessageFlagsNotJunk)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_PHISHING, OnUpdateMessageFlagsPhishing)
 	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnMessageFlagsImportant)
+	ON_COMMAND(IDM_FLAGS_JUNK, OnMessageFlagsJunk)
+	ON_COMMAND(IDM_FLAGS_NOTJUNK, OnMessageFlagsNotJunk)
+	ON_COMMAND(IDM_FLAGS_PHISHING, OnMessageFlagsPhishing)
 	ON_UPDATE_COMMAND_UI_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnUpdateMessageFlagsLabel)
 	ON_COMMAND_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnMessageFlagsLabel)
 
@@ -146,6 +152,8 @@ BEGIN_MESSAGE_MAP(CMessageView, CBaseView)
 
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_DELETE, OnUpdateMessageDelete)
 	ON_COMMAND(IDM_MESSAGES_DELETE, OnMessageDelete)
+	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_JUNK, OnUpdateMessageJunk)
+	ON_COMMAND(IDM_MESSAGES_JUNK, OnMessageJunk)
 
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_SHOW_HEADER, OnUpdateMessageShowHeader)
 	ON_COMMAND(IDM_MESSAGES_SHOW_HEADER, OnMessageShowHeader)
@@ -665,13 +673,16 @@ void CMessageView::SetMessage(CMessage* theMsg, bool restore)
 	// Allow deleted messages that appear as message is read in
 	mAllowDeleted = true;
 
+	// Checked again once the message has been set
+	mText->SetWarnLinks(false);
+
 	// Check for previous verify/decrypt status first (to avoid doing it again)
 	// If there was a bad passphrase error, skip the cached data so user has a chance to enter
 	// the correct passphrase next time
 	if (mItsMsg && (mItsMsg->GetCryptoInfo() != NULL) && !mItsMsg->GetCryptoInfo()->GetBadPassphrase())
 	{
 		// Show the secure info pane
-		SetSecretPane(*mItsMsg->GetCryptoInfo());
+		SetSecretPane();
 	}
 
 	// Now check for auto verify/decrypt - but not when restoring
@@ -893,6 +904,8 @@ void CMessageView::MessageChanged()
 		task->Go();
 		return;
 	}
+
+	CheckPhishing();
 
 	// Clear it out if message deleted
 	if (!mAllowDeleted && mItsMsg && mItsMsg->IsDeleted() &&
@@ -1253,7 +1266,7 @@ void CMessageView::ShowSubMessage(CAttachment* attach)
 }
 
 // Set details for decrypt/verify
-void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
+void CMessageView::SetSecretPane()
 {
 	// Temporarily stop screen drawing
 	StNoRedraw _noredraw(&mSecureInfo);
@@ -1268,7 +1281,7 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 	cdstring summary;
 	cdstring detail;
 	CMessageCryptoInfo::ECryptoSeverity severity;
-	info.GetCryptoSummary(summary, detail, severity);
+	mItsMsg->GetSecuritySummary(summary, detail, severity);
 
 	if (severity != CMessageCryptoInfo::eSeverityNone)
 	{
@@ -1546,6 +1559,17 @@ void CMessageView::OnUpdateMessageCopy(CCmdUI* pCmdUI)
 
 }
 
+void CMessageView::OnUpdateMessageJunk(CCmdUI* pCmdUI)
+{
+	// Only if not sub-message
+	bool enable = mItsMsg && !mItsMsg->IsSubMessage() && mItsMsg->GetMbox();
+	pCmdUI->Enable(enable && mItsMsg->GetMbox()->CanMarkJunk());
+
+	CString txt;
+	txt.LoadString(enable && mItsMsg->GetMbox()->MarksNotJunk(mItsMsg->IsJunk()) ? IDS_NOTJUNK_CMD_TEXT : IDS_JUNK_CMD_TEXT);
+	pCmdUI->SetText(txt);
+}
+
 void CMessageView::OnUpdateMessageDelete(CCmdUI* pCmdUI)
 {
 	// Only if not sub-message and not read only
@@ -1612,6 +1636,21 @@ void CMessageView::OnUpdateMessageFlagsMDNSent(CCmdUI* pCmdUI)
 void CMessageView::OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI)
 {
 	OnUpdateMessageFlags(pCmdUI, NMessage::eImportant);
+}
+
+void CMessageView::OnUpdateMessageFlagsJunk(CCmdUI* pCmdUI)
+{
+	OnUpdateMessageFlags(pCmdUI, NMessage::eJunk);
+}
+
+void CMessageView::OnUpdateMessageFlagsNotJunk(CCmdUI* pCmdUI)
+{
+	OnUpdateMessageFlags(pCmdUI, NMessage::eNotJunk);
+}
+
+void CMessageView::OnUpdateMessageFlagsPhishing(CCmdUI* pCmdUI)
+{
+	OnUpdateMessageFlags(pCmdUI, NMessage::ePhishing);
 }
 
 void CMessageView::OnUpdateMessageFlagsLabel(CCmdUI* pCmdUI)
@@ -1928,6 +1967,21 @@ void CMessageView::OnMessageFlagsMDNSent()
 void CMessageView::OnMessageFlagsImportant()
 {
 	OnMessageFlags(NMessage::eImportant);
+}
+
+void CMessageView::OnMessageFlagsJunk()
+{
+	OnMessageFlags(NMessage::eJunk);
+}
+
+void CMessageView::OnMessageFlagsNotJunk()
+{
+	OnMessageFlags(NMessage::eNotJunk);
+}
+
+void CMessageView::OnMessageFlagsPhishing()
+{
+	OnMessageFlags(NMessage::ePhishing);
 }
 
 void CMessageView::OnMessageFlagsLabel(UINT nID)

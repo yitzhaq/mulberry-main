@@ -81,7 +81,11 @@ public:
 	void AlignmentFormat(ETag tagid, SInt32 start, SInt32 stop);
 	void ExcerptFormat(char Excerpt, SInt32 start, SInt32 stop);
 	bool GetLineRange(SInt32 &first, SInt32 &last, SInt32 start, SInt32 stop);
-	bool LaunchURL(const char* url);
+	static bool LaunchURL(const char* url);
+	void SetWarnLinks(bool warn)
+		{ mWarnLinks = warn; }
+	bool GetWarnLinks() const
+		{ return mWarnLinks; }
 	virtual void DoQuotation(void);
 	void DrawQuotation(long start, long stop, long depth);
 	long GetQuoteDepth(const unichar_t* line, const cdustrvect& quotes, const ulvector& sizes);
@@ -100,6 +104,7 @@ protected:
 	bool				mHandleClick;
 	EView				mView;
 	long				mFontScale;
+	bool				mWarnLinks;
 
 	void ResetColors();
 	void ReplaceEmoji();

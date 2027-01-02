@@ -299,6 +299,23 @@ protected:
 	virtual void Work();
 };
 
+// Ask before a link is opened always at idle time
+class COpenLinkTask : public CTaskAlwaysQueued
+{
+public:
+	COpenLinkTask(const cdstring& scheme, const cdstring& address)
+		: mScheme(scheme), mAddress(address) {}
+
+protected:
+	cdstring	mScheme;
+	cdstring	mAddress;
+
+	// Protect to ensure it cannot be created on the stack
+	virtual ~COpenLinkTask() {}
+
+	virtual void Work();
+};
+
 // Generate message preview at idle time
 class CMessagePreviewTask : public CTaskAlwaysQueued
 {

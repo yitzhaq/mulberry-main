@@ -64,7 +64,8 @@ protected:
 		eSigned_Alternative_Flag,
 		eSigned_Alternative_Attachment_Flag,
 		eAlternative_Attachment_Flag,
-		eMaxFlag = eAlternative_Attachment_Flag
+		eMaxFlag = eAlternative_Attachment_Flag,
+		eJunk_Flag = 26									// Same place after the first as its icon
 	};
 
 	enum
@@ -144,6 +145,8 @@ public:
 	afx_msg void	OnMessageCopyCmd();							// Explicit copy
 	afx_msg void	OnMessageMoveCmd();							// Explicit move
 			void	OnMessageCopyIt(bool option_key);				// Common copy behaviour
+			void	DoMessageJunk();							// Mark selected mail messages as junk/not junk
+			bool	TestSelectionNotJunk();
 			void	DoMessageCopy(CMbox* mbox_copy,
 									bool option_key,
 									bool force_delete = false);		// Copy selected messages

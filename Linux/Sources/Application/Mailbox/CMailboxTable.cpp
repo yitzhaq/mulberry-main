@@ -796,6 +796,8 @@ long CMailboxTable::GetPlotFlag(const CMessage* aMsg) const
 {
 	if (aMsg->IsDeleted())
 		return eDeleted_Flag;
+	else if (aMsg->IsJunk())
+		return eJunk_Flag;
 	else if (aMsg->IsDraft())
 		return eDraft_Flag;
 	else if (aMsg->IsForwarded())

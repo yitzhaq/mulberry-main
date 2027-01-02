@@ -764,6 +764,28 @@ void CMailboxTable::DoFlagMailMessage(NMessage::EFlags flags, bool set)
 		SelectionChanged();
 }
 
+// Mark selected mail messages as junk or not junk and move them
+void CMailboxTable::DoMessageJunk()
+{
+	if (!GetMbox())
+		return;
+
+	NMessage::EFlags flag = TestSelectionNotJunk() ? NMessage::eNotJunk : NMessage::eJunk;
+	CMbox* move_to = GetMbox()->GetJunkMoveTo();
+
+	if (!TestSelectionIgnore1And(&CMailboxTable::TestSelectionFlag, flag))
+		DoFlagMailMessage(flag);
+
+	if (move_to && (move_to != GetMbox()))
+		DoMessageCopy(move_to, false, true);
+}
+
+// Does marking the selection take the junk mark off
+bool CMailboxTable::TestSelectionNotJunk()
+{
+	return GetMbox()->MarksNotJunk(TestSelectionIgnore1And(&CMailboxTable::TestSelectionFlag, NMessage::eJunk));
+}
+
 // Expunge the mailbox
 bool CMailboxTable::DoMailboxExpunge(bool closing, CMbox* substitute)
 {

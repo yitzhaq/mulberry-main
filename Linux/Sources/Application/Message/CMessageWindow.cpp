@@ -566,13 +566,16 @@ void CMessageWindow::SetMessage(CMessage* theMsg)
 	// Allow deleted messages that appear as message is read in
 	mAllowDeleted = true;
 
+	// Checked again once the message has been set
+	mText->SetWarnLinks(false);
+
 	// Check for previous verify/decrypt status first (to avoid doing it again)
 	// If there was a bad passphrase error, skip the cached data so user has a chance to enter
 	// the correct passphrase next time
 	if ((mItsMsg->GetCryptoInfo() != NULL) && !mItsMsg->GetCryptoInfo()->GetBadPassphrase())
 	{
 		// Show the secure info pane
-		SetSecretPane(*mItsMsg->GetCryptoInfo());
+		SetSecretPane();
 	}
 
 	// Now check for auto verify/decrypt
@@ -771,6 +774,8 @@ void CMessageWindow::MessageChanged(void)
 		task->Go();
 		return;
 	}
+
+	CheckPhishing();
 
 	// Close window if message deleted
 	if (!mAllowDeleted && mItsMsg && mItsMsg->IsDeleted() &&
@@ -1000,7 +1005,7 @@ void CMessageWindow::ShowSubMessage(CAttachment* attach)
 }
 
 // Set details for decrypt/verify
-void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
+void CMessageWindow::SetSecretPane()
 {
 	bool multi_line = false;
 
@@ -1008,7 +1013,7 @@ void CMessageWindow::SetSecretPane(const CMessageCryptoInfo& info)
 	cdstring summary;
 	cdstring detail;
 	CMessageCryptoInfo::ECryptoSeverity severity;
-	info.GetCryptoSummary(summary, detail, severity);
+	mItsMsg->GetSecuritySummary(summary, detail, severity);
 
 	{
 		// Don't allow drawing until complete
@@ -1235,6 +1240,17 @@ void CMessageWindow::OnUpdateMessageCopy(CCmdUI* pCmdUI)
 
 	if (!txt.empty())
 		pCmdUI->SetText(txt);
+}
+
+void CMessageWindow::OnUpdateMessageJunk(CCmdUI* pCmdUI)
+{
+	// Only if not sub-message
+	bool enable = mItsMsg && !mItsMsg->IsSubMessage() && mItsMsg->GetMbox();
+	pCmdUI->Enable(enable && mItsMsg->GetMbox()->CanMarkJunk());
+
+	cdstring txt;
+	txt.FromResource(enable && mItsMsg->GetMbox()->MarksNotJunk(mItsMsg->IsJunk()) ? IDS_NOTJUNK_CMD_TEXT : IDS_JUNK_CMD_TEXT);
+	pCmdUI->SetText(txt);
 }
 
 void CMessageWindow::OnUpdateMessageDelete(CCmdUI* pCmdUI)
@@ -2058,6 +2074,10 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateMessageDelete(cmdui);
 		return;
 
+	case CCommand::eMessagesJunk:
+		OnUpdateMessageJunk(cmdui);
+		return;
+
 	case CCommand::eMessagesShowHeader:
 		OnUpdateMessageShowHeader(cmdui);
 		return;
@@ -2129,6 +2149,18 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 
 	case CCommand::eFlagsImportant:
 		OnUpdateMessageFlags(cmdui, NMessage::eImportant);
+		return;
+
+	case CCommand::eFlagsJunk:
+		OnUpdateMessageFlags(cmdui, NMessage::eJunk);
+		return;
+
+	case CCommand::eFlagsNotJunk:
+		OnUpdateMessageFlags(cmdui, NMessage::eNotJunk);
+		return;
+
+	case CCommand::eFlagsPhishing:
+		OnUpdateMessageFlags(cmdui, NMessage::ePhishing);
 		return;
 
 	case CCommand::eFlagsLabel1:
@@ -2299,6 +2331,10 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		OnMessageDelete();
 		return true;
 
+	case CCommand::eMessagesJunk:
+		OnMessageJunk();
+		return true;
+
 	case CCommand::eMessagesShowHeader:
 		mHeader->mHeaderBtn->ToggleState();
 		return true;
@@ -2329,6 +2365,18 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eFlagsImportant:
 		OnMessageFlags(NMessage::eImportant);
+		return true;
+
+	case CCommand::eFlagsJunk:
+		OnMessageFlags(NMessage::eJunk);
+		return true;
+
+	case CCommand::eFlagsNotJunk:
+		OnMessageFlags(NMessage::eNotJunk);
+		return true;
+
+	case CCommand::eFlagsPhishing:
+		OnMessageFlags(NMessage::ePhishing);
 		return true;
 
 	case CCommand::eFlagsLabel1:

@@ -104,6 +104,7 @@ protected:
 	void	OnUpdateMailboxMakeRule(CCmdUI* cmdui);
 	void	OnUpdateMessageReject(CCmdUI* cmdui);
 	void	OnUpdateMessageSendAgain(CCmdUI* cmdui);
+	void	OnUpdateMessageJunk(CCmdUI* cmdui);
 	void	OnUpdateFlags(CCmdUI* cmdui);
 	void	OnUpdateFlagsSeen(CCmdUI* cmdui);
 	void	OnUpdateFlagsFlagged(CCmdUI* cmdui);

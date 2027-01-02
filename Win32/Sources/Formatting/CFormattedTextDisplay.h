@@ -46,6 +46,10 @@ public:
 	
 	CDisplayFormatter* GetFormatter() const
 		{ return mFormatter; }
+	void SetWarnLinks(bool warn)
+		{ mFormatter->SetWarnLinks(warn); }
+	bool GetWarnLinks() const
+		{ return mFormatter->GetWarnLinks(); }
 
 	void	WipeText(CFont* pFont, long scale);		// Change font in whole control
 	void	Reset(bool click = false, long scale = 0);

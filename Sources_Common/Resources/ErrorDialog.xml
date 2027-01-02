@@ -41,6 +41,7 @@
 	<string id="ErrorDialog::Btn::RulesMergeSelection">Selection</string>
 	<string id="ErrorDialog::Btn::LetterSendAsReply">Send Reply</string>
 	<string id="ErrorDialog::Btn::LetterSendAsOriginal">Send New</string>
+	<string id="ErrorDialog::Btn::OpenLink">Open Link</string>
 
 	<string id="ErrorDialog::Btn::ChangeAllEvents">Change All Events</string>
 	<string id="ErrorDialog::Btn::ChangeThisEvent">Change Only This Event</string>
@@ -112,5 +113,6 @@
 	<string id="ErrorDialog::Text::IllegalToAddr">The text '%s' in the 'To:' field is an illegal email address. This message cannot be sent."</string>
 	<string id="ErrorDialog::Text::IllegalCcAddr">The text '%s' in the 'Cc:' field is an illegal email address. This message cannot be sent."</string>
 	<string id="ErrorDialog::Text::IllegalBccAddr">The text '%s' in the 'Bcc:' field is an illegal email address. This message cannot be sent."</string>
+	<string id="ErrorDialog::Text::PhishingLink">This message may be trying to steal your personal information. Do you still want to open this link?\n\n%s</string>
 
 </stringlist>

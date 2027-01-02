@@ -64,6 +64,7 @@ const SMenuBuilder cMailboxTableContext[] =
 	{"Synchronise... %l", CCommand::cMailboxSynchronise},
 	{"Flags", CCommand::cMessagesFlags},
 	{"Delete", CCommand::cMessagesDelete},
+	{"Mark as Junk", CCommand::cMessagesJunk},
 	{NULL, NULL}
 };
 
@@ -82,6 +83,7 @@ const SMenuBuilder cMessageAddrContext[] =
 	{"Flags %l", CCommand::cMessagesFlags},
 	{"Capture Address %l", CCommand::cAddressesCaptureAddress},
 	{"Delete", CCommand::cMessagesDelete},
+	{"Mark as Junk", CCommand::cMessagesJunk},
 	{NULL, NULL}
 };
 
@@ -99,6 +101,7 @@ const SMenuBuilder cMessageSubjContext[] =
 	{"Send Again %l", CCommand::cMessagesSendAgain},
 	{"Flags %l", CCommand::cMessagesFlags},
 	{"Delete", CCommand::cMessagesDelete},
+	{"Mark as Junk", CCommand::cMessagesJunk},
 	{NULL, NULL}
 };
 

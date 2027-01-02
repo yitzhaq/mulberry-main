@@ -98,6 +98,7 @@ public:
 	afx_msg void	OnUpdateMailboxMakeRule(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageReject(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageSendAgain(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsDeleted(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsSeen(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsAnswered(CCmdUI* pCmdUI);
@@ -106,6 +107,9 @@ public:
 	afx_msg void	OnUpdateFlagsForwarded(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsMDNSent(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsImportant(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateFlagsJunk(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateFlagsNotJunk(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateFlagsPhishing(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsLabel(CCmdUI* pCmdUI);
 			void	OnUpdateFlags(CCmdUI* pCmdUI, NMessage::EFlags flag);
 	afx_msg void	OnUpdateMatchButton(CCmdUI* pCmdUI);
@@ -166,6 +170,7 @@ public:
 	afx_msg void	OnMessageSendAgain(void);
 	virtual bool	SendAgainMessage(TableIndexT row);					// Send again specified message
 	afx_msg void	OnMessageCreateDigest(void);						// Create digest
+	afx_msg void	OnMessageJunk(void);
 	afx_msg void	OnFlagsSeen(void);
 	afx_msg void	OnFlagsAnswered(void);
 	afx_msg void	OnFlagsFlagged(void);
@@ -173,6 +178,9 @@ public:
 	afx_msg void	OnFlagsForwarded(void);
 	afx_msg void	OnFlagsMDNSent(void);
 	afx_msg void	OnFlagsImportant(void);
+	afx_msg void	OnFlagsJunk(void);
+	afx_msg void	OnFlagsNotJunk(void);
+	afx_msg void	OnFlagsPhishing(void);
 	afx_msg void	OnFlagsLabel(UINT nID);
 
 	        void	ResetSearch();								// Reset search UI items from mailbox

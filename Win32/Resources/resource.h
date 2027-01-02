@@ -406,6 +406,7 @@
 #define IDM_MESSAGES_DECODE_UU          1068
 #define IDM_MESSAGES_VERIFY_DECRYPT     1069
 #define IDM_MESSAGES_DELETE             1070
+#define IDM_MESSAGES_JUNK               1197
 #define IDM_MESSAGES_SHOW_HEADER        1071
 #define IDM_MESSAGES_COPY_ADDRESS       1072
 #define IDM_MESSAGES_TEXT_FORMAT        1073
@@ -417,6 +418,9 @@
 #define IDM_FLAGS_FORWARDED             1148
 #define IDM_FLAGS_MDNSENT               1149
 #define IDM_FLAGS_IMPORTANT             1170
+#define IDM_FLAGS_JUNK                  1127
+#define IDM_FLAGS_NOTJUNK               1128
+#define IDM_FLAGS_PHISHING              1129
 #define IDM_DRAFT_INCLUDE               1079
 #define IDM_DRAFT_INSERT_SIGNATURE      1080
 #define IDM_DRAFT_ADD_CC                1081
@@ -1164,6 +1168,7 @@
 #define IDI_FLAG_ALTERNATIVE_ATTACHMENT 2723
 #define IDI_FLAG_ALTERNATIVE_CALENDAR   2724
 #define IDI_FLAG_IMPORTANT              2725
+#define IDI_FLAG_JUNK                   2726
 #define IDI_FLAG_SMART_FROM             2728
 #define IDI_FLAG_SMART_TO               2729
 #define IDI_FLAG_SMART_CC               2730
@@ -1183,6 +1188,8 @@
 #define IDS_DELETE_MEMECMD_TEXT         2805
 #define IDS_UNDELETE_CMD_TEXT           2806
 #define IDS_WARN_PART_SIZE              2808
+#define IDS_JUNK_CMD_TEXT               2809
+#define IDS_NOTJUNK_CMD_TEXT            2810
 #define IDC_MATCHOPTIONS_VIEWALLNOHILIGHT 2820
 #define IDC_MATCHOPTIONS_VIEWALLHILIGHTS 2821
 #define IDC_MATCHOPTIONS_VIEWMATCH      2822

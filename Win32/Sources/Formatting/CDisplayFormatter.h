@@ -65,6 +65,7 @@ protected:
 	CAnchorElementMap*	mAnchorMap;
 	EView 				mView;
 	long				mFontScale;
+	bool				mWarnLinks;
 	RGBColor			mBackground;
 	RGBColor			mTextColor;
 
@@ -93,7 +94,11 @@ public:
 	DWORD GetContinuousCharSelection(CHARFORMAT &currentFormat);
 	DWORD GetContinuousParaSelection(PARAFORMAT &currentFormat);
 	
-	bool LaunchURL(const cdstring& url);
+	static bool LaunchURL(const cdstring& url);
+	void SetWarnLinks(bool warn)
+		{ mWarnLinks = warn; }
+	bool GetWarnLinks() const
+		{ return mWarnLinks; }
 	CFormatList* GetList()
 		{ return mList; }
 	bool DoAnchor(const CClickElement* anchor);

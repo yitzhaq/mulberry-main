@@ -83,7 +83,11 @@ public:
 	void AlignmentFormat(ETag tagid, SInt32 start, SInt32 stop);
 	void ExcerptFormat(char Excerpt, SInt32 start, SInt32 stop);
 
-	bool LaunchURL(const cdstring& url);
+	static bool LaunchURL(const cdstring& url);
+	void SetWarnLinks(bool warn)
+		{ mWarnLinks = warn; }
+	bool GetWarnLinks() const
+		{ return mWarnLinks; }
 
 protected:
 	struct lineInfo
@@ -106,6 +110,7 @@ protected:
 	bool				mHasTooltip;
 	EView				mView;
 	long				mFontScale;
+	bool				mWarnLinks;
 	JCursorIndex		mLinkCursor;
 	JXTextMenu*			mURLPopup;
 

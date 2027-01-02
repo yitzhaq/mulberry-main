@@ -324,6 +324,7 @@ private:
 
 			void	OnMessageFlags(NMessage::EFlags flags);
 			void	OnMessageDelete();				// Delete the message and then the window
+			void	OnMessageJunk();				// Mark as junk/not junk and move
 
 			void	DoPartsTwist();					// Handle twist of parts
 			void	UpdatePartsCaption();			// Update parts caption
@@ -344,7 +345,8 @@ private:
 			void	ShowCaption(bool show);						// Show/hide address caption area
 			void	ShowParts(bool show);						// Show/hide parts area
 			void	ShowSecretPane(bool show);					// Show/hide verify/decrypt area
-			void	SetSecretPane(const CMessageCryptoInfo& info);		// Set details for decrypt/verify
+			void	SetSecretPane();						// Set details for decrypt/verify and phishing
+			void	CheckPhishing();						// Look for change in phishing state
 
 			void	StartSeenTimer(unsigned long secs);			// Start timer to trigger seen flag
 			void	StopSeenTimer();							// Stop timer to trigger seen flag

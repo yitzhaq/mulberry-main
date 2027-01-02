@@ -350,10 +350,11 @@ void CMbox::DetermineAllowedFlags()
 	{
 		NMessage::EFlags flags = NMessage::eNone;
 
-		// Special case support of labels/mdnsent/forwarded/important/submitpending
+		// Special case support of labels/mdnsent/forwarded/important/junk/phishing/submitpending
 		NMessage::EFlags mdnsent = ((GetAllowedFlags() & NMessage::eMDNSent) != 0) ? NMessage::eMDNSent : NMessage::eNone;
 		NMessage::EFlags forwarded = ((GetAllowedFlags() & NMessage::eForwarded) != 0) ? NMessage::eForwarded : NMessage::eNone;
 		NMessage::EFlags important = ((GetAllowedFlags() & NMessage::eImportant) != 0) ? NMessage::eImportant : NMessage::eNone;
+		NMessage::EFlags junk = static_cast<NMessage::EFlags>(GetAllowedFlags() & (NMessage::eJunk | NMessage::eNotJunk | NMessage::ePhishing));
 		NMessage::EFlags labels = ((GetAllowedFlags() & NMessage::eLabels) != 0) ? NMessage::eLabels : NMessage::eNone;
 		NMessage::EFlags submitpending = ((GetAllowedFlags() & NMessage::eSubmitPending) != 0) ? NMessage::eSubmitPending : NMessage::eNone;
 
@@ -367,14 +368,14 @@ void CMbox::DetermineAllowedFlags()
 		if (myrights.HasRight(CMboxACL::eMboxACL_Seen))
 			flags = static_cast<NMessage::EFlags>(flags | NMessage::eSeen);
 
-		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $Important $SubmitPending labels allowed
+		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $Important $Junk $NotJunk $Phishing $SubmitPending labels allowed
 		if (myrights.HasRight(CMboxACL::eMboxACL_Write))
 		{
 			if (IsLocalMbox())
 				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft |
-																mdnsent | forwarded | important | submitpending | NMessage::ePartial | NMessage::eError | labels);
+																mdnsent | forwarded | important | junk | submitpending | NMessage::ePartial | NMessage::eError | labels);
 			else
-				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | important | submitpending | labels);
+				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | important | junk | submitpending | labels);
 		}
 
 		// d - \Deleted allowed
@@ -3998,6 +3999,14 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 			return;
 		try
 		{
+			// Junk and not junk exclude each other (RFC 9051)
+			if (set && (flags & (NMessage::eJunk | NMessage::eNotJunk)))
+			{
+				NMessage::EFlags other = (flags & NMessage::eJunk) ? NMessage::eNotJunk : NMessage::eJunk;
+				if (HasAllowedFlag(other) && actual_nums.size())
+					mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, other, false, use_saved);
+			}
+
 			// Change flags on server
 			mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, flags, set, use_saved);
 
@@ -4014,6 +4023,29 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 		}
 		Close();
 	}
+}
+
+// Chosen by the user or marked as such by the server (RFC 6154)
+bool CMbox::IsJunkMbox() const
+{
+	return IsSpecialUse(eSpecialJunk) || (GetAccountName() == GetProtocol()->GetMailAccount()->GetJunkMailbox());
+}
+
+// Messages marked in the junk mailbox go back to INBOX, those marked elsewhere go to it
+CMbox* CMbox::GetJunkMoveTo() const
+{
+	return IsJunkMbox() ? GetProtocol()->GetINBOX() :
+				CMailAccountManager::sMailAccountManager->FindMboxAccount(GetProtocol()->GetMailAccount()->GetJunkMailbox());
+}
+
+bool CMbox::CanMarkJunk() const
+{
+	return HasAllowedFlag(NMessage::eJunk) || (!IsReadOnly() && GetJunkMoveTo());
+}
+
+bool CMbox::MarksNotJunk(bool all_junk) const
+{
+	return IsJunkMbox() || (all_junk && !GetJunkMoveTo());
 }
 
 // Find messages with matching flags set/unset

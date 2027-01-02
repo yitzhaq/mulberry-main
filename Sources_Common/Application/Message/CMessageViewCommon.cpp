@@ -1004,7 +1004,7 @@ void CMessageView::DoVerifyDecrypt()
 			if (mItsMsg)
 			{
 				// Show the secure info pane
-				SetSecretPane(*mItsMsg->GetCryptoInfo());
+				SetSecretPane();
 			}
 		}
 	}
@@ -1022,6 +1022,36 @@ void CMessageView::DoVerifyDecrypt()
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
+	}
+}
+
+// Mark this message as junk or not junk and move it
+void CMessageView::OnMessageJunk()
+{
+	// Only do if message exists
+	if (!mItsMsg)
+		return;
+
+	CMbox* mbox = mItsMsg->GetMbox();
+	CMbox* move_to = mbox->GetJunkMoveTo();
+	NMessage::EFlags flag = mbox->MarksNotJunk(mItsMsg->IsJunk()) ? NMessage::eNotJunk : NMessage::eJunk;
+
+	if (!mItsMsg->HasFlag(flag))
+		mItsMsg->ChangeFlags(flag, true);
+
+	// Make sure an explicit move is always done
+	if (mItsMsg && move_to && (move_to != mbox))
+		CopyThisMessage(move_to, !CPreferences::sPrefs->deleteAfterCopy.GetValue());
+}
+
+// Look for change in phishing state (RFC 9051)
+void CMessageView::CheckPhishing()
+{
+	bool phishing = mItsMsg && mItsMsg->IsJunk() && mItsMsg->IsPhishing();
+	if (mItsMsg && (phishing != mText->GetWarnLinks()))
+	{
+		mText->SetWarnLinks(phishing);
+		SetSecretPane();
 	}
 }
 

@@ -1389,6 +1389,7 @@
 #define IDI_FLAG_ALTERNATIVE_ATTACHMENT         2723
 #define IDI_FLAG_ALTERNATIVE_CALENDAR           2724
 #define IDI_FLAG_IMPORTANT              2725
+#define IDI_FLAG_JUNK                   2726
 
 #define IDI_FLAG_SMART_FROM             2728
 #define IDI_FLAG_SMART_TO               2729
@@ -1414,6 +1415,8 @@
 #define IDS_DELETE_MEMECMD_TEXT         	2805
 #define IDS_UNDELETE_CMD_TEXT           	2806
 #define IDS_WARN_PART_SIZE              	2808
+#define IDS_JUNK_CMD_TEXT               2809
+#define IDS_NOTJUNK_CMD_TEXT            2810
 
 #pragma mark ____________________________Match Options Dialog
 #define IDC_MATCHOPTIONS_VIEWALLNOHILIGHT	2820

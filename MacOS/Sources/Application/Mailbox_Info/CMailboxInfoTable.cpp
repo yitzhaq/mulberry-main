@@ -585,6 +585,22 @@ Boolean CMailboxInfoTable::ObeyCommand(CommandT inCommand,void *ioParam)
 			DoFlagMailMessage(NMessage::eImportant);
 			break;
 
+		case cmd_JunkMessage:
+			DoMessageJunk();
+			break;
+
+		case cmd_FlagsJunk:
+			DoFlagMailMessage(NMessage::eJunk);
+			break;
+
+		case cmd_FlagsNotJunk:
+			DoFlagMailMessage(NMessage::eNotJunk);
+			break;
+
+		case cmd_FlagsPhishing:
+			DoFlagMailMessage(NMessage::ePhishing);
+			break;
+
 		case cmd_FlagsLabel1:
 		case cmd_FlagsLabel2:
 		case cmd_FlagsLabel3:
@@ -869,6 +885,22 @@ void CMailboxInfoTable::FindCommandStatus(
 
 		case cmd_FlagsImportant:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eImportant);
+			break;
+
+		case cmd_JunkMessage:
+			outEnabled = mIsSelectionValid && GetMbox() && GetMbox()->CanMarkJunk();
+			break;
+
+		case cmd_FlagsJunk:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eJunk);
+			break;
+
+		case cmd_FlagsNotJunk:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eNotJunk);
+			break;
+
+		case cmd_FlagsPhishing:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::ePhishing);
 			break;
 
 		case cmd_FlagsLabel1:

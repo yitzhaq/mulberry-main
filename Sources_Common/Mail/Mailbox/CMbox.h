@@ -216,6 +216,10 @@ public:
 				{ return mSpecialUse; }
 	bool	IsSpecialUse(ESpecialUse attr) const
 				{ return (mSpecialUse & attr) != 0; }
+	bool	IsJunkMbox() const;
+	CMbox*	GetJunkMoveTo() const;								// Where messages go when marked as junk/not junk
+	bool	CanMarkJunk() const;
+	bool	MarksNotJunk(bool all_junk) const;					// Marking takes the junk mark off
 
 	void	SetAllowedFlags(NMessage::EFlags new_flags)			// Set flags
 				{ if (mStatusInfo) mStatusInfo->mAllowedFlags = new_flags; }

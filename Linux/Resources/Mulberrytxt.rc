@@ -10023,6 +10023,8 @@ BEGIN
     IDS_UNSELECTALL_CMD_TEXT	"Unselect &All";
     IDS_DELETE_CMD_TEXT     	"De&lete"
     IDS_UNDELETE_CMD_TEXT   	"Unde&lete"
+    IDS_JUNK_CMD_TEXT       "Mark as Jun&k"
+    IDS_NOTJUNK_CMD_TEXT    "Not Jun&k"
     IDS_ENABLE_CMD_TEXT			"Enable"
     IDS_DISABLE_CMD_TEXT		"Disable"
     IDS_COPYTO_CMD_TEXT			"Copy to"

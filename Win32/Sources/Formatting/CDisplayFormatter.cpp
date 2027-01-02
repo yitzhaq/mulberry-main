@@ -47,6 +47,7 @@ CDisplayFormatter::CDisplayFormatter(CFormattedTextDisplay* disp)
 	mLetterText = NULL;
 	mView = eViewFormatted;
 	mFontScale = 0;
+	mWarnLinks = false;
 	ResetColors();
 }
 
@@ -61,6 +62,7 @@ CDisplayFormatter::CDisplayFormatter(CLetterTextEditView* disp)
 	mMessageText = NULL;
 	mView = eViewFormatted;
 	mFontScale = 0;
+	mWarnLinks = false;
 	ResetColors();
 }
 

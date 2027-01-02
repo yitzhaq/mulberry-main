@@ -546,6 +546,10 @@ Boolean CMessageView::ObeyCommand(CommandT inCommand, void *ioParam)
 			OnMessageDelete();
 			break;
 
+		case cmd_JunkMessage:
+			OnMessageJunk();
+			break;
+
 		case cmd_HeaderToggleMessage:
 			// Fake hit in button
 			mHeaderBtn->SetValue(!mShowHeader);
@@ -584,6 +588,21 @@ Boolean CMessageView::ObeyCommand(CommandT inCommand, void *ioParam)
 		case cmd_FlagsImportant:
 			// Toggle state
 			OnMessageFlags(NMessage::eImportant);
+			break;
+
+		case cmd_FlagsJunk:
+			// Toggle state
+			OnMessageFlags(NMessage::eJunk);
+			break;
+
+		case cmd_FlagsNotJunk:
+			// Toggle state
+			OnMessageFlags(NMessage::eNotJunk);
+			break;
+
+		case cmd_FlagsPhishing:
+			// Toggle state
+			OnMessageFlags(NMessage::ePhishing);
 			break;
 
 		case cmd_FlagsLabel1:
@@ -856,6 +875,11 @@ void CMessageView::FindCommandStatus(
 			}
 			break;
 
+		case cmd_JunkMessage:
+			// Only if not sub-message
+			outEnabled = mItsMsg && !mItsMsg->IsSubMessage() && mItsMsg->GetMbox()->CanMarkJunk();
+			break;
+
 		case cmd_HeaderToggleMessage:
 			{
 				// Always enabled but text may change
@@ -895,6 +919,18 @@ void CMessageView::FindCommandStatus(
 
 		case cmd_FlagsImportant:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eImportant);
+			break;
+
+		case cmd_FlagsJunk:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eJunk);
+			break;
+
+		case cmd_FlagsNotJunk:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eNotJunk);
+			break;
+
+		case cmd_FlagsPhishing:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::ePhishing);
 			break;
 
 		case cmd_FlagsLabel1:
@@ -1155,13 +1191,16 @@ void CMessageView::SetMessage(CMessage* theMsg, bool restore)
 	// Allow deleted messages that appear as message is read in
 	mAllowDeleted = true;
 
+	// Checked again once the message has been set
+	mText->SetWarnLinks(false);
+
 	// Check for previous verify/decrypt status first (to avoid doing it again)
 	// If there was a bad passphrase error, skip the cached data so user has a chance to enter
 	// the correct passphrase next time
 	if (mItsMsg && (mItsMsg->GetCryptoInfo() != NULL) && !mItsMsg->GetCryptoInfo()->GetBadPassphrase())
 	{
 		// Show the secure info pane
-		SetSecretPane(*mItsMsg->GetCryptoInfo());
+		SetSecretPane();
 	}
 
 	// Now check for auto verify/decrypt - but not if restoring
@@ -1404,6 +1443,8 @@ void CMessageView::MessageChanged()
 		}
 	}
 
+	CheckPhishing();
+
 	// Clear if message deleted
 	if (!mAllowDeleted && mItsMsg && mItsMsg->IsDeleted() &&
 		(!CPreferences::sPrefs->mOpenDeleted.GetValue() || CPreferences::sPrefs->mCloseDeleted.GetValue()))
@@ -1460,7 +1501,7 @@ void CMessageView::ShowSubMessage(CAttachment* attach, Rect zoom_from)
 }
 
 // Set details for decrypt/verify
-void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
+void CMessageView::SetSecretPane()
 {
 	mSecureInfo->FocusDraw();
 	bool multi_line = false;
@@ -1469,7 +1510,7 @@ void CMessageView::SetSecretPane(const CMessageCryptoInfo& info)
 	cdstring summary;
 	cdstring detail;
 	CMessageCryptoInfo::ECryptoSeverity severity;
-	info.GetCryptoSummary(summary, detail, severity);
+	mItsMsg->GetSecuritySummary(summary, detail, severity);
 
 	{
 		StStopRedraw noDraw(mSecureInfo);

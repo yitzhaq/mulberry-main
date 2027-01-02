@@ -138,6 +138,7 @@ const	CommandT	cmd_ReplyToAllMessage = 2006;
 const	CommandT	cmd_ForwardMessage = 2007;
 const	CommandT	cmd_BounceMessage = 2008;
 const	CommandT	cmd_RejectMessage = 2021;
+const	CommandT	cmd_JunkMessage = 2022;
 const	CommandT	cmd_CopyToMessage = 2009;
 const	CommandT	cmd_FlagsMessage = 2010;
 const	CommandT	cmd_ExtractPartsMessage = 2011;
@@ -167,6 +168,9 @@ const	CommandT	cmd_FlagsDraft = 2104;
 const	CommandT	cmd_FlagsForwarded = 2105;
 const	CommandT	cmd_FlagsMDNSent = 2106;
 const	CommandT	cmd_FlagsImportant = 2107;
+const	CommandT	cmd_FlagsJunk = 2108;
+const	CommandT	cmd_FlagsNotJunk = 2109;
+const	CommandT	cmd_FlagsPhishing = 2110;
 
 const	CommandT	cmd_FlagsLabel1 = 2200;
 const	CommandT	cmd_FlagsLabel2 = 2201;

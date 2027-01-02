@@ -62,6 +62,7 @@ CFormattedTextDisplay(JXContainer* enclosure,
 	mHasTooltip = false;
 	mView = eViewFormatted;
 	mFontScale = 0;
+	mWarnLinks = false;
 	mURLPopup = NULL;
 	ResetColors();
   

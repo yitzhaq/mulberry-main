@@ -759,6 +759,9 @@ BEGIN
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
             MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "&Junk",                        IDM_FLAGS_JUNK
+            MENUITEM "&Not Junk",                    IDM_FLAGS_NOTJUNK
+            MENUITEM "&Phishing",                    IDM_FLAGS_PHISHING
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -780,6 +783,7 @@ BEGIN
         MENUITEM "&Verify/Decrypt",             IDM_MESSAGES_VERIFY_DECRYPT
         MENUITEM SEPARATOR
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
@@ -1276,6 +1280,9 @@ BEGIN
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
             MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "&Junk",                        IDM_FLAGS_JUNK
+            MENUITEM "&Not Junk",                    IDM_FLAGS_NOTJUNK
+            MENUITEM "&Phishing",                    IDM_FLAGS_PHISHING
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -1297,6 +1304,7 @@ BEGIN
         MENUITEM "&Verify/Decrypt",             IDM_MESSAGES_VERIFY_DECRYPT
         MENUITEM SEPARATOR
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
@@ -1466,6 +1474,9 @@ BEGIN
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
             MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "&Junk",                        IDM_FLAGS_JUNK
+            MENUITEM "&Not Junk",                    IDM_FLAGS_NOTJUNK
+            MENUITEM "&Phishing",                    IDM_FLAGS_PHISHING
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -1487,6 +1498,7 @@ BEGIN
         MENUITEM "&Verify/Decrypt",             IDM_MESSAGES_VERIFY_DECRYPT
         MENUITEM SEPARATOR
         MENUITEM "De&lete\tCtrl+D",             IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
         MENUITEM SEPARATOR
         MENUITEM "Show &Header\tAlt+Ctrl+H",    IDM_MESSAGES_SHOW_HEADER
     END
@@ -3100,6 +3112,9 @@ BEGIN
         MENUITEM "&Forwarded",                  IDM_FLAGS_FORWARDED
         MENUITEM "&MDN Sent",                   IDM_FLAGS_MDNSENT
         MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+        MENUITEM "&Junk",                        IDM_FLAGS_JUNK
+        MENUITEM "&Not Junk",                    IDM_FLAGS_NOTJUNK
+        MENUITEM "&Phishing",                    IDM_FLAGS_PHISHING
         MENUITEM SEPARATOR
         MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
         MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -4308,6 +4323,7 @@ BEGIN
         END
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
     END
 END
 
@@ -4357,6 +4373,7 @@ BEGIN
         MENUITEM "Ca&pture Address",            IDM_ADDR_CAPTURE
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
     END
 END
 
@@ -4404,6 +4421,7 @@ BEGIN
         END
         MENUITEM SEPARATOR
         MENUITEM "De&lete",                     IDM_MESSAGES_DELETE
+        MENUITEM "Mark as Jun&k",               IDM_MESSAGES_JUNK
     END
 END
 
@@ -4951,6 +4969,7 @@ IDI_FLAG_SIGNED_ALTERNATIVE_CALENDAR ICON                    "resxp\\FlagSignedA
 IDI_FLAG_ALTERNATIVE_ATTACHMENT ICON                    "resxp\\FlagAltAttachment.ico"
 IDI_FLAG_ALTERNATIVE_CALENDAR ICON                    "resxp\\FlagAltCalendar.ico"
 IDI_FLAG_IMPORTANT      ICON                    "resxp\\FlagImportant.ico"
+IDI_FLAG_JUNK           ICON                    "resxp\\FlagJunk.ico"
 IDI_TITLE_FLAG_TITLE    ICON                    "resxp\\FlagTitle.ico"
 IDI_TITLE_FLAG_ATTACHMENTS ICON                    "resxp\\FlagAttachment.ico"
 IDI_TITLE_FLAG_MATCH    ICON                    "resxp\\FlagMatch.ico"
@@ -9023,6 +9042,8 @@ BEGIN
     IDS_UNSELECTALL_CMD_TEXT "Unselect &All"
     IDS_DELETE_CMD_TEXT     "De&lete"
     IDS_UNDELETE_CMD_TEXT   "Unde&lete"
+    IDS_JUNK_CMD_TEXT       "Mark as Jun&k"
+    IDS_NOTJUNK_CMD_TEXT    "Not Jun&k"
 END
 
 STRINGTABLE 
@@ -9398,6 +9419,7 @@ BEGIN
     IDM_MESSAGES_VERIFY_DECRYPT 
                             "Verify or decrypt a signed or encrypted message\nVerify/Decrypt"
     IDM_MESSAGES_DELETE     "Delete the current message\nDelete"
+    IDM_MESSAGES_JUNK       "Mark the current message as junk or not junk and move it\nMark as Junk"
     IDM_MESSAGES_SHOW_HEADER 
                             "Toggle the display of the current message's header\nShow Header"
 END
@@ -9418,6 +9440,9 @@ BEGIN
     IDM_FLAGS_FORWARDED     "Toggle the '$Forwarded' flag of the selected messages"
     IDM_FLAGS_MDNSENT       "Toggle the '$MDNSent' flag of the selected messages"
     IDM_FLAGS_IMPORTANT     "Toggle the '$Important' flag of the selected messages"
+    IDM_FLAGS_JUNK          "Toggle the '$Junk' flag of the selected messages"
+    IDM_FLAGS_NOTJUNK       "Toggle the '$NotJunk' flag of the selected messages"
+    IDM_FLAGS_PHISHING      "Toggle the '$Phishing' flag of the selected messages"
     IDM_DRAFT_INCLUDE       "Insert the text of the original message\nInclude Original"
     IDM_DRAFT_INSERT_SIGNATURE 
                             "Insert the current signature in the draft\nInsert Signature"

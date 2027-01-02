@@ -387,6 +387,7 @@ private:
 
 			void	OnMessageFlags(NMessage::EFlags flags);
 			void	OnMessageDelete();				// Delete the message and then the window
+			void	OnMessageJunk();				// Mark as junk/not junk and move
 
 			void	DoPartsTwist();					// Handle twist of parts
 			void	UpdatePartsCaption();			// Update parts caption
@@ -406,7 +407,8 @@ private:
 			void	LayoutHeader();							// Layout header component based on state
 
 			void	ShowSecretPane(bool show);					// Show/hide verify/decrypt area
-			void	SetSecretPane(const CMessageCryptoInfo& info);		// Set details for decrypt/verify
+			void	SetSecretPane();						// Set details for decrypt/verify and phishing
+			void	CheckPhishing();						// Look for change in phishing state
 
 			void	OnViewAs(EView view);
 

@@ -181,6 +181,7 @@ public:
 	afx_msg void	OnUpdateMessageSendAgain(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageCopy(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageDelete(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsAnswered(CCmdUI* pCmdUI);
@@ -189,6 +190,9 @@ public:
 	afx_msg void	OnUpdateMessageFlagsForwarded(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsMDNSent(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageFlagsJunk(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageFlagsNotJunk(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateMessageFlagsPhishing(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateMessageFlagsLabel(CCmdUI* pCmdUI);
 			void	OnUpdateMessageFlags(CCmdUI* pCmdUI, NMessage::EFlags flag);
 	afx_msg void	OnUpdateMessageViewCurrent(CCmdUI* pCmdUI);
@@ -243,6 +247,9 @@ public:
 	afx_msg void	OnMessageFlagsForwarded();
 	afx_msg void	OnMessageFlagsMDNSent();
 	afx_msg void	OnMessageFlagsImportant();
+	afx_msg void	OnMessageFlagsJunk();
+	afx_msg void	OnMessageFlagsNotJunk();
+	afx_msg void	OnMessageFlagsPhishing();
 	afx_msg void	OnMessageFlagsLabel(UINT nID);
 			void	OnMessageFlags(NMessage::EFlags flag);
 	afx_msg void	OnMessageViewCurrent();
@@ -251,6 +258,7 @@ public:
 	afx_msg void	OnMessageVerifyDecrypt();
 			void	DoVerifyDecrypt();
 	afx_msg void	OnMessageDelete();
+	afx_msg void	OnMessageJunk();
 	afx_msg void	OnMessageShowHeader();
 
 	afx_msg void	OnWindowsExpandHeader();
@@ -265,7 +273,8 @@ public:
 			void	LayoutHeader();								// Layout header component based on state
 
 			void	ShowSecretPane(bool show);					// Show/hide verify/decrypt area
-			void	SetSecretPane(const CMessageCryptoInfo& info);		// Set details for decrypt/verify
+			void	SetSecretPane();						// Set details for decrypt/verify and phishing
+			void	CheckPhishing();						// Look for change in phishing state
 
 	afx_msg void	OnViewAs(EView view);
 	afx_msg void	OnQuoteDepth(EQuoteDepth quote);		// Change visible quote depth

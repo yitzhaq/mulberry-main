@@ -16,11 +16,13 @@
 
 
 #include "CClickElement.h"
+#include "CErrorDialog.h"
 #include "CMulberryApp.h"
 #include "cdstring.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 #include "CTextSubstitute.h"
 #include "CURL.h"
 
@@ -183,22 +185,48 @@ bool CURLClickElement::Act(CDisplayFormatter *display)
 {
 	if (IsAnchor())
 		return display->DoAnchor(this);
-	else if (mScheme.compare(cMailtoURLScheme, true) == 0)
+	else if (display->GetWarnLinks())
 	{
-		CMulberryApp::ProcessMailto(mAddress);
+		// Must ask at idle time as this may be deleted before the answer
+		COpenLinkTask* task = new COpenLinkTask(mScheme, mAddress);
+		task->Go();
+		return false;
+	}
+	else
+		return OpenLink(mScheme, mAddress);
+}
+
+bool CURLClickElement::OpenLink(const cdstring& scheme, const cdstring& address)
+{
+	if (scheme.compare(cMailtoURLScheme, true) == 0)
+	{
+		CMulberryApp::ProcessMailto(address);
 		return true;
 	}
-	else if ((mScheme.compare("webcal:", true) == 0) && (CPreferences::sPrefs->mHandleICS.GetValue()))
+	else if ((scheme.compare("webcal:", true) == 0) && (CPreferences::sPrefs->mHandleICS.GetValue()))
 	{
-		CMulberryApp::ProcessWebcal(mAddress);
+		CMulberryApp::ProcessWebcal(address);
 		return true;
 	}
 	else
 	{
-		cdstring st = mScheme + mAddress;
+		cdstring st = scheme + address;
 
-		return display->LaunchURL(st);
+		return CDisplayFormatter::LaunchURL(st);
 	}
+}
+
+// Ask before opening a link in a phishing message (RFC 9051)
+void CURLClickElement::ConfirmLink(const cdstring& scheme, const cdstring& address)
+{
+	if (CErrorDialog::PoseDialog(CErrorDialog::eErrDialog_Caution,
+									"ErrorDialog::Btn::Cancel",
+									"ErrorDialog::Btn::OpenLink",
+									NULL,
+									NULL,
+									"ErrorDialog::Text::PhishingLink", 1,
+									scheme + address) == CErrorDialog::eBtn2)
+		OpenLink(scheme, address);
 }
 
 bool CURLClickElement::IsAnchor() const

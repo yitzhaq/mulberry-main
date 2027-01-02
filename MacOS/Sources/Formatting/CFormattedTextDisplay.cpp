@@ -77,6 +77,7 @@ void CFormattedTextDisplay::InitFormattedTextDisplay()
 	mHandleClick = true;
 	mView = eViewFormatted;
 	mFontScale = 0;
+	mWarnLinks = false;
 
 	ResetColors();
 }

@@ -839,6 +839,25 @@ bool CMessage::SetFlags(SBitFlags& new_flags)
 
 } // CMessage::SetFlags
 
+// Get what to show above the text
+void CMessage::GetSecuritySummary(cdstring& summary, cdstring& detail, CMessageCryptoInfo::ECryptoSeverity& severity) const
+{
+	summary = cdstring::null_str;
+	detail = cdstring::null_str;
+	severity = CMessageCryptoInfo::eSeverityNone;
+
+	if (GetCryptoInfo())
+		GetCryptoInfo()->GetCryptoSummary(summary, detail, severity);
+
+	// Extra warning when marked as both junk and phishing (RFC 9051)
+	if (IsJunk() && IsPhishing())
+	{
+		detail = summary;
+		summary = rsrc::GetString("UI::Message::PhishingWarning");
+		severity = CMessageCryptoInfo::eSeverityNegative;
+	}
+}
+
 // Change flags
 void CMessage::ChangeFlags(NMessage::EFlags flags, bool set)
 {

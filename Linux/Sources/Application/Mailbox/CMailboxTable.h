@@ -169,6 +169,8 @@ protected:
 	virtual void	DoFlagMailMessage(NMessage::EFlags flag,	// Change selected mail messages flag
 																	bool set = true);
 
+			void	DoMessageJunk();							// Mark selected mail messages as junk/not junk
+			bool	TestSelectionNotJunk();
 	virtual void	DoMessageCopy(CMbox* copy_mbox,
 										bool option_key,
 										bool force_delete = false);	// Copy selected messages
@@ -264,7 +266,8 @@ protected:
 		eSigned_Alternative_Flag,
 		eSigned_Alternative_Attachment_Flag,
 		eAlternative_Attachment_Flag,
-		eMaxFlag = eAlternative_Attachment_Flag
+		eMaxFlag = eAlternative_Attachment_Flag,
+		eJunk_Flag = 26									// Same place after the first as its icon
 	};
 	enum
 	{

@@ -189,6 +189,7 @@ public:
 	void	OnUpdateMessageSendAgain(CCmdUI* cmdui);
 	void	OnUpdateMessageCopy(CCmdUI* cmdui);
 	void	OnUpdateMessageDelete(CCmdUI* cmdui);
+	void	OnUpdateMessageJunk(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsTop(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsSeen(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsFlagged(CCmdUI* cmdui);
@@ -253,6 +254,7 @@ public:
 	void	DoVerifyDecrypt();
 
 	void	OnMessageDelete();
+	void	OnMessageJunk();
 	void	OnMessageShowHeader();
 
 	void	OnMessageFromTwister();
@@ -265,7 +267,8 @@ public:
 	void	LayoutHeader();								// Layout header component based on state
 
 	void	ShowSecretPane(bool show);					// Show/hide verify/decrypt area
-	void	SetSecretPane(const CMessageCryptoInfo& info);		// Set details for decrypt/verify
+	void	SetSecretPane();						// Set details for decrypt/verify and phishing
+	void	CheckPhishing();						// Look for change in phishing state
 
 	void	OnTextFormatPopup(JIndex nID);
 	void	OnViewAs(EView view);

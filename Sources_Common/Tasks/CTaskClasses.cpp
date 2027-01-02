@@ -24,6 +24,7 @@
 #include "CAddressBookWindow.h"
 #include "CAddressView.h"
 #include "CCalendarView.h"
+#include "CClickElement.h"
 #include "CErrorHandler.h"
 #include "CMailAccountManager.h"
 #include "CMailboxInfoView.h"
@@ -359,6 +360,13 @@ void CCloseMessageViewTask::Work()
 	// Check that window still exists and delete it
 	if (CMessageView::ViewExists(mView))
 		mView->DoClose();
+}
+
+#pragma mark ____________________________COpenLinkTask
+
+void COpenLinkTask::Work()
+{
+	CURLClickElement::ConfirmLink(mScheme, mAddress);
 }
 
 #pragma mark ____________________________CMessagePreviewTask

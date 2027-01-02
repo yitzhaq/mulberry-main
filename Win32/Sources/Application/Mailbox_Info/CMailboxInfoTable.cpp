@@ -110,6 +110,9 @@ BEGIN_MESSAGE_MAP(CMailboxInfoTable, CMailboxTable)
 	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_CREATE_DIGEST, OnUpdateSelectionNotDeleted)
 	ON_COMMAND(IDM_MESSAGES_CREATE_DIGEST, OnMessageCreateDigest)
 
+	ON_UPDATE_COMMAND_UI(IDM_MESSAGES_JUNK, OnUpdateMessageJunk)
+	ON_COMMAND(IDM_MESSAGES_JUNK, OnMessageJunk)
+
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_DELETED, OnUpdateFlagsDeleted)
 	ON_COMMAND(IDM_FLAGS_DELETED, OnMessageDelete)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_SEEN, OnUpdateFlagsSeen)
@@ -125,7 +128,13 @@ BEGIN_MESSAGE_MAP(CMailboxInfoTable, CMailboxTable)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_MDNSENT, OnUpdateFlagsMDNSent)
 	ON_COMMAND(IDM_FLAGS_MDNSENT, OnFlagsMDNSent)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateFlagsImportant)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_JUNK, OnUpdateFlagsJunk)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_NOTJUNK, OnUpdateFlagsNotJunk)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_PHISHING, OnUpdateFlagsPhishing)
 	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnFlagsImportant)
+	ON_COMMAND(IDM_FLAGS_JUNK, OnFlagsJunk)
+	ON_COMMAND(IDM_FLAGS_NOTJUNK, OnFlagsNotJunk)
+	ON_COMMAND(IDM_FLAGS_PHISHING, OnFlagsPhishing)
 	ON_UPDATE_COMMAND_UI_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnUpdateFlagsLabel)
 	ON_COMMAND_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnFlagsLabel)
 
@@ -695,6 +704,15 @@ void CMailboxInfoTable::OnUpdateMessageSendAgain(CCmdUI* pCmdUI)
 						TestSelectionIgnoreOr(&CMailboxInfoTable::TestSelectionSmart));
 }
 
+void CMailboxInfoTable::OnUpdateMessageJunk(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(mIsSelectionValid && GetMbox() && GetMbox()->CanMarkJunk());
+
+	CString txt;
+	txt.LoadString(mIsSelectionValid && GetMbox() && TestSelectionNotJunk() ? IDS_NOTJUNK_CMD_TEXT : IDS_JUNK_CMD_TEXT);
+	pCmdUI->SetText(txt);
+}
+
 void CMailboxInfoTable::OnUpdateFlagsDeleted(CCmdUI* pCmdUI)
 {
 	OnUpdateFlags(pCmdUI, NMessage::eDeleted);
@@ -733,6 +751,21 @@ void CMailboxInfoTable::OnUpdateFlagsMDNSent(CCmdUI* pCmdUI)
 void CMailboxInfoTable::OnUpdateFlagsImportant(CCmdUI* pCmdUI)
 {
 	OnUpdateFlags(pCmdUI, NMessage::eImportant);
+}
+
+void CMailboxInfoTable::OnUpdateFlagsJunk(CCmdUI* pCmdUI)
+{
+	OnUpdateFlags(pCmdUI, NMessage::eJunk);
+}
+
+void CMailboxInfoTable::OnUpdateFlagsNotJunk(CCmdUI* pCmdUI)
+{
+	OnUpdateFlags(pCmdUI, NMessage::eNotJunk);
+}
+
+void CMailboxInfoTable::OnUpdateFlagsPhishing(CCmdUI* pCmdUI)
+{
+	OnUpdateFlags(pCmdUI, NMessage::ePhishing);
 }
 
 void CMailboxInfoTable::OnUpdateFlagsLabel(CCmdUI* pCmdUI)
@@ -851,6 +884,11 @@ void CMailboxInfoTable::OnMessageForward()
 	DoMessageForward(::GetKeyState(VK_MENU) < 0);
 }
 
+void CMailboxInfoTable::OnMessageJunk()
+{
+	DoMessageJunk();
+}
+
 void CMailboxInfoTable::OnFlagsSeen()
 {
 	DoFlagMailMessage(NMessage::eSeen);
@@ -884,6 +922,21 @@ void CMailboxInfoTable::OnFlagsMDNSent()
 void CMailboxInfoTable::OnFlagsImportant()
 {
 	DoFlagMailMessage(NMessage::eImportant);
+}
+
+void CMailboxInfoTable::OnFlagsJunk()
+{
+	DoFlagMailMessage(NMessage::eJunk);
+}
+
+void CMailboxInfoTable::OnFlagsNotJunk()
+{
+	DoFlagMailMessage(NMessage::eNotJunk);
+}
+
+void CMailboxInfoTable::OnFlagsPhishing()
+{
+	DoFlagMailMessage(NMessage::ePhishing);
 }
 
 void CMailboxInfoTable::OnFlagsLabel(UINT nID)
