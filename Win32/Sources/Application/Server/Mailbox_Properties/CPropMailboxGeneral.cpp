@@ -167,9 +167,11 @@ void CPropMailboxGeneral::SetMbox(CMbox* mbox)
 
 		mUnseen = mbox->GetNumberUnseen();
 
-		// These are only available when open
+		// These are only available when open, or if the server counts them
 		if (mbox->IsOpen())
 			mDeleted = mbox->GetNumberDeleted();
+		else if (mbox->GetStatusDeleted() != ULONG_MAX)
+			mDeleted = mbox->GetStatusDeleted();
 		else
 			mDeleted = cdstring::null_str;
 

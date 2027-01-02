@@ -114,7 +114,7 @@ protected:
 		unsigned long		mNumberExists;				// Number found in box on server
 		unsigned long		mNumberRecent;				// Number new on server
 		unsigned long		mNumberUnseen;				// Number unseen (STATUS)
-		unsigned long		mNumberDeleted;				// Number with \Deleted flag (RFC 9051)
+		unsigned long		mNumberDeleted;				// Number with \Deleted flag (RFC 9051, ULONG_MAX = unknown)
 		bool				mCounted;					// Numbers have been received
 		unsigned long		mRecentChange;				// Change in recent since last CHECK
 		unsigned long		mUnseenChange;				// Change in unseen since last CHECK
@@ -371,7 +371,7 @@ public:
 	void	SetStatusDeleted(const unsigned long num)
 				{ if (mStatusInfo) mStatusInfo->mNumberDeleted = num; }
 	unsigned long	GetStatusDeleted() const
-				{ return mStatusInfo ? mStatusInfo->mNumberDeleted : 0; }
+				{ return mStatusInfo ? mStatusInfo->mNumberDeleted : ULONG_MAX; }
 	bool	AnySeen() const												// Are there any seen but not deleted messages?
 				{ return AnyFlags(NMessage::eSeen, NMessage::eDeleted); }
 

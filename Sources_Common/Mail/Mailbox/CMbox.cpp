@@ -119,7 +119,7 @@ CMbox::CMboxStatus::CMboxStatus()
 	mNumberExists = 0;
 	mNumberRecent = 0;
 	mNumberUnseen = 0;
-	mNumberDeleted = 0;
+	mNumberDeleted = ULONG_MAX;
 	mCounted = false;
 	mRecentChange = 0;
 	mUnseenChange = 0;
@@ -1340,6 +1340,8 @@ void CMbox::Close(bool grab_proto, bool no_check, bool force, bool allow_punt, C
 	SetCheckRecent(0);
 	ClearStatusChange();
 
+	// Deleted count of server is out of date now
+	SetStatusDeleted(ULONG_MAX);
 
 	if (!IsSynchronising())
 	{

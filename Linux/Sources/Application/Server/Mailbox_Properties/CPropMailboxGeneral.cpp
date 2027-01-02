@@ -352,11 +352,11 @@ void CPropMailboxGeneral::SetMbox(CMbox* mbox)
 		copyStr = (long) mbox->GetNumberUnseen();
 		mUnseen->SetText(copyStr);
 
-		// These are only available when open
-		if (mbox->IsOpen())
+		// These are only available when open, or if the server counts them
+		if (mbox->IsOpen() || (mbox->GetStatusDeleted() != ULONG_MAX))
 		{
 			mDeleted->Activate();
-			copyStr = (long) mbox->GetNumberDeleted();
+			copyStr = (long) (mbox->IsOpen() ? mbox->GetNumberDeleted() : mbox->GetStatusDeleted());
 			mDeleted->SetText(copyStr);
 		}
 		else
