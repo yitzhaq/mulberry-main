@@ -52,12 +52,12 @@
 	<string id="Error::IMAP::NoAppend">The server does not accept new messages in this mailbox (APPENDLIMIT).</string>
 	<string id="Error::IMAP::OSErrCompress">while enabling compression.</string>
 	<string id="Error::IMAP::NoBadCompress">Could not enable compression:\n</string>
-	<string id="Error::IMAP::OSErrGenUrlAuth">while generating authorized URL.</string>
-	<string id="Error::IMAP::NoBadGenUrlAuth">Could not generate authorized URL:\n</string>
+	<string id="Error::IMAP::OSErrGenUrlAuth">while generating authorised URL.</string>
+	<string id="Error::IMAP::NoBadGenUrlAuth">Could not generate authorised URL:\n</string>
 	<string id="Error::IMAP::OSErrUrlFetch">while fetching URL data.</string>
 	<string id="Error::IMAP::NoBadUrlFetch">Could not fetch URL data:\n</string>
-	<string id="Error::IMAP::OSErrResetKey">while resetting URL authorization key.</string>
-	<string id="Error::IMAP::NoBadResetKey">Could not reset URL authorization key:\n</string>
+	<string id="Error::IMAP::OSErrResetKey">while resetting URL authorisation key.</string>
+	<string id="Error::IMAP::NoBadResetKey">Could not reset URL authorisation key:\n</string>
 	<string id="Error::IMAP::OSErrEnable">while enabling extensions.</string>
 	<string id="Error::IMAP::NoBadEnable">Could not enable extensions:\n</string>
 	<string id="Error::IMAP::OSErrLanguage">while negotiating language.</string>
@@ -227,7 +227,7 @@
 	<!-- RFC 5530 IMAP response code explanations -->
 	<string id="Error::INET::ResponseCode::UNAVAILABLE">Server temporarily unavailable</string>
 	<string id="Error::INET::ResponseCode::AUTHENTICATIONFAILED">Authentication failed (invalid credentials)</string>
-	<string id="Error::INET::ResponseCode::AUTHORIZATIONFAILED">Authorization failed (access denied)</string>
+	<string id="Error::INET::ResponseCode::AUTHORIZATIONFAILED">Authorisation failed (access denied)</string>
 	<string id="Error::INET::ResponseCode::EXPIRED">Password has expired</string>
 	<string id="Error::INET::ResponseCode::PRIVACYREQUIRED">Encryption (TLS) required for this operation</string>
 	<string id="Error::INET::ResponseCode::CONTACTADMIN">Contact your system administrator</string>
@@ -304,7 +304,7 @@
 	<string id="Error::SMTP::Enhanced::6.8">UTF-8 string reply required but not permitted by SMTP session</string>
 	<string id="Error::SMTP::Enhanced::6.9">UTF-8 header message cannot be transferred to non-UTF-8 session</string>
 	<string id="Error::SMTP::Enhanced::7.0">Other security status</string>
-	<string id="Error::SMTP::Enhanced::7.1">Delivery not authorized, message refused</string>
+	<string id="Error::SMTP::Enhanced::7.1">Delivery not authorised, message refused</string>
 	<string id="Error::SMTP::Enhanced::7.2">Mailing list expansion prohibited</string>
 	<string id="Error::SMTP::Enhanced::7.3">Security conversion required but not possible</string>
 	<string id="Error::SMTP::Enhanced::7.4">Security features not supported</string>

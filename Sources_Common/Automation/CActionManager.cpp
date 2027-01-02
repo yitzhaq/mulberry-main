@@ -600,14 +600,13 @@ void CActionManager::ImportICSFile(const cdstring& path)
 		if (total > 1)
 		{
 			cdstring count_str;
+			cdstring count_str2;
 			const char* desc_rsrc;
 			if (!vtodos.empty() && !vevents.empty())
 			{
 				desc_rsrc = "Alerts::Calendar::ImportPickMixed";
 				count_str = cdstring(static_cast<unsigned long>(vevents.size()));
-				count_str += " events and ";
-				count_str += cdstring(static_cast<unsigned long>(vtodos.size()));
-				count_str += " tasks";
+				count_str2 = cdstring(static_cast<unsigned long>(vtodos.size()));
 			}
 			else if (!vtodos.empty())
 			{
@@ -621,11 +620,11 @@ void CActionManager::ImportICSFile(const cdstring& path)
 			}
 
 			const cdstring& desc_template = rsrc::GetString(desc_rsrc);
-			size_t desc_len = desc_template.length() + count_str.length() + 1;
+			size_t desc_len = desc_template.length() + count_str.length() + count_str2.length() + 1;
 			cdstring desc_formatted;
 			desc_formatted.reserve(desc_len);
 			::snprintf(desc_formatted.c_str_mod(), desc_len,
-				desc_template.c_str(), count_str.c_str());
+				desc_template.c_str(), count_str.c_str(), count_str2.c_str());
 
 			cdstrvect cal_names;
 			iCal::CICalendarList cal_order;

@@ -163,17 +163,17 @@ void DrawClippedString(const unsigned char* theTxt, short width, EDrawStringAlig
 			{
 			case eClipString_Left:
 				// First char must indicate clipping
-				str[1] = '�';
+				str[1] = '\xC9';
 				break;
 			
 			case eClipString_Right:
 				// Last char must indicate clipping
-				str[str[0]] = '�';
+				str[str[0]] = '\xC9';
 				break;
 
 			case eClipString_Center:
 				// Center char must indicate clipping
-				str[str[0]/2 + 1] = '�';
+				str[str[0]/2 + 1] = '\xC9';
 				break;
 			}
 

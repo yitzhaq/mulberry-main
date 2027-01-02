@@ -9,6 +9,7 @@
 	<string id="ErrorDialog::Btn::ServerCloseQuit">Quit</string>
 	<string id="ErrorDialog::Btn::ServerCloseClose">Close</string>
 	<string id="ErrorDialog::Btn::ServerCloseLogout">Logout</string>
+	<string id="ErrorDialog::Btn::Close">Close</string>
 	<string id="ErrorDialog::Btn::Expunge">Expunge</string>
 	<string id="ErrorDialog::Btn::CloseWithoutExpunge">Close Only</string>
 	<string id="ErrorDialog::Btn::ClearINBOX">Yes</string>

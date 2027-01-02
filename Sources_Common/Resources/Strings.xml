@@ -80,7 +80,7 @@
 	<string id="Alerts::Calendar::ImportPickTitle">Import Calendar File</string>
 	<string id="Alerts::Calendar::ImportPickEvents">Select a calendar to import %s events into:</string>
 	<string id="Alerts::Calendar::ImportPickToDos">Select a calendar to import %s tasks into:</string>
-	<string id="Alerts::Calendar::ImportPickMixed">Select a calendar to import %s into:</string>
+	<string id="Alerts::Calendar::ImportPickMixed">Select a calendar to import %s events and %s tasks into:</string>
 	<string id="Alerts::Calendar::MergeNotAllowed">Items can only be merged into a CalDAV calendar while connected, or into a local calendar, other than an inbox or outbox.</string>
 	<string id="Alerts::Calendar::MergeReadOnly">The calendar is read-only, so no items can be merged into it.</string>
 	<string id="Alerts::Calendar::MergePending">The calendar has changes that are not yet on the server. Check the calendar to send them, then import again.</string>
@@ -132,10 +132,11 @@
 	<string id="CITIPProcessor::PartStat::Unknown">Unknown</string>
 
 	<string id="CITIPProcessor::AuthFailed">The sender's domain did not pass email authentication. The calendar message may not be from who it claims. Accept anyway?</string>
-	<string id="CITIPProcessor::AuthUntrusted">This message contains email authentication results, but none are from a recognized server. You may need to configure 'Auth Results Trusted Servers' in your preferences. Accept anyway?</string>
+	<string id="CITIPProcessor::AuthUntrusted">This message contains email authentication results, but none are from a recognised server. You may need to configure 'Auth Results Trusted Servers' in your preferences. Accept anyway?</string>
 	<string id="CITIPProcessor::AuthMissing">The sender's identity could not be verified because this message has no email authentication data. This is normal for some mail systems. Accept anyway?</string>
 
 <!-- Cryptographic message summary -->
+	<string id="CLetterWindow::OriginallyEncrypted">[Originally encrypted content]</string>
 	<string id="CMessageCryptoInfo::DecryptFailed">Decryption failed</string>
 	<string id="CMessageCryptoInfo::DecryptFailedBadPassphrase">Decryption failed (bad passphrase)</string>
 	<string id="CMessageCryptoInfo::EncryptedAndSignedBy">Encrypted and signed by: </string>

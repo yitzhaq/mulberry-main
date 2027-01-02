@@ -1569,7 +1569,7 @@ bool CCmdEditView::IsMisspelled(long sel_start, long sel_end) const
 
 // Definitions from ssce.h etc
 
-#define FANCY_APOSTROPHE 0x92
+#define FANCY_APOSTROPHE 0x2019
 
 /* Character-class masks: */
 #define A_ 1
@@ -1831,7 +1831,7 @@ bool CCmdEditView::CheckWord(const cdustring& word, long start)
 	// Canonicalise word
 	cdustring temp(word);
 	size_t wlen = temp.length();
-	if ((wlen > 0) && ((temp[wlen - 1] == '\'') || (temp[wlen - 1] == '�')))
+	if ((wlen > 0) && ((temp[wlen - 1] == '\'') || (temp[wlen - 1] == FANCY_APOSTROPHE)))
 	{
 		if ((wlen > 1) && (temp[wlen - 2] != 's') && (temp[wlen - 2] != 'S'))
 		{

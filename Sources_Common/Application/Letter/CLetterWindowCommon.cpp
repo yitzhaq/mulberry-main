@@ -60,6 +60,7 @@
 #if __dest_os == __linux_os
 #include "CTwister.h"
 #endif
+#include "CXStringResources.h"
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include "CStringResources.h"
@@ -1943,7 +1944,7 @@ const char* CLetterWindow::QuoteText(const char* theText, bool forward, bool hea
 	cdstring encrypted_prefix;
 	if (mOriginalEncrypted && !header)
 	{
-		encrypted_prefix = "[Originally encrypted content]";
+		encrypted_prefix = rsrc::GetString("CLetterWindow::OriginallyEncrypted");
 		encrypted_prefix += os_endl;
 	}
 
