@@ -107,6 +107,9 @@ void CMboxRef::SetName(const char* acct)
 
 	// Cache pointer to mailbox name
 	SetShortName();
+
+	// Must look for new name
+	mFlags.Set(eFailedResolve, false);
 }
 
 // Set pointer to short name

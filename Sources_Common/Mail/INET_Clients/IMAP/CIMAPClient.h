@@ -128,6 +128,7 @@ private:
 	unsigned long	mSearchMin;						// ESEARCH MIN result
 	unsigned long	mSearchMax;						// ESEARCH MAX result
 	bool			mListStatusDone;				// LIST-STATUS data obtained this cycle
+	cdstrmap*		mMailboxIds;					// Mailbox IDs being fetched
 	unsigned long	mBodyDepth;						// Nesting of BODYSTRUCTURE being parsed
 
 	// MULTIAPPEND state (RFC 3502)
@@ -206,6 +207,8 @@ protected:
 	virtual void	_BatchStatusCheck();				// Batch STATUS via LIST-STATUS (RFC 5819)
 	virtual void	_BatchStatusDone()					// Mailboxes of batch have been checked
 		{ mListStatusDone = false; }
+	virtual bool	_FetchMailboxIds(const cdstrvect& names,	// Get mailbox IDs via LIST-STATUS (RFC 8474)
+										cdstrmap& ids);
 			cdstring	BuildStatusAttributes() const;	// Build STATUS attribute list for STATUS/LIST-STATUS
 
 	// IDLE (RFC 2177)
@@ -364,6 +367,8 @@ protected:
 		{ return mHasFuzzySearch; }
 	virtual bool	_HasObjectId() const						// Does server support OBJECTID?
 		{ return mHasObjectId; }
+	virtual bool	_HasMailboxIds() const						// Can server list mailbox IDs?
+		{ return mHasObjectId && mHasListExtended && mHasListStatus; }
 	virtual bool	_HasCondstore() const						// Does server support CONDSTORE?
 		{ return mHasCondstore; }
 	virtual bool	_HasQResync() const							// Does server support QRESYNC?
@@ -434,6 +439,7 @@ protected:
 	void	IMAPParseSearch(char** txt);						// Parse IMAP SEARCH reply
 	void	IMAPParseESearch(char** txt);					// Parse IMAP ESEARCH reply (RFC 4731)
 	void	IMAPParseStatus(char** txt);						// Parse IMAP STATUS reply
+	static cdstring	IMAPGetMailboxId(const char* txt);			// Get mailbox ID in brackets (RFC 8474)
 	void	IMAPParseVanished(char** txt);					// Parse IMAP VANISHED reply (RFC 7162)
 	void	IMAPExpungeMessage(unsigned long num);			// Message has gone from current mailbox
 

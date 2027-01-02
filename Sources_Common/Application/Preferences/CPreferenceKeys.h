@@ -309,6 +309,7 @@ extern const char* cPrefsSection;
 		extern const char* cMRUAppendToKey_1_4;			// Deprecated as of v2.0b6
 		extern const char* cMRUAppendToKey_2_0;			// New in v2.0b6
 		extern const char* cMailboxAliasesKey;			// New in v3.0a4
+		extern const char* cMailboxIdsKey;				// New as of v4.2a1
 
 	extern const char* cSearchSection;					// This section new in v1.4
 		extern const char* cMultipleSearchKey;

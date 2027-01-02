@@ -282,6 +282,7 @@ public:
 	CPreferenceValueMap<cdstrvect>				mMRUCopyTo;							// List of recent copy tos
 	CPreferenceValueMap<cdstrvect>				mMRUAppendTo;						// List of recent append tos
 	CPreferenceValueMap<cdstrmap>				mMailboxAliases;					// Map of mailbox name aliases
+	CPreferenceValueMap<cdstrmap>				mMailboxIds;						// Map of lasting mailbox IDs
 
 	// Searching prefs
 	CPreferenceValueMap<bool>					mMultipleSearch;					// Do simultaneous multiple searches

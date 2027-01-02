@@ -1170,7 +1170,10 @@ void CMboxProtocol::LoadList(bool deep)
 
 		// Check whether connected or not
 		if (!GetMailAccount()->IsIMAP() || CConnectionManager::sConnectionManager.IsConnected())
+		{
 			LoadRemoteList(deep);
+			FollowRenames();
+		}
 		else
 			ReadMailboxes();
 
@@ -1987,6 +1990,84 @@ void CMboxProtocol::AutoConfigureSpecialUse()
 	}
 }
 
+// Find favourites and offline copies whose mailbox was renamed by another program
+void CMboxProtocol::FollowRenames()
+{
+	// Must block
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	// Verify its still active because mutex wait could have resulted in closure
+	if (!IsLoggedOn())
+		return;
+
+	if (!mClient->_HasMailboxIds())
+		return;
+
+	// Changes that are still to be sent refer to the old names
+	if (mRecorder && mRecorder->size())
+		return;
+
+	cdstrvect names;
+	CMailAccountManager::sMailAccountManager->GetKnownMailboxes(this, names);
+	if (names.empty())
+		return;
+
+	cdstring acct_name = GetAccountName();
+	acct_name += cMailAccountSeparator;
+
+	// See which ones are still there - not all at once as servers limit the length of a command
+	const size_t cMaxNames = 50;
+	cdstrmap ids;
+	for(size_t start = 0; start < names.size(); start += cMaxNames)
+	{
+		cdstrvect some(names.begin() + start, names.begin() + std::min(start + cMaxNames, names.size()));
+		if (!mClient->_FetchMailboxIds(some, ids))
+			return;
+	}
+
+	cdstrmap missing;
+	for(cdstrvect::const_iterator iter = names.begin(); iter != names.end(); iter++)
+	{
+		cdstrmap::const_iterator found = ids.find(*iter);
+		if (found != ids.end())
+			CMailAccountManager::sMailAccountManager->SetMailboxId(acct_name + *iter, (*found).second);
+		else
+		{
+			cdstring id = CMailAccountManager::sMailAccountManager->GetMailboxId(acct_name + *iter);
+			if (!id.empty())
+				missing[*iter] = id;
+		}
+	}
+	if (missing.empty())
+		return;
+
+	// Look for the others under a new name
+	ids.clear();
+	if (!mClient->_FetchMailboxIds(cdstrvect(), ids))
+		return;
+
+	// NB Parents come before their children, which are renamed with them
+	for(cdstrmap::const_iterator iter1 = missing.begin(); iter1 != missing.end(); iter1++)
+	{
+		cdstrvect found;
+		for(cdstrmap::const_iterator iter2 = ids.begin(); iter2 != ids.end(); iter2++)
+		{
+			if ((*iter2).second == (*iter1).second)
+				found.push_back((*iter2).first);
+		}
+
+		// NB Leave it alone if the server gave several mailboxes the same ID
+		if (found.size() == 1)
+		{
+			CServerRenamedMailboxTask* task = new CServerRenamedMailboxTask(GetAccountName(), (*iter1).first, found.front());
+			task->Go();
+		}
+		else if (found.empty())
+			// It was deleted
+			CMailAccountManager::sMailAccountManager->SetMailboxId(acct_name + (*iter1).first, cdstring::null_str);
+	}
+}
+
 bool CMboxProtocol::FindRoot(const cdstring& mbox_name, CMboxList*& root_list, CMbox*& root_mbox)
 {
 	// Scan each WD for match
@@ -2742,6 +2823,9 @@ void CMboxProtocol::RenamedMbox(const cdstring& mbox_old, const cdstring& mbox_n
 		if (static_cast<CMbox*>(*iter)->GetMboxList())
 			static_cast<CMbox*>(*iter)->GetMboxList()->NodeRenamed(*iter, mbox_new);
 	}
+
+	// Offline copy goes with it
+	RenameDisconnect(mbox_old, mbox_new);
 
 	// Must rename any cabinet references
 	cdstring acct_name = GetAccountName();
@@ -3689,6 +3773,10 @@ void CMboxProtocol::SynchroniseRemote(CMbox* mbox, bool fast, bool partial, unsi
 
 		// Now sync them both
 		SyncRemote(mbox, temp.get(), fast, partial, size, uids);
+
+		// The copy is found by this if the mailbox is renamed
+		if (!mbox->GetMailboxId().empty())
+			CMailAccountManager::sMailAccountManager->SetMailboxId(mbox->GetAccountName(), mbox->GetMailboxId());
 	}
 	catch (...)
 	{
@@ -4433,6 +4521,49 @@ void CMboxProtocol::ClearDisconnect(CMbox* mbox, const ulvector& uids)
 		clone->SetState(eINETLoggedOff);
 		clone->Close();
 	}
+}
+
+// Mailbox renamed on server - rename its offline copy
+void CMboxProtocol::RenameDisconnect(const cdstring& mbox_old, const cdstring& mbox_new)
+{
+	// Renamed already when disconnected
+	if (!CanDisconnect() || IsDisconnected() || IsCloned() || mOfflineCWD.empty())
+		return;
+
+	// Create local clone
+	std::unique_ptr<CMboxProtocol> clone(new CMboxProtocol(*this, true));
+	clone->SetSynchronising();
+	clone->SetNoErrorAlert(true);
+
+	try
+	{
+		// Open with faked logged on status
+		clone->Open();
+		clone->SetState(eINETLoggedOn);
+
+		// Create temporary mailboxes
+		std::unique_ptr<CMbox> local(new CMbox(clone.get(), mbox_old, GetMailAccount()->GetDirDelim(), NULL));
+		std::unique_ptr<CMbox> renamed(new CMbox(clone.get(), mbox_new, GetMailAccount()->GetDirDelim(), NULL));
+
+		// Leave both alone if there is one with the new name
+		if (!clone->TestMbox(renamed.get()))
+		{
+			// There may only be copies of its children
+			if (!clone->TestMbox(local.get()))
+				local->SetFlags(NMbox::eNoSelect);
+
+			clone->mClient->_RenameMbox(local.get(), mbox_new);
+		}
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// The mailbox was renamed even if its offline copy was not
+	}
+
+	clone->SetState(eINETLoggedOff);
+	clone->Close();
 }
 
 const char* cMailboxListName = "mailboxlist";

@@ -216,6 +216,7 @@ void CPreferences::_copy(const CPreferences &copy)
 	COPY(mMRUCopyTo)
 	COPY(mMRUAppendTo)
 	COPY(mMailboxAliases)
+	COPY(mMailboxIds)
 
 //--------------------Search Prefs
 	COPY(mMultipleSearch)
@@ -736,6 +737,7 @@ int CPreferences::operator==(const CPreferences& other) const
 	NOTEQUAL(mMRUCopyTo)
 	NOTEQUAL(mMRUAppendTo)
 	NOTEQUAL(mMailboxAliases)
+	NOTEQUAL(mMailboxIds)
 
 	// Test Search prefs
 	NOTEQUAL(mMultipleSearch)
@@ -1251,6 +1253,7 @@ void CPreferences::DiffDirty()
 	SETDIRTY(mMRUCopyTo)
 	SETDIRTY(mMRUAppendTo)
 	SETDIRTY(mMailboxAliases)
+	SETDIRTY(mMailboxIds)
 
 	// Test Search prefs
 	SETDIRTY(mMultipleSearch)

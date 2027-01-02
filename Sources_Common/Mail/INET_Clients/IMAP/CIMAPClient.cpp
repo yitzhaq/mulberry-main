@@ -163,6 +163,7 @@ void CIMAPClient::InitIMAPClient()
 	mSearchMin = 0;
 	mSearchMax = 0;
 	mListStatusDone = false;
+	mMailboxIds = NULL;
 	mHasMultiAppend = false;
 	mHasSpecialUse = false;
 	mHasReplace = false;
@@ -484,14 +485,11 @@ void CIMAPClient::_PostProcess()
 	{
 		const cdstring& mbid_txt = mLastResponse.GetUntagged(cMAILBOXID);
 		const char* p = ::strstrnocase(mbid_txt, cMAILBOXID);
-		if (p)
+		if (p && GetCurrentMbox())
 		{
-			p += ::strlen(cMAILBOXID);
-			if (*p == '(') p++;
-			const char* start = p;
-			while (*p && *p != ')') p++;
-			if (p > start && GetCurrentMbox())
-				GetCurrentMbox()->SetMailboxId(cdstring(start, p - start));
+			cdstring id = IMAPGetMailboxId(p + ::strlen(cMAILBOXID));
+			if (!id.empty())
+				GetCurrentMbox()->SetMailboxId(id);
 		}
 	}
 
@@ -734,13 +732,9 @@ void CIMAPClient::_CreateMbox(CMbox* mbox)
 		const char* p = ::strstrnocase(temp.c_str(), cSTATUS_MAILBOXID);
 		if (p)
 		{
-			p += ::strlen(cSTATUS_MAILBOXID);
-			while (*p == ' ') p++;
-			if (*p == '(') p++;
-			const char* start = p;
-			while (*p && *p != ')') p++;
-			if (p > start)
-				mbox->SetMailboxId(cdstring(start, p - start));
+			cdstring id = IMAPGetMailboxId(p + ::strlen(cSTATUS_MAILBOXID));
+			if (!id.empty())
+				mbox->SetMailboxId(id);
 		}
 	}
 
@@ -1043,8 +1037,8 @@ cdstring CIMAPClient::BuildStatusAttributes() const
 		atts += " HIGHESTMODSEQ";
 	if (mHasAppendLimit)
 		atts += " APPENDLIMIT";
-	if (mHasObjectId)
-		atts += " MAILBOXID";
+
+	// NB MAILBOXID is asked for on its own as Cyrus IMAP 3.12 returns garbage when it is combined with others
 	return atts;
 }
 
@@ -1088,6 +1082,63 @@ void CIMAPClient::_BatchStatusCheck()
 	INETFinishSend();
 
 	mListStatusDone = true;
+}
+
+// Get IDs of mailboxes that exist
+bool CIMAPClient::_FetchMailboxIds(const cdstrvect& names, cdstrmap& ids)
+{
+	// Discard list for LIST responses - we only want the STATUS data
+	CMboxList discard(GetMboxOwner());
+	StValueChanger<CMboxList*> _wd(mCurrentWD, &discard);
+	StValueChanger<bool> _subs(mFindingSubs, false);
+	StValueChanger<cdstrmap*> _ids(mMailboxIds, &ids);
+
+	try
+	{
+		INETStartSend("Status::IMAP::Checking", "Error::IMAP::OSErrCheck", "Error::IMAP::NoBadCheck", cdstring::null_str, false);
+		INETSendString(cLIST, eQueueNoFlags, false);
+		INETSendString(" \"\" ", eQueueNoFlags, false);
+		if (names.empty())
+		{
+			INETSendString("\"", eQueueNoFlags, false);
+			INETSendString(cWILDCARD, eQueueNoFlags, false);
+			INETSendString("\"", eQueueNoFlags, false);
+		}
+		else
+		{
+			INETSendString("(", eQueueNoFlags, false);
+			for(cdstrvect::const_iterator iter = names.begin(); iter != names.end(); iter++)
+			{
+				if (iter != names.begin())
+					INETSendString(cSpace, eQueueNoFlags, false);
+				cdstring wd_name = *iter;
+				EncodeMailboxName(wd_name);
+				INETSendString(wd_name, eQueueProcess, false);
+			}
+			INETSendString(")", eQueueNoFlags, false);
+		}
+		INETSendString(" RETURN (STATUS (MAILBOXID))", eQueueNoFlags, false);
+		INETFinishSend(false);
+	}
+	catch(CINETException& /*ex*/)
+	{
+		CLOG_LOGCATCH(CINETException&);
+
+		// Only used to follow renamed mailboxes - a NO or BAD response is not a failure
+		return false;
+	}
+	catch (std::exception& ex)
+	{
+		CLOG_LOGCATCH(std::exception&);
+
+		// Handle error
+		INETHandleError(ex, "Error::IMAP::OSErrCheck", "Error::IMAP::NoBadCheck");
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	return true;
 }
 
 // Check mbox
@@ -4696,7 +4747,8 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 
 	// RFC 5465 §5.4: \NonExistent means mailbox was deleted — remove from hierarchy
 	// NB One that is still subscribed stays so that the user can unsubscribe it, and one with children stays as a directory
-	if (nonexistent && !(new_flags & (NMbox::eSubscribed | NMbox::eHasInferiors)))
+	// NB Children are not reported when only the IDs of some mailboxes are requested
+	if (nonexistent && !mMailboxIds && !(new_flags & (NMbox::eSubscribed | NMbox::eHasInferiors)))
 	{
 		char* mbox_name = INETParseString(txt);
 		if (mbox_name && *mbox_name)
@@ -4763,7 +4815,9 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 						(*txt)++;
 						while (**txt == ' ') (*txt)++;
 						char* old_name = INETParseString(txt);
-						if (old_name && *old_name)
+
+						// NB Cyrus IMAP goes on sending this in replies to LIST, when there may be a new mailbox with the old name
+						if (old_name && *old_name && !new_name.empty() && !mCurrentWD)
 						{
 							// Decode modified UTF-7 if needed
 							DecodeMailboxName(old_name);
@@ -5153,6 +5207,16 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 	*txt = p;
 }
 
+// Get ID from "(id)"
+cdstring CIMAPClient::IMAPGetMailboxId(const char* txt)
+{
+	while (*txt == ' ') txt++;
+	if (*txt == '(') txt++;
+	const char* start = txt;
+	while (*txt && *txt != ')') txt++;
+	return cdstring(start, txt - start);
+}
+
 // Parse status message
 void CIMAPClient::IMAPParseStatus(char** txt)
 {
@@ -5164,6 +5228,21 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 		throw CINETException(CINETException::err_BadParse);
 	}
 	DecodeMailboxName(mbox_name);
+
+	// Only the ID is wanted, for mailboxes in any list or none
+	if (mMailboxIds)
+	{
+		char* ids = ::strgetbrastr(txt);
+		const char* p = ids ? ::strstrnocase(ids, cSTATUS_MAILBOXID) : NULL;
+		if (p)
+		{
+			cdstring id = IMAPGetMailboxId(p + ::strlen(cSTATUS_MAILBOXID));
+			if (!id.empty())
+				(*mMailboxIds)[mbox_name] = id;
+		}
+		delete[] mbox_name;
+		return;
+	}
 
 	// Look for mailbox in list
 	CMbox* update = mTargetMbox;

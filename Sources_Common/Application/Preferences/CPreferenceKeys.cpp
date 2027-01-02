@@ -324,6 +324,7 @@ const char* cPrefsSection = "Preferences";
 		const char* cMRUAppendToKey_1_4 = "Recent Append To";				// Deprecated as of v2.0b6
 		const char* cMRUAppendToKey_2_0 = "Recent Append To v2_0";			// New in v2.0b6
 		const char* cMailboxAliasesKey = "Mailbox Aliases";					// New in v3.0a4
+		const char* cMailboxIdsKey = "Mailbox IDs";							// New as of v4.2a1
 
 	const char* cSearchSection = "Search";									// This section new in v1.4
 		const char* cMultipleSearchKey = "Simultaneous Searching";

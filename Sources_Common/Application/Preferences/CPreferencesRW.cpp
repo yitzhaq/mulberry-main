@@ -320,6 +320,7 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mMRUCopyTo, cMRUCopyToKey_2_0)					// >= v1.4a2
 		WRITETOMAP(mMRUAppendTo, cMRUAppendToKey_2_0)				// >= v1.4a2
 		WRITETOMAP(mMailboxAliases, cMailboxAliasesKey)				// >= v3.0a4
+		WRITETOMAP(mMailboxIds, cMailboxIdsKey)						// >= v4.2a1
 	}
 
 	// Write search prefs
@@ -1417,6 +1418,7 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 			mMRUAppendTo.SetDirty();
 		}
 		READFROMMAP(mMailboxAliases, cMailboxAliasesKey)
+		READFROMMAP(mMailboxIds, cMailboxIdsKey)
 	}
 
 //--------------------Search Prefs

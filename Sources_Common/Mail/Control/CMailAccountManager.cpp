@@ -2205,6 +2205,28 @@ void CMailAccountManager::RenamedMailbox(const cdstring& old_name, const cdstrin
 	CMboxRef temp(old_name, 0);
 	for(CFavourites::const_iterator iter = mFavourites.begin(); iter != mFavourites.end(); iter++)
 		(*iter)->RenamedMbox(old_name, new_name);
+
+	// Its ID and those of its children go with it
+	CMboxProtocol* proto = GetProtocol(old_name);
+	char dir_delim = proto ? proto->GetMailAccount()->GetDirDelim() : 0;
+	cdstrmap ids;
+	bool changed = false;
+	for(cdstrmap::const_iterator iter = CPreferences::sPrefs->mMailboxIds.GetValue().begin(); iter != CPreferences::sPrefs->mMailboxIds.GetValue().end(); iter++)
+	{
+		cdstring name = (*iter).first;
+		if (name.compare_start(old_name) &&
+			((name.length() == old_name.length()) || (name[old_name.length()] == dir_delim)))
+		{
+			name = new_name + (name.c_str() + old_name.length());
+			changed = true;
+		}
+		ids[name] = (*iter).second;
+	}
+	if (changed)
+	{
+		CPreferences::sPrefs->mMailboxIds.Value() = ids;
+		CPreferences::sPrefs->mMailboxIds.SetDirty();
+	}
 }
 
 // Delete from all favourites
@@ -2218,6 +2240,57 @@ void CMailAccountManager::RemovedMailbox(const char* mbox_name)
 		if (found && !found->IsWildcard())
 			RemoveFavouriteItem(*iter, found);
 	}
+
+	SetMailboxId(mbox_name, cdstring::null_str);
+}
+
+#pragma mark ____________________________Mailbox IDs
+
+// Mailboxes of an account that are in favourites or have an offline copy
+void CMailAccountManager::GetKnownMailboxes(const CMboxProtocol* proto, cdstrvect& names) const
+{
+	cdstring acct_name = proto->GetAccountName();
+	acct_name += cMailAccountSeparator;
+
+	cdstrset known;
+	unsigned long index = 0;
+	const CFavouriteItemList& list = CPreferences::sPrefs->mFavourites.GetValue();
+	for(CFavouriteItemList::const_iterator iter1 = list.begin(); iter1 != list.end(); iter1++, index++)
+	{
+		if (!IsFavouriteStored(static_cast<EFavourite>(index)))
+			continue;
+		for(cdstrpairvect::const_iterator iter2 = (*iter1).GetItems().begin(); iter2 != (*iter1).GetItems().end(); iter2++)
+			known.insert((*iter2).first);
+	}
+	for(cdstrmap::const_iterator iter = CPreferences::sPrefs->mMailboxIds.GetValue().begin(); iter != CPreferences::sPrefs->mMailboxIds.GetValue().end(); iter++)
+		known.insert((*iter).first);
+
+	for(cdstrset::const_iterator iter = known.begin(); iter != known.end(); iter++)
+	{
+		// Not wildcards
+		if (!(*iter).compare_start(acct_name) || (::strpbrk((*iter).c_str(), "*%") != NULL))
+			continue;
+
+		names.push_back((*iter).c_str() + acct_name.length());
+	}
+}
+
+cdstring CMailAccountManager::GetMailboxId(const cdstring& acct_name) const
+{
+	cdstrmap::const_iterator found = CPreferences::sPrefs->mMailboxIds.GetValue().find(acct_name);
+	return (found != CPreferences::sPrefs->mMailboxIds.GetValue().end()) ? (*found).second : cdstring::null_str;
+}
+
+void CMailAccountManager::SetMailboxId(const cdstring& acct_name, const cdstring& id)
+{
+	if (GetMailboxId(acct_name) == id)
+		return;
+
+	if (id.empty())
+		CPreferences::sPrefs->mMailboxIds.Value().erase(acct_name);
+	else
+		CPreferences::sPrefs->mMailboxIds.Value()[acct_name] = id;
+	CPreferences::sPrefs->mMailboxIds.SetDirty();
 }
 
 #pragma mark ____________________________MRUs

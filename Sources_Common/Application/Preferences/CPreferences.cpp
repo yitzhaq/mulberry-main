@@ -1359,6 +1359,33 @@ void CPreferences::RenameAccount(CINETAccount* acct, const cdstring& new_acct)
 			}
 		}
 	
+		// mMailboxIds
+		if (mMailboxIds.GetValue().size())
+		{
+			cdstrmap temp;
+			bool dirty = false;
+			for(cdstrmap::const_iterator iter = mMailboxIds.GetValue().begin(); iter != mMailboxIds.GetValue().end(); iter++)
+			{
+				if (::strncmp((*iter).first.c_str(), old_name.c_str(), old_name.length()) == 0)
+				{
+					// Get new key for map
+					cdstring copy = new_name + &(*iter).first.c_str()[old_name.length()];
+					
+					// Insert new key
+					temp.insert(cdstrmap::value_type(copy, (*iter).second));
+					dirty = true;
+				}
+				else
+					temp.insert(*iter);
+			}
+			
+			if (dirty)
+			{
+				mMailboxIds.Value() = temp;
+				mMailboxIds.SetDirty();
+			}
+		}
+	
 		// mIdentities (copy to and tied mailboxes)
 		if (mIdentities.Value().RenameAccount(old_name, new_name))
 			mIdentities.SetDirty();
@@ -1505,6 +1532,19 @@ void CPreferences::DeleteAccount(CINETAccount* acct)
 			}
 		}
 	
+		// mMailboxIds
+		cdstrmap ids;
+		for(cdstrmap::const_iterator iter = mMailboxIds.GetValue().begin(); iter != mMailboxIds.GetValue().end(); iter++)
+		{
+			if (!(*iter).first.compare_start(test))
+				ids.insert(*iter);
+		}
+		if (ids.size() != mMailboxIds.GetValue().size())
+		{
+			mMailboxIds.Value() = ids;
+			mMailboxIds.SetDirty();
+		}
+
 		// Get filter manager to change its references
 		GetFilterManager()->DeleteAccount(acct->GetName());
 	}

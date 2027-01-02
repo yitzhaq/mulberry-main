@@ -515,6 +515,24 @@ void CLocalClient::_PostProcess()
 
 #pragma mark ____________________________Mailboxes
 
+// Create all directories above a mailbox
+void CLocalClient::CheckPath(const char* name, char mbox_dir_delim)
+{
+	cdstring convert = LocalFileName(name, mbox_dir_delim, GetMboxOwner()->IsDisconnected());
+	cdstring mbox_name = mCWD;
+	cdstring dir_delim = os_dir_delim;
+	char* dir = ::strtok(convert.c_str_mod(), dir_delim);
+	char* next_dir = ::strtok(NULL, dir_delim);
+	while(dir && next_dir)
+	{
+		mbox_name += dir;
+		::chkdir(mbox_name);
+		mbox_name += os_dir_delim;
+		dir = next_dir;
+		next_dir = ::strtok(NULL, dir_delim);
+	}
+}
+
 // Create a new mbox
 void CLocalClient::_CreateMbox(CMbox* mbox)
 {
@@ -524,21 +542,7 @@ void CLocalClient::_CreateMbox(CMbox* mbox)
 	try
 	{
 		// Must ensure entire path exists
-		{
-			cdstring convert = LocalFileName(mbox->GetName(), mbox->GetDirDelim(), GetMboxOwner()->IsDisconnected());
-			cdstring mbox_name = mCWD;
-			cdstring dir_delim = os_dir_delim;
-			char* dir = ::strtok(convert.c_str_mod(), dir_delim);
-			char* next_dir = ::strtok(NULL, dir_delim);
-			while(dir && next_dir)
-			{
-				mbox_name += dir;
-				::chkdir(mbox_name);
-				mbox_name += os_dir_delim;
-				dir = next_dir;
-				next_dir = ::strtok(NULL, dir_delim);
-			}
-		}
+		CheckPath(mbox->GetName(), mbox->GetDirDelim());
 
 		// Check for directory and append dir delim
 		if (mbox->IsDirectory())
@@ -1096,9 +1100,15 @@ void CLocalClient::_RenameMbox(CMbox* mbox_old, const char* mbox_new)
 		if (mRecorder && !missing_mbox && (!mbox_old->HasStatus() || !mbox_old->GetUIDValidity()))
 			mbox_old->Check();
 
+		// A directory never has files of its own but there may be some in it
+		if (mbox_old->IsDirectory())
+			missing_mbox = false;
+
 		// Only do if present
 		if (!missing_mbox)
 		{
+			CheckPath(mbox_new, mbox_old->GetDirDelim());
+
 			// Rename for mailbox directory
 			if (mbox_old->IsHierarchy())
 			{

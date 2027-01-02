@@ -464,6 +464,7 @@ protected:
 	virtual const char*	INETGetErrorDescriptor() const;			// Descriptor for object error context
 
 	// L O C A L  O P S
+			void	CheckPath(const char* name, char mbox_dir_delim);	// Create directories above mailbox
 			void	GetNames(const CMbox* mbox, cdstring& mbox_name, cdstring& cache_name, cdstring& index_name) const;
 			void	GetNames(const char* mbox, cdstring& mbox_name, cdstring& cache_name, cdstring& index_name) const;
 

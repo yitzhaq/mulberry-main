@@ -73,6 +73,8 @@ public:
 								bool fast = false) = 0;
 	virtual void	_BatchStatusCheck() {}					// Batch STATUS via LIST-STATUS (RFC 5819)
 	virtual void	_BatchStatusDone() {}					// Mailboxes of batch have been checked
+	virtual bool	_FetchMailboxIds(const cdstrvect& names,	// Get mailbox IDs (all if no names)
+										cdstrmap& ids) { return false; }
 	virtual void	_MailboxSize(CMbox* mbox) = 0;			// Get mailbox size;
 	virtual bool	_DoesMailboxSize() const = 0;			// Does server handle mailbox size?
 	virtual bool	_ExpungeMbox(bool closing) = 0;			// Do expunge mailbox
@@ -181,6 +183,7 @@ public:
 	virtual bool	_HasBinary() const { return false; }			// Does server support BINARY?
 	virtual bool	_HasSaveDate() const { return false; }			// Does server support SAVEDATE?
 	virtual bool	_HasFuzzySearch() const { return false; }		// Does server support SEARCH=FUZZY?
+	virtual bool	_HasMailboxIds() const { return false; }		// Can server list mailbox IDs?
 	virtual bool	_HasReplace() const { return false; }		// Does server support REPLACE?
 	virtual bool	_HasCondstore() const { return false; }		// Does server support CONDSTORE?
 	virtual bool	_HasQResync() const { return false; }		// Does server support QRESYNC?

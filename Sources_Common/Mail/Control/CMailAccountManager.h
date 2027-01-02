@@ -221,6 +221,11 @@ public:
 	void RenamedMailbox(const cdstring& old_name, const cdstring& new_name);
 	void RemovedMailbox(const char* mbox_name);
 
+	// Lasting mailbox IDs
+	void GetKnownMailboxes(const CMboxProtocol* proto, cdstrvect& names) const;
+	cdstring GetMailboxId(const cdstring& acct_name) const;
+	void SetMailboxId(const cdstring& acct_name, const cdstring& id);
+
 	// MRU mailboxes
 	void InitMRUs();
 	void RenameMRUs(const cdstrpairvect& renames);

@@ -291,6 +291,7 @@ public:
 			void	ClearList();							// Clear mbox list after account change
 			void	LoadList(bool deep = false);			// Load mbox list from server
 			void	LoadRemoteList(bool deep = false);
+			void	FollowRenames();						// Find mailboxes renamed elsewhere
 			void	LoadSubList(const CMbox* mbox,
 								bool deep);					// Load mbox sublist from server
 			void	LoadRemoteSubList(const CMbox* mbox,
@@ -592,6 +593,7 @@ protected:
 			void SyncRemote(CMbox* remote, CMbox* local, bool fast, bool partial, unsigned long size, const ulvector& uids);
 
 			void ClearDisconnect(CMbox* mbox, const ulvector& uids);
+			void RenameDisconnect(const cdstring& mbox_old, const cdstring& mbox_new);
 		
 			void GetDisconnectedMessageState(CMbox* remote, ulvector& full, ulvector& partial);
 };
