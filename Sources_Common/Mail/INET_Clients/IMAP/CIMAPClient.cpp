@@ -4138,9 +4138,8 @@ void CIMAPClient::_Tickle(bool force_tickle)
 
 	if (mIdleState == eIdleActive)
 	{
-		_CheckIdleResponses();
-
-		if (ShouldReIdle())
+		// Server has something to report or has not been spoken to for a long time
+		if (mStream->HasPendingData() || ShouldReIdle())
 		{
 			_EndIdle();
 			_StartIdle();
@@ -4226,60 +4225,14 @@ void CIMAPClient::_EndIdle()
 		::strcpy(mTag, saved_tag);
 
 		mIdleState = eIdleOff;
+
+		// Only wait before the next one after a failure
+		mIdleStartTime = 0;
 	}
 	catch (...)
 	{
 		CLOG_LOGCATCH(...);
 		mIdleState = eIdleOff;
-	}
-}
-
-void CIMAPClient::_CheckIdleResponses()
-{
-	if (mIdleState != eIdleActive)
-		return;
-
-	if (!mStream || !mStream->HasPendingData())
-		return;
-
-	// Reset per-response state so counters don't accumulate
-	// across tickle cycles within a single IDLE session
-	mMboxNew = 0;
-	mMboxUpdate = false;
-	mMboxReset = false;
-	mMboxReload = false;
-
-	try
-	{
-		do
-		{
-			char* line = INETGetLine();
-
-			if (line)
-			{
-				char* txt = line;
-				INETParseResponse(&txt, &mLastResponse);
-
-				if (TAG_TEST(mLastResponse.code))
-				{
-					mIdleState = eIdleOff;
-				}
-			}
-
-			INETProcessAlerts();
-
-			_PostProcess();
-		}
-		while (mIdleState == eIdleActive && mStream && mStream->HasPendingData());
-	}
-	catch (...)
-	{
-		CLOG_LOGCATCH(...);
-		mIdleState = eIdleOff;
-
-		// Response only partly read so connection is out of step with the server - force it closed
-		if (mStream && (mStream->TCPGetState() >= CTCPSocket::TCPConnected))
-			mStream->TCPAbort();
 	}
 }
 

@@ -208,7 +208,6 @@ protected:
 	virtual void	_Tickle(bool force_tickle);			// Override: IDLE-aware tickle
 			void	_StartIdle();
 			void	_EndIdle();
-			void	_CheckIdleResponses();
 			bool	IsIdleActive() const { return mIdleState == eIdleActive; }
 			bool	ShouldStartIdle();
 			bool	ShouldReIdle() const;
