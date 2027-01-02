@@ -65,7 +65,9 @@ private:
 	static bool IsJoined(const char* text, unsigned long length);
 	static cdstring FlowedStart(const char* text, long remaining, bool soft, cdstring& quote, long& quoted);
 	static long GetPrefixDepth(const char*& text, long& remaining, const cdstrvect& matches);
-	static void AddPrefix(std::ostream& out, const cdstring& prefix, long prefix_length, long num_add, long depth, long& prefixed);
+	static long GetPrefixPadding(const char* text, long remaining, const cdstrvect& matches);
+	static const char* GetPrefixIndent(const char* text, long remaining, const cdstrvect& matches, long& padding);
+	static void AddPrefix(std::ostream& out, const cdstring& prefix, long prefix_length, long num_add, long depth, long& prefixed, const char* indent = NULL);
 
 	// Always static, no object
 	CTextEngine() {}

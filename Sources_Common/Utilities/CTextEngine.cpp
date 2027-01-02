@@ -23,6 +23,7 @@
 
 #include "cdstring.h"
 
+#include <limits.h>
 #include <strstream>
 #include <algorithm>
 
@@ -433,6 +434,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 	long prefixed = 0;
 	long partial_line = 0;
 	long prefix_depth = 0;
+	long padding = -1;
 	bool crlf_run = false;
 	bool rewrap = false;
 	bool add_space = false;
@@ -499,10 +501,17 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 			}
 
 			// Determine next prefix depth
+			const char* line_start = text;
+			long line_remaining = remaining;
 			prefix_depth = GetPrefixDepth(text, remaining, prefix_matches);
 
 			if (!remaining)
 				break;
+
+			// Keep indentation of quoted text
+			const char* indent = GetPrefixIndent(line_start, line_remaining, prefix_matches, padding);
+			if (*text == lendl1)
+				indent = NULL;
 
 			// Check distance between last CRLF and this and force rewrap off if it might be end of para
 			if ((unsigned long)(lastCRLF - remaining) < wrap_len - 10)
@@ -526,7 +535,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 				last_prefix_depth = prefix_depth;
 
 				// Add prefix + 1
-				AddPrefix(out, prefix, prefix_length, 1, prefix_depth, prefixed);
+				AddPrefix(out, prefix, prefix_length, 1, prefix_depth, prefixed, indent);
 
 				// Adjust prefix counter length for prefixes longer than wrap length
 				if ((unsigned long)prefixed >= wrap_len)
@@ -560,7 +569,7 @@ const char* CTextEngine::QuoteLines(const char* text, unsigned long length,
 					partial_line = 0;
 
 					// Add prefix + 1
-					AddPrefix(out, prefix, prefix_length, 1, prefix_depth, prefixed);
+					AddPrefix(out, prefix, prefix_length, 1, prefix_depth, prefixed, indent);
 
 					// Adjust prefix counter length for prefixes longer than wrap length
 					if ((unsigned long)prefixed >= wrap_len)
@@ -835,7 +844,79 @@ long CTextEngine::GetPrefixDepth(const char*& text, long& remaining, const cdstr
 	return prefix_depth;
 }
 
-void CTextEngine::AddPrefix(std::ostream& out, const cdstring& prefix, long prefix_length, long num_add, long depth, long& prefixed)
+// Number of spaces that follow other prefixes than > in all lines up to the next one without such a prefix
+long CTextEngine::GetPrefixPadding(const char* text, long remaining, const cdstrvect& matches)
+{
+	cdstring saved_prefix = sCurrentPrefix;
+	long padding = LONG_MAX;
+
+	while(remaining)
+	{
+		GetPrefixDepth(text, remaining, matches);
+
+		// Find end of last prefix which is not >
+		const char* start = sCurrentPrefix.c_str();
+		const char* p = start + sCurrentPrefix.length();
+		while((p != start) && ::strchr("> \t", *(p - 1)))
+			p--;
+		if (p == start)
+			break;
+
+		// Empty lines often have fewer spaces
+		long spaces = ::strspn(p, " \t");
+		if (p[spaces] ? (spaces != 0) : (remaining && (*text != lendl1)))
+			padding = std::min(padding, spaces);
+
+		// Punt to start of next line
+		while(remaining && (*text != lendl1))
+		{
+			text++;
+			remaining--;
+		}
+		if (remaining)
+		{
+			text++;
+			remaining--;
+		}
+#if OS_LINE_END == OS_CRLF
+		if (remaining && (*text == lendl2))
+		{
+			text++;
+			remaining--;
+		}
+#endif
+	}
+
+	sCurrentPrefix = saved_prefix;
+	return padding;
+}
+
+// Get spaces after the current prefix that belong to the quoted text
+const char* CTextEngine::GetPrefixIndent(const char* text, long remaining, const cdstrvect& matches, long& padding)
+{
+	// Find end of last prefix
+	long length = sCurrentPrefix.length();
+	long spaces = 0;
+	while((spaces < length) && ::strchr(" \t", *(sCurrentPrefix.c_str() + length - spaces - 1)))
+		spaces++;
+
+	// > is followed by one space (RFC 3676) - other prefixes may have more in every line
+	if (static_cast<long>(::strspn(sCurrentPrefix.c_str(), "> \t")) == length)
+		padding = -1;
+	else if (padding == -1)
+		padding = GetPrefixPadding(text, remaining, matches);
+
+	if (spaces == length)
+		return NULL;
+
+	const char* indent = sCurrentPrefix.c_str() + length - spaces;
+	if (*(indent - 1) == '>')
+		return (*indent == ' ') ? indent + 1 : indent;
+	else
+		return indent + std::min(padding, spaces);
+}
+
+void CTextEngine::AddPrefix(std::ostream& out, const cdstring& prefix, long prefix_length, long num_add, long depth, long& prefixed, const char* indent)
 {
 	prefixed = 0;
 
@@ -855,6 +936,13 @@ void CTextEngine::AddPrefix(std::ostream& out, const cdstring& prefix, long pref
 		{
 			out.put(' ');
 			prefixed++;
+		}
+
+		if (indent != NULL)
+		{
+			long indent_length = ::strlen(indent);
+			out.write(indent, indent_length);
+			prefixed += indent_length + (sSpacesPerTab - 1) * std::count(indent, indent + indent_length, '\t');
 		}
 	}
 
