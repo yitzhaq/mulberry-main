@@ -486,13 +486,13 @@ void CServerBrowse::GetTooltipText(cdstring& txt, const STableCell& cell)
 			{
 				txt += os_endl;
 				txt += "Total Messages: ";
-				if (mbox->HasStatus())
+				if (mbox->HasCounts())
 					txt += cdstring(mbox->GetNumberFound());
 				else
 					txt += "Unknown";
 				txt += os_endl;
 				txt += "Unseen Messages: ";
-				if (mbox->HasStatus())
+				if (mbox->HasCounts())
 					txt += cdstring(mbox->GetNumberUnseen());
 				else
 					txt += "Unknown";

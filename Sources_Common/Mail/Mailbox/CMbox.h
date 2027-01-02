@@ -112,6 +112,9 @@ protected:
 		unsigned long		mNumberRecent;				// Number new on server
 		unsigned long		mNumberUnseen;				// Number unseen (STATUS)
 		unsigned long		mNumberDeleted;				// Number with \Deleted flag (RFC 9051)
+		bool				mCounted;					// Numbers have been received
+		unsigned long		mRecentChange;				// Change in recent since last CHECK
+		unsigned long		mUnseenChange;				// Change in unseen since last CHECK
 		uint64_t			mSize;						// Size of mailbox (RFC 8438: 63-bit)
 		unsigned long		mUIDValidity;				// UIDValidity
 		unsigned long		mUIDNext;					// UIDNext
@@ -180,6 +183,8 @@ public:
 
 	bool			HasStatus() const						// Sync status with another
 						{ return mStatusInfo; }
+	bool			HasCounts() const						// Are numbers of messages known
+						{ return mStatusInfo && mStatusInfo->mCounted; }
 
 	void SetMboxList(CMboxList* mbox_list)								// Set WD inde
 				{ mMboxList = mbox_list;}
@@ -298,7 +303,7 @@ public:
 	void	UpdateStatus(const CMbox* copy);							// Copy status information from another mailbox
 
 	void	SetNumberFound(const unsigned long num)						// Set number of messages in mailbox on server
-				{ if (mStatusInfo) { mStatusInfo->mNumberExists = num; } }
+				{ if (mStatusInfo) { mStatusInfo->mNumberExists = num; mStatusInfo->mCounted = true; } }
 	unsigned long	GetNumberFound() const								// Get number of messages in mailbox on server
 				{ return mStatusInfo ? mStatusInfo->mNumberExists : 0; }
 	unsigned long	GetNumberMessages()	const							// Get number of cached messages
@@ -313,6 +318,15 @@ public:
 				{ if (IsFullOpen()) mOpenInfo->mCheckRecent = num; }
 	unsigned long	GetCheckRecent() const								// Get number of new' recent messages in mailbox on server
 				{ return (IsFullOpen() ? mOpenInfo->mCheckRecent : 0); }
+
+	void	AddStatusChange(const unsigned long recent, const unsigned long unseen)	// Numbers of mailbox changed without a CHECK
+				{ if (mStatusInfo) { mStatusInfo->mRecentChange += recent; mStatusInfo->mUnseenChange += unseen; } }
+	void	ClearStatusChange()
+				{ if (mStatusInfo) { mStatusInfo->mRecentChange = 0; mStatusInfo->mUnseenChange = 0; } }
+	unsigned long	GetRecentChange() const
+				{ return mStatusInfo ? mStatusInfo->mRecentChange : 0; }
+	unsigned long	GetUnseenChange() const
+				{ return mStatusInfo ? mStatusInfo->mUnseenChange : 0; }
 
 	void	SetMboxRecent(const unsigned long num)						// Set number of new recent messages in mailbox on server
 				{ if (IsFullOpen()) mOpenInfo->mMboxRecent = num; }
@@ -489,6 +503,7 @@ public:
 	void	SyncDisconnectedMessage(CMessage* msg);			// Sync with full and partial uids
 
 	void	ClearCheckRecent();								// Clear new recent pseudo flag from all messages
+	unsigned long	CountNewArrivals() const;				// Count 'new' messages that came to open mailbox since last CHECK
 	void	ClearSmartAddress();							// Clear smart address flag from all messages
 
 	// Mailbox Ops

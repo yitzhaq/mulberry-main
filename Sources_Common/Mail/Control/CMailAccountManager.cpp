@@ -1016,8 +1016,8 @@ long CMailAccountManager::RunMailCheck(EFavourite type, const CMailNotification&
 	// Batch STATUS via LIST-STATUS for protocols that support it (RFC 5819).
 	// Resets mListStatusDone per cycle; if LIST-STATUS is available, sets it
 	// true so _CheckMbox skips individual STATUS. Otherwise individual STATUS fires.
+	std::vector<CMboxProtocol*> seen;
 	{
-		std::vector<CMboxProtocol*> seen;
 		for(CMboxRefList::iterator iter = rmatch.begin(); !mHaltCheck && (iter != rmatch.end()); iter++)
 		{
 			CMbox* mbox = static_cast<CMboxRef*>(*iter)->ResolveMbox(true);
@@ -1082,6 +1082,24 @@ long CMailAccountManager::RunMailCheck(EFavourite type, const CMailNotification&
 			// Do not do alert - only update windows
 			CMailControl::NewMailUpdate(mbox, new_num, notifier);
 			newMail += new_num;
+		}
+	}
+
+	// Accounts may have been deleted meanwhile
+	for(CMboxProtocolList::const_iterator iter = mProtos.begin(); iter != mProtos.end(); iter++)
+	{
+		if (std::find(seen.begin(), seen.end(), *iter) == seen.end())
+			continue;
+
+		try
+		{
+			(*iter)->BatchStatusDone();
+		}
+		catch (...)
+		{
+			CLOG_LOGCATCH(...);
+
+			// Do not allow one failure to prevent the new mail alert
 		}
 	}
 

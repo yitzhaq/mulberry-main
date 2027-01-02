@@ -112,6 +112,7 @@ private:
 	bool			mHasObjectId;					// Supports OBJECTID (RFC 8474)
 	bool			mHasNotify;						// Supports NOTIFY (RFC 5465)
 	bool			mNotifyActive;					// NOTIFY SET successfully sent this session
+	bool			mNotifyMessages;				// NOTIFY reports messages, not just mailboxes
 	bool			mHasUrlAuth;					// Supports URLAUTH (RFC 4467)
 	bool			mHasUrlAuthBinary;				// Supports URLAUTH=BINARY (RFC 5524)
 	bool			mHasUrlPartial;					// Supports URL-PARTIAL (RFC 5550)
@@ -199,6 +200,8 @@ protected:
 	virtual void	_CheckMbox(CMbox* mbox,				// Do check
 								bool fast = false);
 	virtual void	_BatchStatusCheck();				// Batch STATUS via LIST-STATUS (RFC 5819)
+	virtual void	_BatchStatusDone()					// Mailboxes of batch have been checked
+		{ mListStatusDone = false; }
 			cdstring	BuildStatusAttributes() const;	// Build STATUS attribute list for STATUS/LIST-STATUS
 
 	// IDLE (RFC 2177)

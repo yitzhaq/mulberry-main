@@ -441,15 +441,15 @@ void CServerBrowse::DrawCell(const STableCell &inCell,
 			switch(col_info.column_type)
 			{
 			case eServerColumnTotal:
-				if (mbox->HasStatus())
+				if (mbox->HasCounts())
 					theTxt = (long) mbox->GetNumberFound();
 				break;
 			case eServerColumnNew:
-				if (mbox->HasStatus())
+				if (mbox->HasCounts())
 					theTxt = (long) mbox->GetNumberViewRecent();
 				break;
 			case eServerColumnUnseen:
-				if (mbox->HasStatus())
+				if (mbox->HasCounts())
 					theTxt = (long) mbox->GetNumberUnseen();
 				break;
 			case eServerColumnSize:

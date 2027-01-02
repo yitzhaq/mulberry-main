@@ -2364,6 +2364,14 @@ void CMboxProtocol::BatchStatusCheck()
 	}
 }
 
+// All mailboxes have been checked: ask the server again if user wants a check
+void CMboxProtocol::BatchStatusDone()
+{
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	mClient->_BatchStatusDone();
+}
+
 // Check mbox for new messages
 long CMboxProtocol::CheckMbox(CMbox* mbox, bool fast)
 {
@@ -2383,8 +2391,19 @@ long CMboxProtocol::CheckMbox(CMbox* mbox, bool fast)
 	unsigned long old_recent = mbox->GetNumberRecent();
 	unsigned long old_new = mbox->GetMboxRecent();
 
+	// Server may already have sent the new numbers of a closed mailbox, or new messages of an open one
+	unsigned long new_arrivals = 0;
+	if (mbox->IsOpen())
+		new_arrivals = mbox->CountNewArrivals();
+	else
+	{
+		old_unseen -= mbox->GetUnseenChange();
+		old_recent -= mbox->GetRecentChange();
+	}
+
 	// Issue CHECK call
 	mClient->_CheckMbox(mbox, fast);
+	mbox->ClearStatusChange();
 
 	// Process new cabinet
 	ProcessCheckMbox(mbox);
@@ -2411,6 +2430,8 @@ long CMboxProtocol::CheckMbox(CMbox* mbox, bool fast)
 			num_new = mbox->GetCheckRecent();
 			mbox->SetCheckRecent(0);
 		}
+
+		num_new += new_arrivals;
 	}
 	else
 	{

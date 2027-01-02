@@ -81,6 +81,9 @@ CMbox::CMboxStatus::CMboxStatus()
 	mNumberRecent = 0;
 	mNumberUnseen = 0;
 	mNumberDeleted = 0;
+	mCounted = false;
+	mRecentChange = 0;
+	mUnseenChange = 0;
 	mSize = UINT64_MAX;
 	mUIDValidity = 0;
 	mUIDNext = 0;
@@ -409,6 +412,29 @@ void CMbox::ClearCheckRecent()
 	}
 }
 
+// Count 'new' messages that came to open mailbox since last CHECK
+unsigned long CMbox::CountNewArrivals() const
+{
+	if (!IsFullOpen())
+		return 0;
+
+	// Use user determined concept of 'new' messages
+	if (!CPreferences::sPrefs->mUnseenNew.GetValue())
+		return CPreferences::sPrefs->mRecentNew.GetValue() ? GetRecentChange() : 0;
+
+	// They are the last ones - ignore those the user has already seen
+	unsigned long result = 0;
+	unsigned long ctr = GetRecentChange();
+	for(CMessageList::const_reverse_iterator riter = static_cast<const CMessageList*>(mOpenInfo->mMessages)->rbegin();
+		ctr && (riter != static_cast<const CMessageList*>(mOpenInfo->mMessages)->rend()); riter++, ctr--)
+	{
+		if ((*riter)->IsUnseen())
+			result++;
+	}
+
+	return result;
+}
+
 // Clear smart address flag from all messages
 void CMbox::ClearSmartAddress()
 {
@@ -436,9 +462,11 @@ void CMbox::UpdateStatus(const CMbox* copy)
 	InitStatusInfo();
 
 	// Copy relevant info from other mailbox
-	SetNumberFound(copy->GetNumberFound());
+	if (copy->HasCounts())
+		SetNumberFound(copy->GetNumberFound());
 	SetNumberRecent(copy->GetNumberViewRecent());	// Use view recent in case mailbox is open
 	SetNumberUnseen(copy->GetNumberUnseen());
+	ClearStatusChange();
 	if (copy->GetHighestModSeq() > GetHighestModSeq())
 		SetHighestModSeq(copy->GetHighestModSeq());
 	if (!copy->GetMailboxId().empty())
@@ -1260,6 +1288,8 @@ void CMbox::Close(bool grab_proto, bool no_check, bool force, bool allow_punt, C
 	SetNumberRecent(0);
 	SetMboxRecent(0);
 	SetCheckRecent(0);
+	ClearStatusChange();
+
 
 	if (!IsSynchronising())
 	{
@@ -3004,6 +3034,12 @@ void CMbox::LoadMessages()
 		SetMboxRecent(GetMboxRecent() + diff);
 	}
 
+	// Next check must know of those that came without one
+	if (IsBeingOpened())
+		ClearStatusChange();
+	else
+		AddStatusChange(diff, 0);
+
 	// Determine whether new messages will match if matching
 	if (GetViewMode() == eViewMode_ShowMatch)
 	{
@@ -3786,6 +3822,8 @@ void CMbox::RemoveMessage(unsigned long msg_num, bool counted)
 			mOpenInfo->mMboxRecent--;
 		if (IsFullOpen() && theMsg->IsCheckRecent())
 			mOpenInfo->mCheckRecent--;
+		if (IsFullOpen() && (msg_num + mStatusInfo->mRecentChange > mOpenInfo->mMessages->size()))
+			mStatusInfo->mRecentChange--;
 #if 0	// NO! Recent count is controlled solely by server responses - do NOT adjust elsewhere
 		if (theMsg->IsRecent())
 			mStatusInfo->mNumberRecent--;

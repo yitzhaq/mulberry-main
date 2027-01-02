@@ -266,6 +266,7 @@ public:
 			void	GetServerAddress(cdstring& name, tcp_port& port) const;	// Server and port to connect to
 			void	ReconnectChecked(bool answered);		// Mail check thread has seen whether the server answers
 			void	BatchStatusCheck();						// Batch STATUS via LIST-STATUS (RFC 5819)
+			void	BatchStatusDone();						// Mailboxes of batch have been checked
 
 	// O F F L I N E
 	virtual void	InitDisconnect();

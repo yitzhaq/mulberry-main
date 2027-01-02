@@ -179,6 +179,7 @@ void CIMAPClient::InitIMAPClient()
 	mHasObjectId = false;
 	mHasNotify = false;
 	mNotifyActive = false;
+	mNotifyMessages = false;
 	mHasUrlAuth = false;
 	mHasUrlAuthBinary = false;
 	mHasUrlPartial = false;
@@ -268,6 +269,7 @@ void CIMAPClient::_InitCapability()
 	mHasObjectId = false;
 	mHasNotify = false;
 	mNotifyActive = false;
+	mNotifyMessages = false;
 	mHasUrlAuth = false;
 	mHasUrlAuthBinary = false;
 	mHasUrlPartial = false;
@@ -1024,17 +1026,19 @@ void CIMAPClient::_BatchStatusCheck()
 {
 	mListStatusDone = false;
 
+	// Server reports every change
+	if (mNotifyActive && mNotifyMessages)
+	{
+		mListStatusDone = true;
+		return;
+	}
+
 	// RFC 5465: re-establish NOTIFY after NOTIFICATIONOVERFLOW
+	// NB Changes until now were not reported so go on with the check
 	if (mHasNotify && !mNotifyActive)
 	{
 		ExitIdleIfActive();
 		_Notify();
-	}
-
-	if (mNotifyActive)
-	{
-		mListStatusDone = true;
-		return;
 	}
 
 	if (!mHasListExtended || !mHasListStatus)
@@ -1564,6 +1568,7 @@ void CIMAPClient::_Notify()
 		INETFinishSend(false);
 
 		mNotifyActive = true;
+		mNotifyMessages = true;
 	}
 	catch(CINETException& ex)
 	{
@@ -1652,6 +1657,7 @@ void CIMAPClient::_Notify()
 			INETFinishSend(false);
 
 			mNotifyActive = true;
+			mNotifyMessages = hasMsgPair;
 		}
 		catch(CINETException& retry_ex)
 		{
@@ -1848,7 +1854,6 @@ void CIMAPClient::_FindAllMbox(CMboxList* mboxes)
 			cdstring list_spec = "\"\"";
 
 			// Send LIST "" "xxx" message to server
-			mListStatusDone = false;
 			INETSendString(cLIST);
 			INETSendString(cSpace);
 			INETSendString(list_spec);
@@ -1875,9 +1880,6 @@ void CIMAPClient::_FindAllMbox(CMboxList* mboxes)
 		}
 	}
 	INETFinishSend();
-
-	if (mHasListExtended && mHasListStatus)
-		mListStatusDone = true;
 
 } // CIMAPClient::_FindAllMbox
 
@@ -5231,6 +5233,12 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 
 		// Counts of an open mailbox come only from its own connection
 		bool counts = !update->IsFullOpen();
+		bool known = update->HasCounts();
+		bool got_recent = false;
+		bool got_unseen = false;
+		unsigned long old_found = update->GetNumberFound();
+		unsigned long old_recent = update->GetNumberRecent();
+		unsigned long old_unseen = update->GetNumberUnseen();
 
 		// Loop while q is not empty
 		while(*q)
@@ -5239,7 +5247,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_num = ::strtoul(q, &q, 10);
-				if (counts && (update->GetNumberFound() != msg_num))
+				if (counts && (!known || (old_found != msg_num)))
 				{
 					update->SetNumberFound(msg_num);
 					changed = true;
@@ -5249,6 +5257,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_recent = ::strtoul(q, &q, 10);
+				got_recent = true;
 				if (counts && (update->GetNumberRecent() != msg_recent))
 				{
 					update->SetNumberRecent(msg_recent);
@@ -5279,6 +5288,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			{
 				// Get a number
 				unsigned long msg_unseen = ::strtoul(q, &q, 10);
+				got_unseen = true;
 				if (counts && (update->GetNumberUnseen() != msg_unseen))
 				{
 					update->SetNumberUnseen(msg_unseen);
@@ -5348,6 +5358,31 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 				// Get a number - ignore
 				long unknown = ::strtol(q, &q, 10);
 			}
+		}
+
+		if (counts)
+		{
+			// IMAP4rev2 and most notifications leave RECENT out: count unseen messages that were added
+			if (known && !got_recent)
+			{
+				unsigned long found = update->GetNumberFound();
+				unsigned long unseen = update->GetNumberUnseen();
+				unsigned long recent = (found > old_found) ? found - old_found : 0;
+				if (got_unseen)
+					recent = std::min(recent, (unseen > old_unseen) ? unseen - old_unseen : 0);
+				recent += old_recent;
+				if (got_unseen)
+					recent = std::min(recent, unseen);
+				if (recent != old_recent)
+				{
+					update->SetNumberRecent(recent);
+					changed = true;
+				}
+			}
+
+			// Next check compares with the numbers before it, so must know of changes that came without one
+			if (update != mTargetMbox)
+				update->AddStatusChange(update->GetNumberRecent() - old_recent, update->GetNumberUnseen() - old_unseen);
 		}
 
 		// Force immediate UI update if changed
