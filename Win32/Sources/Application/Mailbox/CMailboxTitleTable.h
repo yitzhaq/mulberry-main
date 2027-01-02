@@ -30,7 +30,8 @@ class CMailboxTitleTable : public CTitleTableView
 		eMailboxTitleIconFlags = 0,
 		eMailboxTitleIconAttachments,
 		eMailboxTitleIconMatch,
-		eMailboxTitleIconDisconnected
+		eMailboxTitleIconDisconnected,
+		eMailboxTitleIconImportant
 	};
 
 public:

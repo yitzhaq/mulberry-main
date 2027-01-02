@@ -44,10 +44,11 @@ public:
 	int				mOr;
 	BOOL			mNew;
 	BOOL			mUnseen;
-	BOOL			mImportant;
+	BOOL			mFlagged;
 	BOOL			mAnswered;
 	BOOL			mDeleted;
 	BOOL			mDraft;
+	BOOL			mImportant;
 	BOOL			mSentToday;
 	BOOL			mSentYesterday;
 	BOOL			mSentThisWeek;

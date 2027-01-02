@@ -67,10 +67,11 @@ const char* cRulesActions =
 enum
 {
 	eRules_Flag_Seen = 1,
-	eRules_Flag_Important,
+	eRules_Flag_Flagged,
 	eRules_Flag_Answered,
 	eRules_Flag_Deleted,
 	eRules_Flag_Draft,
+	eRules_Flag_Important,
 	//eRules_Flag_Separator,
 	eRules_Flag_Label1,
 	eRules_Flag_Label2,
@@ -83,7 +84,7 @@ enum
 };
 
 const char* cRulesActionsFlags = 
-	"Seen %r| Important %r| Answered %r| Deleted %r| Draft %r %l | "
+	"Seen %r| Flagged %r| Answered %r| Deleted %r| Draft %r| Important %r %l | "
 	"Label1 %r | Label2 %r | Label3 %r | Label4 %r | Label5 %r | Label6 %r | Label7 %r | Label8 %r";
 
 // Default constructor
@@ -330,6 +331,7 @@ NMessage::EFlags cMenuToFlagMap[] = {NMessage::eSeen,
 										NMessage::eAnswered,
 										NMessage::eDeleted,
 										NMessage::eDraft, 
+										NMessage::eImportant,
 										//NMessage::eNone,
 										NMessage::eLabel1,
 										NMessage::eLabel2,
@@ -411,7 +413,7 @@ void CRulesActionLocal::SetActionItem(const CActionItem* spec)
 				popup2 = eRules_Flag_Seen;
 				break;
 			case NMessage::eFlagged:
-				popup2 = eRules_Flag_Important;
+				popup2 = eRules_Flag_Flagged;
 				break;
 			case NMessage::eAnswered:
 				popup2 = eRules_Flag_Answered;
@@ -421,6 +423,9 @@ void CRulesActionLocal::SetActionItem(const CActionItem* spec)
 				break;
 			case NMessage::eDraft:
 				popup2 = eRules_Flag_Draft;
+				break;
+			case NMessage::eImportant:
+				popup2 = eRules_Flag_Important;
 				break;
 			case NMessage::eLabel1:
 				popup2 = eRules_Flag_Label1;

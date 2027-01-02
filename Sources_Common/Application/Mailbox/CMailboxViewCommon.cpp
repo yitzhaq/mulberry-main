@@ -919,7 +919,7 @@ void CMailboxView::ChangedMessage(const CMessage* aMsg)
 	// has not yet been updated to account for new messages being filtered
 	if (msg_index && (msg_index <= GetTable()->GetItemCount()))
 	{
-		if (GetSortBy() == cSortMessageFlags)
+		if ((GetSortBy() == cSortMessageFlags) || (GetSortBy() == cSortMessageImportant))
 			FRAMEWORK_REFRESH_WINDOW(GetTable())
 		else
 			GetTable()->RefreshRow(msg_index - TABLE_ROW_ADJUST);

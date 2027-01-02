@@ -188,7 +188,7 @@ void CPrefsDisplayMessage::OnCreate()
     assert( mAnsweredUnderline != NULL );
 
     JXStaticText* obj9 =
-        new JXStaticText("Important:", this,
+        new JXStaticText("Flagged:", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
                     JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(105), JXWidget::ScaleLayoutSpan(10,77),JXWidget::ScaleLayoutSpan(105,20));
     assert( obj9 != NULL );

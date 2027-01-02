@@ -148,6 +148,7 @@ void CMailboxInfoTable::DoSingleClick(unsigned long row, unsigned long col, cons
 		case eMboxColumnParts:
 		case eMboxColumnMatch:
 		case eMboxColumnDisconnected:
+		case eMboxColumnImportant:
 		default:
 			break;
 		
@@ -1232,12 +1233,12 @@ void CMailboxInfoTable::OnSelectPopup(long select)
 			unset_flag = NMessage::eSeen;
 			break;
 
-		case eSelectBy_Important:
+		case eSelectBy_Flagged:
 			// Select only those flagged
 			set_flag = NMessage::eFlagged;
 			break;
 
-		case eSelectBy_Unimportant:
+		case eSelectBy_Unflagged:
 			// Select only those not flagged
 			unset_flag = NMessage::eFlagged;
 			break;
@@ -1270,6 +1271,16 @@ void CMailboxInfoTable::OnSelectPopup(long select)
 		case eSelectBy_NotDraft:
 			// Select only those draft
 			unset_flag = NMessage::eDraft;
+			break;
+
+		case eSelectBy_Important:
+			// Select only those important
+			set_flag = NMessage::eImportant;
+			break;
+
+		case eSelectBy_NotImportant:
+			// Select only those not important
+			unset_flag = NMessage::eImportant;
 			break;
 
 		case eSelectBy_Match:
@@ -1335,7 +1346,7 @@ void CMailboxInfoTable::OnThreadMarkSeen()
 	DoThreadFlag(NMessage::eSeen);
 }
 
-void CMailboxInfoTable::OnThreadMarkImportant()
+void CMailboxInfoTable::OnThreadMarkFlagged()
 {
 	DoThreadFlag(NMessage::eFlagged);
 }
@@ -1424,7 +1435,7 @@ void CMailboxInfoTable::OnMatchUnseen()
 	DoMatch(match);
 }
 
-void CMailboxInfoTable::OnMatchImportant()
+void CMailboxInfoTable::OnMatchFlagged()
 {
 	// Create appropriate match
 	CMatchItem match;
@@ -1773,6 +1784,10 @@ void CMailboxInfoTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 		else
 			txt.FromResource("UI::MailboxTips::NOTCACHED");
 		break;
+
+	case eMboxColumnImportant:
+		// This is always added by default
+		break;
 	}
 
 	// Always add flag state
@@ -1785,6 +1800,9 @@ void CMailboxInfoTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 		txt.AppendResource("UI::MailboxTips::SEEN");
 
 	if (theMsg->IsFlagged())
+		txt.AppendResource("UI::MailboxTips::FLAGGED");
+
+	if (theMsg->IsImportant())
 		txt.AppendResource("UI::MailboxTips::IMPORTANT");
 
 	if (theMsg->IsDeleted())

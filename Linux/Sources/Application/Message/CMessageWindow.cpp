@@ -1278,7 +1278,7 @@ void CMessageWindow::OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI)
 	OnUpdateMessageFlags(pCmdUI, NMessage::eSeen);
 }
 
-void CMessageWindow::OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI)
+void CMessageWindow::OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI)
 {
 	OnUpdateMessageFlags(pCmdUI, NMessage::eFlagged);
 }
@@ -1494,7 +1494,7 @@ void CMessageWindow::OnMessageFlagsAnswered()
 	OnMessageFlags(NMessage::eAnswered);
 }
 
-void CMessageWindow::OnMessageFlagsImportant()
+void CMessageWindow::OnMessageFlagsFlagged()
 {
 	OnMessageFlags(NMessage::eFlagged);
 }
@@ -1905,7 +1905,7 @@ bool CMessageWindow::HandleChar(const int key, const JXKeyModifiers& modifiers)
 
 	case 'i':
 	case 'I':
-		cmd = CCommand::eFlagsImportant;
+		cmd = CCommand::eFlagsFlagged;
 		break;
 
 	case 'r':
@@ -2075,7 +2075,7 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 				OnUpdateMessageFlagsSeen(cmdui);
 				break;
 			case 2:
-				OnUpdateMessageFlagsImportant(cmdui);
+				OnUpdateMessageFlagsFlagged(cmdui);
 				break;
 			case 3:
 				OnUpdateMessageFlagsAnswered(cmdui);
@@ -2086,9 +2086,12 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 			case 5:
 				OnUpdateMessageFlagsDraft(cmdui);
 				break;
+			case 6:
+				OnUpdateMessageFlags(cmdui, NMessage::eImportant);
+				break;
 			default:
-				OnUpdateMessageFlags(cmdui, static_cast<NMessage::EFlags>(NMessage::eLabel1 << (cmdui->mMenuIndex - 6)));
-				cmdui->SetText(CPreferences::sPrefs->mLabels.GetValue()[cmdui->mMenuIndex - 6]->name);
+				OnUpdateMessageFlags(cmdui, static_cast<NMessage::EFlags>(NMessage::eLabel1 << (cmdui->mMenuIndex - 7)));
+				cmdui->SetText(CPreferences::sPrefs->mLabels.GetValue()[cmdui->mMenuIndex - 7]->name);
 				break;
 			}
 		}
@@ -2100,8 +2103,8 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateMessageFlagsSeen(cmdui);
 		return;
 
-	case CCommand::eFlagsImportant:
-		OnUpdateMessageFlagsImportant(cmdui);
+	case CCommand::eFlagsFlagged:
+		OnUpdateMessageFlagsFlagged(cmdui);
 		return;
 
 	case CCommand::eFlagsAnswered:
@@ -2122,6 +2125,10 @@ void CMessageWindow::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 
 	case CCommand::eFlagsMDNSent:
 		OnUpdateMessageFlags(cmdui, NMessage::eMDNSent);
+		return;
+
+	case CCommand::eFlagsImportant:
+		OnUpdateMessageFlags(cmdui, NMessage::eImportant);
 		return;
 
 	case CCommand::eFlagsLabel1:
@@ -2300,8 +2307,8 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		OnMessageFlagsSeen();
 		return true;
 
-	case CCommand::eFlagsImportant:
-		OnMessageFlagsImportant();
+	case CCommand::eFlagsFlagged:
+		OnMessageFlagsFlagged();
 		return true;
 
 	case CCommand::eFlagsAnswered:
@@ -2318,6 +2325,10 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eFlagsMDNSent:
 		OnMessageFlags(NMessage::eMDNSent);
+		return true;
+
+	case CCommand::eFlagsImportant:
+		OnMessageFlags(NMessage::eImportant);
 		return true;
 
 	case CCommand::eFlagsLabel1:
@@ -2338,7 +2349,7 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 			OnMessageFlagsSeen();
 			break;
 		case 2:
-			OnMessageFlagsImportant();
+			OnMessageFlagsFlagged();
 			break;
 		case 3:
 			OnMessageFlagsAnswered();
@@ -2349,8 +2360,11 @@ bool CMessageWindow::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		case 5:
 			OnMessageFlagsDraft();
 			break;
+		case 6:
+			OnMessageFlags(NMessage::eImportant);
+			break;
 		default:
-			OnMessageFlagsLabel(menu->mIndex - 6);
+			OnMessageFlagsLabel(menu->mIndex - 7);
 			break;
 		}
 		break;

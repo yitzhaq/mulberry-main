@@ -350,9 +350,10 @@ void CMbox::DetermineAllowedFlags()
 	{
 		NMessage::EFlags flags = NMessage::eNone;
 
-		// Special case support of labels/mdnsent/forwarded/submitpending
+		// Special case support of labels/mdnsent/forwarded/important/submitpending
 		NMessage::EFlags mdnsent = ((GetAllowedFlags() & NMessage::eMDNSent) != 0) ? NMessage::eMDNSent : NMessage::eNone;
 		NMessage::EFlags forwarded = ((GetAllowedFlags() & NMessage::eForwarded) != 0) ? NMessage::eForwarded : NMessage::eNone;
+		NMessage::EFlags important = ((GetAllowedFlags() & NMessage::eImportant) != 0) ? NMessage::eImportant : NMessage::eNone;
 		NMessage::EFlags labels = ((GetAllowedFlags() & NMessage::eLabels) != 0) ? NMessage::eLabels : NMessage::eNone;
 		NMessage::EFlags submitpending = ((GetAllowedFlags() & NMessage::eSubmitPending) != 0) ? NMessage::eSubmitPending : NMessage::eNone;
 
@@ -366,14 +367,14 @@ void CMbox::DetermineAllowedFlags()
 		if (myrights.HasRight(CMboxACL::eMboxACL_Seen))
 			flags = static_cast<NMessage::EFlags>(flags | NMessage::eSeen);
 
-		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $SubmitPending labels allowed
+		// w - \Answered \Flagged \Draft $MDNSent $Forwarded $Important $SubmitPending labels allowed
 		if (myrights.HasRight(CMboxACL::eMboxACL_Write))
 		{
 			if (IsLocalMbox())
 				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft |
-																mdnsent | forwarded | submitpending | NMessage::ePartial | NMessage::eError | labels);
+																mdnsent | forwarded | important | submitpending | NMessage::ePartial | NMessage::eError | labels);
 			else
-				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | submitpending | labels);
+				flags = static_cast<NMessage::EFlags>(flags | NMessage::eAnswered | NMessage::eFlagged | NMessage::eDraft | mdnsent | forwarded | important | submitpending | labels);
 		}
 
 		// d - \Deleted allowed
@@ -3974,7 +3975,7 @@ void CMbox::SetFlagMessage(const ulvector& nums, bool uids, NMessage::EFlags fla
 			mOpenInfo->mMsgMailer->SetFlagMessage(this, actual_nums, uids, flags, set, use_saved);
 
 			// Resort if required (only do when fully open - might be unseen punting on closed mailbox)
-			if (IsFullOpen() && (mOpenInfo->mSortBy == cSortMessageFlags))
+			if (IsFullOpen() && ((mOpenInfo->mSortBy == cSortMessageFlags) || ((mOpenInfo->mSortBy == cSortMessageImportant) && (flags & NMessage::eImportant))))
 				ReSort();
 		}
 		catch (...)

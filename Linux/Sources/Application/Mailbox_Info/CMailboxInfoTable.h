@@ -40,14 +40,16 @@ public:
 	{
 		eSelectBy_Seen = 1,
 		eSelectBy_Unseen,
-		eSelectBy_Important,
-		eSelectBy_Unimportant,
+		eSelectBy_Flagged,
+		eSelectBy_Unflagged,
 		eSelectBy_Answered,
 		eSelectBy_Unanswered,
 		eSelectBy_Deleted,
 		eSelectBy_Undeleted,
 		eSelectBy_Draft,
 		eSelectBy_NotDraft,
+		eSelectBy_Important,
+		eSelectBy_NotImportant,
 		//eSelectBy_Separator1,
 		eSelectBy_Match,
 		eSelectBy_NonMatch,
@@ -104,7 +106,7 @@ protected:
 	void	OnUpdateMessageSendAgain(CCmdUI* cmdui);
 	void	OnUpdateFlags(CCmdUI* cmdui);
 	void	OnUpdateFlagsSeen(CCmdUI* cmdui);
-	void	OnUpdateFlagsImportant(CCmdUI* cmdui);
+	void	OnUpdateFlagsFlagged(CCmdUI* cmdui);
 	void	OnUpdateFlagsAnswered(CCmdUI* cmdui);
 	void	OnUpdateFlagsDeleted(CCmdUI* cmdui);
 	void	OnUpdateFlagsDraft(CCmdUI* cmdui);
@@ -188,13 +190,13 @@ protected:
 
 	void	OnThreadSelectAll();
 	void	OnThreadMarkSeen();
-	void	OnThreadMarkImportant();
+	void	OnThreadMarkFlagged();
 	void	OnThreadMarkDeleted();
 	void	DoThreadFlag(NMessage::EFlags flag);
 	void	OnThreadSkip();
 
 	void	OnMatchUnseen();
-	void	OnMatchImportant();
+	void	OnMatchFlagged();
 	void	OnMatchDeleted();
 	void	OnMatchSentToday();
 	void	OnMatchFrom();

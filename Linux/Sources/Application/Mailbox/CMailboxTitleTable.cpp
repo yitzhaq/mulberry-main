@@ -58,7 +58,7 @@ void CMailboxTitleTable::OnCreate(void)
 
 	cdstring menu = "To %r | From %r | Reply To %r | Sender %r | Cc %r | Subject %r | Thread %r |"
 		" Date Sent %r | Date Received %r | Size %r | Flags %r | Number %r | Smart Address %r |"
-		" Attachments %r | Parts %r | Matching %r | Disconnected %r %l |"
+		" Attachments %r | Parts %r | Matching %r | Disconnected %r | Important %r %l |"
 		" Insert Column after | Insert Column before | Delete Column";
 
 	SetTitleInfo(true, true, "UI::Titles::Mailbox", eMboxColumnMax, menu);
@@ -158,6 +158,11 @@ void CMailboxTitleTable::MenuChoice(TableIndexT col, bool sort_col, JIndex menu_
 		if (sort_col) mTableView->SetSortBy(cSortMessageDisconnected);
 		break;
 
+	case cColumnImportant:
+		mTableView->SetColumnType(col, eMboxColumnImportant);
+		if (sort_col) mTableView->SetSortBy(cSortMessageImportant);
+		break;
+
 	case cColumnInsertAfter:
 		mTableView->InsertColumn(col + 1);
 		break;
@@ -193,6 +198,10 @@ void CMailboxTitleTable::DrawItem(JPainter* pDC,SColumnInfo& col_info, const Rec
 
 	case eMboxColumnDisconnected:
 		icon_id = IDI_TITLE_FLAG_DISCONNECTED;
+		break;
+
+	case eMboxColumnImportant:
+		icon_id = IDI_TITLE_FLAG_IMPORTANT;
 		break;
 
 	default:
@@ -283,6 +292,11 @@ void CMailboxTitleTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 		txt = "Indicates whether the message is not locally";
 		txt += os_endl;
 		txt += "cached, partially cached or fully cached";
+		break;
+	case eMboxColumnImportant:
+		txt = "Indicates whether the message is likely to be";
+		txt += os_endl;
+		txt += "important, as marked by the server or by you";
 		break;
 
 	default:;

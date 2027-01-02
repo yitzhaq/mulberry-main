@@ -601,6 +601,12 @@ void CMailboxTable::DrawMessage(JPainter* pDC,
 			else if (aMsg->IsPartialLocal())
 				plot_flag = IDI_FLAG_PARTIAL;
 			break;
+
+		case eMboxColumnImportant:
+			do_plot = true;
+			if (aMsg->IsImportant())
+				plot_flag = IDI_FLAG_IMPORTANT;
+			break;
 	}
 
 	// Or in style for multiple addresses
@@ -1066,6 +1072,7 @@ void CMailboxTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	case CCommand::eSortParts:
 	case CCommand::eSortMatching:
 	case CCommand::eSortDisconnected:
+	case CCommand::eSortImportant:
 		OnUpdateSortMenu(cmdui);
 		return;
 
@@ -1138,6 +1145,7 @@ bool CMailboxTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 	case CCommand::eSortParts:
 	case CCommand::eSortMatching:
 	case CCommand::eSortDisconnected:
+	case CCommand::eSortImportant:
 		OnSortItem(cmd - CCommand::eSortTo + 1);
 		return true;
 

@@ -24,6 +24,7 @@
 #include "CMulberryCommon.h"
 #include "CPreferences.h"
 #include "CRFC822.h"
+#include "CIMAPCommon.h"
 #include "CSearchBase.h"
 #include "CSearchCriteriaContainer.h"
 #include "CSearchStyle.h"
@@ -64,6 +65,7 @@ enum
 	eCriteria_Label6,
 	eCriteria_Label7,
 	eCriteria_Label8,
+	eCriteria_Important,
 	eCriteria_Separator3 = IDM_SEARCH_CRITERIA_SEPARATOR3,
 	eCriteria_Group,
 	eCriteria_Separator4,
@@ -152,7 +154,7 @@ BEGIN_MESSAGE_MAP(CSearchCriteriaLocal, CSearchCriteria)
 	ON_WM_CREATE()
 	
 	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_FROM, IDM_SEARCH_CRITERIA_SELECTED, OnSetCriteria)
-	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_LABEL1, IDM_SEARCH_CRITERIA_LABEL8, OnSetCriteria)
+	ON_COMMAND_RANGE(IDM_SEARCH_CRITERIA_LABEL1, IDM_SEARCH_CRITERIA_IMPORTANT, OnSetCriteria)
 	ON_COMMAND_RANGE(IDM_SEARCH_ADDRESSMETHOD_CONTAINS, IDM_SEARCH_ADDRESSMETHOD_ISNOTME, OnSetMethod)
 	ON_COMMAND_RANGE(IDM_SEARCH_DATEMETHOD_BEFORE, IDM_SEARCH_DATEMETHOD_ISNOTWITHIN, OnSetMethod)
 	ON_COMMAND_RANGE(IDM_SEARCH_TEXTMETHOD_CONTAINS, IDM_SEARCH_TEXTMETHOD_NOTCONTAINS, OnSetMethod)
@@ -545,6 +547,7 @@ void CSearchCriteriaLocal::OnSetCriteria(UINT nID)
 	case eCriteria_Flagged:
 	case eCriteria_Deleted:
 	case eCriteria_Draft:
+	case eCriteria_Important:
 	case eCriteria_Label1:
 	case eCriteria_Label2:
 	case eCriteria_Label3:
@@ -803,6 +806,8 @@ CSearchItem* CSearchCriteriaLocal::GetSearchItem() const
 		return ParseFlag(CSearchItem::eDeleted, CSearchItem::eUndeleted);
 	case eCriteria_Draft:
 		return ParseFlag(CSearchItem::eDraft, CSearchItem::eUndraft);
+	case eCriteria_Important:
+		return new CSearchItem((mPopup2.GetValue() == eFlagMethod_Set) ? CSearchItem::eKeyword : CSearchItem::eUnkeyword, cFLAGIMPORTANT);
 	case eCriteria_Label1:
 	case eCriteria_Label2:
 	case eCriteria_Label3:
@@ -1077,6 +1082,11 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			break;
 
 		case CSearchItem::eKeyword:		// cdstring*
+			if (*static_cast<const cdstring*>(spec->GetData()) == cFLAGIMPORTANT)
+			{
+				popup1 = eCriteria_Important;
+				popup2 = negate ? eFlagMethod_NotSet : eFlagMethod_Set;
+			}
 			break;
 
 		case CSearchItem::eLabel:		// unsigned long
@@ -1246,6 +1256,11 @@ void CSearchCriteriaLocal::SetSearchItem(const CSearchItem* spec, bool negate)
 			break;
 
 		case CSearchItem::eUnkeyword:	// cdstring*
+			if (*static_cast<const cdstring*>(spec->GetData()) == cFLAGIMPORTANT)
+			{
+				popup1 = eCriteria_Important;
+				popup2 = negate ? eFlagMethod_Set : eFlagMethod_NotSet;
+			}
 			break;
 
 		case CSearchItem::eUnseen:		// -

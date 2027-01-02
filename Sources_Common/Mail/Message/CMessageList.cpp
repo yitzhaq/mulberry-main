@@ -164,6 +164,10 @@ void CMessageList::SetSortBy(ESortMessageBy sort_by, EShowMessageBy show_by, boo
 			SetComparator(new CMessageDisconnectedComparator(mShowBy==cShowMessageAscending));
 			break;
 
+		case cSortMessageImportant:
+			SetComparator(new CMessageImportantComparator(mShowBy==cShowMessageAscending));
+			break;
+
 		default:
 			SetComparator(new CMessageNumberComparator(mShowBy==cShowMessageAscending));
 			break;

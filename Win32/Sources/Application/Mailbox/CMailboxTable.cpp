@@ -70,8 +70,8 @@ BEGIN_MESSAGE_MAP(CMailboxTable, CTableDragAndDrop)
 	ON_COMMAND(IDC_MAILBOXSORTBTN, OnSortDirection)
 	ON_UPDATE_COMMAND_UI(IDM_SORT_TO, OnUpdateSortMenu)
 
-	ON_COMMAND_RANGE(IDM_SORT_TO, IDM_SORT_DISCONNECTED, OnSortItem)
-	ON_UPDATE_COMMAND_UI_RANGE(IDM_SORT_TO, IDM_SORT_DISCONNECTED, OnUpdateSortMenu)
+	ON_COMMAND_RANGE(IDM_SORT_TO, IDM_SORT_IMPORTANT, OnSortItem)
+	ON_UPDATE_COMMAND_UI_RANGE(IDM_SORT_TO, IDM_SORT_IMPORTANT, OnUpdateSortMenu)
 
 	ON_UPDATE_COMMAND_UI_RANGE(IDM_CopyToMailboxChoose, IDM_CopyToMailboxEnd, OnUpdateMessageCopy)
 	ON_COMMAND_RANGE(IDM_CopyToMailboxChoose, IDM_CopyToMailboxEnd, OnMessageCopy)
@@ -1107,6 +1107,12 @@ void CMailboxTable::DrawMessage(CDC* pDC, const CMessage* aMsg, const STableCell
 				plot_flag = IDI_FLAG_CACHED;
 			else if (aMsg->IsPartialLocal())
 				plot_flag = IDI_FLAG_PARTIAL;
+			break;
+
+		case eMboxColumnImportant:
+			do_plot = true;
+			if (aMsg->IsImportant())
+				plot_flag = IDI_FLAG_IMPORTANT;
 			break;
 	}
 

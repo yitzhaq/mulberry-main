@@ -42,6 +42,7 @@
 		cSortMessageParts,
 		cSortMessageMatching,
 		cSortMessageDisconnected,
+		cSortMessageImportant,
 		cSortMessageDisplayFrom,
 		cSortMessageDisplayTo,
 		cSortMessageMax = cSortMessageDisplayTo

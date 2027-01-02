@@ -191,7 +191,7 @@ public:
 	void	OnUpdateMessageDelete(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsTop(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsSeen(CCmdUI* cmdui);
-	void	OnUpdateMessageFlagsImportant(CCmdUI* cmdui);
+	void	OnUpdateMessageFlagsFlagged(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsAnswered(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsDeleted(CCmdUI* cmdui);
 	void	OnUpdateMessageFlagsDraft(CCmdUI* cmdui);
@@ -241,7 +241,7 @@ public:
 	void	OnAddressCopy(UINT nID);			// Copy the message's addresses to an address book
 #endif
 	void	OnMessageFlagsSeen();
-	void	OnMessageFlagsImportant();
+	void	OnMessageFlagsFlagged();
 	void	OnMessageFlagsAnswered();
 	void	OnMessageFlagsDraft();
 	void	OnMessageFlagsLabel(JIndex nID);

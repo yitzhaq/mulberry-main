@@ -146,7 +146,7 @@ Boolean CMailboxInfoTable::HandleKeyPress(
 					break;
 				case 'i':
 				case 'I':
-					cmd = cmd_ThreadMarkImportant;
+					cmd = cmd_ThreadMarkFlagged;
 					break;
 				case 'd':
 				case 'D':
@@ -176,7 +176,7 @@ Boolean CMailboxInfoTable::HandleKeyPress(
 				break;
 			case 'i':
 			case 'I':
-				cmd = cmd_MatchImportant;
+				cmd = cmd_MatchFlagged;
 				break;
 			case 'd':
 			case 'D':
@@ -269,7 +269,7 @@ Boolean CMailboxInfoTable::HandleKeyPress(
 
 		case 'i':
 		case 'I':
-			cmd = cmd_FlagsImportant;
+			cmd = cmd_FlagsFlagged;
 			break;
 
 		case 'e':
@@ -565,7 +565,7 @@ Boolean CMailboxInfoTable::ObeyCommand(CommandT inCommand,void *ioParam)
 			DoFlagMailMessage(NMessage::eAnswered);
 			break;
 
-		case cmd_FlagsImportant:
+		case cmd_FlagsFlagged:
 			DoFlagMailMessage(NMessage::eFlagged);
 			break;
 
@@ -579,6 +579,10 @@ Boolean CMailboxInfoTable::ObeyCommand(CommandT inCommand,void *ioParam)
 
 		case cmd_FlagsMDNSent:
 			DoFlagMailMessage(NMessage::eMDNSent);
+			break;
+
+		case cmd_FlagsImportant:
+			DoFlagMailMessage(NMessage::eImportant);
 			break;
 
 		case cmd_FlagsLabel1:
@@ -623,8 +627,8 @@ Boolean CMailboxInfoTable::ObeyCommand(CommandT inCommand,void *ioParam)
 		case cmd_ThreadMarkSeen:
 			OnThreadMarkSeen();
 			break;
-		case cmd_ThreadMarkImportant:
-			OnThreadMarkImportant();
+		case cmd_ThreadMarkFlagged:
+			OnThreadMarkFlagged();
 			break;
 		case cmd_ThreadMarkDeleted:
 			OnThreadMarkDeleted();
@@ -636,8 +640,8 @@ Boolean CMailboxInfoTable::ObeyCommand(CommandT inCommand,void *ioParam)
 		case cmd_MatchUnseen:
 			OnMatchUnseen();
 			break;
-		case cmd_MatchImportant:
-			OnMatchImportant();
+		case cmd_MatchFlagged:
+			OnMatchFlagged();
 			break;
 		case cmd_MatchDeleted:
 			OnMatchDeleted();
@@ -717,11 +721,11 @@ void CMailboxInfoTable::FindCommandStatus(
 		case cmd_NextSearchMailbox:
 		case cmd_ThreadSelectAll:
 		case cmd_ThreadMarkSeen:
-		case cmd_ThreadMarkImportant:
+		case cmd_ThreadMarkFlagged:
 		case cmd_ThreadMarkDeleted:
 		case cmd_ThreadSkip:
 		case cmd_MatchUnseen:
-		case cmd_MatchImportant:
+		case cmd_MatchFlagged:
 		case cmd_MatchDeleted:
 		case cmd_MatchSentToday:
 		case cmd_MatchFrom:
@@ -839,7 +843,7 @@ void CMailboxInfoTable::FindCommandStatus(
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eSeen);
 			break;
 
-		case cmd_FlagsImportant:
+		case cmd_FlagsFlagged:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eFlagged);
 			break;
 
@@ -861,6 +865,10 @@ void CMailboxInfoTable::FindCommandStatus(
 
 		case cmd_FlagsMDNSent:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eMDNSent);
+			break;
+
+		case cmd_FlagsImportant:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eImportant);
 			break;
 
 		case cmd_FlagsLabel1:

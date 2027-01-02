@@ -126,6 +126,7 @@ const SMenuBuilder cSortByMenuBuilder[] =
 	{"Parts %r %h p", CCommand::cSortParts},
 	{"Matching %r %h g", CCommand::cSortMatching},
 	{"Disconnected %r %h c", CCommand::cSortDisconnected},
+	{"Important %r %h o", CCommand::cSortImportant},
 	{NULL, NULL}
 };
 
@@ -171,12 +172,13 @@ const SMenuBuilder cCopyToMenuBuilder[] =
 const SMenuBuilder cFlagsMenuBuilder[] = 
 {
 	{"Seen %b %h s %k Meta-Ctrl-1", CCommand::cFlagsSeen},
-	{"Important %b %h i %k Meta-Ctrl-2", CCommand::cFlagsImportant},
+	{"Flagged %b %h g %k Meta-Ctrl-2", CCommand::cFlagsFlagged},
 	{"Answered %b %h a %k Meta-Ctrl-3", CCommand::cFlagsAnswered},
 	{"Delete %b %h d %k Meta-Ctrl-4", CCommand::cFlagsDeleted},
 	{"Draft %b %h r %k Meta-Ctrl-5", CCommand::cFlagsDraft},
 	{"Forwarded %b %h f %k Meta-Ctrl-6", CCommand::cFlagsForwarded},
-	{"MDN Sent %b %h m %k Meta-Ctrl-7 %l", CCommand::cFlagsMDNSent},
+	{"MDN Sent %b %h m %k Meta-Ctrl-7", CCommand::cFlagsMDNSent},
+	{"Important %b %h i %l", CCommand::cFlagsImportant},
 	{"Label1 %b %h r", CCommand::cFlagsLabel1},
 	{"Label2 %b %h r", CCommand::cFlagsLabel2},
 	{"Label3 %b %h r", CCommand::cFlagsLabel3},
@@ -191,12 +193,13 @@ const SMenuBuilder cFlagsMenuBuilder[] =
 const SMenuBuilder cFlagsMenuNoShortcutBuilder[] = 
 {
 	{"Seen %b %h s", CCommand::cFlagsSeen},
-	{"Important %b %h i", CCommand::cFlagsImportant},
+	{"Flagged %b %h g", CCommand::cFlagsFlagged},
 	{"Answered %b %h a", CCommand::cFlagsAnswered},
 	{"Delete %b %h d", CCommand::cFlagsDeleted},
 	{"Draft %b %h r", CCommand::cFlagsDraft},
 	{"Forwarded %b %h f", CCommand::cFlagsForwarded},
-	{"MDN Sent %b %h m %l", CCommand::cFlagsMDNSent},
+	{"MDN Sent %b %h m", CCommand::cFlagsMDNSent},
+	{"Important %b %h i %l", CCommand::cFlagsImportant},
 	{"Label1 %b %h r", CCommand::cFlagsLabel1},
 	{"Label2 %b %h r", CCommand::cFlagsLabel2},
 	{"Label3 %b %h r", CCommand::cFlagsLabel3},

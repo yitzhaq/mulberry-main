@@ -353,7 +353,7 @@ public:
 	CPreferenceValueMap<bool>					mAppendDraft;						// Use Draft flag on manual append
 	CPreferenceValueMap<bool>					inbox_append;						// Set checkbox for INBOX
 	CPreferenceValueMap<bool>					mDeleteOriginalDraft;				// Delete original drafts
-	CPreferenceValueMap<bool>					mTemplateDrafts;					// Treat important-drafts as templates
+	CPreferenceValueMap<bool>					mTemplateDrafts;					// Treat flagged-drafts as templates
 	CPreferenceValueMap<bool>					mSmartURLPaste;						// Paste URLs adding <...> delimiters
 	CPreferenceValueMap<bool>					mWarnReplySubject;					// Warn if reply subject is changed
 	CPreferenceValueMap<CPreferenceEnum<ESaveOptions> >	mSaveOptions;				// Options for saving a draft

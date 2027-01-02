@@ -76,7 +76,8 @@ enum EMboxColumnType
 	eMboxColumnParts,
 	eMboxColumnMatch,
 	eMboxColumnDisconnected,
-	eMboxColumnMax = eMboxColumnDisconnected
+	eMboxColumnImportant,
+	eMboxColumnMax = eMboxColumnImportant
 };
 
 // Column header info

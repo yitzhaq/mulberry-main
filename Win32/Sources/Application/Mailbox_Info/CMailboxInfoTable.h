@@ -46,8 +46,8 @@ public:
 	{
 		eSelectBy_Seen = IDM_SELECT_SEEN,
 		eSelectBy_Unseen,
-		eSelectBy_Important,
-		eSelectBy_Unimportant,
+		eSelectBy_Flagged,
+		eSelectBy_Unflagged,
 		eSelectBy_Answered,
 		eSelectBy_Unanswered,
 		eSelectBy_Deleted,
@@ -57,6 +57,8 @@ public:
 		//eSelectBy_Separator1,
 		eSelectBy_Match,
 		eSelectBy_NonMatch,
+		eSelectBy_Important,
+		eSelectBy_NotImportant,
 		//eSelectBy_Separator2,
 		eSelectBy_Label1 = IDM_SELECT_LABEL1,
 		eSelectBy_Label2,
@@ -99,10 +101,11 @@ public:
 	afx_msg void	OnUpdateFlagsDeleted(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsSeen(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsAnswered(CCmdUI* pCmdUI);
-	afx_msg void	OnUpdateFlagsImportant(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateFlagsFlagged(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsDraft(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsForwarded(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsMDNSent(CCmdUI* pCmdUI);
+	afx_msg void	OnUpdateFlagsImportant(CCmdUI* pCmdUI);
 	afx_msg void	OnUpdateFlagsLabel(CCmdUI* pCmdUI);
 			void	OnUpdateFlags(CCmdUI* pCmdUI, NMessage::EFlags flag);
 	afx_msg void	OnUpdateMatchButton(CCmdUI* pCmdUI);
@@ -165,10 +168,11 @@ public:
 	afx_msg void	OnMessageCreateDigest(void);						// Create digest
 	afx_msg void	OnFlagsSeen(void);
 	afx_msg void	OnFlagsAnswered(void);
-	afx_msg void	OnFlagsImportant(void);
+	afx_msg void	OnFlagsFlagged(void);
 	afx_msg void	OnFlagsDraft(void);
 	afx_msg void	OnFlagsForwarded(void);
 	afx_msg void	OnFlagsMDNSent(void);
+	afx_msg void	OnFlagsImportant(void);
 	afx_msg void	OnFlagsLabel(UINT nID);
 
 	        void	ResetSearch();								// Reset search UI items from mailbox
@@ -190,13 +194,13 @@ public:
 
 	afx_msg void	OnThreadSelectAll();
 	afx_msg void	OnThreadMarkSeen();
-	afx_msg void	OnThreadMarkImportant();
+	afx_msg void	OnThreadMarkFlagged();
 	afx_msg void	OnThreadMarkDeleted();
 			void	DoThreadFlag(NMessage::EFlags flag);
 	afx_msg void	OnThreadSkip();
 
 	afx_msg void	OnMatchUnseen();
-	afx_msg void	OnMatchImportant();
+	afx_msg void	OnMatchFlagged();
 	afx_msg void	OnMatchDeleted();
 	afx_msg void	OnMatchSentToday();
 	afx_msg void	OnMatchFrom();

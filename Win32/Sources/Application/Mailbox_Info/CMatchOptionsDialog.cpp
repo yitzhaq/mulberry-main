@@ -36,10 +36,11 @@ CMatchOptionsDialog::CMatchOptionsDialog(CWnd* pParent /*=NULL*/)
 	mOr = -1;
 	mNew = FALSE;
 	mUnseen = FALSE;
-	mImportant = FALSE;
+	mFlagged = FALSE;
 	mAnswered = FALSE;
 	mDeleted = FALSE;
 	mDraft = FALSE;
+	mImportant = FALSE;
 	mSentToday = FALSE;
 	mSentYesterday = FALSE;
 	mSentThisWeek = FALSE;
@@ -65,10 +66,11 @@ void CMatchOptionsDialog::DoDataExchange(CDataExchange* pDX)
 	DDX_Radio(pDX, IDC_MATCHOPTIONS_OR, mOr);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_NEW, mNew);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_UNSEEN, mUnseen);
-	DDX_Check(pDX, IDC_MATCHOPTIONS_IMPORTANT, mImportant);
+	DDX_Check(pDX, IDC_MATCHOPTIONS_FLAGGED, mFlagged);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_ANSWERED, mAnswered);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_DELETED, mDeleted);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_DRAFT, mDraft);
+	DDX_Check(pDX, IDC_MATCHOPTIONS_IMPORTANT, mImportant);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_SENTTODAY, mSentToday);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_SENTYESTERDAY, mSentYesterday);
 	DDX_Check(pDX, IDC_MATCHOPTIONS_SENTWEEK, mSentThisWeek);
@@ -152,10 +154,11 @@ void CMatchOptionsDialog::SetMatchItems(NMbox::EViewMode mbox_mode, const CMatch
 	// Do all other bits
 	mNew = match.GetBitsSet()[CMatchItem::eNew];
 	mUnseen = match.GetBitsSet()[CMatchItem::eUnseen];
-	mImportant = match.GetBitsSet()[CMatchItem::eFlagged];
+	mFlagged = match.GetBitsSet()[CMatchItem::eFlagged];
 	mAnswered = match.GetBitsSet()[CMatchItem::eAnswered];
 	mDeleted = match.GetBitsSet()[CMatchItem::eDeleted];
 	mDraft = match.GetBitsSet()[CMatchItem::eDraft];
+	mImportant = match.GetBitsSet()[CMatchItem::eImportant];
 	mSentToday = match.GetBitsSet()[CMatchItem::eSentToday];
 	mSentYesterday = match.GetBitsSet()[CMatchItem::eSentSinceYesterday];
 	mSentThisWeek = match.GetBitsSet()[CMatchItem::eSentThisWeek];
@@ -210,10 +213,11 @@ CMatchItem CMatchOptionsDialog::GetMatchItems(NMbox::EViewMode& mbox_mode, bool&
 	// Do all other bits
 	new_bits[CMatchItem::eNew] = mNew;
 	new_bits[CMatchItem::eUnseen] = mUnseen;
-	new_bits[CMatchItem::eFlagged] = mImportant;
+	new_bits[CMatchItem::eFlagged] = mFlagged;
 	new_bits[CMatchItem::eAnswered] = mAnswered;
 	new_bits[CMatchItem::eDeleted] = mDeleted;
 	new_bits[CMatchItem::eDraft] = mDraft;
+	new_bits[CMatchItem::eImportant] = mImportant;
 	new_bits[CMatchItem::eSentToday] = mSentToday;
 	new_bits[CMatchItem::eSentSinceYesterday] = mSentYesterday;
 	new_bits[CMatchItem::eSentThisWeek] = mSentThisWeek;

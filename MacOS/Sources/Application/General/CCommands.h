@@ -104,17 +104,18 @@ const	CommandT	cmd_SortMailboxAttachment = 1113;
 const	CommandT	cmd_SortMailboxParts = 1114;
 const	CommandT	cmd_SortMailboxMatch = 1115;
 const	CommandT	cmd_SortMailboxDisconnected = 1116;
+const	CommandT	cmd_SortMailboxImportant = 1117;
 
 const	CommandT	cmd_OpenMessage = 1500;
 
 const	CommandT	cmd_ThreadSelectAll = 1600;
 const	CommandT	cmd_ThreadMarkSeen = 1601;
-const	CommandT	cmd_ThreadMarkImportant = 1602;
+const	CommandT	cmd_ThreadMarkFlagged = 1602;
 const	CommandT	cmd_ThreadMarkDeleted = 1603;
 const	CommandT	cmd_ThreadSkip = 1604;
 
 const	CommandT	cmd_MatchUnseen = 1650;
-const	CommandT	cmd_MatchImportant = 1651;
+const	CommandT	cmd_MatchFlagged = 1651;
 const	CommandT	cmd_MatchDeleted = 1652;
 const	CommandT	cmd_MatchSentToday = 1653;
 const	CommandT	cmd_MatchFrom = 1654;
@@ -159,12 +160,13 @@ const	CommandT	cmd_MessageCopyExplicit = 2050;
 const	CommandT	cmd_MessageMoveExplicit = 2051;
 
 const	CommandT	cmd_FlagsSeen = 2100;
-const	CommandT	cmd_FlagsImportant = 2101;
+const	CommandT	cmd_FlagsFlagged = 2101;
 const	CommandT	cmd_FlagsAnswered = 2102;
 const	CommandT	cmd_FlagsDeleted = 2103;
 const	CommandT	cmd_FlagsDraft = 2104;
 const	CommandT	cmd_FlagsForwarded = 2105;
 const	CommandT	cmd_FlagsMDNSent = 2106;
+const	CommandT	cmd_FlagsImportant = 2107;
 
 const	CommandT	cmd_FlagsLabel1 = 2200;
 const	CommandT	cmd_FlagsLabel2 = 2201;

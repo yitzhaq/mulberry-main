@@ -51,7 +51,8 @@ public:
 		eSelectedSmart,
 		eSelectedSubject,
 		eSelectedDate,
-		eMatchLast = eSelectedDate,
+		eImportant,
+		eMatchLast = eImportant,
 		eSelected_First = eSelectedTo,
 		eSelected_Last = eSelectedDate
 	};

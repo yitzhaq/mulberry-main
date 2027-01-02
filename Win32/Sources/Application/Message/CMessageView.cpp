@@ -116,8 +116,8 @@ BEGIN_MESSAGE_MAP(CMessageView, CBaseView)
 
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_SEEN, OnUpdateMessageFlagsSeen)
 	ON_COMMAND(IDM_FLAGS_SEEN, OnMessageFlagsSeen)
-	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateMessageFlagsImportant)
-	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnMessageFlagsImportant)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_FLAGGED, OnUpdateMessageFlagsFlagged)
+	ON_COMMAND(IDM_FLAGS_FLAGGED, OnMessageFlagsFlagged)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_ANSWERED, OnUpdateMessageFlagsAnswered)
 	ON_COMMAND(IDM_FLAGS_ANSWERED, OnMessageFlagsAnswered)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_DELETED, OnUpdateMessageFlagsDeleted)
@@ -128,6 +128,8 @@ BEGIN_MESSAGE_MAP(CMessageView, CBaseView)
 	ON_COMMAND(IDM_FLAGS_FORWARDED, OnMessageFlagsForwarded)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_MDNSENT, OnUpdateMessageFlagsMDNSent)
 	ON_COMMAND(IDM_FLAGS_MDNSENT, OnMessageFlagsMDNSent)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateMessageFlagsImportant)
+	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnMessageFlagsImportant)
 	ON_UPDATE_COMMAND_UI_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnUpdateMessageFlagsLabel)
 	ON_COMMAND_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnMessageFlagsLabel)
 
@@ -1577,7 +1579,7 @@ void CMessageView::OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI)
 	OnUpdateMessageFlags(pCmdUI, NMessage::eSeen);
 }
 
-void CMessageView::OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI)
+void CMessageView::OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI)
 {
 	OnUpdateMessageFlags(pCmdUI, NMessage::eFlagged);
 }
@@ -1605,6 +1607,11 @@ void CMessageView::OnUpdateMessageFlagsForwarded(CCmdUI* pCmdUI)
 void CMessageView::OnUpdateMessageFlagsMDNSent(CCmdUI* pCmdUI)
 {
 	OnUpdateMessageFlags(pCmdUI, NMessage::eMDNSent);
+}
+
+void CMessageView::OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI)
+{
+	OnUpdateMessageFlags(pCmdUI, NMessage::eImportant);
 }
 
 void CMessageView::OnUpdateMessageFlagsLabel(CCmdUI* pCmdUI)
@@ -1679,7 +1686,7 @@ bool CMessageView::HandleChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 	case 'i':
 	case 'I':
-		cmd = IDM_FLAGS_IMPORTANT;
+		cmd = IDM_FLAGS_FLAGGED;
 		break;
 
 	case 'r':
@@ -1898,7 +1905,7 @@ void CMessageView::OnMessageFlagsAnswered()
 	OnMessageFlags(NMessage::eAnswered);
 }
 
-void CMessageView::OnMessageFlagsImportant()
+void CMessageView::OnMessageFlagsFlagged()
 {
 	OnMessageFlags(NMessage::eFlagged);
 }
@@ -1916,6 +1923,11 @@ void CMessageView::OnMessageFlagsForwarded()
 void CMessageView::OnMessageFlagsMDNSent()
 {
 	OnMessageFlags(NMessage::eMDNSent);
+}
+
+void CMessageView::OnMessageFlagsImportant()
+{
+	OnMessageFlags(NMessage::eImportant);
 }
 
 void CMessageView::OnMessageFlagsLabel(UINT nID)

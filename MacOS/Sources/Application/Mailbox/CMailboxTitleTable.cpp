@@ -294,6 +294,11 @@ void CMailboxTitleTable::GetTooltipText(cdstring& txt, const STableCell &inCell)
 		txt += os_endl;
 		txt += "cached, partially cached or fully cached";
 		break;
+	case eMboxColumnImportant:
+		txt = "Indicates whether the message is likely to be";
+		txt += os_endl;
+		txt += "important, as marked by the server or by you";
+		break;
 
 	default:;
 	}

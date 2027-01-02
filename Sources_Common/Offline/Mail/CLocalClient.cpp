@@ -4467,7 +4467,8 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 							lmsg->GetIndexHeaderStart() + lmsg->GetIndexStart());
 
 	case CSearchItem::eKeyword:
-		return false;
+		return (*static_cast<const cdstring*>(spec->GetData()) == cFLAGIMPORTANT) &&
+				(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eImportant);
 
 	case CSearchItem::eLabel:
 	{
@@ -4583,7 +4584,8 @@ bool CLocalClient::SearchMessage(const CLocalMessage* lmsg, const CSearchItem* s
 		return !(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eFlagged);
 
 	case CSearchItem::eUnkeyword:
-		return false;
+		return (*static_cast<const cdstring*>(spec->GetData()) == cFLAGIMPORTANT) &&
+				!(mIndexList[GetIndex(lmsg)].Flags() & NMessage::eImportant);
 
 	case CSearchItem::eGroup:
 	case CSearchItem::eFuzzy:

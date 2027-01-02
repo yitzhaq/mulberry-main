@@ -346,6 +346,11 @@ Boolean CMailboxTable::ObeyCommand(CommandT inCommand,void *ioParam)
 			mTableView->SetSortBy(cSortMessageDisconnected);
 			break;
 
+		case cmd_SortMailboxImportant:
+			// Change sort by
+			mTableView->SetSortBy(cSortMessageImportant);
+			break;
+
 		case cmd_ToolbarMessageCopyPopup:
 		case cmd_ToolbarMessageCopyOptionPopup:
 		{
@@ -537,6 +542,7 @@ void CMailboxTable::FindCommandStatus(
 		case cmd_SortMailboxParts:
 		case cmd_SortMailboxMatch:
 		case cmd_SortMailboxDisconnected:
+		case cmd_SortMailboxImportant:
 			outEnabled = true;
 			outUsesMark = true;
 			if (GetMbox() && (GetMbox()->GetSortBy() == cSortMessageTo + inCommand - cmd_SortMailboxTo))

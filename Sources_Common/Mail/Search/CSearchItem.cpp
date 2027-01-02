@@ -88,6 +88,10 @@ CSearchItem::CSearchItem(NMessage::EFlags set_flag, NMessage::EFlags unset_flag,
 		and_list->push_back(new CSearchItem(eDraft));
 	else if (unset_flag & NMessage::eDraft)
 		and_list->push_back(new CSearchItem(eUndraft));
+	if (set_flag & NMessage::eImportant)
+		and_list->push_back(new CSearchItem(eKeyword, cFLAGIMPORTANT));
+	else if (unset_flag & NMessage::eImportant)
+		and_list->push_back(new CSearchItem(eUnkeyword, cFLAGIMPORTANT));
 		
 	// Check for keywords
 	for(unsigned long i = 0; i < NMessage::eMaxLabels; i++)

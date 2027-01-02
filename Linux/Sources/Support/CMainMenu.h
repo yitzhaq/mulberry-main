@@ -94,7 +94,7 @@ public:
 	enum {kSortTo = 1, kSortFrom, kSortReply, kSortSender, kSortCC, kSortSubject, 
 				kSortThread, kSortDateSent, kSortDateReceived, kSortSize, kSortFlags,
 				kSortNumber, kSortSmartAddress, kSortAttachments, kSortParts,
-				kSortMatching, kSortDisconnected};
+				kSortMatching, kSortDisconnected, kSortImportant};
 
 	enum {kMessagesReadPrev = 1, kMessagesReadNext, kMessagesDelAndReadNext,
 				kMessagesCopyAndReadNext, kMessagesReply, kMessagesReplyToSender,
@@ -103,7 +103,7 @@ public:
 				kMessagesCopyTo, kMessagesCopyNow, kMessagesFlags,
 				kMessagesViewParts, kMessagesExtractParts, kMessagesDecodeEmbedded,
 				kMessagesVerifyDecrypt, kMessagesDelete, kMessagesShowHeader};
-	enum {kFlagsSeen = 1, kFlagsImportant, kFlagsAnswered, kFlagsDeleted, 
+	enum {kFlagsSeen = 1, kFlagsFlagged, kFlagsAnswered, kFlagsDeleted, 
 				kFlagsDraft, kFlagsLabel1, kFlagsLabel2, kFlagsLabel3, kFlagsLabel4, kFlagsLabel5, kFlagsLabel6, kFlagsLabel7, kFlagsLabel8};
 	enum {kDecodeBinHex = 1, kDecodeUU};
 	

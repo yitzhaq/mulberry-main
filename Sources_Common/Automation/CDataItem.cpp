@@ -97,7 +97,7 @@ const char* cFlagDescriptors[] = {"None",
 									"",				// 1L << 7
 									"",				// 1L << 8
 									"",				// 1L << 9
-									"",				// 1L << 10
+									"Important",	// 1L << 10
 									"",				// 1L << 11
 									"Label1",		// 1L << 12
 									"Label2",		// 1L << 13

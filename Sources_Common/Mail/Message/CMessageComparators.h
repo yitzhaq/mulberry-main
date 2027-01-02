@@ -318,4 +318,18 @@ protected:
 
 };
 
+class CMessageImportantComparator : public CMessageComparator
+{
+public:
+	CMessageImportantComparator(bool ascending = true);
+	virtual ~CMessageImportantComparator();
+
+	virtual MessageCompare	GetComparator()
+						{ return CompareFN; }
+
+protected:
+	static bool	CompareFN(CMessage* inMsg1, CMessage* inMsg2);
+
+};
+
 #endif

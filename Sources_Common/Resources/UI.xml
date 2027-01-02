@@ -130,6 +130,7 @@
 	<string id="UI::MailboxTips::IS">Message is: </string>
 	<string id="UI::MailboxTips::UNSEEN">Unseen</string>
 	<string id="UI::MailboxTips::SEEN">Seen</string>
+	<string id="UI::MailboxTips::FLAGGED"> and Flagged</string>
 	<string id="UI::MailboxTips::IMPORTANT"> and Important</string>
 	<string id="UI::MailboxTips::DELETED"> and Deleted</string>
 	<string id="UI::MailboxTips::DRAFT"> and a Draft</string>
@@ -252,6 +253,7 @@
 		<string>Parts</string>
 		<string>?</string>
 		<string>^</string>
+		<string>Important</string>
 	</stringarray>
 
 	<stringarray id="UI::Titles::Rules">

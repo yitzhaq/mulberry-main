@@ -936,6 +936,10 @@ void CActionItem::GenerateSIEVEScript(std::ostream& out) const
         {
             temp =  "$Forwarded";
         }
+        else if (flags & NMessage::eImportant)
+        {
+            temp =  "$Important";
+        }
         else if (flags & NMessage::eLabels)
         {
             // Scan over all labels and add each

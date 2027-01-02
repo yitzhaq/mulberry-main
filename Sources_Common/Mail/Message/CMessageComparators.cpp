@@ -1021,3 +1021,33 @@ bool CMessageDisconnectedComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg
 		pdiff = inMsg1->IsPartialLocal() - inMsg2->IsPartialLocal();
 	return (pdiff ? (sOrder * pdiff > 0) : (sOrder * sNumDiff < 0));
 }
+
+#pragma mark -
+
+// __________________________________________________________________________________________________
+// C L A S S __ C M E S S A G E I M P O R T A N T C O M P A R A T O R
+// __________________________________________________________________________________________________
+
+// C O N S T R U C T I O N / D E S T R U C T I O N  M E T H O D S
+
+// Default constructor
+CMessageImportantComparator::CMessageImportantComparator(bool ascending)
+	: CMessageComparator(ascending)
+{
+} // CMessageImportantComparator::CMessageImportantComparator
+
+// Default destructor
+CMessageImportantComparator::~CMessageImportantComparator()
+{
+} // CMessageImportantComparator::~CMessageImportantComparator
+
+bool CMessageImportantComparator::CompareFN(CMessage* inMsg1, CMessage* inMsg2)
+{
+	// Test cached state first
+	bool result = false;
+	if (TestCachedState(inMsg1, inMsg2, result))
+		return result;
+
+	long pdiff = inMsg1->IsImportant() - inMsg2->IsImportant();
+	return (pdiff ? (sOrder * pdiff > 0) : (sOrder * sNumDiff < 0));
+}

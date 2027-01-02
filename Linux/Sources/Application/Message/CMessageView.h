@@ -271,7 +271,7 @@ public:
 	void	OnUpdateMessageDelete(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsTop(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsSeen(CCmdUI* pCmdUI);
-	void	OnUpdateMessageFlagsImportant(CCmdUI* pCmdUI);
+	void	OnUpdateMessageFlagsFlagged(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsAnswered(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsDeleted(CCmdUI* pCmdUI);
 	void	OnUpdateMessageFlagsDraft(CCmdUI* pCmdUI);
@@ -321,7 +321,7 @@ public:
 	void	OnAddressCopy(UINT nID);			// Copy the message's addresses to an address book
 #endif
 	void	OnMessageFlagsSeen();
-	void	OnMessageFlagsImportant();
+	void	OnMessageFlagsFlagged();
 	void	OnMessageFlagsAnswered();
 	void	OnMessageFlagsDraft();
 	void	OnMessageFlagsLabel(JIndex nID);

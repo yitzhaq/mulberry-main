@@ -125,7 +125,7 @@ void CPrefsLetterOptions::OnCreate()
     assert( mDeleteOriginalDraft != NULL );
 
     mTemplateDrafts =
-        new JXTextCheckbox("Don't Delete Important Drafts", this,
+        new JXTextCheckbox("Don't Delete Flagged Drafts", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
                     JXWidget::ScaleLayout(10),JXWidget::ScaleLayout(300), JXWidget::ScaleLayoutSpan(10,190),JXWidget::ScaleLayoutSpan(300,20));
     assert( mTemplateDrafts != NULL );

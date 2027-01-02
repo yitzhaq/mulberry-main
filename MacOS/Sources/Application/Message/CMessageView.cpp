@@ -303,7 +303,7 @@ Boolean CMessageView::HandleKeyPress(const EventRecord	&inKeyEvent)
 
 	case 'i':
 	case 'I':
-		cmd = cmd_FlagsImportant;
+		cmd = cmd_FlagsFlagged;
 		break;
 
 	case 'r':
@@ -556,7 +556,7 @@ Boolean CMessageView::ObeyCommand(CommandT inCommand, void *ioParam)
 			OnMessageFlags(NMessage::eSeen);
 			break;
 
-		case cmd_FlagsImportant:
+		case cmd_FlagsFlagged:
 			// Toggle state
 			OnMessageFlags(NMessage::eFlagged);
 			break;
@@ -569,6 +569,21 @@ Boolean CMessageView::ObeyCommand(CommandT inCommand, void *ioParam)
 		case cmd_FlagsDraft:
 			// Toggle state
 			OnMessageFlags(NMessage::eDraft);
+			break;
+
+		case cmd_FlagsForwarded:
+			// Toggle state
+			OnMessageFlags(NMessage::eForwarded);
+			break;
+
+		case cmd_FlagsMDNSent:
+			// Toggle state
+			OnMessageFlags(NMessage::eMDNSent);
+			break;
+
+		case cmd_FlagsImportant:
+			// Toggle state
+			OnMessageFlags(NMessage::eImportant);
 			break;
 
 		case cmd_FlagsLabel1:
@@ -854,7 +869,7 @@ void CMessageView::FindCommandStatus(
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eSeen);
 			break;
 
-		case cmd_FlagsImportant:
+		case cmd_FlagsFlagged:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eFlagged);
 			break;
 
@@ -868,6 +883,18 @@ void CMessageView::FindCommandStatus(
 
 		case cmd_FlagsDraft:
 			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eDraft);
+			break;
+
+		case cmd_FlagsForwarded:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eForwarded);
+			break;
+
+		case cmd_FlagsMDNSent:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eMDNSent);
+			break;
+
+		case cmd_FlagsImportant:
+			FindFlagCommandStatus(outEnabled, outUsesMark, outMark, NMessage::eImportant);
 			break;
 
 		case cmd_FlagsLabel1:

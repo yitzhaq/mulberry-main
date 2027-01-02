@@ -171,7 +171,7 @@ bool CMailboxInfoTable::HandleChar(const int key, const JXKeyModifiers& modifier
 				break;
 			case 'i':
 			case 'I':
-				cmd = CCommand::eCommandMailboxMatchImportant;
+				cmd = CCommand::eCommandMailboxMatchFlagged;
 				break;
 			case 'd':
 			case 'D':
@@ -264,7 +264,7 @@ bool CMailboxInfoTable::HandleChar(const int key, const JXKeyModifiers& modifier
 
 		case 'i':
 		case 'I':
-			cmd = CCommand::eFlagsImportant;
+			cmd = CCommand::eFlagsFlagged;
 			break;
 
 		case 'e':
@@ -407,11 +407,11 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	case CCommand::eMailboxNextSearch:
 	case CCommand::eCommandMailboxThreadAll:
 	case CCommand::eCommandMailboxThreadMarkSeen:
-	case CCommand::eCommandMailboxThreadMarkImportant:
+	case CCommand::eCommandMailboxThreadMarkFlagged:
 	case CCommand::eCommandMailboxThreadMarkDeleted:
 	case CCommand::eCommandMailboxThreadSkip:
 	case CCommand::eCommandMailboxMatchUnseen:
-	case CCommand::eCommandMailboxMatchImportant:
+	case CCommand::eCommandMailboxMatchFlagged:
 	case CCommand::eCommandMailboxMatchDeleted:
 	case CCommand::eCommandMailboxMatchSentToday:
 	case CCommand::eCommandMailboxMatchFrom:
@@ -503,7 +503,7 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 				OnUpdateFlagsSeen(cmdui);
 				break;
 			case 2:
-				OnUpdateFlagsImportant(cmdui);
+				OnUpdateFlagsFlagged(cmdui);
 				break;
 			case 3:
 				OnUpdateFlagsAnswered(cmdui);
@@ -514,9 +514,12 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 			case 5:
 				OnUpdateFlagsDraft(cmdui);
 				break;
+			case 6:
+				OnUpdateFlags(cmdui, NMessage::eImportant);
+				break;
 			default:
-				OnUpdateFlags(cmdui, static_cast<NMessage::EFlags>(NMessage::eLabel1 << (cmdui->mMenuIndex - 6)));
-				cmdui->SetText(CPreferences::sPrefs->mLabels.GetValue()[cmdui->mMenuIndex - 6]->name);
+				OnUpdateFlags(cmdui, static_cast<NMessage::EFlags>(NMessage::eLabel1 << (cmdui->mMenuIndex - 7)));
+				cmdui->SetText(CPreferences::sPrefs->mLabels.GetValue()[cmdui->mMenuIndex - 7]->name);
 				break;
 			}
 		}
@@ -528,8 +531,8 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 		OnUpdateFlagsSeen(cmdui);
 		return;
 
-	case CCommand::eFlagsImportant:
-		OnUpdateFlagsImportant(cmdui);
+	case CCommand::eFlagsFlagged:
+		OnUpdateFlagsFlagged(cmdui);
 		return;
 
 	case CCommand::eFlagsAnswered:
@@ -550,6 +553,10 @@ void CMailboxInfoTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 
 	case CCommand::eFlagsMDNSent:
 		OnUpdateFlags(cmdui, NMessage::eMDNSent);
+		return;
+
+	case CCommand::eFlagsImportant:
+		OnUpdateFlags(cmdui, NMessage::eImportant);
 		return;
 
 	case CCommand::eFlagsLabel1:
@@ -746,7 +753,7 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		DoFlagMailMessage(NMessage::eSeen);
 		return true;
 
-	case CCommand::eFlagsImportant:
+	case CCommand::eFlagsFlagged:
 		DoFlagMailMessage(NMessage::eFlagged);
 		return true;
 
@@ -768,6 +775,10 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 
 	case CCommand::eFlagsMDNSent:
 		DoFlagMailMessage(NMessage::eMDNSent);
+		return true;
+
+	case CCommand::eFlagsImportant:
+		DoFlagMailMessage(NMessage::eImportant);
 		return true;
 
 	case CCommand::eFlagsLabel1:
@@ -799,8 +810,11 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 		case 5:
 			DoFlagMailMessage(NMessage::eDraft);
 			break;
+		case 6:
+			DoFlagMailMessage(NMessage::eImportant);
+			break;
 		default:
-			DoFlagMailMessage(static_cast<NMessage::EFlags>(NMessage::eLabel1 << (menu->mIndex - 6)));
+			DoFlagMailMessage(static_cast<NMessage::EFlags>(NMessage::eLabel1 << (menu->mIndex - 7)));
 			break;
 		}
 		break;
@@ -812,8 +826,8 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 	case CCommand::eCommandMailboxThreadMarkSeen:
 		OnThreadMarkSeen();
 		break;
-	case CCommand::eCommandMailboxThreadMarkImportant:
-		OnThreadMarkImportant();
+	case CCommand::eCommandMailboxThreadMarkFlagged:
+		OnThreadMarkFlagged();
 		break;
 	case CCommand::eCommandMailboxThreadMarkDeleted:
 		OnThreadMarkDeleted();
@@ -825,8 +839,8 @@ bool CMailboxInfoTable::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 	case CCommand::eCommandMailboxMatchUnseen:
 		OnMatchUnseen();
 		break;
-	case CCommand::eCommandMailboxMatchImportant:
-		OnMatchImportant();
+	case CCommand::eCommandMailboxMatchFlagged:
+		OnMatchFlagged();
 		break;
 	case CCommand::eCommandMailboxMatchDeleted:
 		OnMatchDeleted();
@@ -1068,7 +1082,7 @@ void CMailboxInfoTable::OnUpdateFlagsAnswered(CCmdUI* pCmdUI)
 	OnUpdateFlags(pCmdUI, NMessage::eAnswered);
 }
 
-void CMailboxInfoTable::OnUpdateFlagsImportant(CCmdUI* pCmdUI)
+void CMailboxInfoTable::OnUpdateFlagsFlagged(CCmdUI* pCmdUI)
 {
 	OnUpdateFlags(pCmdUI, NMessage::eFlagged);
 }

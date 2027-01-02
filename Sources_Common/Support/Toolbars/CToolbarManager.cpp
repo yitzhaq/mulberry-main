@@ -1180,11 +1180,11 @@ cdstring CToolbarManager::GetPopupMenuItems(unsigned long index)
 	switch(index)
 	{
 	case ePopupMenu_Select:
-		return cdstring("Seen | Unseen | Important | Unimportant | Answered | Unanswered | "
-  			   			"Deleted | Undeleted | Draft | Not Draft %l | Matching | Non Matching %l | "
+		return cdstring("Seen | Unseen | Flagged | Unflagged | Answered | Unanswered | "
+  			   			"Deleted | Undeleted | Draft | Not Draft | Important | Not Important %l | Matching | Non Matching %l | "
   			   			"Label1 | Label2 | Label3 | Label4 | Label5 | Label6 | Label7 | Label8");
 	case ePopupMenu_Flags:
-		return cdstring("Seen %b | Important %b | Answered %b | Deleted %b | Draft %b %l | "
+		return cdstring("Seen %b | Flagged %b | Answered %b | Deleted %b | Draft %b | Important %b %l | "
   			   			"Label1 %b | Label2 %b | Label3 %b | Label4 %b | Label5 %b | Label6 %b | Label7 %b | Label8 %b");
 	default:
 		return cdstring::null_str;

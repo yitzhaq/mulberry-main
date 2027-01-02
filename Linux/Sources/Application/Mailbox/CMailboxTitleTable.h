@@ -34,6 +34,7 @@ class	CMailboxTitleTable : public CTitleTableView
 		eMailboxTitleIconAttachments,
 		eMailboxTitleIconMatch,
 		eMailboxTitleIconDisconnected,
+		eMailboxTitleIconImportant,
 		eMailboxTitleIconMax
 	};
 
@@ -56,6 +57,7 @@ class	CMailboxTitleTable : public CTitleTableView
 		cColumnParts,
 		cColumnMatch,
 		cColumnDisconnected,
+		cColumnImportant,
 		cColumnInsertAfter,
 		cColumnInsertBefore,
 		cColumnDelete

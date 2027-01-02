@@ -1650,7 +1650,7 @@ void CLetterWindow::DraftSaved()
 			// Must be a draft
 			if ((*iter)->IsDraft())
 			{
-				// Don't delete Important if requested
+				// Don't delete Flagged if requested
 				if (CPreferences::sPrefs->mTemplateDrafts.GetValue() && (*iter)->IsFlagged())
 					continue;
 				

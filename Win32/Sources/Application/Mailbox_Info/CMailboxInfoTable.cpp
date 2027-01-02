@@ -79,12 +79,12 @@ BEGIN_MESSAGE_MAP(CMailboxInfoTable, CMailboxTable)
 
 	ON_COMMAND(IDC_MAILBOX_THREADSELECTALL, OnThreadSelectAll)
 	ON_COMMAND(IDC_MAILBOX_THREADMARKSEEN, OnThreadMarkSeen)
-	ON_COMMAND(IDC_MAILBOX_THREADMARKIMPORTANT, OnThreadMarkImportant)
+	ON_COMMAND(IDC_MAILBOX_THREADMARKFLAGGED, OnThreadMarkFlagged)
 	ON_COMMAND(IDC_MAILBOX_THREADMARKDELETED, OnThreadMarkDeleted)
 	ON_COMMAND(IDC_MAILBOX_THREADSKIP, OnThreadSkip)
 
 	ON_COMMAND(IDC_MAILBOX_MATCHUNSEEN, OnMatchUnseen)
-	ON_COMMAND(IDC_MAILBOX_MATCHIMPORTANT, OnMatchImportant)
+	ON_COMMAND(IDC_MAILBOX_MATCHFLAGGED, OnMatchFlagged)
 	ON_COMMAND(IDC_MAILBOX_MATCHDELETED, OnMatchDeleted)
 	ON_COMMAND(IDC_MAILBOX_MATCHSENTTODAY, OnMatchSentToday)
 	ON_COMMAND(IDC_MAILBOX_MATCHFROM, OnMatchFrom)
@@ -116,14 +116,16 @@ BEGIN_MESSAGE_MAP(CMailboxInfoTable, CMailboxTable)
 	ON_COMMAND(IDM_FLAGS_SEEN, OnFlagsSeen)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_ANSWERED, OnUpdateFlagsAnswered)
 	ON_COMMAND(IDM_FLAGS_ANSWERED, OnFlagsAnswered)
-	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateFlagsImportant)
-	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnFlagsImportant)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_FLAGGED, OnUpdateFlagsFlagged)
+	ON_COMMAND(IDM_FLAGS_FLAGGED, OnFlagsFlagged)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_DRAFT, OnUpdateFlagsDraft)
 	ON_COMMAND(IDM_FLAGS_DRAFT, OnFlagsDraft)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_FORWARDED, OnUpdateFlagsForwarded)
 	ON_COMMAND(IDM_FLAGS_FORWARDED, OnFlagsForwarded)
 	ON_UPDATE_COMMAND_UI(IDM_FLAGS_MDNSENT, OnUpdateFlagsMDNSent)
 	ON_COMMAND(IDM_FLAGS_MDNSENT, OnFlagsMDNSent)
+	ON_UPDATE_COMMAND_UI(IDM_FLAGS_IMPORTANT, OnUpdateFlagsImportant)
+	ON_COMMAND(IDM_FLAGS_IMPORTANT, OnFlagsImportant)
 	ON_UPDATE_COMMAND_UI_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnUpdateFlagsLabel)
 	ON_COMMAND_RANGE(IDM_FLAGS_LABEL1, IDM_FLAGS_LABEL8, OnFlagsLabel)
 
@@ -144,7 +146,7 @@ BEGIN_MESSAGE_MAP(CMailboxInfoTable, CMailboxTable)
 	ON_COMMAND(IDC_TOOLBARMAILBOXMATCHOPTIONBTN, OnMatchOption)
 
 	ON_UPDATE_COMMAND_UI(IDC_TOOLBARMAILBOXSELECTPOPUP, OnUpdateAlways)
-	ON_COMMAND_RANGE(IDM_SELECT_SEEN, IDM_SELECT_NONMATCH, OnSelectPopup)
+	ON_COMMAND_RANGE(IDM_SELECT_SEEN, IDM_SELECT_NOTIMPORTANT, OnSelectPopup)
 	ON_COMMAND_RANGE(IDM_SELECT_LABEL1, IDM_SELECT_LABEL8, OnSelectPopup)
 
 	ON_UPDATE_COMMAND_UI(IDC_TOOLBARMAILBOXAPPLYRULES, OnUpdateMailboxApplyRules)
@@ -378,7 +380,7 @@ bool CMailboxInfoTable::HandleChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 					break;
 				case 'i':
 				case 'I':
-					cmd = IDC_MAILBOX_THREADMARKIMPORTANT;
+					cmd = IDC_MAILBOX_THREADMARKFLAGGED;
 					break;
 				case 'd':
 				case 'D':
@@ -408,7 +410,7 @@ bool CMailboxInfoTable::HandleChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 				break;
 			case 'i':
 			case 'I':
-				cmd = IDC_MAILBOX_MATCHIMPORTANT;
+				cmd = IDC_MAILBOX_MATCHFLAGGED;
 				break;
 			case 'd':
 			case 'D':
@@ -492,7 +494,7 @@ bool CMailboxInfoTable::HandleChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 		case 'i':
 		case 'I':
-			cmd = IDM_FLAGS_IMPORTANT;
+			cmd = IDM_FLAGS_FLAGGED;
 			break;
 
 		case 'e':
@@ -708,7 +710,7 @@ void CMailboxInfoTable::OnUpdateFlagsAnswered(CCmdUI* pCmdUI)
 	OnUpdateFlags(pCmdUI, NMessage::eAnswered);
 }
 
-void CMailboxInfoTable::OnUpdateFlagsImportant(CCmdUI* pCmdUI)
+void CMailboxInfoTable::OnUpdateFlagsFlagged(CCmdUI* pCmdUI)
 {
 	OnUpdateFlags(pCmdUI, NMessage::eFlagged);
 }
@@ -726,6 +728,11 @@ void CMailboxInfoTable::OnUpdateFlagsForwarded(CCmdUI* pCmdUI)
 void CMailboxInfoTable::OnUpdateFlagsMDNSent(CCmdUI* pCmdUI)
 {
 	OnUpdateFlags(pCmdUI, NMessage::eMDNSent);
+}
+
+void CMailboxInfoTable::OnUpdateFlagsImportant(CCmdUI* pCmdUI)
+{
+	OnUpdateFlags(pCmdUI, NMessage::eImportant);
 }
 
 void CMailboxInfoTable::OnUpdateFlagsLabel(CCmdUI* pCmdUI)
@@ -854,7 +861,7 @@ void CMailboxInfoTable::OnFlagsAnswered()
 	DoFlagMailMessage(NMessage::eAnswered);
 }
 
-void CMailboxInfoTable::OnFlagsImportant()
+void CMailboxInfoTable::OnFlagsFlagged()
 {
 	DoFlagMailMessage(NMessage::eFlagged);
 }
@@ -872,6 +879,11 @@ void CMailboxInfoTable::OnFlagsForwarded()
 void CMailboxInfoTable::OnFlagsMDNSent()
 {
 	DoFlagMailMessage(NMessage::eMDNSent);
+}
+
+void CMailboxInfoTable::OnFlagsImportant()
+{
+	DoFlagMailMessage(NMessage::eImportant);
 }
 
 void CMailboxInfoTable::OnFlagsLabel(UINT nID)

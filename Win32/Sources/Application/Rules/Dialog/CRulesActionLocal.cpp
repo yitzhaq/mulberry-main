@@ -53,7 +53,7 @@ enum
 enum
 {
 	eRules_Flag_Seen = IDM_RULES_ACTIONS_FLAGSEEN,
-	eRules_Flag_Important,
+	eRules_Flag_Flagged,
 	eRules_Flag_Answered,
 	eRules_Flag_Deleted,
 	eRules_Flag_Draft,
@@ -65,7 +65,8 @@ enum
 	eRules_Flag_Label5,
 	eRules_Flag_Label6,
 	eRules_Flag_Label7,
-	eRules_Flag_Label8
+	eRules_Flag_Label8,
+	eRules_Flag_Important
 };
 
 BEGIN_MESSAGE_MAP(CRulesActionLocal, CRulesAction)
@@ -73,7 +74,7 @@ BEGIN_MESSAGE_MAP(CRulesActionLocal, CRulesAction)
 	ON_WM_SETFOCUS()
 	
 	ON_COMMAND_RANGE(IDM_RULES_ACTIONS_SETFLAG, IDM_RULES_ACTIONS_SPEAK, OnSetAction)
-	ON_COMMAND_RANGE(IDM_RULES_ACTIONS_FLAGSEEN, IDM_RULES_ACTIONS_LABEL8, OnSetFlag)
+	ON_COMMAND_RANGE(IDM_RULES_ACTIONS_FLAGSEEN, IDM_RULES_ACTIONS_FLAGIMPORTANT, OnSetFlag)
 	ON_COMMAND_RANGE(IDM_CopyToPopupNone, IDM_CopyToPopupEnd, OnMailboxPopup)
 	ON_COMMAND(IDC_RULES_ACTIONS_OPTIONS, OnSetOptions)
 	ON_COMMAND_RANGE(IDM_SOUND_Start, IDM_SOUND_End, OnSoundPopup)
@@ -368,7 +369,8 @@ NMessage::EFlags cMenuToFlagMap[] = {NMessage::eSeen,
 										NMessage::eLabel5,
 										NMessage::eLabel6,
 										NMessage::eLabel7,
-										NMessage::eLabel8
+										NMessage::eLabel8,
+										NMessage::eImportant
 										};
 
 CActionItem* CRulesActionLocal::GetActionItem() const
@@ -442,7 +444,7 @@ void CRulesActionLocal::SetActionItem(const CActionItem* spec)
 				popup2 = eRules_Flag_Seen;
 				break;
 			case NMessage::eFlagged:
-				popup2 = eRules_Flag_Important;
+				popup2 = eRules_Flag_Flagged;
 				break;
 			case NMessage::eAnswered:
 				popup2 = eRules_Flag_Answered;
@@ -452,6 +454,9 @@ void CRulesActionLocal::SetActionItem(const CActionItem* spec)
 				break;
 			case NMessage::eDraft:
 				popup2 = eRules_Flag_Draft;
+				break;
+			case NMessage::eImportant:
+				popup2 = eRules_Flag_Important;
 				break;
 			case NMessage::eLabel1:
 				popup2 = eRules_Flag_Label1;

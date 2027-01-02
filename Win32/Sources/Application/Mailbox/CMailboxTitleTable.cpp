@@ -67,6 +67,10 @@ void CMailboxTitleTable::DrawItem(CDC* pDC, SColumnInfo& col_info, const CRect &
 	case eMboxColumnDisconnected:
 		DrawIcon(pDC, col_info, IDI_TITLE_FLAG_DISCONNECTED, cellRect);
 		break;
+
+	case eMboxColumnImportant:
+		DrawIcon(pDC, col_info, IDI_TITLE_FLAG_IMPORTANT, cellRect);
+		break;
 	
 	default:
 		DrawText(pDC, col_info, cellRect);
@@ -154,6 +158,11 @@ void CMailboxTitleTable::GetTooltipText(cdstring& txt, const STableCell& cell)
 		txt = "Indicates whether the message is not locally";
 		txt += os_endl;
 		txt += "cached, partially cached or fully cached";
+		break;
+	case eMboxColumnImportant:
+		txt = "Indicates whether the message is likely to be";
+		txt += os_endl;
+		txt += "important, as marked by the server or by you";
 		break;
 
 	default:;

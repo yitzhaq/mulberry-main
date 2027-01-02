@@ -51,10 +51,11 @@ protected:
     JXRadioGroup*   mMatchIfGroup;
     JXTextCheckbox* mNew;
     JXTextCheckbox* mUnseen;
-    JXTextCheckbox* mImportant;
+    JXTextCheckbox* mFlagged;
     JXTextCheckbox* mAnswered;
     JXTextCheckbox* mDeleted;
     JXTextCheckbox* mDraft;
+    JXTextCheckbox* mImportant;
     JXTextCheckbox* mSentToday;
     JXTextCheckbox* mSentSinceYesterday;
     JXTextCheckbox* mSentThisWeek;

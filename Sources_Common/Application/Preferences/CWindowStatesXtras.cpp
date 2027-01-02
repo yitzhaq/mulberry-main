@@ -558,6 +558,7 @@ const char* cSortByDescriptors[] = {"To",
 									"Parts",
 									"Match",
 									"Disconnected",
+									"Important",
 									"Display From",
 									"Display To",
 									NULL};
@@ -652,6 +653,13 @@ void CMailboxWindowState::ResetColumns(void)
 	newInfo.column_type = eMboxColumnAttachments;
 	newInfo.column_width = 16;
 	info.push_back(newInfo);
+
+#if __dest_os != __mac_os && __dest_os != __mac_os_x
+	// Important, width = 16
+	newInfo.column_type = eMboxColumnImportant;
+	newInfo.column_width = 16;
+	info.push_back(newInfo);
+#endif
 
 	// Smart, width = 104
 	newInfo.column_type = eMboxColumnSmart;

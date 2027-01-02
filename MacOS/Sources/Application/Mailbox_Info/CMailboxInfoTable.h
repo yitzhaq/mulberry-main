@@ -49,8 +49,8 @@ public:
 	{
 		eSelectBy_Seen = 1,
 		eSelectBy_Unseen,
-		eSelectBy_Important,
-		eSelectBy_Unimportant,
+		eSelectBy_Flagged,
+		eSelectBy_Unflagged,
 		eSelectBy_Answered,
 		eSelectBy_Unanswered,
 		eSelectBy_Deleted,
@@ -68,7 +68,9 @@ public:
 		eSelectBy_Label5,
 		eSelectBy_Label6,
 		eSelectBy_Label7,
-		eSelectBy_Label8
+		eSelectBy_Label8,
+		eSelectBy_Important,
+		eSelectBy_NotImportant
 	};
 
 					CMailboxInfoTable();
@@ -177,13 +179,13 @@ protected:
 
 	void	OnThreadSelectAll();
 	void	OnThreadMarkSeen();
-	void	OnThreadMarkImportant();
+	void	OnThreadMarkFlagged();
 	void	OnThreadMarkDeleted();
 	void	DoThreadFlag(NMessage::EFlags flag);
 	void	OnThreadSkip();
 
 	void	OnMatchUnseen();
-	void	OnMatchImportant();
+	void	OnMatchFlagged();
 	void	OnMatchDeleted();
 	void	OnMatchSentToday();
 	void	OnMatchFrom();

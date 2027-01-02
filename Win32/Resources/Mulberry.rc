@@ -81,7 +81,7 @@ BEGIN
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, NOINVERT
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, ALT, NOINVERT
     "1",            IDM_FLAGS_SEEN,         VIRTKEY, CONTROL, ALT, NOINVERT
-    "2",            IDM_FLAGS_IMPORTANT,    VIRTKEY, CONTROL, ALT, NOINVERT
+    "2",            IDM_FLAGS_FLAGGED,    VIRTKEY, CONTROL, ALT, NOINVERT
     "3",            IDM_FLAGS_ANSWERED,     VIRTKEY, CONTROL, ALT, NOINVERT
     "4",            IDM_FLAGS_DELETED,      VIRTKEY, CONTROL, ALT, NOINVERT
     "5",            IDM_FLAGS_DRAFT,        VIRTKEY, CONTROL, ALT, NOINVERT
@@ -208,7 +208,7 @@ BEGIN
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, NOINVERT
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, ALT, NOINVERT
     "1",            IDM_FLAGS_SEEN,         VIRTKEY, CONTROL, ALT, NOINVERT
-    "2",            IDM_FLAGS_IMPORTANT,    VIRTKEY, CONTROL, ALT, NOINVERT
+    "2",            IDM_FLAGS_FLAGGED,    VIRTKEY, CONTROL, ALT, NOINVERT
     "3",            IDM_FLAGS_ANSWERED,     VIRTKEY, CONTROL, ALT, NOINVERT
     "4",            IDM_FLAGS_DELETED,      VIRTKEY, CONTROL, ALT, NOINVERT
     "5",            IDM_FLAGS_DRAFT,        VIRTKEY, CONTROL, ALT, NOINVERT
@@ -267,7 +267,7 @@ BEGIN
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, NOINVERT
     "C",            IDM_MESSAGES_COPY_NOW,  VIRTKEY, SHIFT, CONTROL, ALT, NOINVERT
     "1",            IDM_FLAGS_SEEN,         VIRTKEY, CONTROL, ALT, NOINVERT
-    "2",            IDM_FLAGS_IMPORTANT,    VIRTKEY, CONTROL, ALT, NOINVERT
+    "2",            IDM_FLAGS_FLAGGED,    VIRTKEY, CONTROL, ALT, NOINVERT
     "3",            IDM_FLAGS_ANSWERED,     VIRTKEY, CONTROL, ALT, NOINVERT
     "4",            IDM_FLAGS_DELETED,      VIRTKEY, CONTROL, ALT, NOINVERT
     "5",            IDM_FLAGS_DRAFT,        VIRTKEY, CONTROL, ALT, NOINVERT
@@ -706,6 +706,7 @@ BEGIN
             MENUITEM "&Parts",                      IDM_SORT_PARTS
             MENUITEM "Match&ing",                   IDM_SORT_MATCH
             MENUITEM "Disc&onnected",               IDM_SORT_DISCONNECTED
+            MENUITEM "&Important",                  IDM_SORT_IMPORTANT
         END
         MENUITEM SEPARATOR
         MENUITEM "G&oto Message...\tAlt+Ctrl+G", IDM_MAILBOX_GOTO
@@ -751,12 +752,13 @@ BEGIN
         POPUP "Fla&gs"
         BEGIN
             MENUITEM "&Seen\tAlt+Ctrl+1",           IDM_FLAGS_SEEN
-            MENUITEM "&Important\tAlt+Ctrl+2",      IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged\tAlt+Ctrl+2",        IDM_FLAGS_FLAGGED
             MENUITEM "&Answered\tAlt+Ctrl+3",       IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted\tAlt+Ctrl+4",        IDM_FLAGS_DELETED
             MENUITEM "D&raft\tAlt+Ctrl+5",          IDM_FLAGS_DRAFT
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -1014,6 +1016,7 @@ BEGIN
             MENUITEM "&Parts",                      IDM_SORT_PARTS
             MENUITEM "Match&ing",                   IDM_SORT_MATCH
             MENUITEM "Disc&onnected",               IDM_SORT_DISCONNECTED
+            MENUITEM "&Important",                  IDM_SORT_IMPORTANT
         END
         MENUITEM SEPARATOR
         MENUITEM "G&oto Message...\tAlt+Ctrl+G", IDM_MAILBOX_GOTO
@@ -1220,6 +1223,7 @@ BEGIN
             MENUITEM "&Parts",                      IDM_SORT_PARTS
             MENUITEM "Match&ing",                   IDM_SORT_MATCH
             MENUITEM "Disc&onnected",               IDM_SORT_DISCONNECTED
+            MENUITEM "&Important",                  IDM_SORT_IMPORTANT
         END
         MENUITEM SEPARATOR
         MENUITEM "G&oto Message...\tAlt+Ctrl+G", IDM_MAILBOX_GOTO
@@ -1265,12 +1269,13 @@ BEGIN
         POPUP "Fla&gs"
         BEGIN
             MENUITEM "&Seen\tAlt+Ctrl+1",           IDM_FLAGS_SEEN
-            MENUITEM "&Important\tAlt+Ctrl+2",      IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged\tAlt+Ctrl+2",        IDM_FLAGS_FLAGGED
             MENUITEM "&Answered\tAlt+Ctrl+3",       IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted\tAlt+Ctrl+4",        IDM_FLAGS_DELETED
             MENUITEM "D&raft\tAlt+Ctrl+5",          IDM_FLAGS_DRAFT
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -1454,12 +1459,13 @@ BEGIN
         POPUP "Fla&gs"
         BEGIN
             MENUITEM "&Seen\tAlt+Ctrl+1",           IDM_FLAGS_SEEN
-            MENUITEM "&Important\tAlt+Ctrl+2",      IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged\tAlt+Ctrl+2",        IDM_FLAGS_FLAGGED
             MENUITEM "&Answered\tAlt+Ctrl+3",       IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted\tAlt+Ctrl+4",        IDM_FLAGS_DELETED
             MENUITEM "D&raft\tAlt+Ctrl+5",          IDM_FLAGS_DRAFT
             MENUITEM "&Forwarded\tAlt+Ctrl+6",      IDM_FLAGS_FORWARDED
             MENUITEM "&MDN Sent\tAlt+Ctrl+7",       IDM_FLAGS_MDNSENT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
             MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -2649,6 +2655,7 @@ BEGIN
             MENUITEM "&Parts",                      IDM_SORT_PARTS
             MENUITEM "Match&ing",                   IDM_SORT_MATCH
             MENUITEM "Disc&onnected",               IDM_SORT_DISCONNECTED
+            MENUITEM "&Important",                  IDM_SORT_IMPORTANT
         END
         MENUITEM SEPARATOR
         MENUITEM "G&oto Message...\tAlt+Ctrl+G", IDM_MAILBOX_GOTO
@@ -2855,6 +2862,7 @@ BEGIN
             MENUITEM "&Parts",                      IDM_SORT_PARTS
             MENUITEM "Match&ing",                   IDM_SORT_MATCH
             MENUITEM "Disc&onnected",               IDM_SORT_DISCONNECTED
+            MENUITEM "&Important",                  IDM_SORT_IMPORTANT
         END
         MENUITEM SEPARATOR
         MENUITEM "G&oto Message...\tAlt+Ctrl+G", IDM_MAILBOX_GOTO
@@ -3026,7 +3034,7 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "New",                         IDM_MAILBOX_MATCH_NEW
         MENUITEM "Unseen",                      IDM_MAILBOX_MATCH_UNSEEN
-        MENUITEM "Important",                   IDM_MAILBOX_MATCH_FLAGGED
+        MENUITEM "Flagged",                     IDM_MAILBOX_MATCH_FLAGGED
         MENUITEM "Answered",                    IDM_MAILBOX_MATCH_ANSWERED
         MENUITEM "Deleted",                     IDM_MAILBOX_MATCH_DELETED
         MENUITEM "Draft",                       IDM_MAILBOX_MATCH_DRAFT
@@ -3055,14 +3063,16 @@ BEGIN
     BEGIN
         MENUITEM "&Seen",                       IDM_SELECT_SEEN
         MENUITEM "Uns&een",                     IDM_SELECT_UNSEEN
-        MENUITEM "&Important",                  IDM_SELECT_IMPORTANT
-        MENUITEM "Uni&mportant",                IDM_SELECT_UNIMPORTANT
+        MENUITEM "Fla&gged",                    IDM_SELECT_FLAGGED
+        MENUITEM "Unflagge&d",                  IDM_SELECT_UNFLAGGED
         MENUITEM "&Answered",                   IDM_SELECT_ANSWERED
         MENUITEM "Una&nswered",                 IDM_SELECT_UNANSWERED
         MENUITEM "&Deleted",                    IDM_SELECT_DELETED
         MENUITEM "Unde&leted",                  IDM_SELECT_UNDELETED
         MENUITEM "&Draft",                      IDM_SELECT_DRAFT
         MENUITEM "&Not Draft",                  IDM_SELECT_NOTDRAFT
+        MENUITEM "&Important",                  IDM_SELECT_IMPORTANT
+        MENUITEM "No&t Important",              IDM_SELECT_NOTIMPORTANT
         MENUITEM SEPARATOR
         MENUITEM "&Matching",                   IDM_SELECT_MATCH
         MENUITEM "N&on Matching",               IDM_SELECT_NONMATCH
@@ -3083,12 +3093,13 @@ BEGIN
     POPUP ""
     BEGIN
         MENUITEM "&Seen",                       IDM_FLAGS_SEEN
-        MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+        MENUITEM "Fla&gged",                    IDM_FLAGS_FLAGGED
         MENUITEM "&Answered",                   IDM_FLAGS_ANSWERED
         MENUITEM "&Deleted",                    IDM_FLAGS_DELETED
         MENUITEM "D&raft",                      IDM_FLAGS_DRAFT
         MENUITEM "&Forwarded",                  IDM_FLAGS_FORWARDED
         MENUITEM "&MDN Sent",                   IDM_FLAGS_MDNSENT
+        MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
         MENUITEM SEPARATOR
         MENUITEM "Label&1",                     IDM_FLAGS_LABEL1
         MENUITEM "Label&2",                     IDM_FLAGS_LABEL2
@@ -3473,6 +3484,7 @@ BEGIN
         MENUITEM "Parts",                       IDM_CHANGE_PARTS
         MENUITEM "Matching",                    IDM_CHANGE_MATCH
         MENUITEM "Disconnected",                IDM_CHANGE_DISCONNECTED
+        MENUITEM "Important",                   IDM_CHANGE_IMPORTANT
         MENUITEM SEPARATOR
         MENUITEM "Insert Column after",         IDM_CHANGE_INSERT_AFTER
         MENUITEM "Insert Column before",        IDM_CHANGE_INSERT_BEFORE
@@ -3633,9 +3645,10 @@ BEGIN
         MENUITEM "Recent Flag",                 IDM_SEARCH_CRITERIA_RECENT
         MENUITEM "Seen Flag",                   IDM_SEARCH_CRITERIA_SEEN
         MENUITEM "Answered Flag",               IDM_SEARCH_CRITERIA_ANSWERED
-        MENUITEM "Important Flag",              IDM_SEARCH_CRITERIA_FLAGGED
+        MENUITEM "Flagged",                     IDM_SEARCH_CRITERIA_FLAGGED
         MENUITEM "Deleted Flag",                IDM_SEARCH_CRITERIA_DELETED
         MENUITEM "Draft Flag",                  IDM_SEARCH_CRITERIA_DRAFT
+        MENUITEM "Important Flag",              IDM_SEARCH_CRITERIA_IMPORTANT
         MENUITEM SEPARATOR
         MENUITEM "Label1",                      IDM_SEARCH_CRITERIA_LABEL1
         MENUITEM "Label2",                      IDM_SEARCH_CRITERIA_LABEL2
@@ -3883,10 +3896,11 @@ BEGIN
     POPUP ""
     BEGIN
         MENUITEM "Seen",                        IDM_RULES_ACTIONS_FLAGSEEN
-        MENUITEM "Important",                   IDM_RULES_ACTIONS_FLAGIMPORTANT
+        MENUITEM "Flagged",                     IDM_RULES_ACTIONS_FLAGFLAGGED
         MENUITEM "Answered",                    IDM_RULES_ACTIONS_FLAGANSWERED
         MENUITEM "Deleted",                     IDM_RULES_ACTIONS_FLAGDELETED
         MENUITEM "Draft",                       IDM_RULES_ACTIONS_FLAGDRAFT
+        MENUITEM "Important",                   IDM_RULES_ACTIONS_FLAGIMPORTANT
         MENUITEM SEPARATOR
         MENUITEM "Label1",                      IDM_RULES_ACTIONS_LABEL1
         MENUITEM "Label2",                      IDM_RULES_ACTIONS_LABEL2
@@ -4277,10 +4291,11 @@ BEGIN
         POPUP "F&lags"
         BEGIN
             MENUITEM "&Seen",                       IDM_FLAGS_SEEN
-            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged",                    IDM_FLAGS_FLAGGED
             MENUITEM "&Answered",                   IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted",                    IDM_FLAGS_DELETED
             MENUITEM "D&raft",                      IDM_FLAGS_DRAFT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label1",                      IDM_FLAGS_LABEL1
             MENUITEM "Label2",                      IDM_FLAGS_LABEL2
@@ -4323,10 +4338,11 @@ BEGIN
         POPUP "F&lags"
         BEGIN
             MENUITEM "&Seen",                       IDM_FLAGS_SEEN
-            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged",                    IDM_FLAGS_FLAGGED
             MENUITEM "&Answered",                   IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted",                    IDM_FLAGS_DELETED
             MENUITEM "D&raft",                      IDM_FLAGS_DRAFT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label1",                      IDM_FLAGS_LABEL1
             MENUITEM "Label2",                      IDM_FLAGS_LABEL2
@@ -4371,10 +4387,11 @@ BEGIN
         POPUP "F&lags"
         BEGIN
             MENUITEM "&Seen",                       IDM_FLAGS_SEEN
-            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
+            MENUITEM "Fla&gged",                    IDM_FLAGS_FLAGGED
             MENUITEM "&Answered",                   IDM_FLAGS_ANSWERED
             MENUITEM "&Deleted",                    IDM_FLAGS_DELETED
             MENUITEM "D&raft",                      IDM_FLAGS_DRAFT
+            MENUITEM "&Important",                  IDM_FLAGS_IMPORTANT
             MENUITEM SEPARATOR
             MENUITEM "Label1",                      IDM_FLAGS_LABEL1
             MENUITEM "Label2",                      IDM_FLAGS_LABEL2
@@ -4933,10 +4950,12 @@ IDI_FLAG_SIGNED_ALTERNATIVE_ATTACHMENT ICON                    "resxp\\FlagSigne
 IDI_FLAG_SIGNED_ALTERNATIVE_CALENDAR ICON                    "resxp\\FlagSignedAltCalendar.ico"
 IDI_FLAG_ALTERNATIVE_ATTACHMENT ICON                    "resxp\\FlagAltAttachment.ico"
 IDI_FLAG_ALTERNATIVE_CALENDAR ICON                    "resxp\\FlagAltCalendar.ico"
+IDI_FLAG_IMPORTANT      ICON                    "resxp\\FlagImportant.ico"
 IDI_TITLE_FLAG_TITLE    ICON                    "resxp\\FlagTitle.ico"
 IDI_TITLE_FLAG_ATTACHMENTS ICON                    "resxp\\FlagAttachment.ico"
 IDI_TITLE_FLAG_MATCH    ICON                    "resxp\\FlagMatch.ico"
 IDI_TITLE_FLAG_DISCONNECTED ICON                    "resxp\\FlagCached.ico"
+IDI_TITLE_FLAG_IMPORTANT ICON                    "resxp\\FlagImportant.ico"
 IDI_FLAG_SMART_FROM     ICON                    "resxp\\FlagSmartTo.ico"
 IDI_FLAG_SMART_TO       ICON                    "resxp\\FlagSmartFrom.ico"
 IDI_FLAG_SMART_CC       ICON                    "resxp\\FlagSmartCC.ico"
@@ -5490,7 +5509,7 @@ BEGIN
     CONTROL         "",IDC_MAILBOXQUOTA_TABLE,"mulberry_LTable",WS_BORDER | WS_TABSTOP,8,24,276,130
 END
 
-IDD_MATCHOPTIONS DIALOGEX 0, 0, 390, 226
+IDD_MATCHOPTIONS DIALOGEX 0, 0, 390, 236
 STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Dialog"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -5513,31 +5532,32 @@ BEGIN
     CONTROL         "all Criteria met",IDC_MATCHOPTIONS_AND,"Button",BS_AUTORADIOBUTTON,17,90,59,10
     CONTROL         "no Criteria met",IDC_MATCHOPTIONS_NOR,"Button",BS_AUTORADIOBUTTON,17,100,61,10
     CONTROL         "not all Criteria met",IDC_MATCHOPTIONS_NAND,"Button",BS_AUTORADIOBUTTON,17,110,71,10
-    GROUPBOX        "Flag Criteria:",IDC_STATIC,110,65,64,80
+    GROUPBOX        "Flag Criteria:",IDC_STATIC,110,65,64,90
     CONTROL         "New",IDC_MATCHOPTIONS_NEW,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,80,31,10
     CONTROL         "Unseen",IDC_MATCHOPTIONS_UNSEEN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,90,41,10
-    CONTROL         "Important",IDC_MATCHOPTIONS_IMPORTANT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,100,45,10
+    CONTROL         "Flagged",IDC_MATCHOPTIONS_FLAGGED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,100,45,10
     CONTROL         "Answered",IDC_MATCHOPTIONS_ANSWERED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,110,47,10
     CONTROL         "Deleted",IDC_MATCHOPTIONS_DELETED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,120,41,10
     CONTROL         "Draft",IDC_MATCHOPTIONS_DRAFT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,130,31,10
-    GROUPBOX        "Date Criteria:",IDC_STATIC,180,65,142,80
+    CONTROL         "Important",IDC_MATCHOPTIONS_IMPORTANT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,140,45,10
+    GROUPBOX        "Date Criteria:",IDC_STATIC,180,65,142,90
     CONTROL         "Sent Today",IDC_MATCHOPTIONS_SENTTODAY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,80,53,10
     CONTROL         "Sent since Yesterday",IDC_MATCHOPTIONS_SENTYESTERDAY,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,90,83,10
     CONTROL         "Sent this Week",IDC_MATCHOPTIONS_SENTWEEK,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,100,65,10
     CONTROL         "Sent within 7 Days",IDC_MATCHOPTIONS_SENT7DAYS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,110,75,10
-    GROUPBOX        "Sent:",IDC_STATIC,110,150,64,70
-    CONTROL         "by Me",IDC_MATCHOPTIONS_SENTBYME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,165,35,10
-    CONTROL         "to Me",IDC_MATCHOPTIONS_SENTTOME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,175,34,10
-    CONTROL         "to List",IDC_MATCHOPTIONS_SENTTOLIST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,185,35,10
-    GROUPBOX        "Selected:",IDC_STATIC,180,150,142,70
-    CONTROL         "To Addresses",IDC_MATCHOPTIONS_SELECTEDTO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,165,59,10
-    CONTROL         "From Addresses",IDC_MATCHOPTIONS_SELECTEDFROM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,175,66,10
-    CONTROL         "Correspondents",IDC_MATCHOPTIONS_SELECTEDSMART,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,185,65,10
-    CONTROL         "Subjects",IDC_MATCHOPTIONS_SELECTEDSUBJECT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,195,43,10
-    CONTROL         "Dates",IDC_MATCHOPTIONS_SELECTEDDATE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,205,35,10
-    CTEXT           "Search Sets",IDC_STATIC,7,150,95,12,0,WS_EX_DLGMODALFRAME
-    LISTBOX         IDC_MATCHOPTIONS_SEARCHSETS,7,162,95,58,LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Sent:",IDC_STATIC,110,160,64,70
+    CONTROL         "by Me",IDC_MATCHOPTIONS_SENTBYME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,175,35,10
+    CONTROL         "to Me",IDC_MATCHOPTIONS_SENTTOME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,185,34,10
+    CONTROL         "to List",IDC_MATCHOPTIONS_SENTTOLIST,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,195,35,10
+    GROUPBOX        "Selected:",IDC_STATIC,180,160,142,70
+    CONTROL         "To Addresses",IDC_MATCHOPTIONS_SELECTEDTO,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,175,59,10
+    CONTROL         "From Addresses",IDC_MATCHOPTIONS_SELECTEDFROM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,185,66,10
+    CONTROL         "Correspondents",IDC_MATCHOPTIONS_SELECTEDSMART,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,195,65,10
+    CONTROL         "Subjects",IDC_MATCHOPTIONS_SELECTEDSUBJECT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,205,43,10
+    CONTROL         "Dates",IDC_MATCHOPTIONS_SELECTEDDATE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,190,215,35,10
+    CTEXT           "Search Sets",IDC_STATIC,7,160,95,12,0,WS_EX_DLGMODALFRAME
+    LISTBOX         IDC_MATCHOPTIONS_SEARCHSETS,7,172,95,58,LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "Clear",IDC_MATCHOPTIONS_CLEAR,333,55,50,14
 END
 
@@ -6344,7 +6364,7 @@ BEGIN
     LTEXT           "Unseen:",IDC_STATIC,8,14,28,8
     LTEXT           "Seen:",IDC_STATIC,8,26,20,8
     LTEXT           "Answered:",IDC_STATIC,8,38,34,8
-    LTEXT           "Important:",IDC_STATIC,8,50,32,8
+    LTEXT           "Flagged:",IDC_STATIC,8,50,32,8
     LTEXT           "Deleted:",IDC_STATIC,8,62,28,8
     LTEXT           "Colour:",IDC_STATIC,52,4,23,8
     LTEXT           "Bold",IDC_STATIC,86,4,15,8
@@ -6828,7 +6848,7 @@ BEGIN
     CONTROL         "Wrap Text while Composing",IDC_WRAPTOWINDOW,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,142,144,10
     CONTROL         "Delete Drafts in Mailboxes after Sending",IDC_DELETEORIGINALDRAFT,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,152,150,10
-    CONTROL         "Don't Delete Important Drafts after Sending",IDC_TEMPLATEDRAFTS,
+    CONTROL         "Don't Delete Flagged Drafts after Sending",IDC_TEMPLATEDRAFTS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,162,150,10
     CONTROL         "Always Use Unicode Character Set for non-ASCII Text",IDC_ALWAYSUNICODE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,172,200,10
@@ -9264,14 +9284,16 @@ STRINGTABLE
 BEGIN
     IDM_SELECT_SEEN         "Select all messages that have been seen"
     IDM_SELECT_UNSEEN       "Select all messages that are unseen"
-    IDM_SELECT_IMPORTANT    "Select all messages that are important"
-    IDM_SELECT_UNIMPORTANT  "Select all messages that are unimportant"
+    IDM_SELECT_FLAGGED      "Select all messages that are flagged"
+    IDM_SELECT_UNFLAGGED  "Select all messages that are not flagged"
     IDM_SELECT_ANSWERED     "Select all messages that have been answered"
     IDM_SELECT_UNANSWERED   "Select all messages that have not been answered"
     IDM_SELECT_DELETED      "Select all messages that have been deleted"
     IDM_SELECT_UNDELETED    "Select all messages that have not been deleted"
     IDM_SELECT_DRAFT        "Select all messages that are drafts"
     IDM_SELECT_NOTDRAFT     "Select all messages that are not drafts"
+    IDM_SELECT_IMPORTANT    "Select all messages that are important"
+    IDM_SELECT_NOTIMPORTANT "Select all messages that are not important"
 END
 
 STRINGTABLE 
@@ -9338,6 +9360,7 @@ BEGIN
     IDM_SORT_PARTS          "Sorts the messages by the number of parts in the message"
     IDM_SORT_MATCH          "Sorts the messages by those matching the current view filter"
     IDM_SORT_DISCONNECTED   "Sorts the messages by those which are in the disconnected mailbox cache"
+    IDM_SORT_IMPORTANT      "Sorts the messages by those marked as important"
     IDM_MESSAGES_READ_PREV  "Display the previous message\nRead Previous"
     IDM_MESSAGES_READ_NEXT  "Display the next message\nRead Next"
     IDM_MESSAGES_DELETE_READ 
@@ -9386,12 +9409,13 @@ STRINGTABLE
 BEGIN
     IDM_MESSAGES_TEXT_FORMAT "Select the level of parsing"
     IDM_FLAGS_SEEN          "Toggle the 'Seen' flag of the selected messages"
-    IDM_FLAGS_IMPORTANT     "Toggle the 'Important' flag of the selected messages"
+    IDM_FLAGS_FLAGGED       "Toggle the 'Flagged' flag of the selected messages"
     IDM_FLAGS_ANSWERED      "Toggle the 'Answered' flag of the selected messages"
     IDM_FLAGS_DELETED       "Toggle the 'Deleted' flag of the selected messages"
     IDM_FLAGS_DRAFT         "Toggle the 'Draft' flag of the selected messages"
     IDM_FLAGS_FORWARDED     "Toggle the '$Forwarded' flag of the selected messages"
     IDM_FLAGS_MDNSENT       "Toggle the '$MDNSent' flag of the selected messages"
+    IDM_FLAGS_IMPORTANT     "Toggle the '$Important' flag of the selected messages"
     IDM_DRAFT_INCLUDE       "Insert the text of the original message\nInclude Original"
     IDM_DRAFT_INSERT_SIGNATURE 
                             "Insert the current signature in the draft\nInsert Signature"

@@ -20,6 +20,7 @@
 #include "CMatchItem.h"
 
 #include "CAddressList.h"
+#include "CIMAPCommon.h"
 #include "CMessage.h"
 #include "CMessageList.h"
 #include "CPreferenceVersions.h"
@@ -36,6 +37,7 @@ extern const char* cValueBoolFalse;
 
 // On-disk match-type tokens, indexed by EMatchItem. Before v4.2a1 "None" and "New" were one
 // entry, so that each type was saved with the token of the next one (see SetInfo).
+// "Important" is the flagged state, which had that name until $Important was added (RFC 8457)
 const char* cMatchDescriptors[] = {"None",
 									"New",
 									"Unseen",
@@ -55,6 +57,7 @@ const char* cMatchDescriptors[] = {"None",
 									"eSelectedSmart",
 									"eSelectedSubject",
 									"eSelectedDate",
+									"$Important",
 									NULL};
 
 void CMatchItem::SetSingleMatch(EMatchItem item)
@@ -126,6 +129,10 @@ CSearchItem* CMatchItem::ConstructSearch(const CMessageList* msgs) const
 
 		case eDraft:
 			this_item = new CSearchItem(CSearchItem::eDraft);
+			break;
+
+		case eImportant:
+			this_item = new CSearchItem(CSearchItem::eKeyword, cFLAGIMPORTANT);
 			break;
 
 		case eSentToday:
