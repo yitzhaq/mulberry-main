@@ -3290,6 +3290,17 @@ bool CMboxProtocol::HasUrlPartial() const
 	return mClient->_HasUrlPartial();
 }
 
+// Get pieces of message, with URLs for parts the server has
+void CMboxProtocol::GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts)
+{
+	cdmutex::lock_cdmutex _lock(_mutex);
+
+	if (!IsLoggedOn())
+		return;
+
+	mClient->_GetCatenateParts(theMsg, parts);
+}
+
 void CMboxProtocol::GenUrlAuth(const cdstrvect& rump_urls,
 							   const cdstring& mechanism,
 							   cdstrvect& results)

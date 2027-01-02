@@ -38,6 +38,7 @@
 #include "CMulberryCommon.h"
 #endif
 #include "CSMTPAccountManager.h"
+#include "CSMTPSender.h"
 #include "CSMTPView.h"
 
 // Consts
@@ -145,6 +146,14 @@ bool CSMTPTable::OpenMailMessage(TableIndexT row, bool* option_key)
 #else
 #error __dest_os
 #endif
+		return false;
+	}
+
+	// Cannot open until its attachments have been fetched
+	if (CSMTPSender::SMTPHasQueueRefs(theMsg))
+	{
+		CSMTPAccountManager::sSMTPAccountManager->ResumeSMTPSender(static_cast<CSMTPView*>(mTableView)->GetSMTPSender());
+		CErrorHandler::PutStopAlertRsrc("Alerts::SMTP::PartsNotHere");
 		return false;
 	}
 

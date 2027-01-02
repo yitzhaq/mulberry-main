@@ -85,6 +85,7 @@ const char cHDR_COPYTO[] = "CopyTo: ";
 const char cHDR_XMULBERRY_SIGN[] = "X-Mulberry-Sign: ";
 const char cHDR_XMULBERRY_ENCRYPT[] = "X-Mulberry-Encrypt: ";
 const char cHDR_XMULBERRY_SUBMIT_URL[] = "X-Mulberry-Submit-URL: ";
+const char cHDR_XMULBERRY_PART_URL[] = "X-Mulberry-Part-URL: ";
 const char cHDR_XMULBERRY_DRAFTUID[] = "X-Mulberry-Draft-UID: ";
 const char cHDR_XMULBERRY_DRAFTMBOX[] = "X-Mulberry-Draft-Mailbox: ";
 const char cHDR_XMULBERRY_DRAFTUIDVALIDITY[] = "X-Mulberry-Draft-UIDValidity: ";

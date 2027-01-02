@@ -2353,7 +2353,7 @@ void catenatebuf::AddText()
 }
 
 // Get the pieces of a message, with URLs for parts this server already has (RFC 4469)
-void CIMAPClient::GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts)
+void CIMAPClient::_GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts)
 {
 	parts.clear();
 
@@ -2433,7 +2433,7 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 	// See if server can use parts it already has
 	SCatenatePartList parts;
 	if (!mMultiAppending)
-		GetCatenateParts(theMsg, parts);
+		_GetCatenateParts(theMsg, parts);
 	StValueChanger<const SCatenatePartList*> _parts(mCatenateParts, parts.empty() ? NULL : &parts);
 
 	// Check APPENDLIMIT (RFC 7889) before sending
@@ -2528,7 +2528,7 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 
 	// See if server can use parts it already has
 	SCatenatePartList parts;
-	GetCatenateParts(theMsg, parts);
+	_GetCatenateParts(theMsg, parts);
 	StValueChanger<const SCatenatePartList*> _parts(mCatenateParts, parts.empty() ? NULL : &parts);
 
 	unsigned long repeat = 2;

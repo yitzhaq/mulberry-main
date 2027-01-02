@@ -160,6 +160,10 @@
 	<string id="Alerts::Server::DeleteACLDesc">ACL Styles:</string>
 	<string id="Alerts::Server::DeleteACLButton">Delete</string>
 
+<!-- SMTP Queue -->
+	<string id="Alerts::SMTP::PartsNotFetched">The message was not sent. Some of its attachments are only on the mail server, and they could not be fetched from there. The message is on hold in the queue:\n\n</string>
+	<string id="Alerts::SMTP::PartsNotHere">This message cannot be opened yet, because some of its attachments are only on the mail server.</string>
+
 <!-- Mailbox Window -->
 	<string id="Alerts::Mailbox::LinkNoAccount">None of your accounts fits this link to the mail server %s. To open it, first add the account in the preferences.</string>
 	<string id="Alerts::Mailbox::LinkOtherUser">This link leads to a message in another user's mailbox on the server %s. Mulberry cannot show those yet.</string>

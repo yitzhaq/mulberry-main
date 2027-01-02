@@ -37,6 +37,7 @@
 #include "CSMTPWindow.h"
 
 #include <algorithm>
+#include <memory>
 
 #ifndef __VCPP__
 #include <unistd.h>
@@ -159,7 +160,11 @@ bool CSMTPAccountManager::SendMessage(CMessage* msg, const CIdentity& id, bool b
 		unsigned long new_uid = 0;
 		try
 		{
-			mbox->AppendMessage(msg, new_uid, false, false);
+			// Parts on the mail server are not needed here if it is going to be sent from its copy
+			std::unique_ptr<CMessage> refs;
+			if (fcc_stored && mConnected && !msg->IsHold() && smtp->CanUseBurl())
+				refs.reset(CSMTPSender::SMTPMakeQueueRefs(msg, fcc_mbox));
+			mbox->AppendMessage(refs.get() ? refs.get() : msg, new_uid, false, false);
 		}
 		catch (...)
 		{

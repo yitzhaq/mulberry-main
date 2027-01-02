@@ -91,6 +91,7 @@ public:
 	virtual void	_SubscribeMbox(CMbox* mbox) = 0;		// Do subscribe mbox
 	virtual void	_UnsubscribeMbox(CMbox* mbox) = 0;		// Do unsubscribe mbox
 	virtual void	_Namespace(CMboxProtocol::SNamespace* names) = 0;	// Get namespace
+	virtual void	_GetCatenateParts(CMessage* /*theMsg*/, SCatenatePartList& /*parts*/) {}	// Get pieces of message (RFC 4469)
 	virtual void	_GenUrlAuth(const cdstrvect& /*rump_urls*/,
 								const cdstring& /*mechanism*/,
 								cdstrvect* /*results*/) {}

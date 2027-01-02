@@ -187,24 +187,31 @@ public:
 	bool	HasBurl() const { return mBurl; }
 	bool	HasBurlImap() const { return mBurlImap; }
 	bool	HasChunking() const { return mChunking; }
+	bool	CanUseBurl() const												// Not known before the first connection
+		{ return !mESMTP || (mBurl && mBurlImap); }
 
 	void SMTPSend(CMessage* theMsg, bool async,
 				  CMbox* fcc_mbox = NULL, bool* fcc_done = NULL);	// Send message
 
 	static bool SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid);	// Store the copy that queued message is sent from
 	static void SMTPUpdateFcc(CMbox* fcc_mbox, unsigned long fcc_uid, EFccState state);
+	static CMessage* SMTPMakeQueueRefs(CMessage* theMsg, CMbox* fcc_mbox);	// Make message for the queue without the parts that the mail server has
+	static bool SMTPHasQueueRefs(CMessage* theMsg);					// Are parts of message in the queue only on the mail server?
 
 	void SMTPVerify(const cdstrvect& addrs, cdstrvect& replies);	// Ask server about addresses
 
 	bool SMTPStartAsync();
 	bool SMTPNextAsync(bool reset = true);
 	void SMTPStopAsync();
+	void SMTPCompleteAsync();										// Get missing parts of messages in the queue
 
 private:
 	CMessage* SMTPAsyncMessage();
+	CMessage* SMTPCompleteMessage(CMessage* theMsg);
+	void SMTPRequireComplete(CMessage*& theMsg);
 
 	void SMTPBegin();
-	void SMTPSendMessage(CMessage* theMsg);
+	void SMTPSendMessage(CMessage*& theMsg);
 	void SMTPSendMessage(CMessage* theMsg, bool& retry);
 	void SMTPEnd();
 	static bool SMTPAppendFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned long& fcc_uid, cdstring& burl_url);

@@ -321,6 +321,7 @@ public:
 			bool	HasUrlPartial() const;					// Does server support URL-PARTIAL?
 			void	FetchChangedFlags(uint64_t modseq);		// Fetch flags changed since modseq
 
+			void	GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts);	// Get pieces of message, with URLs for parts the server has
 			void	GenUrlAuth(const cdstrvect& rump_urls,
 								const cdstring& mechanism,
 								cdstrvect& results);

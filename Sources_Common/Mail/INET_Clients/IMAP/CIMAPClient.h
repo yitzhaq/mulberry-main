@@ -255,7 +255,6 @@ protected:
 			void	BuildAppendFlags(CMessage* theMsg, cdstring& flags);
 			void	BuildAppendDate(CMessage* theMsg, cdstring& internaldate);
 			void	CheckAppendLimit(CMbox* mbox);
-			void	GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts);
 			void	SendAppendMessage(CMessage* theMsg, const cdstring& flags, const cdstring& internaldate);
 			void	GetAppendUIDs(const CMbox* mbox, unsigned long count, ulvector& uids);
 			void	UpdateHighestModSeq();
@@ -494,6 +493,8 @@ protected:
 
 	void	IMAPParseQuota(char** txt);							// Parse IMAP QUOTA reply
 	void	IMAPParseQuotaRoot(char** txt);						// Parse IMAP QUOTAROOT reply
+
+	void	_GetCatenateParts(CMessage* theMsg, SCatenatePartList& parts);	// Get pieces of message (RFC 4469)
 
 	// URLAUTH (RFC 4467, RFC 5524, RFC 5593)
 	void	_GenUrlAuth(const cdstrvect& rump_urls,

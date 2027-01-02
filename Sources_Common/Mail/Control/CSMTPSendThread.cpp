@@ -168,6 +168,18 @@ void CSMTPSendThread::RunThread()
 
 				mRunning = false;
 			}
+
+			// Those that were not sent may be here for long, so they must be complete
+			try
+			{
+				mSMTPSender->SMTPCompleteAsync();
+			}
+			catch (...)
+			{
+				CLOG_LOGCATCH(...);
+
+				// Catch all errors to prevent throwing out of thread
+			}
 		}
 
 		// Suspend this thread until woken by external source

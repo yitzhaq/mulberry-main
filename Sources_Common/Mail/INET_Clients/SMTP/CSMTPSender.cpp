@@ -41,8 +41,10 @@
 #include "CPasswordManager.h"
 #include "CPluginManager.h"
 #include "CRFC822.h"
+#include "CRFC822Parser.h"
 #include "CSecurityPlugin.h"
 #include "CStatusWindow.h"
+#include "CStreamAttachment.h"
 #include "CStreamFilter.h"
 #include "CStreamType.h"
 #include "CStringUtils.h"
@@ -64,6 +66,10 @@
 #include <errno.h>
 #include <string.h>
 #include <stdio.h>
+#include <memory>
+#include <sodium.h>
+#include <sstream>
+#include <strstream>
 #include <typeinfo>
 
 const int cSMTPBufferLen = 8192;
@@ -201,10 +207,15 @@ bool CSMTPSender::SMTPNextAsync(bool reset)
 			try
 			{
 				found->ChangeFlags(NMessage::eSendingNow, true);
+				bool refs = SMTPHasQueueRefs(found);
 
 				// Must recreate send header - don't use the one in the message
 				CRFC822::SendHeader(found, mMsgDSN, true, &mBurlUrl);
 				fcc_url = mBurlUrl;
+
+				// Needs all of it if it cannot be sent from the copy
+				if (refs && (mBurlUrl.empty() || !mBurl || !mBurlImap))
+					SMTPRequireComplete(found);
 
 				// Send it
 				SMTPUpdateQueueFcc(fcc_url, eFccSubmitted);
@@ -285,6 +296,54 @@ void CSMTPSender::SMTPStopAsync()
 {
 	// Just close the connection
 	SMTPEnd();
+}
+
+// Get missing parts of messages that were not sent
+void CSMTPSender::SMTPCompleteAsync()
+{
+	if (!mQueueMbox)
+		return;
+
+	mQueueMbox->Open();
+	try
+	{
+		if (mQueueMbox->IsFullOpen())
+		{
+			mQueueMbox->CacheAllMessages();
+
+			// Messages are replaced so remember them by UID
+			ulvector uids;
+			CMessage* pending = NULL;
+			while((pending = mQueueMbox->GetNextFlagMessage(pending, NMessage::eSubmitPending, NMessage::eDeleted)) != NULL)
+				uids.push_back(pending->GetUID());
+
+			for(ulvector::const_iterator iter = uids.begin(); iter != uids.end(); iter++)
+			{
+				try
+				{
+					SMTPCompleteMessage(mQueueMbox->GetMessageUID(*iter));
+				}
+				catch (...)
+				{
+					CLOG_LOGCATCH(...);
+
+					// It stays as it is and is tried again next time
+				}
+			}
+		}
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		mQueueMbox->Close();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	// Always close the mailbox to remove thread lock
+	mQueueMbox->Close();
 }
 
 // Get first message available for sending
@@ -422,6 +481,270 @@ bool CSMTPSender::SMTPAppendQueueFcc(CMessage* theMsg, CMbox* fcc_mbox, unsigned
 	theMsg->SetHeader(header.grab_c_str());
 
 	return result;
+}
+
+// Get message with header and the content that follows the MIME version in the text
+static CMessage* MakeQueueMessage(const CMessage* theMsg, cdstring& header, const std::string& text)
+{
+	std::string::size_type pos = text.find(std::string("\n") + cHDR_MIME_VERSION);
+	if (pos != std::string::npos)
+		pos = text.find('\n', pos + 1);
+	if (pos == std::string::npos)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
+
+	// NB Parts of a message in the queue cannot be copied
+	std::unique_ptr<CMessage> result(new CMessage(static_cast<CMbox*>(NULL)));
+	result->CacheMessage();
+	result->SetEnvelope(new CEnvelope(*theMsg->GetEnvelope()));
+	result->GetFlags() = theMsg->GetFlags();
+
+	cdstring data(text.c_str() + pos + 1);
+	data.ConvertEndl();
+	std::unique_ptr<std::istrstream> stream(new std::istrstream(data.c_str()));
+
+	CRFC822Parser parser(true, result.get());
+	std::unique_ptr<CAttachment> body(parser.AttachmentFromStream(*stream, NULL));
+	static_cast<CStreamAttachment*>(body.get())->SetStream(stream.get(), data.grab_c_str(), cdstring::null_str);
+
+	// Stream is now owned by attachment
+	stream.release();
+
+	result->SetBody(body.release());
+	result->SetHeader(header.grab_c_str());
+
+	return result.release();
+}
+
+// Make message for the queue without the parts that the mail server has. Each of them is replaced by
+// a unique text, which is in the header with the URL of the part.
+CMessage* CSMTPSender::SMTPMakeQueueRefs(CMessage* theMsg, CMbox* fcc_mbox)
+{
+	try
+	{
+		// Must be possible to send it from the copy
+		cdstring burl_url;
+		if (!CRFC822::HeaderSearch(theMsg->GetHeader(), cHDR_XMULBERRY_SUBMIT_URL, burl_url))
+			return NULL;
+
+		SCatenatePartList parts;
+		fcc_mbox->GetProtocol()->GetCatenateParts(theMsg, parts);
+		if (parts.empty())
+			return NULL;
+
+		cdstring header;
+		std::string text;
+		for(SCatenatePartList::const_iterator iter = parts.begin(); iter != parts.end(); iter++)
+		{
+			if (!(*iter).mIsUrl)
+			{
+				text.append((*iter).mData.c_str(), (*iter).mSize);
+				continue;
+			}
+
+			unsigned char random_bytes[16];
+			char unique[2 * sizeof random_bytes + 1];
+			randombytes_buf(random_bytes, sizeof random_bytes);
+			sodium_bin2hex(unique, sizeof unique, random_bytes, sizeof random_bytes);
+
+			// A message that is attached needs an empty line before its text
+			text += net_endl;
+			text += unique;
+			header += cHDR_XMULBERRY_PART_URL;
+			header += unique;
+			header += " ";
+			header += (*iter).mData;
+			header += os_endl;
+		}
+		header += theMsg->GetHeader();
+
+		std::unique_ptr<CMessage> result(MakeQueueMessage(theMsg, header, text));
+		result->GetFlags().Set(NMessage::eSubmitPending, true);
+		return result.release();
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// All of the message goes into the queue
+		return NULL;
+	}
+}
+
+// Are parts of message in the queue only on the mail server?
+bool CSMTPSender::SMTPHasQueueRefs(CMessage* theMsg)
+{
+	// Flags are lost if the index of the queue has to be made again
+	cdstring part_url;
+	if (!theMsg->IsSubmitPending() && CRFC822::HeaderSearch(theMsg->GetHeader(), cHDR_XMULBERRY_PART_URL, part_url))
+		theMsg->ChangeFlags(NMessage::eSubmitPending, true);
+
+	return theMsg->IsSubmitPending();
+}
+
+// Get what a URL refers to
+static bool FetchUrl(CMboxProtocol* proto, CIMAPUrl& url, cdstring& data)
+{
+	try
+	{
+		url.SetAccess(eIMAPUrlAccessUser, url.GetUser());
+		cdstrvect rump_urls(1, url.ToRumpUrl());
+		cdstrvect auth_results;
+		proto->GenUrlAuth(rump_urls, "INTERNAL", auth_results);
+		if (auth_results.empty())
+			return false;
+
+		SUrlFetchResults results;
+		proto->UrlFetch(auth_results, results);
+		if (results.empty() || results.front().mDataIsNil)
+			return false;
+
+		data = results.front().mData;
+		return !data.empty();
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		return false;
+	}
+}
+
+// Replace message in the queue by one that has the parts that were left on the mail server. They are
+// taken from the copy of the message, or from the original messages if it does not exist any more.
+// Runs in the thread that sends, as the message may be needed at once and nobody waits for it.
+CMessage* CSMTPSender::SMTPCompleteMessage(CMessage* theMsg)
+{
+	// Read the header again as it may have been changed for sending
+	theMsg->SetHeader(NULL);
+
+	cdstring burl_url;
+	CRFC822::HeaderSearch(theMsg->GetHeader(), cHDR_XMULBERRY_SUBMIT_URL, burl_url);
+	CIMAPUrl url(burl_url);
+	CMbox* fcc_mbox = CMailAccountManager::sMailAccountManager->FindMbox(url);
+	if (!fcc_mbox || fcc_mbox->GetProtocol()->IsDisconnected())
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
+
+	// Parts are listed at the start of the header
+	typedef std::vector<std::pair<std::string, cdstring> > CPartUrls;
+	CPartUrls part_urls;
+	const char* header = theMsg->GetHeader();
+	while(!::strncmp(header, cHDR_XMULBERRY_PART_URL, sizeof(cHDR_XMULBERRY_PART_URL) - 1))
+	{
+		const char* unique = header + sizeof(cHDR_XMULBERRY_PART_URL) - 1;
+		const char* part_url = unique + ::strcspn(unique, " \r\n");
+		const char* end = part_url + ::strcspn(part_url, "\r\n");
+		part_urls.push_back(CPartUrls::value_type(std::string(unique, part_url - unique), cdstring(part_url, end - part_url)));
+		part_urls.back().second.trimspace();
+		header = end + ::strspn(end, "\r\n");
+	}
+	cdstring new_header(header);
+
+	std::ostringstream out;
+	costream stream_out(&out, eEndl_CRLF);
+	theMsg->WriteToStream(stream_out, false, NULL, true);
+	std::string text = out.str();
+
+	// Check open status
+	bool was_open = fcc_mbox->IsOpen();
+
+	// Open it silently if not already (do not open fully)
+	if (!was_open)
+		fcc_mbox->Open(NULL, false, false, false, true);
+
+	CMboxProtocol* proto = fcc_mbox->GetMsgProtocol();
+	bool old_error_alert = proto->GetNoErrorAlert();
+	proto->SetNoErrorAlert(true);
+
+	bool found = true;
+	cdstring data;
+	if (FetchUrl(proto, url, data))
+		text = data.c_str();
+	else
+	{
+		for(CPartUrls::const_iterator iter = part_urls.begin(); found && (iter != part_urls.end()); iter++)
+		{
+			CIMAPUrl part((*iter).second);
+			part.SetUser(url.GetUser());
+			part.SetServer(url.GetServer());
+			part.SetPort(url.GetPort());
+
+			std::string placeholder = net_endl + (*iter).first;
+			std::string::size_type pos = text.rfind(placeholder);
+			found = (pos != std::string::npos) && FetchUrl(proto, part, data);
+			if (found)
+				text.replace(pos, placeholder.length(), data.c_str(), data.length());
+		}
+	}
+
+	proto->SetNoErrorAlert(old_error_alert);
+
+	// Must close if opened here
+	if (!was_open && fcc_mbox->IsOpen())
+		fcc_mbox->CloseNoPunt();
+
+	if (!found)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
+
+	std::unique_ptr<CMessage> complete(MakeQueueMessage(theMsg, new_header, text));
+
+	// Only one of the two may be sent if Mulberry quits before the other one is removed
+	bool hold = theMsg->IsHold();
+	complete->GetFlags().Set(NMessage::eSubmitPending, false);
+	complete->GetFlags().Set(NMessage::eHold, true);
+
+	unsigned long new_uid = 0;
+	mQueueMbox->AppendMessage(complete.get(), new_uid, false, false);
+
+	mQueueMbox->CacheAllMessages();
+	CMessage* result = mQueueMbox->GetMessageUID(new_uid);
+	if (!result)
+	{
+		CLOG_LOGTHROW(CGeneralException, -1L);
+		throw CGeneralException(-1L);
+	}
+
+	ulvector nums;
+	nums.push_back(theMsg->GetMessageNumber());
+	mQueueMbox->ExpungeMessage(nums, false);
+
+	if (!hold)
+		result->ChangeFlags(NMessage::eHold, false);
+
+	return result;
+}
+
+// Make sure that message does not need the mail server to be sent
+void CSMTPSender::SMTPRequireComplete(CMessage*& theMsg)
+{
+	if (!theMsg->IsSubmitPending())
+		return;
+
+	try
+	{
+		theMsg = SMTPCompleteMessage(theMsg);
+
+		// This one must have the header for sending too
+		CRFC822::SendHeader(theMsg, mMsgDSN, true);
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::SMTP::PartsNotFetched", theMsg->GetEnvelope()->GetSubject());
+		task->Go();
+
+		CLOG_LOGRETHROW;
+		throw;
+	}
 }
 
 // Mark the copy of a message according to how far sending got, or remove it (RFC 5550)
@@ -858,7 +1181,7 @@ void CSMTPSender::SMTPBegin()
 }
 
 // Send mail, using the ordinary way if the server does not take it from the stored copy
-void CSMTPSender::SMTPSendMessage(CMessage* theMsg)
+void CSMTPSender::SMTPSendMessage(CMessage*& theMsg)
 {
 	bool retry = !mBurlUrl.empty() && mBurl && mBurlImap;
 	try
@@ -880,6 +1203,7 @@ void CSMTPSender::SMTPSendMessage(CMessage* theMsg)
 		mBurlUrl = cdstring::null_str;
 		try { SMTPClose(); } catch (...) { CLOG_LOGCATCH(...); }
 		mMailState = cSMTPNotOpen;
+		SMTPRequireComplete(theMsg);
 		SMTPBegin();
 		retry = false;
 		SMTPSendMessage(theMsg, retry);
@@ -2292,7 +2616,7 @@ void CSMTPSender::SMTPSendMail()
 	}
 
 	// Look for size
-	if (mSize && mMessage->GetSize())
+	if (mSize && mMessage->GetSize() && !mMessage->IsSubmitPending())
 	{
 		mStream << " " << ESMTP_SIZE << "=" << cdstring(mMessage->GetSize());
 
