@@ -32,6 +32,7 @@
 #include "CConnectionManager.h"
 #include "CLocalCalendarClient.h"
 #include "CLocalCommon.h"
+#include "CNetworkException.h"
 #include "CPasswordManager.h"
 #include "CPreferences.h"
 #include "CWebDAVCalendarClient.h"
@@ -710,6 +711,7 @@ void CCalendarProtocol::SyncList()
 	calname += cMailAccountSeparator;
 
 	// Find subscribed calendars for this account
+	bool lost_connection = false;
 	cdstrvect subs;
 	for(cdstrset::const_iterator iter = CPreferences::sPrefs->mSubscribedCalendars.GetValue().begin(); iter != CPreferences::sPrefs->mSubscribedCalendars.GetValue().end(); iter++)
 	{
@@ -724,17 +726,25 @@ void CCalendarProtocol::SyncList()
 				try
 				{
 					CCalendarStoreManager::sCalendarStoreManager->SubscribeNode(node, true, true);
+					lost_connection = false;
+				}
+				catch (CNetworkException&)
+				{
+					CLOG_LOGCATCH(CNetworkException&);
+
+					// Twice in a row means the server cannot be reached, so do not wait for each of the others
+					if (lost_connection && !IsWebCalendar())
+					{
+						CLOG_LOGRETHROW;
+						throw;
+					}
+					lost_connection = true;
 				}
 				catch (...)
 				{
 					CLOG_LOGCATCH(...);
 
-					// A bad file must not prevent the other calendars from being opened
-					if (node->IsActive() && !IsLocalCalendar())
-					{
-						CLOG_LOGRETHROW;
-						throw;
-					}
+					// A bad calendar must not prevent the others from being opened
 				}
 				Broadcast_Message(eBroadcast_RefreshNode, node);
 			}

@@ -1034,7 +1034,29 @@ void CCalendarStoreManager::SubscribeNode(CCalendarStoreNode* node, bool subs, b
 		node->SetSubscribed(subs);
 		if (node->IsSubscribed())
 		{
-			ActivateNode(node);
+			try
+			{
+				ActivateNode(node);
+			}
+			catch (...)
+			{
+				CLOG_LOGCATCH(...);
+
+				// One that stays active must be in the list or it is not shown when it is read later
+				if (node->IsActive())
+				{
+					mSubscribedCalendars.push_back(node->GetCalendar());
+					if (!no_prefs_update)
+					{
+						CPreferences::sPrefs->mSubscribedCalendars.Value().insert(node->GetAccountName());
+						CPreferences::sPrefs->mSubscribedCalendars.SetDirty();
+					}
+					Broadcast_Message(eBroadcast_SubscribeNode, node);
+				}
+
+				CLOG_LOGRETHROW;
+				throw;
+			}
 			
 			// Add to subscribed list
 			mSubscribedCalendars.push_back(node->GetCalendar());
@@ -1145,6 +1167,13 @@ void CCalendarStoreManager::ActivateNode(CCalendarStoreNode* node)
 			node->SetSubscribed(false);
 
 			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Calendar::NotRead", node->GetDisplayShortName());
+			task->Go();
+		}
+
+		// Can stay active as its items are written one at a time
+		else if (proto->IsComponentCalendar() && !proto->IsOffline() && !proto->IsDisconnected())
+		{
+			CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Calendar::NotReadCompletely", node->GetDisplayShortName());
 			task->Go();
 		}
 
