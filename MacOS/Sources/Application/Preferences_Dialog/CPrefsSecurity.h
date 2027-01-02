@@ -73,7 +73,6 @@ private:
 	LCheckBox*			mCachePassphrase;
 	LCheckBox*			mAutoVerify;
 	LCheckBox*			mAutoDecrypt;
-	LCheckBox*			mWarnUnencryptedSend;
 	LCheckBox*			mUseErrorAlerts;
 	LCheckBox*			mVerifyOKAlert;
 	LCheckBox*			mVerifyOKPlaySound;

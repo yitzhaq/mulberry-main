@@ -62,7 +62,6 @@ protected:
     JXTextCheckbox*  mCachePassphrase;
     JXTextCheckbox*  mAutoVerify;
     JXTextCheckbox*  mAutoDecrypt;
-    JXTextCheckbox*  mWarnUnencryptedSend;
     JXTextCheckbox*  mUseErrorAlerts;
     JXTextCheckbox*  mSigAlert;
     JXTextCheckbox*  mSigPlaySound;

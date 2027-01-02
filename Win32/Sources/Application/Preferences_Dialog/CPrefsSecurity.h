@@ -55,7 +55,6 @@ public:
 	BOOL			mCachePassphrase;
 	BOOL			mAutoVerify;
 	BOOL			mAutoDecrypt;
-	BOOL			mWarnUnencryptedSend;
 	BOOL			mUseErrorAlerts;
 	BOOL			mVerifyOKAlert;
 	BOOL			mVerifyOKPlaySound;

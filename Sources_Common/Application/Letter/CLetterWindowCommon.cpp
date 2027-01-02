@@ -803,7 +803,7 @@ void CLetterWindow::OnDraftSendMail()
 	// RFC 9787 §5.4: warn about unencrypted send of encrypted data (non-suppressible)
 	if (UnencryptedSend())
 	{
-		short answer = CErrorHandler::PutCautionAlertRsrc(true, "Alerts::Letter::UnencryptedSend", NULL, NULL);
+		short answer = CErrorHandler::PutCautionAlertRsrc(true, "Alerts::Letter::UnencryptedSend");
 		if (answer == CErrorHandler::Cancel)
 			return;
 	}

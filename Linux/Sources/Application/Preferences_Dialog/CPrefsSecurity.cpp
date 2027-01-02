@@ -55,7 +55,6 @@ CPrefsSecurity::CPrefsSecurity( JXContainer* enclosure,
 	mCachePassphrase = NULL;
 	mAutoVerify = NULL;
 	mAutoDecrypt = NULL;
-	mWarnUnencryptedSend = NULL;
 	mUseErrorAlerts = NULL;
 	mSigAlert = NULL;
 	mSigPlaySound = NULL;
@@ -120,52 +119,46 @@ void CPrefsSecurity::OnCreate()
                     JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(150), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(150,20));
     assert( mAutoDecrypt != NULL );
 
-    mWarnUnencryptedSend =
-        new JXTextCheckbox("Warn when Responding without Encryption", this,
-                    JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(20,270),JXWidget::ScaleLayoutSpan(180,20));
-    assert( mWarnUnencryptedSend != NULL );
-
     mUseErrorAlerts =
         new JXTextCheckbox("Notify Errors with an Alert Box", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(210,20));
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(180), JXWidget::ScaleLayoutSpan(20,250),JXWidget::ScaleLayoutSpan(180,20));
     assert( mUseErrorAlerts != NULL );
 
     JXSecondaryRadioGroup* obj3 =
         new JXSecondaryRadioGroup(this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(250), JXWidget::ScaleLayoutSpan(20,360),JXWidget::ScaleLayoutSpan(250,70));
+                    JXWidget::ScaleLayout(20),JXWidget::ScaleLayout(220), JXWidget::ScaleLayoutSpan(20,360),JXWidget::ScaleLayoutSpan(220,70));
     assert( obj3 != NULL );
 
     JXStaticText* obj4 =
         new JXStaticText("Signature Verified OK Notification:", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(240), JXWidget::ScaleLayoutSpan(25,210),JXWidget::ScaleLayoutSpan(240,20));
+                    JXWidget::ScaleLayout(25),JXWidget::ScaleLayout(210), JXWidget::ScaleLayoutSpan(25,210),JXWidget::ScaleLayoutSpan(210,20));
     assert( obj4 != NULL );
 
     mSigAlert =
         new JXTextCheckbox("Use Alert", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(250,15), JXWidget::ScaleLayoutSpan(30,85),JXWidget::ScaleLayoutSpan(265,20));
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(220,15), JXWidget::ScaleLayoutSpan(30,85),JXWidget::ScaleLayoutSpan(235,20));
     assert( mSigAlert != NULL );
 
     mSigPlaySound =
         new JXTextCheckbox("Play Sound:", obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(250,35), JXWidget::ScaleLayoutSpan(30,105),JXWidget::ScaleLayoutSpan(285,20));
+                    JXWidget::ScaleLayoutSpan(20,10),JXWidget::ScaleLayoutSpan(220,35), JXWidget::ScaleLayoutSpan(30,105),JXWidget::ScaleLayoutSpan(255,20));
     assert( mSigPlaySound != NULL );
 
     mSigSound =
         new CTextInputField(obj3,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(250,36), JXWidget::ScaleLayoutSpan(135,230),JXWidget::ScaleLayoutSpan(286,20));
+                    JXWidget::ScaleLayoutSpan(20,115),JXWidget::ScaleLayoutSpan(220,36), JXWidget::ScaleLayoutSpan(135,230),JXWidget::ScaleLayoutSpan(256,20));
     assert( mSigSound != NULL );
 
     mCertificatesBtn =
         new JXTextButton("Manage Certificates...", this,
                     JXWidget::kHElastic, JXWidget::kVElastic,
-                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(340), JXWidget::ScaleLayoutSpan(15,150),JXWidget::ScaleLayoutSpan(340,25));
+                    JXWidget::ScaleLayout(15),JXWidget::ScaleLayout(310), JXWidget::ScaleLayoutSpan(15,150),JXWidget::ScaleLayoutSpan(310,25));
     assert( mCertificatesBtn != NULL );
 
 // end JXLayout1
@@ -238,7 +231,6 @@ void CPrefsSecurity::SetPrefs(CPreferences* prefs)
 	mCachePassphrase->SetState(JBoolean(prefs->mCachePassphrase.GetValue()));
 	mAutoVerify->SetState(JBoolean(prefs->mAutoVerify.GetValue()));
 	mAutoDecrypt->SetState(JBoolean(prefs->mAutoDecrypt.GetValue()));
-	mWarnUnencryptedSend->SetState(JBoolean(prefs->mWarnUnencryptedSend.GetValue()));
 	mUseErrorAlerts->SetState(JBoolean(prefs->mUseErrorAlerts.GetValue()));
 
 	const CNotification& verify_notify = mCopyPrefs->mVerifyOKNotification.GetValue();
@@ -267,7 +259,6 @@ void CPrefsSecurity::UpdatePrefs(CPreferences* prefs)
 	prefs->mCachePassphrase.SetValue(mCachePassphrase->IsChecked());
 	prefs->mAutoVerify.SetValue(mAutoVerify->IsChecked());
 	prefs->mAutoDecrypt.SetValue(mAutoDecrypt->IsChecked());
-	prefs->mWarnUnencryptedSend.SetValue(mWarnUnencryptedSend->IsChecked());
 	prefs->mUseErrorAlerts.SetValue(mUseErrorAlerts->IsChecked());
 
 	// Make copy to look for changes

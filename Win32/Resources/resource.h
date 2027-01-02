@@ -2019,7 +2019,6 @@
 #define IDC_CACHEPASSPHRASE             5573
 #define IDC_AUTOVERIFY                  5574
 #define IDC_AUTODECRYPT                 5575
-#define IDC_WARNUNENCRYPTEDSEND         5576
 #define IDC_USEERRORALERTS              5577
 #define IDC_VERIFYOK_USEALERT           5578
 #define IDC_VERIFYOK_PLAYSOUND          5579

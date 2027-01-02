@@ -678,7 +678,6 @@ void CPreferences::InitSecurityPrefs()
 	mCachePassphraseIdle.mValue = 20;
 	mAutoVerify.mValue = true;
 	mAutoDecrypt.mValue = true;
-	mWarnUnencryptedSend.mValue = true;
 	mUseErrorAlerts.mValue = false;
 	mCacheUserCerts.mValue = true;
 

@@ -44,7 +44,6 @@ CPrefsSecurity::CPrefsSecurity() : CPrefsPanel(CPrefsSecurity::IDD)
 	mCachePassphrase = FALSE;
 	mAutoVerify = FALSE;
 	mAutoDecrypt = FALSE;
-	mWarnUnencryptedSend = FALSE;
 	mUseErrorAlerts = FALSE;
 	mVerifyOKAlert = FALSE;
 	mVerifyOKPlaySound = FALSE;
@@ -65,7 +64,6 @@ void CPrefsSecurity::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_CACHEPASSPHRASE, mCachePassphrase);
 	DDX_Check(pDX, IDC_AUTOVERIFY, mAutoVerify);
 	DDX_Check(pDX, IDC_AUTODECRYPT, mAutoDecrypt);
-	DDX_Check(pDX, IDC_WARNUNENCRYPTEDSEND, mWarnUnencryptedSend);
 	DDX_Check(pDX, IDC_USEERRORALERTS, mUseErrorAlerts);
 	DDX_Check(pDX, IDC_VERIFYOK_USEALERT, mVerifyOKAlert);
 	DDX_Check(pDX, IDC_VERIFYOK_PLAYSOUND, mVerifyOKPlaySound);
@@ -154,7 +152,6 @@ void CPrefsSecurity::SetPrefs(CPreferences* prefs)
 	mCachePassphrase = prefs->mCachePassphrase.GetValue();
 	mAutoVerify = prefs->mAutoVerify.GetValue();
 	mAutoDecrypt = prefs->mAutoDecrypt.GetValue();
-	mWarnUnencryptedSend = prefs->mWarnUnencryptedSend.GetValue();
 	mUseErrorAlerts = prefs->mUseErrorAlerts.GetValue();
 
 	const CNotification& verifyOK_notify = prefs->mVerifyOKNotification.GetValue();
@@ -180,7 +177,6 @@ void CPrefsSecurity::UpdatePrefs(CPreferences* prefs)
 	prefs->mCachePassphrase.SetValue(mCachePassphrase);
 	prefs->mAutoVerify.SetValue(mAutoVerify);
 	prefs->mAutoDecrypt.SetValue(mAutoDecrypt);
-	prefs->mWarnUnencryptedSend.SetValue(mWarnUnencryptedSend);
 	prefs->mUseErrorAlerts.SetValue(mUseErrorAlerts);
 
 	// Mopy to look for changes

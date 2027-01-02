@@ -379,7 +379,6 @@ public:
 	CPreferenceValueMap<long>					mCachePassphraseIdle;				// Cache encryption passphrase for idle minutes
 	CPreferenceValueMap<bool>					mAutoVerify;						// Auto verify when message opened
 	CPreferenceValueMap<bool>					mAutoDecrypt;						// Auto decrypt when message opened
-	CPreferenceValueMap<bool>					mWarnUnencryptedSend;				// Warn if not encrypting content that was originally encrypted
 	CPreferenceValueMap<bool>					mUseErrorAlerts;					// Display errors as alerts
 	CPreferenceValueMap<bool>					mCacheUserCerts;					// Cache all received user certs
 	CPreferenceValueMap<CNotification>			mVerifyOKNotification;				// Notification style for signature verify OK

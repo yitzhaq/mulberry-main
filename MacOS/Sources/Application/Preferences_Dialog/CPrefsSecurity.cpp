@@ -71,7 +71,7 @@ void CPrefsSecurity::FinishCreateSelf(void)
 	mCachePassphrase = (LCheckBox*) FindPaneByID(paneid_CachePassphrase);
 	mAutoVerify = (LCheckBox*) FindPaneByID(paneid_AutoVerify);
 	mAutoDecrypt = (LCheckBox*) FindPaneByID(paneid_AutoDecrypt);
-	mWarnUnencryptedSend = (LCheckBox*) FindPaneByID(paneid_WarnUnencryptedSend);
+	FindPaneByID(paneid_WarnUnencryptedSend)->Hide();	// No longer used
 	mUseErrorAlerts = (LCheckBox*) FindPaneByID(paneid_UseErrorAlerts);
 
 	mVerifyOKAlert = (LCheckBox*) FindPaneByID(paneid_VerifyOKAlert);
@@ -174,7 +174,6 @@ void CPrefsSecurity::SetPrefs(CPreferences* copyPrefs)
 	mCachePassphrase->SetValue(local_prefs->mCachePassphrase.GetValue());
 	mAutoVerify->SetValue(local_prefs->mAutoVerify.GetValue());
 	mAutoDecrypt->SetValue(local_prefs->mAutoDecrypt.GetValue());
-	mWarnUnencryptedSend->SetValue(local_prefs->mWarnUnencryptedSend.GetValue());
 	mUseErrorAlerts->SetValue(local_prefs->mUseErrorAlerts.GetValue());
 
 	LStr255	copyStr;
@@ -212,7 +211,6 @@ void CPrefsSecurity::UpdatePrefs(void)
 	local_prefs->mCachePassphrase.SetValue(mCachePassphrase->GetValue());
 	local_prefs->mAutoVerify.SetValue(mAutoVerify->GetValue());
 	local_prefs->mAutoDecrypt.SetValue(mAutoDecrypt->GetValue());
-	local_prefs->mWarnUnencryptedSend.SetValue(mWarnUnencryptedSend->GetValue());
 	local_prefs->mUseErrorAlerts.SetValue(mUseErrorAlerts->GetValue());
 
 	// Make copy to look for changes

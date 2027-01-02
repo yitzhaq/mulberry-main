@@ -447,7 +447,6 @@ void CPreferences::WriteToMap(COptionsMap* theMap, bool dirty_only,
 		WRITETOMAP(mCachePassphraseIdle, cCachePassphraseIdleKey)			// >= v3.1b3
 		WRITETOMAP(mAutoVerify, cAutoVerifyKey)								// >= v2.0a6
 		WRITETOMAP(mAutoDecrypt, cAutoDecryptKey)							// >= v2.0a6
-		WRITETOMAP(mWarnUnencryptedSend, cWarnUnencryptedSendKey)			// >= v3.1b6
 		WRITETOMAP(mUseErrorAlerts, cUseErrorAlertsKey)						// >= v3.1b3
 		WRITETOMAP(mCacheUserCerts, cCacheUserCertsKey)						// >= v3.1b4
 		WRITETOMAP(mVerifyOKNotification, cVerifyOKNotificationKey)			// >= v2.0.5b3
@@ -1602,7 +1601,6 @@ bool CPreferences::ReadFromMap(COptionsMap* theMap,
 		READFROMMAP(mCachePassphraseIdle, cCachePassphraseIdleKey)
 		READFROMMAP(mAutoVerify, cAutoVerifyKey)
 		READFROMMAP(mAutoDecrypt, cAutoDecryptKey)
-		READFROMMAP(mWarnUnencryptedSend, cWarnUnencryptedSendKey)
 		READFROMMAP(mUseErrorAlerts, cUseErrorAlertsKey)
 		READFROMMAP(mCacheUserCerts, cCacheUserCertsKey)
 		READFROMMAP(mVerifyOKNotification, cVerifyOKNotificationKey)

@@ -419,7 +419,7 @@ extern const char* cPrefsSection;
 		extern const char* cCachePassphraseIdleKey;		// New as of v3.1b3
 		extern const char* cAutoVerifyKey;				// New as of v2.0a6
 		extern const char* cAutoDecryptKey;				// New as of v2.0a6
-		extern const char* cWarnUnencryptedSendKey;		// New as of v3.1b6
+		extern const char* cWarnUnencryptedSendKey;		// New as of v3.1b6, removed in v4.2a1
 		extern const char* cUseErrorAlertsKey;			// New as of v3.1b3
 		extern const char* cCacheUserCertsKey;			// New as of v3.1b4
 		extern const char* cVerifyOKNotificationKey;	// New in v2.0.5b3
