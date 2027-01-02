@@ -154,6 +154,7 @@ public:
 				return IsDisconnected() || (mCacheClient != NULL);
 			}
 	virtual void	InitDisconnect();
+	virtual void	RenameOffline();
 	virtual const cdstring& GetOfflineDefaultDirectory();
 	virtual void	GoOffline();
 	virtual void	GoOnline();

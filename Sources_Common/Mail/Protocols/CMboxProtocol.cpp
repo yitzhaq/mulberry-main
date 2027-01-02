@@ -3552,6 +3552,18 @@ void CMboxProtocol::InitDisconnect()
 		mRecorder->Open();
 }
 
+void CMboxProtocol::RenameOffline()
+{
+	cdstring old_record = mOfflineCWD + cMailboxRecordName;
+
+	// Do inherited
+	CINETProtocol::RenameOffline();
+
+	// Record file goes with the directory unless that was not renamed
+	if (mRecorder && !::fileexists(old_record))
+		mRecorder->SetDescriptor(mOfflineCWD + cMailboxRecordName);
+}
+
 const cdstring& CMboxProtocol::GetOfflineDefaultDirectory()
 {
 	static cdstring name("Mailboxes");

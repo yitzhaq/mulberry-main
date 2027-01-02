@@ -272,6 +272,7 @@ public:
 
 	// O F F L I N E
 	virtual void	InitDisconnect();
+	virtual void	RenameOffline();
 	virtual const cdstring& GetOfflineDefaultDirectory();
 	virtual void	GoOffline(bool force, bool sync_list);
 	virtual void	GoOnline();

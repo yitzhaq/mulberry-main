@@ -27,6 +27,7 @@
 #include "CConnectionManager.h"
 #include "CIMSPClient.h"
 #include "CLocalAdbkClient.h"
+#include "CLocalCommon.h"
 #include "CLocalVCardClient.h"
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #if PP_Target_Carbon
@@ -256,12 +257,6 @@ void CAdbkProtocol::SetAccount(CINETAccount* account)
 	// Look for change in account name
 	if (mStoreRoot.GetDisplayName() != GetAccountName())
 	{
-		// Need to rename offline
-		if (mCacheClient != NULL)
-		{
-			RenameOffline();
-		}
-		
 		// Rename root
 		mStoreRoot.SetDisplayName(GetAccountName());
 	}
@@ -2243,6 +2238,18 @@ void CAdbkProtocol::InitDisconnect()
 	}
 	if (mRecorder)
 		mRecorder->Open();
+}
+
+void CAdbkProtocol::RenameOffline()
+{
+	cdstring old_record = mOfflineCWD + "Record.mbr";
+
+	// Do inherited
+	CINETProtocol::RenameOffline();
+
+	// Record file goes with the directory unless that was not renamed
+	if (mRecorder && !::fileexists(old_record))
+		mRecorder->SetDescriptor(mOfflineCWD + "Record.mbr");
 }
 
 const cdstring& CAdbkProtocol::GetOfflineDefaultDirectory()

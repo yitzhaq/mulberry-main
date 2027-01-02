@@ -31,6 +31,7 @@
 #include "CCalendarStoreXML.h"
 #include "CConnectionManager.h"
 #include "CLocalCalendarClient.h"
+#include "CLocalCommon.h"
 #include "CPasswordManager.h"
 #include "CPreferences.h"
 #include "CWebDAVCalendarClient.h"
@@ -242,12 +243,6 @@ void CCalendarProtocol::SetAccount(CINETAccount* account)
 	// Look for change in account name
 	if (mStoreRoot.GetDisplayName() != GetAccountName())
 	{
-		// Need to rename offline
-		if (mCacheClient != NULL)
-		{
-			RenameOffline();
-		}
-		
 		// Rename root
 		mStoreRoot.SetDisplayName(GetAccountName());
 	}
@@ -2406,6 +2401,18 @@ void CCalendarProtocol::InitDisconnect()
 		break;
 	default:;
 	}
+}
+
+void CCalendarProtocol::RenameOffline()
+{
+	cdstring old_record = mOfflineCWD + "Record.mbr";
+
+	// Do inherited
+	CINETProtocol::RenameOffline();
+
+	// Record file goes with the directory unless that was not renamed
+	if (mRecorder && !::fileexists(old_record))
+		mRecorder->SetDescriptor(mOfflineCWD + "Record.mbr");
 }
 
 const cdstring& CCalendarProtocol::GetOfflineDefaultDirectory()

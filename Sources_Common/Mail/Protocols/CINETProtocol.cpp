@@ -21,6 +21,7 @@
 
 #include "CAdminLock.h"
 #include "CConnectionManager.h"
+#include "CErrorHandler.h"
 #include "CGeneralException.h"
 #include "CINETClient.h"
 #include "CLocalCommon.h"
@@ -107,19 +108,25 @@ void CINETProtocol::SetAccount(CINETAccount* account)
 	// Look for change in name
 	bool rename = (!mAccountName.empty() && (mAccountName != account->GetName()));
 
+	// Offline directory is not known yet if always connected so far
+	bool find_offline = rename && mOfflineCWD.empty();
+	if (find_offline)
+		InitOfflineCWD(false);
+
 	// Now change cached items
 	mAccountName = account->GetName();
 	mAccountType = account->GetServerType();
 	mAccountUniqueness = account->GetUniqueness();
 	SetAuthenticatorUniqueness(mAccount->GetAuthenticator().GetUniqueness());
 	
-	if (IsOffline())
-	{
-		if (rename)
-			RenameOffline();
-		else
-			InitOffline();
-	}
+	if (rename)
+		RenameOffline();
+	else if (IsOffline())
+		InitOffline();
+
+	// Must still be created when going offline for the first time
+	if (find_offline && !IsOffline())
+		mOfflineCWD = cdstring::null_str;
 	
 	if (mClient)
 	{
@@ -810,7 +817,8 @@ void CINETProtocol::RenameOffline()
 			new_cwd[new_cwd.length() - 1] = 0;
 
 			// Do rename
-			::moverename_file(old_cwd, new_cwd);
+			if ((::moverename_file(old_cwd, new_cwd) != 0) && (::access_utf8(old_cwd, F_OK) == 0))
+				CErrorHandler::PutStopAlertRsrcStr("Alerts::General::OfflineNotRenamed", old_cwd);
 		}
 	}
 }

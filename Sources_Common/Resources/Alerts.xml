@@ -33,6 +33,7 @@
 	<string id="Alerts::General::NoEncryption">You have selected no encryption for this account. Your password and all message data will be transmitted in clear text over the network. Are you sure you want to disable encryption?</string>
 	<string id="Alerts::General::ReallyQuitSMTPHeldItems">There are draft messages on hold in one of the SMTP Queues. Do you really want to quit Mulberry without sending these drafts?</string>
 	<string id="Alerts::General::ReallyDisconnectSMTPHeldItems">There are draft messages on hold in one of the SMTP Queues. Do you really want to disconnect without sending these drafts?</string>
+	<string id="Alerts::General::OfflineNotRenamed">The folder with the offline data of the account could not be given the new name of the account. The offline copies and any changes that were not sent yet are still stored under the old name:\n\n%s</string>
 	<string id="Alerts::General::ViewAttachmentsStillOpen">The attachments listed below are still open in other applications. Do you want to quit Mulberry, leaving these temporary files on disk?\n\n%s</string>
 	<string id="Alerts::General::DireSSLCertError">WARNING: The certificate you are about to accept has several severe errors associated with it. There is no guarantee of real security when talking to the server. Do you really want to use this certificate?</string>
 	<string id="Alerts::General::CertificateImportError">Could not import certificate: </string>
