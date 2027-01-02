@@ -647,7 +647,11 @@ long CSCRAMPluginDLL::ProcessServerFinal(SAuthPluginData* info, bool literal)
 
 	if ((unsigned int) recv_sig_len != mServerSigLen ||
 		CRYPTO_memcmp(recv_sig, mServerSignature, mServerSigLen) != 0)
+	{
+		// User sees this instead of the signature
+		::snprintf(info->data, info->length, "the server could not prove that it knows the password");
 		AUTHERROR("server signature verification failed");
+	}
 
 	OPENSSL_cleanse(mServerSignature, sizeof(mServerSignature));
 	mServerSigLen = 0;

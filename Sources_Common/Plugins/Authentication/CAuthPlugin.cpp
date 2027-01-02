@@ -228,7 +228,7 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 			::memcpy(cbData.mData, cbBuf, cbLen);
 			mechName += "-PLUS";
 		}
-		else if (!serverSupportsPlus)
+		else if (!serverSupportsPlus && gotCB)
 		{
 			cbData.mMode = 'y';
 		}
