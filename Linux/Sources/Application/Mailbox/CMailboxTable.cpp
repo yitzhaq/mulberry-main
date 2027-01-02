@@ -888,62 +888,19 @@ bool CMailboxTable::PrintMailMessage(TableIndexT row)
 	if (!GetMbox())
 		return false;
 
-#if NOTYET
 	// Get the relevant message and envelope
-	CMessage* theMsg = GetMbox()->GetMessage(row, true);
-	if (!theMsg || !theMsg->IsFullyCached() || theMsg->IsFake()) return false;
+	CMessage* theMsg = GetMbox()->GetMessage(row + TABLE_ROW_ADJUST, true);
+	if (!theMsg || !theMsg->IsFullyCached() || theMsg->IsFake())
 		return false;
 
 	// Don't print if its deleted
 	if (theMsg->IsDeleted() && !CPreferences::sPrefs->mOpenDeleted.GetValue())
 	{
-		::SysBeep(1);
+		::MessageBeep(-1);
 		return false;
 	}
 
-	// Does window already exist?
-	CMessageWindow*	theWindow = CMessageWindow::FindWindow(theMsg);
-	if (theWindow)
-	{
-
-		THPrint copy_print = *printRecordH;
-		ThrowIfOSErr_(::HandToHand(&((Handle) copy_print)));
-
-		// Found existing window so print
-		theWindow->SetPrintH(copy_print);
-		theWindow->DoPrint();
-		return false;
-	}
-
-	// Check message size first
-	if (!CMailControl::CheckSizeWarning(theMsg))
-		return false;
-
-	CMessageWindow* newWindow = NULL;
-	try
-	{
-		// Create the message window
-		newWindow = (CMessageWindow*) CMessageWindow::CreateWindow(paneid_MessageWindow, CMulberryApp::sApp);
-		newWindow->SetMessage(theMsg);
-		THPrint copy_print = *printRecordH;
-		ThrowIfOSErr_(::HandToHand(&((Handle) copy_print)));
-		newWindow->SetPrintH(copy_print);
-		newWindow->DoPrint();
-		FRAMEWORK_DELETE_WINDOW(newWindow)
-	}
-	catch (...)
-	{
-		CLOG_LOGCATCH(...);
-
-		// Only delete if it still exists
-		if (CMessageWindow::FindWindow(theMsg))
-			FRAMEWORK_DELETE_WINDOW(newWindow)
-
-		// Should throw out of here in case abort and mbox now destroyed
-		CLOG_LOGRETHROW;
-		throw;
-	}
-#endif
+	CActionManager::PrintMessage(theMsg);
 	return false;
 }
 
@@ -1070,13 +1027,9 @@ void CMailboxTable::UpdateCommand(unsigned long cmd, CCmdUI* cmdui)
 	case CCommand::eFileOpenMessage:
 	case CCommand::eFileSave:
 	case CCommand::eToolbarFileSaveBtn:
-		OnUpdateSelectionUndeleted(cmdui);
-		return;
-
 	case CCommand::eFilePrint:
 	case CCommand::eToolbarMessagePrintBtn:
-		// PrintMailMessage is not done yet
-		cmdui->Enable(false);
+		OnUpdateSelectionUndeleted(cmdui);
 		return;
 
 	case CCommand::eFileSaveAs:

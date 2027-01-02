@@ -929,6 +929,49 @@ bool CActionManager::PrintMessage(CMessage* msg)
 
 	return true;
 }
+#elif __dest_os == __linux_os
+bool CActionManager::PrintMessage(CMessage* msg)
+{
+	// The message must not go away whilst the print dialog is up
+	StHoldMessage _hold(msg);
+
+	// Does window already exist?
+	CMessageWindow*	theWindow = CMessageWindow::FindWindow(msg);
+	if (theWindow)
+	{
+		// Found existing window so print and return
+		theWindow->DoPrint();
+		return true;
+	}
+
+	// Check message size first
+	if (!CMailControl::CheckSizeWarning(msg))
+		return false;
+
+	CMessageWindow* newWindow = NULL;
+	try
+	{
+		// Create the message window and print it
+		newWindow = CMessageWindow::ManualCreate(true);
+		newWindow->SetMessage(msg);
+		newWindow->DoPrint();
+		FRAMEWORK_DELETE_WINDOW(newWindow)
+	}
+	catch (...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Only delete if it still exists
+		if (CMessageWindow::FindWindow(msg))
+			FRAMEWORK_DELETE_WINDOW(newWindow)
+
+		// Should throw out of here in case abort and mbox now destroyed
+		CLOG_LOGRETHROW;
+		throw;
+	}
+
+	return true;
+}
 #endif
 
 bool CActionManager::SaveMessage(CMessage* msg)

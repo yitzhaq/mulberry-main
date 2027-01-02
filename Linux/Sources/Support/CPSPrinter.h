@@ -20,7 +20,9 @@
 #ifndef __CPSPRINTER__MULBERRY__
 #define __CPSPRINTER__MULBERRY__
 
+class CModalPSPrinter;
 class JXPSPrinter;
+class JXTEBase16;
 class JXWindow;
 
 class CPSPrinter
@@ -33,9 +35,10 @@ public:
 	~CPSPrinter() {}
 
 	JXPSPrinter* GetPSPrinter(JXWindow* wnd);
+	void PrintText(JXTEBase16* text, JXWindow* wnd);
 
 private:
-	JXPSPrinter* mPSPrinter;
+	CModalPSPrinter* mPSPrinter;
 	
 	void InitPSPrinter(JXWindow* wnd);
 };

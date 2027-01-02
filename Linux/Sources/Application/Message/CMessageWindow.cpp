@@ -46,6 +46,7 @@
 #include "CMulberryWMClass.h"
 #include "CPluginManager.h"
 #include "CPreferences.h"
+#include "CPSPrinter.h"
 #include "CRFC822.h"
 #include "CTableScrollbarSet.h"
 #include "CSimpleTitleTable.h"
@@ -388,6 +389,11 @@ void CMessageWindow::Activate()
 void CMessageWindow::DoSaveAs()
 {
 	SaveInNewFile();
+}
+
+void CMessageWindow::DoPrint()
+{
+	CPSPrinter::sPSPrinter.PrintText(mText, GetWindow());
 }
 
 // Save data to file

@@ -617,7 +617,7 @@ void CActionItem::ExecutePrint(CMbox* mbox, const ulvector& uids) const
 
 	// Print job status window might mess up window order
 	UDesktop::NormalizeWindowOrder();
-#elif __dest_os == __win32_os
+#elif __dest_os == __win32_os || __dest_os == __linux_os
 	// Must force messages into cache
 	mbox->CacheMessage(uids, true);
 	

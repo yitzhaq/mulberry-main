@@ -1602,8 +1602,7 @@ void CMessageView::OnFilePageSetup()
 
 void CMessageView::OnFilePrint()
 {
-	mText->SetPSPrinter(CPSPrinter::sPSPrinter.GetPSPrinter(GetWindow()));
-	mText->PrintPS();
+	CPSPrinter::sPSPrinter.PrintText(mText, GetWindow());
 }
 
 void CMessageView::OnMessageCopyRead(void)

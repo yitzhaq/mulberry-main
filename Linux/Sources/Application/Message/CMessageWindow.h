@@ -123,6 +123,7 @@ public:
 	virtual void Activate();
 
 	void	DoSaveAs();
+	void	DoPrint();
 
 protected:
 	virtual void Receive (JBroadcaster* sender, const Message& message);

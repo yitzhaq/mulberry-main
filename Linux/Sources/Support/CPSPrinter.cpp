@@ -20,10 +20,55 @@
 #include "CPSPrinter.h"
 #include "CStringUtils.h"
 
+#include <JXApplication.h>
 #include <JXPSPrinter.h>
+#include <JXPSPrintSetupDialog.h>
+#include <JXTEBase16.h>
 #include <JXWindow.h>
+#include <jXGlobals.h>
 
 #include <stdlib.h>
+
+// Printer that can wait until its print dialog is done with
+class CModalPSPrinter : public JXPSPrinter
+{
+public:
+	CModalPSPrinter(JXDisplay* display, JXColormap* colormap)
+		: JXPSPrinter(display, colormap)
+		{ mPrintDialog = NULL; }
+	virtual ~CModalPSPrinter() {}
+
+	void WaitForPrint();
+
+protected:
+	virtual JXPSPrintSetupDialog* CreatePrintSetupDialog(const Destination destination, const JCharacter* printCmd,
+															const JCharacter* fileName, const JBoolean collate, const JBoolean bw);
+	virtual JBoolean EndUserPrintSetup(const JBroadcaster::Message& message, JBoolean* changed);
+
+private:
+	JXPSPrintSetupDialog*	mPrintDialog;
+};
+
+JXPSPrintSetupDialog* CModalPSPrinter::CreatePrintSetupDialog(const Destination destination, const JCharacter* printCmd,
+																const JCharacter* fileName, const JBoolean collate, const JBoolean bw)
+{
+	mPrintDialog = JXPSPrinter::CreatePrintSetupDialog(destination, printCmd, fileName, collate, bw);
+	return mPrintDialog;
+}
+
+JBoolean CModalPSPrinter::EndUserPrintSetup(const JBroadcaster::Message& message, JBoolean* changed)
+{
+	mPrintDialog = NULL;
+	return JXPSPrinter::EndUserPrintSetup(message, changed);
+}
+
+void CModalPSPrinter::WaitForPrint()
+{
+	JXApplication* app = JXGetApplication();
+	app->DisplayInactiveCursor();
+	while (mPrintDialog)
+		app->HandleOneEventForWindow(mPrintDialog->GetWindow());
+}
 
 CPSPrinter CPSPrinter::sPSPrinter;
 
@@ -35,11 +80,19 @@ JXPSPrinter* CPSPrinter::GetPSPrinter(JXWindow* wnd)
 	return mPSPrinter;
 }
 
+// The text is printed when the dialog is closed, so wait for that before going on to the next one
+void CPSPrinter::PrintText(JXTEBase16* text, JXWindow* wnd)
+{
+	text->SetPSPrinter(GetPSPrinter(wnd));
+	text->PrintPS();
+	mPSPrinter->WaitForPrint();
+}
+
 void CPSPrinter::InitPSPrinter(JXWindow* wnd)
 {
 	if (!mPSPrinter)
 	{
-		mPSPrinter = new JXPSPrinter(wnd->GetDisplay(), wnd->GetColormap());
+		mPSPrinter = new CModalPSPrinter(wnd->GetDisplay(), wnd->GetColormap());
 
 		// Get environment variable PAPERSIZE
 		char* paper = ::getenv("PAPERSIZE");

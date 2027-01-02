@@ -80,8 +80,7 @@ bool CFileDocument::ObeyCommand(unsigned long cmd, SMenuCommandChoice* menu)
 	case CCommand::eFilePrint:
 	{
 		assert(mTextDisplay != NULL);
-		mTextDisplay->SetPSPrinter(CPSPrinter::sPSPrinter.GetPSPrinter(GetWindow()));
-		mTextDisplay->PrintPS();
+		CPSPrinter::sPSPrinter.PrintText(mTextDisplay, GetWindow());
 		return true;
 	}
 	case CCommand::eWindowsSaveDefault:
