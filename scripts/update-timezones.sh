@@ -115,6 +115,9 @@ mkdir -p "$OUTPUT_DIR"
 rm -rf "$OUTPUT_DIR"/*
 cp -r "$TEMP_OUTPUT"/* "$OUTPUT_DIR"/
 
+# Table of zones that agree from now on, used to choose between zones with the same rules
+cp "$TZDATA_DIR/zonenow.tab" "$OUTPUT_DIR"/
+
 # Create version file
 cat > "$OUTPUT_DIR/version.txt" <<EOF
 Olson data source: tzdata$TZDATA_VERSION (IANA)

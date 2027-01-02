@@ -3357,6 +3357,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_4A25992579338D2E12D4E9C137D9809C"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_E71F75226B294BF68C69FF40619E9AC1"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -14880,6 +14886,26 @@
             {
             "SourcePath" = "8:..\\..\\..\\Sources_Common\\Timezones\\zoneinfo\\version.txt"
             "TargetName" = "8:version.txt"
+            "Tag" = "8:"
+            "Folder" = "8:_D19BCB9D29384207A8EF0F159A192EAF"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4A25992579338D2E12D4E9C137D9809C"
+            {
+            "SourcePath" = "8:..\\..\\..\\Sources_Common\\Timezones\\zoneinfo\\zonenow.tab"
+            "TargetName" = "8:zonenow.tab"
             "Tag" = "8:"
             "Folder" = "8:_D19BCB9D29384207A8EF0F159A192EAF"
             "Condition" = "8:"

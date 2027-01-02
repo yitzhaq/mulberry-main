@@ -64,7 +64,7 @@ distclean:
 	$(MAKE) -C Linux $@
 	$(MAKE) -C Plug-ins $@
 	$(MAKE) -C Libraries $@
-	find Sources_Common/Timezones/zoneinfo -name '*.ics' -delete 2>/dev/null; rm -f Sources_Common/Timezones/zoneinfo/version.txt Sources_Common/Timezones/zoneinfo/zones.h Sources_Common/Timezones/zoneinfo/zones.tab
+	find Sources_Common/Timezones/zoneinfo -name '*.ics' -delete 2>/dev/null; rm -f Sources_Common/Timezones/zoneinfo/version.txt Sources_Common/Timezones/zoneinfo/zones.h Sources_Common/Timezones/zoneinfo/zones.tab Sources_Common/Timezones/zoneinfo/zonenow.tab
 	rm -f Sources_Common/i18n/Charsets/CEmojiTable.h
 
 clean:
