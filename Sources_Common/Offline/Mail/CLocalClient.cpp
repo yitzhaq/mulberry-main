@@ -2678,8 +2678,9 @@ void CLocalClient::INETHandleError(std::exception& ex, const char* err_id, const
 	CNetworkException* nex = dynamic_cast<CNetworkException*>(&ex);
 	CGeneralException* gex = dynamic_cast<CGeneralException*>(&ex);
 
-	// Display alert to user
-	INETDisplayError(ex, err_id, nobad_id);
+	// Display alert to user - not if user cancelled
+	if (!gex || (gex->GetErrorCode() != eException_UserCancel))
+		INETDisplayError(ex, err_id, nobad_id);
 		
 	// Mark as handled
 	if (nex)
@@ -2803,7 +2804,34 @@ void CLocalClient::ValidateCache(CMbox* mbox, cdfstream& mailbox, cdfstream& cac
 
 		// Read index header
 		SIndexHeader hdr;
-		ReadIndexHeader(index, hdr);
+		hdr.read(index);
+
+		// Check for damage - an intact older version is always rebuilt and keeps its flags
+		if (index.fail() || !hdr.Version() || !ValidIndexSize(index, hdr))
+		{
+			// Ask user as the flags are only in the index
+			CErrorDialogTask* task = new CErrorDialogTask(CErrorDialog::eErrDialog_Caution,
+															"ErrorDialog::Btn::Reparse",
+															"ErrorDialog::Btn::Cancel",
+															NULL,
+															NULL,
+															"ErrorDialog::Text::DamagedLocal",
+															2,
+															mbox->GetAccountName());
+			if (task->Go() != CErrorDialog::eBtn1)
+			{
+				// Turn off recovery and then throw exception
+				recovery = false;
+
+				// Throw exception
+				CLOG_LOGTHROW(CGeneralException, eException_UserCancel);
+				throw CGeneralException(eException_UserCancel);
+			}
+
+			// Throw exception and let recovery deal with it
+			CLOG_LOGTHROW(CGeneralException, -1);
+			throw CGeneralException(-1);
+		}
 
 		// Compare version
 		if (hdr.Version() != CreateIndexVersion())
@@ -2855,8 +2883,8 @@ void CLocalClient::ValidateCache(CMbox* mbox, cdfstream& mailbox, cdfstream& cac
 					recovery = false;
 
 					// Throw exception
-					CLOG_LOGTHROW(CGeneralException, -1);
-					throw CGeneralException(-1);
+					CLOG_LOGTHROW(CGeneralException, eException_UserCancel);
+					throw CGeneralException(eException_UserCancel);
 				}
 			}
 		}
@@ -3366,9 +3394,7 @@ void CLocalClient::ReadIndex(cdfstream& in, SIndexHeader& header, SIndexList& in
 	ReadIndexHeader(in, header);
 
 	// Validate header to prevent crashes from corrupted data
-	// Sanity check: 10 million messages is an extreme upper bound (240 MB index file)
-	const unsigned long MAX_REASONABLE_INDEX_SIZE = 10000000;
-	if (header.IndexSize() > MAX_REASONABLE_INDEX_SIZE)
+	if (!ValidIndexSize(in, header))
 	{
 		CLOG_LOGTHROW(CGeneralException, -1L);
 		throw CGeneralException(-1L);
@@ -3377,21 +3403,7 @@ void CLocalClient::ReadIndex(cdfstream& in, SIndexHeader& header, SIndexList& in
 	// Set disk sizes based on cache version for all subsequent seeking
 	mDiskHeaderSize = (header.Version() >= 0x0C) ? cDiskHeaderSize_0C : cDiskHeaderSize_0B;
 	mDiskRecordSize = (header.Version() >= 0x0C) ? cDiskRecordSize_0C : cDiskRecordSize_0B;
-
-	// Verify file size matches expected index size
-	in.seekg(0, std::ios::end);
-	std::streampos file_size = in.tellg();
 	in.seekg(mDiskHeaderSize);
-
-	std::streampos expected_size = static_cast<std::streampos>(mDiskHeaderSize) +
-		static_cast<std::streamoff>(header.IndexSize() * mDiskRecordSize);
-
-	// Allow some tolerance for file system overhead, but reject grossly mismatched sizes
-	if (file_size < expected_size || file_size > expected_size + static_cast<std::streamoff>(4096))
-	{
-		CLOG_LOGTHROW(CGeneralException, -1L);
-		throw CGeneralException(-1L);
-	}
 
 	// Used for sequence number mapping
 	SIndexRefList sort_list;
@@ -3428,6 +3440,29 @@ void CLocalClient::ReadIndex(cdfstream& in, SIndexHeader& header, SIndexList& in
 			(*iter)->Sequence() = seq_pos;
 		}
 	}
+}
+
+// Check that index file is as large as its header says
+bool CLocalClient::ValidIndexSize(cdfstream& in, const SIndexHeader& header)
+{
+	// Sanity check: 10 million messages is an extreme upper bound (240 MB index file)
+	const unsigned long MAX_REASONABLE_INDEX_SIZE = 10000000;
+	if (header.IndexSize() > MAX_REASONABLE_INDEX_SIZE)
+		return false;
+
+	// NB Another mailbox may be open so its sizes must not be changed here
+	unsigned long header_size = (header.Version() >= 0x0C) ? cDiskHeaderSize_0C : cDiskHeaderSize_0B;
+	unsigned long record_size = (header.Version() >= 0x0C) ? cDiskRecordSize_0C : cDiskRecordSize_0B;
+
+	// Verify file size matches expected index size
+	in.seekg(0, std::ios::end);
+	std::streampos file_size = in.tellg();
+
+	std::streampos expected_size = static_cast<std::streampos>(header_size) +
+		static_cast<std::streamoff>(header.IndexSize() * record_size);
+
+	// Allow some tolerance for file system overhead, but reject grossly mismatched sizes
+	return (file_size >= expected_size) && (file_size <= expected_size + static_cast<std::streamoff>(4096));
 }
 
 // Read index file from disk

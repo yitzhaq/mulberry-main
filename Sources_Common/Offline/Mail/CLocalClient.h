@@ -51,6 +51,11 @@ class CLocalClient: public CMboxClient
 #endif
 
 protected:
+	enum
+	{
+		eException_UserCancel = -3
+	};
+
 	struct SIndexHeader
 	{
 		// All members must be uint32_t for correct serialization on 64-bit
@@ -500,6 +505,7 @@ protected:
 								SIndexList& index,
 								ulvector* seq);
 			void	ReadIndexHeader(cdfstream& in, SIndexHeader& header);	// Read index file from disk
+			bool	ValidIndexSize(cdfstream& in, const SIndexHeader& header);	// Check size of index file
 
 			void	WriteIndex(cdfstream& out, unsigned long index);		// Write back single index entry
 			void	WriteIndexFlag(cdfstream& out, unsigned long index);	// Write back single index flag entry
