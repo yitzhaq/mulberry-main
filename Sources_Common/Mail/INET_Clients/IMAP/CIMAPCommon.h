@@ -392,5 +392,7 @@ extern const char* cCATENATE;
 
 // Response codes
 extern const char* cBADURL;
+extern const char* cNOTSAVED;
+extern const char* cNOTIFICATIONOVERFLOW;
 
 #endif

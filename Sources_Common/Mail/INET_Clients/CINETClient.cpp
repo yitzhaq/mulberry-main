@@ -1518,7 +1518,7 @@ void CINETClient::_Capability(bool after_tls)
 
 bool CINETClient::_TryParseResponseCapability(const cdstring& text)
 {
-	const char* p = ::strstr(text.c_str(), "[CAPABILITY ");
+	const char* p = ::strstrnocase(text.c_str(), "[CAPABILITY ");
 	if (!p)
 		return false;
 	p += 12;

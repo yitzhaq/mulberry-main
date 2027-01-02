@@ -686,7 +686,7 @@ void CIMAPClient::_PostProcess()
 	mMboxNew = new_msgs;
 
 	// RFC 5465 §5.8: NOTIFICATIONOVERFLOW means server disabled NOTIFY
-	if (mNotifyActive && mLastResponse.CheckUntagged("NOTIFICATIONOVERFLOW", false))
+	if (mNotifyActive && mLastResponse.CheckUntagged(cNOTIFICATIONOVERFLOW, false))
 		mNotifyActive = false;
 
 } // CIMAPClient::_PostProcess
@@ -831,7 +831,6 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 				{
 					CSequence known_uids;
 					CSequence seq_set;
-					CSequence uid_set;
 					CMessage* msg = NULL;
 					for(unsigned long i = 1; (msg = mbox->GetMessage(i)) != NULL; i++)
 					{
@@ -839,7 +838,6 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 						{
 							known_uids.push_back(msg->GetUID());
 							seq_set.push_back(i);
-							uid_set.push_back(msg->GetUID());
 						}
 					}
 					if (!known_uids.empty())
@@ -855,8 +853,7 @@ void CIMAPClient::_SelectMbox(CMbox* mbox, bool examine)
 							qresync += " (";
 							qresync += seq_set.GetSequenceText();
 							qresync += " ";
-							std::sort(uid_set.begin(), uid_set.end());
-							qresync += uid_set.GetSequenceText();
+							qresync += known_uids.GetSequenceText();
 							qresync += ")";
 						}
 					}
@@ -1155,17 +1152,8 @@ bool CIMAPClient::_ExpungeMbox(bool closing)
 
 	// QRESYNC: EXPUNGE/UID EXPUNGE tagged OK includes [HIGHESTMODSEQ]
 	// (RFC 7162 §3.2.7/§3.2.9). CLOSE MUST NOT include it (§3.2.8).
-	if (mHasQResync && !did_close && GetCurrentMbox())
-	{
-		const char* p = ::strstrnocase(
-			mLastResponse.GetTagged(), cSTATUS_HIGHESTMODSEQ);
-		if (p)
-		{
-			p += ::strlen(cSTATUS_HIGHESTMODSEQ);
-			uint64_t hm = ::strtoull(p, NULL, 10);
-			GetCurrentMbox()->SetHighestModSeq(hm);
-		}
-	}
+	if (!did_close)
+		UpdateHighestModSeq();
 
 	return did_close;
 
@@ -1455,19 +1443,19 @@ void CIMAPClient::_Enable()
 	// RFC 9051 Appendix A: When both rev1 and rev2 are advertised,
 	// must ENABLE IMAP4rev2 to activate rev2 behavior
 	if (mHasIMAP4rev2 && mVersion != eIMAP4rev2)
-		enable_args = "IMAP4REV2";
+		enable_args = cIMAP4REV2;
 
 	if (mHasQResync)
 	{
 		if (enable_args.length())
 			enable_args += " ";
-		enable_args += "QRESYNC";
+		enable_args += cIMAP_QRESYNC;
 	}
 	else if (mHasCondstore)
 	{
 		if (enable_args.length())
 			enable_args += " ";
-		enable_args += "CONDSTORE";
+		enable_args += cIMAP_CONDSTORE;
 	}
 
 	// RFC 9755 §3/§7: ENABLE is always "UTF8=ACCEPT", never "UTF8=ONLY"
@@ -1475,7 +1463,7 @@ void CIMAPClient::_Enable()
 	{
 		if (enable_args.length())
 			enable_args += " ";
-		enable_args += "UTF8=ACCEPT";
+		enable_args += cIMAP_UTF8_ACCEPT;
 	}
 
 	if (enable_args.empty())
@@ -1697,6 +1685,22 @@ void CIMAPClient::EncodeMailboxName(cdstring& name)
 	if (mUTF8Accepted || mVersion >= eIMAP4rev2)
 		return;
 	name.ToModifiedUTF7(true);
+}
+
+// returns bool: true if name was replaced by a new string
+bool CIMAPClient::DecodeMailboxName(char*& name, bool dispose)
+{
+	if (!name || (mVersion < eIMAP4rev1))
+		return false;
+	if (mUTF8Accepted || mVersion >= eIMAP4rev2)
+		return false;
+	char* decoded = cdstring::FromModifiedUTF7(name, true);
+	if (!decoded)
+		return false;
+	if (dispose)
+		delete[] name;
+	name = decoded;
+	return true;
 }
 
 // RFC 9755 §3: Allow UTF-8 in quoted strings when UTF8=ACCEPT is enabled
@@ -1950,50 +1954,58 @@ void CIMAPClient::_StopAppend(CMbox* mbox)
 		throw;
 	}
 
-	// Parse APPENDUID for multiple UIDs (RFC 4315 + RFC 3502)
-	if (mLastResponse.FindTagged(cAPPENDUID))
+	// Get the UIDs of all messages (RFC 4315 + RFC 3502)
+	GetAppendUIDs(append_mbox, append_count, mMultiAppendUIDs);
+}
+
+// Get UIDs of appended messages from the response (RFC 4315)
+void CIMAPClient::GetAppendUIDs(const CMbox* mbox, unsigned long count, ulvector& uids)
+{
+	uids.clear();
+
+	// May be an untagged one sent before an old message is expunged (RFC 8508)
+	bool tagged = mLastResponse.FindTagged(cAPPENDUID);
+	if (!tagged && !mLastResponse.CheckUntagged(cAPPENDUID))
+		return;
+
+	cdstring temp = tagged ? mLastResponse.GetTagged() : mLastResponse.GetUntagged(cAPPENDUID);
+	char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
+	if (!p)
+		return;
+	p += ::strlen(cAPPENDUID);
+
+	// Accept UIDs unless cached UIDValidity
+	// positively contradicts the response
+	unsigned long uidv = ::strtoul(p, &p, 10);
+	if (mbox->HasStatus() && (mbox->GetUIDValidity() != 0) && (mbox->GetUIDValidity() != uidv))
+		return;
+
+	// Parse uid-set: comma-separated values or ranges
+	while(uids.size() < count)
 	{
-		cdstring temp = mLastResponse.GetTagged();
-		char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
-		if (p)
-		{
-			p += ::strlen(cAPPENDUID);
+		while((*p == ' ') || (*p == ','))
+			p++;
+		if (!isdigit((unsigned char)*p))
+			break;
 
-			unsigned long uidv = ::strtoul(p, &p, 10);
-
-			// Validate UIDValidity (0 = unknown, don't reject)
-			if (append_mbox->HasStatus() &&
-				append_mbox->GetUIDValidity() != 0 &&
-				append_mbox->GetUIDValidity() != uidv)
-			{
-				mMultiAppendUIDs.clear();
-			}
-			else
-			{
-				// Parse uid-set: comma-separated values or ranges
-				while (p && *p)
-				{
-					while (*p == ' ' || *p == ',')
-						p++;
-					if (!*p || !isdigit((unsigned char)*p))
-						break;
-
-					unsigned long uid1 = ::strtoul(p, &p, 10);
-					if (*p == ':')
-					{
-						p++;
-						unsigned long uid2 = ::strtoul(p, &p, 10);
-						for (unsigned long u = uid1; (u <= uid2) && (mMultiAppendUIDs.size() < append_count); u++)
-							mMultiAppendUIDs.push_back(u);
-					}
-					else
-					{
-						mMultiAppendUIDs.push_back(uid1);
-					}
-				}
-			}
-		}
+		unsigned long uid1 = ::strtoul(p, &p, 10);
+		unsigned long uid2 = uid1;
+		if (*p == ':')
+			uid2 = ::strtoul(++p, &p, 10);
+		for(unsigned long uid = uid1; (uid <= uid2) && (uids.size() < count); uid++)
+			uids.push_back(uid);
 	}
+}
+
+// Take new mod-sequence from the tagged response (RFC 7162)
+void CIMAPClient::UpdateHighestModSeq()
+{
+	if (!mHasQResync || !GetCurrentMbox())
+		return;
+
+	const char* p = ::strstrnocase(mLastResponse.GetTagged(), cSTATUS_HIGHESTMODSEQ);
+	if (p)
+		GetCurrentMbox()->SetHighestModSeq(::strtoull(p + ::strlen(cSTATUS_HIGHESTMODSEQ), NULL, 10));
 }
 
 // Build flags string for APPEND
@@ -2214,28 +2226,10 @@ void CIMAPClient::_AppendMbox(CMbox* mbox, CMessage* theMsg, unsigned long& new_
 				SendAppendMessage(theMsg, flags, internaldate);
 				INETFinishSend();
 
-				// Check APPENDUID status from OK response text
-				if (mLastResponse.FindTagged(cAPPENDUID))
-				{
-					cdstring temp = mLastResponse.GetTagged();
-					char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
-					if (p)
-					{
-						p += ::strlen(cAPPENDUID);
-
-						unsigned long uidv = ::strtoul(p, &p, 10);
-						unsigned long uid = ::strtoul(p, &p, 10);
-
-						// Accept UID unless cached UIDValidity
-						// positively contradicts the response
-						if (mbox->HasStatus() &&
-							mbox->GetUIDValidity() != 0 &&
-							mbox->GetUIDValidity() != uidv)
-							new_uid = 0;
-						else
-							new_uid = uid;
-					}
-				}
+				ulvector uids;
+				GetAppendUIDs(mbox, 1, uids);
+				if (!uids.empty())
+					new_uid = uids.front();
 
 				mProcessMessage = NULL;
 
@@ -2326,25 +2320,10 @@ void CIMAPClient::_AppendCatenate(CMbox* mbox,
 			INETSendString(")", eQueueNoFlags);
 			INETFinishSend();
 
-			if (mLastResponse.FindTagged(cAPPENDUID))
-			{
-				cdstring temp = mLastResponse.GetTagged();
-				char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
-				if (p)
-				{
-					p += ::strlen(cAPPENDUID);
-
-					unsigned long uidv = ::strtoul(p, &p, 10);
-					unsigned long uid = ::strtoul(p, &p, 10);
-
-					if (mbox->HasStatus() &&
-						mbox->GetUIDValidity() != 0 &&
-						mbox->GetUIDValidity() != uidv)
-						new_uid = 0;
-					else
-						new_uid = uid;
-				}
-			}
+			ulvector uids;
+			GetAppendUIDs(mbox, 1, uids);
+			if (!uids.empty())
+				new_uid = uids.front();
 
 			repeat = 0;
 		}
@@ -2406,42 +2385,14 @@ void CIMAPClient::_ReplaceMessage(unsigned long old_uid, CMbox* mbox, CMessage* 
 			SendAppendMessage(theMsg, flags, internaldate);
 			INETFinishSend();
 
-			// Parse APPENDUID from OK response - may be an untagged one sent before the
-			// old message is expunged (RFC 8508)
-			bool tagged = mLastResponse.FindTagged(cAPPENDUID);
-			if (tagged || mLastResponse.CheckUntagged(cAPPENDUID))
-			{
-				cdstring temp = tagged ? mLastResponse.GetTagged() : mLastResponse.GetUntagged(cAPPENDUID);
-				char* p = ::strstrnocase(temp.c_str(), cAPPENDUID);
-				if (p)
-				{
-					p += ::strlen(cAPPENDUID);
-
-					unsigned long uidv = ::strtoul(p, &p, 10);
-					unsigned long uid = ::strtoul(p, &p, 10);
-
-					if (mbox->HasStatus() &&
-						mbox->GetUIDValidity() != 0 &&
-						mbox->GetUIDValidity() != uidv)
-						new_uid = 0;
-					else
-						new_uid = uid;
-				}
-			}
+			ulvector uids;
+			GetAppendUIDs(mbox, 1, uids);
+			if (!uids.empty())
+				new_uid = uids.front();
 
 			// REPLACE implies UID EXPUNGE of old message — update
 			// HIGHESTMODSEQ from tagged OK (RFC 8508 + RFC 7162)
-			if (mHasQResync && GetCurrentMbox())
-			{
-				const char* p = ::strstrnocase(
-					mLastResponse.GetTagged(), cSTATUS_HIGHESTMODSEQ);
-				if (p)
-				{
-					p += ::strlen(cSTATUS_HIGHESTMODSEQ);
-					uint64_t hm = ::strtoull(p, NULL, 10);
-					GetCurrentMbox()->SetHighestModSeq(hm);
-				}
-			}
+			UpdateHighestModSeq();
 
 			mProcessMessage = NULL;
 			repeat = 0;
@@ -2531,7 +2482,7 @@ void CIMAPClient::_SearchMbox(const CSearchItem* spec, ulvector* results, bool u
 		}
 
 		// NOTSAVED: server could not save search results (RFC 9051 §6.4.4.3)
-		if (save && mHasSearchRes && mLastResponse.FindTagged("NOTSAVED"))
+		if (save && mHasSearchRes && mLastResponse.FindTagged(cNOTSAVED))
 		{
 			mSearchSaved = false;
 			mSavedSearchResults.clear();
@@ -2631,7 +2582,7 @@ void CIMAPClient::_SearchMboxContext(const CSearchItem* spec, ulvector* results,
 		}
 
 		// NOTSAVED: server could not save search results (RFC 9051 §6.4.4.3)
-		if (save && mHasSearchRes && mLastResponse.FindTagged("NOTSAVED"))
+		if (save && mHasSearchRes && mLastResponse.FindTagged(cNOTSAVED))
 		{
 			mSearchSaved = false;
 			mSavedSearchResults.clear();
@@ -4632,15 +4583,15 @@ void CIMAPClient::IMAPParseResponse(char** txt, CINETClientResponse* response)
 		while (**txt == ' ') (*txt)++;
 
 		// IMAP4rev2 enabled — upgrade negotiated version
-		if (::strstrnocase(*txt, "IMAP4REV2") != NULL)
+		if (::strstrnocase(*txt, cIMAP4REV2) != NULL)
 		{
 			mVersion = eIMAP4rev2;
 			GetMboxOwner()->SetType(cType_IMAP4rev2);
 			SetRev2FoldedInCapabilities();
 		}
 
-		bool gotQResync = (::strstrnocase(*txt, "QRESYNC") != NULL);
-		bool gotCondstore = (::strstrnocase(*txt, "CONDSTORE") != NULL);
+		bool gotQResync = (::strstrnocase(*txt, cIMAP_QRESYNC) != NULL);
+		bool gotCondstore = (::strstrnocase(*txt, cIMAP_CONDSTORE) != NULL);
 		// ENABLE QRESYNC implicitly enables CONDSTORE
 		if (!gotQResync)
 			mHasQResync = false;
@@ -4648,7 +4599,7 @@ void CIMAPClient::IMAPParseResponse(char** txt, CINETClientResponse* response)
 			mHasCondstore = false;
 
 		// RFC 9755: UTF8=ACCEPT enabled
-		if (::strstrnocase(*txt, "UTF8=ACCEPT") != NULL)
+		if (::strstrnocase(*txt, cIMAP_UTF8_ACCEPT) != NULL)
 			mUTF8Accepted = true;
 	}
 
@@ -4876,15 +4827,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 		char* mbox_name = INETParseString(txt);
 		if (mbox_name && *mbox_name)
 		{
-			if (mVersion >= eIMAP4rev1 && !mUTF8Accepted && mVersion < eIMAP4rev2)
-			{
-				char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
-				if (decoded != NULL)
-				{
-					delete[] mbox_name;
-					mbox_name = decoded;
-				}
-			}
+			DecodeMailboxName(mbox_name);
 			CMbox* old_mbox = GetMboxOwner()->FindMbox(mbox_name);
 			if (old_mbox && !old_mbox->IsOpenSomewhere())
 				GetMboxOwner()->RemoveMbox(old_mbox);
@@ -4929,15 +4872,7 @@ void CIMAPClient::IMAPParseListLsub(char** txt, bool lsub)
 						if (old_name && *old_name)
 						{
 							// Decode modified UTF-7 if needed
-							if (mVersion >= eIMAP4rev1 && !mUTF8Accepted && mVersion < eIMAP4rev2)
-							{
-								char* decoded = cdstring::FromModifiedUTF7(old_name, true);
-								if (decoded != NULL)
-								{
-									delete[] old_name;
-									old_name = decoded;
-								}
-							}
+							DecodeMailboxName(old_name);
 
 							// Find and remove the old mailbox from the hierarchy
 							CMbox* old_mbox = GetMboxOwner()->FindMbox(old_name);
@@ -5061,17 +4996,8 @@ void CIMAPClient::IMAPParseMailbox(char** txt, char delim, NMbox::EFlags mbox_fl
 		BumpItemCtr(mFindingSubs ? "Status::IMAP::SubscribeFind" : "Status::IMAP::MailboxFind");
 
 		// Decode modified UTF-7 (not needed when UTF-8 is active or rev2)
-		if (mVersion >= eIMAP4rev1 && !mUTF8Accepted && mVersion < eIMAP4rev2)
-		{
-			char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
-			if (decoded != NULL)
-			{
-				if (dispose_str)
-					delete[] mbox_name;
-				mbox_name = decoded;
-				dispose_str = true;
-			}
-		}
+		if (DecodeMailboxName(mbox_name, dispose_str))
+			dispose_str = true;
 
 		// Always reset directory delimiter in mailbox lists
 		if (mCurrentWD)
@@ -5133,7 +5059,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 	{
 		p++;
 		while(*p == ' ') p++;
-		if (::strncasecmp(p, "TAG", 3) == 0 && (p[3] == ' ' || p[3] == '"'))
+		if (::strncmpnocase(p, "TAG", 3) == 0 && (p[3] == ' ' || p[3] == '"'))
 		{
 			p += 3;
 			while(*p == ' ') p++;
@@ -5161,7 +5087,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 
 	// Skip optional UID indicator
 	while(*p == ' ') p++;
-	if (::strncasecmp(p, "UID", 3) == 0 && (p[3] == ' ' || p[3] == 0))
+	if (::strncmpnocase(p, "UID", 3) == 0 && (p[3] == ' ' || p[3] == 0))
 		p += 3;
 
 	// Parse result data items
@@ -5175,7 +5101,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 		if (!*p)
 			break;
 
-		if (::strncasecmp(p, "ALL", 3) == 0 && (p[3] == ' ' || p[3] == 0))
+		if (::strncmpnocase(p, "ALL", 3) == 0 && (p[3] == ' ' || p[3] == 0))
 		{
 			p += 3;
 			while(*p == ' ') p++;
@@ -5187,25 +5113,25 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 					results->push_back(*iter);
 			}
 		}
-		else if (::strncasecmp(p, "COUNT", 5) == 0 && (p[5] == ' ' || p[5] == 0))
+		else if (::strncmpnocase(p, "COUNT", 5) == 0 && (p[5] == ' ' || p[5] == 0))
 		{
 			p += 5;
 			while(*p == ' ') p++;
 			mSearchCount = ::strtoul(p, &p, 10);
 		}
-		else if (::strncasecmp(p, "MIN", 3) == 0 && (p[3] == ' ' || p[3] == 0))
+		else if (::strncmpnocase(p, "MIN", 3) == 0 && (p[3] == ' ' || p[3] == 0))
 		{
 			p += 3;
 			while(*p == ' ') p++;
 			mSearchMin = ::strtoul(p, &p, 10);
 		}
-		else if (::strncasecmp(p, "MAX", 3) == 0 && (p[3] == ' ' || p[3] == 0))
+		else if (::strncmpnocase(p, "MAX", 3) == 0 && (p[3] == ' ' || p[3] == 0))
 		{
 			p += 3;
 			while(*p == ' ') p++;
 			mSearchMax = ::strtoul(p, &p, 10);
 		}
-		else if (::strncasecmp(p, "MODSEQ", 6) == 0 && (p[6] == ' ' || p[6] == 0))
+		else if (::strncmpnocase(p, "MODSEQ", 6) == 0 && (p[6] == ' ' || p[6] == 0))
 		{
 			p += 6;
 			while(*p == ' ') p++;
@@ -5213,7 +5139,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 			if (GetCurrentMbox() && modseq > GetCurrentMbox()->GetHighestModSeq())
 				GetCurrentMbox()->SetHighestModSeq(modseq);
 		}
-		else if (::strncasecmp(p, "ADDTO", 5) == 0 && (p[5] == ' ' || p[5] == 0))
+		else if (::strncmpnocase(p, "ADDTO", 5) == 0 && (p[5] == ' ' || p[5] == 0))
 		{
 			// RFC 5267 §4.3.3: ADDTO (pos seqset [pos seqset ...])
 			p += 5;
@@ -5247,7 +5173,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				if (*p == ')') p++;
 			}
 		}
-		else if (::strncasecmp(p, "REMOVEFROM", 10) == 0 && (p[10] == ' ' || p[10] == 0))
+		else if (::strncmpnocase(p, "REMOVEFROM", 10) == 0 && (p[10] == ' ' || p[10] == 0))
 		{
 			// RFC 5267 §4.3.4: REMOVEFROM (pos seqset [pos seqset ...])
 			p += 10;
@@ -5281,7 +5207,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				if (*p == ')') p++;
 			}
 		}
-		else if (::strncasecmp(p, "PARTIAL", 7) == 0 && (p[7] == ' ' || p[7] == 0))
+		else if (::strncmpnocase(p, "PARTIAL", 7) == 0 && (p[7] == ' ' || p[7] == 0))
 		{
 			// RFC 5267 §4.4: PARTIAL (range results/NIL)
 			p += 7;
@@ -5295,7 +5221,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				unsigned long range_max = ::strtoul(p, &p, 10);
 				(void)range_min; (void)range_max;
 				while(*p == ' ') p++;
-				if (::strncasecmp(p, "NIL", 3) == 0 && (p[3] == ')' || p[3] == ' ' || p[3] == 0))
+				if (::strncmpnocase(p, "NIL", 3) == 0 && (p[3] == ')' || p[3] == ' ' || p[3] == 0))
 					p += 3;
 				else if (results)
 				{
@@ -5308,7 +5234,7 @@ void CIMAPClient::IMAPParseESearch(char** txt)
 				if (*p == ')') p++;
 			}
 		}
-		else if (::strncasecmp(p, "RELEVANCY", 9) == 0 && (p[9] == ' ' || p[9] == 0))
+		else if (::strncmpnocase(p, "RELEVANCY", 9) == 0 && (p[9] == ' ' || p[9] == 0))
 		{
 			// RFC 6203 §4: relevancy score list — parse but don't store yet
 			p += 9;
@@ -5341,15 +5267,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 		CLOG_LOGTHROW(CINETException, CINETException::err_BadParse);
 		throw CINETException(CINETException::err_BadParse);
 	}
-	if (!mUTF8Accepted && mVersion < eIMAP4rev2)
-	{
-		char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
-		if (decoded != NULL)
-		{
-			delete[] mbox_name;
-			mbox_name = decoded;
-		}
-	}
+	DecodeMailboxName(mbox_name);
 
 	// Look for mailbox in list
 	CMbox* update = mTargetMbox;
@@ -5453,7 +5371,7 @@ void CIMAPClient::IMAPParseStatus(char** txt)
 			else if (::CheckStrAdv(&q, cSTATUS_APPENDLIMIT))
 			{
 				while(*q && (*q == ' ')) q++;
-				if (::strncasecmp(q, "NIL", 3) == 0)
+				if (::strncmpnocase(q, "NIL", 3) == 0)
 				{
 					update->SetAppendLimit(UINT64_MAX);
 					q += 3;
@@ -7036,15 +6954,7 @@ void CIMAPClient::IMAPParseQuotaRoot(char** txt)
 {
 	// Get mailbox name
 	char* mbox_name = INETParseString(txt);
-	if (mVersion >= eIMAP4rev1 && !mUTF8Accepted && mVersion < eIMAP4rev2)
-	{
-		char* decoded = cdstring::FromModifiedUTF7(mbox_name, true);
-		if (decoded != NULL)
-		{
-			delete[] mbox_name;
-			mbox_name = decoded;
-		}
-	}
+	DecodeMailboxName(mbox_name);
 
 	// Must match mailbox names to be safe
 	bool matched = mTargetMbox && (mTargetMbox->GetName() == mbox_name);
@@ -7106,15 +7016,7 @@ void CIMAPClient::IMAPParseNamespaceItem(cdstrpairvect* names, char** txt)
 		char* q = INETParseString(&p);
 
 		// Decode modified UTF-7 (not needed when UTF-8 is active or rev2)
-		if (q && mVersion >= eIMAP4rev1 && !mUTF8Accepted && mVersion < eIMAP4rev2)
-		{
-			char* decoded = cdstring::FromModifiedUTF7(q, true);
-			if (decoded != NULL)
-			{
-				delete[] q;
-				q = decoded;
-			}
-		}
+		DecodeMailboxName(q);
 
 		// Punt spaces
 		while(*p == ' ') p++;
@@ -7504,7 +7406,7 @@ void CIMAPClient::IMAPParseUrlFetch(char** txt)
 				(*txt)++;
 				while (**txt == ' ') (*txt)++;
 
-				if (::strncasecmp(*txt, "BODYPARTSTRUCTURE", 17) == 0)
+				if (::strncmpnocase(*txt, "BODYPARTSTRUCTURE", 17) == 0)
 				{
 					*txt += 17;
 					while (**txt == ' ') (*txt)++;
@@ -7521,14 +7423,14 @@ void CIMAPClient::IMAPParseUrlFetch(char** txt)
 						}
 					}
 				}
-				else if (::strncasecmp(*txt, "BINARY", 6) == 0 &&
+				else if (::strncmpnocase(*txt, "BINARY", 6) == 0 &&
 						 ((*txt)[6] == ' ' || (*txt)[6] == ')'))
 				{
 					*txt += 6;
 					item.mIsBinary = true;
 					while (**txt == ' ') (*txt)++;
 
-					if (::strncasecmp(*txt, "NIL", 3) == 0 &&
+					if (::strncmpnocase(*txt, "NIL", 3) == 0 &&
 						((*txt)[3] == ')' || (*txt)[3] == ' ' || (*txt)[3] == '\0'))
 					{
 						*txt += 3;
@@ -7544,14 +7446,14 @@ void CIMAPClient::IMAPParseUrlFetch(char** txt)
 						}
 					}
 				}
-				else if (::strncasecmp(*txt, "BODY", 4) == 0 &&
+				else if (::strncmpnocase(*txt, "BODY", 4) == 0 &&
 						 ((*txt)[4] == ' ' || (*txt)[4] == ')'))
 				{
 					*txt += 4;
 					item.mIsBinary = false;
 					while (**txt == ' ') (*txt)++;
 
-					if (::strncasecmp(*txt, "NIL", 3) == 0 &&
+					if (::strncmpnocase(*txt, "NIL", 3) == 0 &&
 						((*txt)[3] == ')' || (*txt)[3] == ' ' || (*txt)[3] == '\0'))
 					{
 						*txt += 3;
@@ -7574,7 +7476,7 @@ void CIMAPClient::IMAPParseUrlFetch(char** txt)
 				while (**txt == ' ') (*txt)++;
 			}
 		}
-		else if (::strncasecmp(*txt, "NIL", 3) == 0 &&
+		else if (::strncmpnocase(*txt, "NIL", 3) == 0 &&
 				 ((*txt)[3] == ' ' || (*txt)[3] == '\0'))
 		{
 			// Simple form: NIL

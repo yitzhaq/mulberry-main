@@ -388,6 +388,10 @@ const char* cRESETKEY =					"RESETKEY";
 // Response codes
 const char* cURLMECH =					"[URLMECH ";
 
+// SEARCHRES (RFC 5182) and NOTIFY (RFC 5465)
+const char* cNOTSAVED =					"NOTSAVED";
+const char* cNOTIFICATIONOVERFLOW =		"NOTIFICATIONOVERFLOW";
+
 // CATENATE (RFC 4469)
 const char* cCATENATE =					"CATENATE";
 const char* cBADURL =					"[BADURL ";

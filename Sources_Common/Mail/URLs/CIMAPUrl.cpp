@@ -20,6 +20,7 @@
 #include "CIMAPUrl.h"
 
 #include "CIMAPCommon.h"
+#include "CStringUtils.h"
 #include "CURL.h"
 
 #include <cstdlib>
@@ -122,7 +123,7 @@ void CIMAPUrl::Parse(const cdstring& url)
 	const char* p = url.c_str();
 
 	// Absolute URL: starts with "imap://"
-	if (::strncasecmp(p, cIMAPScheme, cIMAPSchemeLen) == 0)
+	if (::strncmpnocase(p, cIMAPScheme, cIMAPSchemeLen) == 0)
 	{
 		p += cIMAPSchemeLen;
 		ParseServerComponent(p);
@@ -266,21 +267,21 @@ void CIMAPUrl::ParsePathComponent(const char*& p)
 		// Check for parameter delimiters
 		if (*mbox_end == ';')
 		{
-			if (::strncasecmp(mbox_end, ";UIDVALIDITY=", 13) == 0)
+			if (::strncmpnocase(mbox_end, ";UIDVALIDITY=", 13) == 0)
 				break;
-			if (::strncasecmp(mbox_end, ";EXPIRE=", 8) == 0)
+			if (::strncmpnocase(mbox_end, ";EXPIRE=", 8) == 0)
 				break;
-			if (::strncasecmp(mbox_end, ";URLAUTH=", 9) == 0)
+			if (::strncmpnocase(mbox_end, ";URLAUTH=", 9) == 0)
 				break;
 		}
 
 		if (*mbox_end == '/' && *(mbox_end + 1) == ';')
 		{
-			if (::strncasecmp(mbox_end + 1, ";UID=", 5) == 0)
+			if (::strncmpnocase(mbox_end + 1, ";UID=", 5) == 0)
 				break;
-			if (::strncasecmp(mbox_end + 1, ";SECTION=", 9) == 0)
+			if (::strncmpnocase(mbox_end + 1, ";SECTION=", 9) == 0)
 				break;
-			if (::strncasecmp(mbox_end + 1, ";PARTIAL=", 9) == 0)
+			if (::strncmpnocase(mbox_end + 1, ";PARTIAL=", 9) == 0)
 				break;
 		}
 
@@ -319,7 +320,7 @@ void CIMAPUrl::ParsePathComponent(const char*& p)
 // ";UIDVALIDITY=" nz-number
 void CIMAPUrl::ParseUidValidity(const char*& p)
 {
-	if (::strncasecmp(p, ";UIDVALIDITY=", 13) == 0)
+	if (::strncmpnocase(p, ";UIDVALIDITY=", 13) == 0)
 	{
 		p += 13;
 		mUIDValidity = ::strtoul(p, const_cast<char**>(&p), 10);
@@ -329,7 +330,7 @@ void CIMAPUrl::ParseUidValidity(const char*& p)
 // "/;UID=" nz-number
 void CIMAPUrl::ParseUid(const char*& p)
 {
-	if (::strncasecmp(p, "/;UID=", 6) == 0)
+	if (::strncmpnocase(p, "/;UID=", 6) == 0)
 	{
 		p += 6;
 		mUID = ::strtoul(p, const_cast<char**>(&p), 10);
@@ -339,7 +340,7 @@ void CIMAPUrl::ParseUid(const char*& p)
 // "/;SECTION=" enc-section
 void CIMAPUrl::ParseSection(const char*& p)
 {
-	if (::strncasecmp(p, "/;SECTION=", 10) == 0)
+	if (::strncmpnocase(p, "/;SECTION=", 10) == 0)
 	{
 		p += 10;
 
@@ -349,9 +350,9 @@ void CIMAPUrl::ParseSection(const char*& p)
 		{
 			if (*end == ';')
 			{
-				if (::strncasecmp(end, ";EXPIRE=", 8) == 0)
+				if (::strncmpnocase(end, ";EXPIRE=", 8) == 0)
 					break;
-				if (::strncasecmp(end, ";URLAUTH=", 9) == 0)
+				if (::strncmpnocase(end, ";URLAUTH=", 9) == 0)
 					break;
 			}
 			end++;
@@ -368,7 +369,7 @@ void CIMAPUrl::ParseSection(const char*& p)
 // partial-range = number ["." nz-number]
 void CIMAPUrl::ParsePartial(const char*& p)
 {
-	if (::strncasecmp(p, "/;PARTIAL=", 10) == 0)
+	if (::strncmpnocase(p, "/;PARTIAL=", 10) == 0)
 	{
 		p += 10;
 		mHasPartial = true;
@@ -388,7 +389,7 @@ void CIMAPUrl::ParsePartial(const char*& p)
 // ";EXPIRE=" date-time (RFC 3339)
 void CIMAPUrl::ParseExpire(const char*& p)
 {
-	if (::strncasecmp(p, ";EXPIRE=", 8) == 0)
+	if (::strncmpnocase(p, ";EXPIRE=", 8) == 0)
 	{
 		p += 8;
 
@@ -405,7 +406,7 @@ void CIMAPUrl::ParseExpire(const char*& p)
 // ";URLAUTH=" access [":" mechanism ":" token]
 void CIMAPUrl::ParseUrlAuth(const char*& p)
 {
-	if (::strncasecmp(p, ";URLAUTH=", 9) == 0)
+	if (::strncmpnocase(p, ";URLAUTH=", 9) == 0)
 	{
 		p += 9;
 		mHasUrlAuth = true;
@@ -420,7 +421,7 @@ void CIMAPUrl::ParseUrlAuth(const char*& p)
 //          application / (application "+" enc-user)   (RFC 5593)
 void CIMAPUrl::ParseAccess(const char*& p)
 {
-	if (::strncasecmp(p, "submit+", 7) == 0)
+	if (::strncmpnocase(p, "submit+", 7) == 0)
 	{
 		p += 7;
 		mAccess = eIMAPUrlAccessSubmit;
@@ -433,7 +434,7 @@ void CIMAPUrl::ParseAccess(const char*& p)
 		mAccessUser = user;
 		p = end;
 	}
-	else if (::strncasecmp(p, "user+", 5) == 0)
+	else if (::strncmpnocase(p, "user+", 5) == 0)
 	{
 		p += 5;
 		mAccess = eIMAPUrlAccessUser;
@@ -446,17 +447,17 @@ void CIMAPUrl::ParseAccess(const char*& p)
 		mAccessUser = user;
 		p = end;
 	}
-	else if (::strncasecmp(p, "authuser", 8) == 0)
+	else if (::strncmpnocase(p, "authuser", 8) == 0)
 	{
 		p += 8;
 		mAccess = eIMAPUrlAccessAuthUser;
 	}
-	else if (::strncasecmp(p, "anonymous", 9) == 0)
+	else if (::strncmpnocase(p, "anonymous", 9) == 0)
 	{
 		p += 9;
 		mAccess = eIMAPUrlAccessAnonymous;
 	}
-	else if (::strncasecmp(p, "stream", 6) == 0)
+	else if (::strncmpnocase(p, "stream", 6) == 0)
 	{
 		p += 6;
 		mAccess = eIMAPUrlAccessStream;

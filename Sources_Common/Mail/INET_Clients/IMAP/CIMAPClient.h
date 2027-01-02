@@ -167,7 +167,6 @@ private:
 
 public:
 	virtual CINETClient*	CloneConnection();		// Create duplicate, empty connection
-			bool	GetUTF8Accepted() const { return mUTF8Accepted; }
 
 protected:
 	virtual tcp_port GetDefaultPort();						// Get default port;
@@ -229,6 +228,7 @@ protected:
 			void	_Comparator();				// Send RFC 5255 COMPARATOR command
 			void	_Notify();					// Send RFC 5465 NOTIFY command
 			void	EncodeMailboxName(cdstring& name);
+			bool	DecodeMailboxName(char*& name, bool dispose = true);
 	virtual int		ProcessString(cdstring& str);
 	virtual void	_FindAllSubsMbox(CMboxList* mboxes);		// Do find subscribed mboxes
 	virtual void	_FindAllMbox(CMboxList* mboxes);			// Do find all mboxes
@@ -244,6 +244,8 @@ protected:
 			void	BuildAppendDate(CMessage* theMsg, cdstring& internaldate);
 			void	CheckAppendLimit(CMbox* mbox);
 			void	SendAppendMessage(CMessage* theMsg, const cdstring& flags, const cdstring& internaldate);
+			void	GetAppendUIDs(const CMbox* mbox, unsigned long count, ulvector& uids);
+			void	UpdateHighestModSeq();
 
 	virtual void	_ReplaceMessage(unsigned long old_uid,
 									CMbox* mbox,
