@@ -541,12 +541,7 @@ const char* CTextEngine::UnquoteLines(const char* text, unsigned long length, co
 {
 	// Check for empty prefix
 	if (!prefix || !*prefix)
-	{
-		char* copy = new char[length + 1];
-		::memcpy(copy, text, length);
-		copy[length] = 0;
-		return copy;
-	}
+		return ::strndup_new(text, length);
 
 	std::ostrstream out;
 	long prefix_length = ::strlen(prefix);

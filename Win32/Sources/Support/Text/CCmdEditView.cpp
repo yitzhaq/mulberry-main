@@ -1082,7 +1082,7 @@ void CCmdEditView::EndTextProcessing(const char* insert_text, long& sel_start, l
 		sel_end = caret_end;
 	}
 	GetRichEditCtrl().SetSel(sel_start, sel_end);
-	delete insert_text;
+	delete[] insert_text;
 }
 
 void CCmdEditView::SelectFullLines()

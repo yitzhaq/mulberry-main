@@ -62,7 +62,7 @@ namespace NMbox
 		eError =					1L << 28,		// Pseudo flag for display
 		eHasInferiors =				1L << 29,		// Pseudo flag for display
 		eIsExpanded =				1L << 30,		// Pseudo flag for display
-		eHasExpanded =				1L << 31		// Pseudo flag for display
+		eHasExpanded =				1UL << 31		// Pseudo flag for display
 	};
 
 	enum EViewMode

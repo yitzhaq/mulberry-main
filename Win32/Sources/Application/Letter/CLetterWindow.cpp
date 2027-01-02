@@ -326,7 +326,7 @@ CLetterWindow::~CLetterWindow()
 	mBody = NULL;
 
 	// Delete any stored bounce header
-	delete mBounceHeader;
+	delete[] mBounceHeader;
 	mBounceHeader = NULL;
 
 	// Delete any message lists

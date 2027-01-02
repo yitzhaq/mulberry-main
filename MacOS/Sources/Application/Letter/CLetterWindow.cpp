@@ -135,7 +135,7 @@ CLetterWindow::~CLetterWindow()
 		mPartsTable->SetBody(NULL);
 
 	// Delete any stored bounce header
-	delete mBounceHeader;
+	delete[] mBounceHeader;
 	mBounceHeader = NULL;
 
 	// Delete any message lists

@@ -1106,7 +1106,7 @@ void CTextDisplay::EndTextProcessing(const char* insert_text, SInt32& sel_start,
 		sel_end = caret_end;
 	}
 	SetSelection(sel_start, sel_end);
-	delete insert_text;
+	delete[] insert_text;
 }
 
 void CTextDisplay::SelectFullLines()

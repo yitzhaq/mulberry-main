@@ -19,6 +19,8 @@
 
 #include "cdthread.h"
 
+#include "CLog.h"
+
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
 #include <LSimpleThread.h>
 #endif
@@ -50,6 +52,7 @@ cdthread::~cdthread()
 	}
 	catch(...)
 	{
+		CLOG_LOGCATCH(...);
 	}
 
 #if __dest_os == __mac_os || __dest_os == __mac_os_x

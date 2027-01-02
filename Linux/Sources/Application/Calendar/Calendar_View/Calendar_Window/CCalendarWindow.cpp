@@ -75,7 +75,14 @@ CCalendarWindow::~CCalendarWindow()
 		// Deactivate the node (will close calendar if no more references to it)
 		if (mNode != NULL)
 			calstore::CCalendarStoreManager::sCalendarStoreManager->DeactivateNode(mNode);
-	
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+	}
+
+	try
+	{
 		// Remove from list
 		{
 			cdmutexprotect<CCalendarWindowList>::lock _lock(sCalendarWindows);

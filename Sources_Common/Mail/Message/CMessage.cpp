@@ -2054,13 +2054,7 @@ CAttachment* CMessage::CreateMDNSeenBody(const CIdentity* id, bool automatic)
 	// Add parameters
 
 	// Add data
-	{
-		const char* hdr = GetHeader();
-		size_t hdr_len = ::strlen(hdr) + 1;
-		char* hdr_copy = new char[hdr_len];
-		::memcpy(hdr_copy, hdr, hdr_len);
-		hdrs->SetData(hdr_copy);
-	}
+	hdrs->SetData(::strdup_new(GetHeader()));
 
 	return report;
 }
@@ -2217,13 +2211,7 @@ CAttachment* CMessage::CreateRejectDSNBody(bool return_msg)
 		// Add parameters
 
 		// Add data
-		{
-			const char* hdr = GetHeader();
-			size_t hdr_len = ::strlen(hdr) + 1;
-			char* hdr_copy = new char[hdr_len];
-			::memcpy(hdr_copy, hdr, hdr_len);
-			hdrs->SetData(hdr_copy);
-		}
+		hdrs->SetData(::strdup_new(GetHeader()));
 	}
 	
 	return report;

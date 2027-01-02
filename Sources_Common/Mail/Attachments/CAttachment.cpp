@@ -311,14 +311,8 @@ CAttachment* CAttachment::CloneAttachment(CMessage* owner, const CAttachment* or
 		owner->ReadAttachment((CAttachment*) original);
 
 		// Copy data to new part
-		const char* orig = original->GetData();
-		if (orig)
-		{
-			size_t len = ::strlen(orig) + 1;
-			char* copy = new char[len];
-			::memcpy(copy, orig, len);
-			new_attach->SetData(copy);
-		}
+		if (original->GetData())
+			new_attach->SetData(::strdup_new(original->GetData()));
 
 		// Clear data if not required
 		if (delete_after)

@@ -71,7 +71,7 @@ namespace NMessage
 		eHasText = 			1L << 29,
 		eHasTextChecked =	1L << 30,
 
-		eFake =				1L << 31,			// Fake message used for threading
+		eFake =				1UL << 31,			// Fake message used for threading
 
 		// RFC 9051 §2.3.2 standard keywords
 		eJunk =				1ULL << 32,

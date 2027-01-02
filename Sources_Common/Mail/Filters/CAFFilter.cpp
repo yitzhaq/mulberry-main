@@ -116,7 +116,7 @@ CAFFilter::CAFFilter(LStream* aStream, CProgress* progress) : CFilter(aStream, p
 CAFFilter::~CAFFilter()
 {
 	mFileStream = NULL;
-	delete mHeaderBuffer;
+	delete[] mHeaderBuffer;
 	mHeaderBuffer = NULL;
 }
 

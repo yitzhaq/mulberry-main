@@ -540,12 +540,7 @@ void CLetterWindow::SetBounceMessages(CMessageList* msgs)
 	UpdatePartsCaption();
 
 	if (mMsgs->size())
-	{
-		const char* hdr = mMsgs->front()->GetHeader();
-		size_t hdr_len = ::strlen(hdr) + 1;
-		mBounceHeader = new char[hdr_len];
-		::memcpy(mBounceHeader, hdr, hdr_len);
-	}
+		mBounceHeader = ::strdup_new(mMsgs->front()->GetHeader());
 
 	// Force parts to display
 #if __dest_os == __mac_os || __dest_os == __mac_os_x
