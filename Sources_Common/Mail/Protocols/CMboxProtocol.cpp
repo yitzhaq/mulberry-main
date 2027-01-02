@@ -1913,7 +1913,8 @@ CMbox* CMboxProtocol::FindSpecialUse(unsigned char special_use_attr) const
 // Auto-configure preferences from SPECIAL-USE attributes (RFC 6154)
 void CMboxProtocol::AutoConfigureSpecialUse()
 {
-	if (IsCloned())
+	// Only once so that later changes by the user are kept
+	if (IsCloned() || GetMailAccount()->GetDidSpecialUse())
 		return;
 
 	// Auto-populate identity Copy-To from \Sent
@@ -1921,9 +1922,11 @@ void CMboxProtocol::AutoConfigureSpecialUse()
 	if (sent)
 	{
 		CIdentity& identity = GetMailAccount()->GetAccountIdentity();
-		if (!identity.UseCopyTo() && identity.GetCopyTo().empty())
+		if (!identity.UseCopyTo() && identity.GetCopyTo(true).empty() && !identity.GetCopyToChoose(true))
 		{
 			identity.SetCopyTo(sent->GetAccountName(), true);
+			identity.SetCopyToNone(false);
+			identity.SetCopyToChoose(false);
 			CPreferences::sPrefs->mIdentities.SetDirty();
 		}
 	}
@@ -1937,6 +1940,12 @@ void CMboxProtocol::AutoConfigureSpecialUse()
 			GetMailAccount()->SetDraftsMailbox(drafts->GetAccountName());
 			CPreferences::sPrefs->mMailAccounts.SetDirty();
 		}
+	}
+
+	if (sent || drafts)
+	{
+		GetMailAccount()->SetDidSpecialUse(true);
+		CPreferences::sPrefs->mMailAccounts.SetDirty();
 	}
 }
 

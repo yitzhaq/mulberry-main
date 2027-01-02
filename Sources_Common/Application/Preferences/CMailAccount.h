@@ -225,6 +225,11 @@ public:
 	void SetDraftsMailbox(const cdstring& mbox)
 		{ mDraftsMailbox = mbox; }
 
+	bool GetDidSpecialUse() const
+		{ return mDidSpecialUse; }
+	void SetDidSpecialUse(bool did)
+		{ mDidSpecialUse = did; }
+
 	CIdentity& GetAccountIdentity() const;
 
 	virtual cdstring GetInfo() const;
@@ -238,6 +243,7 @@ protected:
 	bool				mTieIdentity;
 	cdstring			mTiedIdentity;
 	cdstring			mDraftsMailbox;
+	bool				mDidSpecialUse;			// Sent and drafts mailboxes set from server
 	CFutureItems		mFuture;
 
 private:

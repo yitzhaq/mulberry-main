@@ -165,6 +165,7 @@ CMailAccount::CMailAccount()
 	mSubsHierarchic = false;
 	mSubsExpanded = false;
 	mTieIdentity = false;
+	mDidSpecialUse = false;
 }
 
 CMailAccount::CMailAccount(const CMailAccount& copy) : CINETAccount(copy)
@@ -198,6 +199,7 @@ void CMailAccount::_copy(const CMailAccount& copy)
 	mTieIdentity = copy.mTieIdentity;
 	mTiedIdentity = copy.mTiedIdentity;
 	mDraftsMailbox = copy.mDraftsMailbox;
+	mDidSpecialUse = copy.mDidSpecialUse;
 	mFuture = copy.mFuture;
 }
 
@@ -211,7 +213,8 @@ int CMailAccount::operator==(const CMailAccount& comp) const
 			(mSubsExpanded == comp.mSubsExpanded) &&
 			(mTieIdentity == comp.mTieIdentity) &&
 			(mTiedIdentity == comp.mTiedIdentity) &&
-			(mDraftsMailbox == comp.mDraftsMailbox);
+			(mDraftsMailbox == comp.mDraftsMailbox) &&
+			(mDidSpecialUse == comp.mDidSpecialUse);
 }
 
 // New account being created
@@ -387,6 +390,9 @@ cdstring CMailAccount::GetInfo() const
 	temp.quote();
 	temp.ConvertFromOS();
 	info += temp;
+	info += cSpace;
+
+	info += (mDidSpecialUse ? cValueBoolTrue : cValueBoolFalse);
 
 	info += mFuture.GetInfo();
 
@@ -499,7 +505,10 @@ bool CMailAccount::SetInfo(char_stream& txt, NumVersion vers_prefs)
 
 		// >= v4.2a1
 		if (VersionTest(vers_prefs, VERS_4_2_0_A_1) >= 0)
+		{
 			txt.get(mDraftsMailbox, true);
+			txt.get(mDidSpecialUse);
+		}
 
 		mFuture.SetInfo(txt, vers_prefs);
 
