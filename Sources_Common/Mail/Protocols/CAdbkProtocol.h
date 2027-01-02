@@ -263,6 +263,8 @@ protected:
 			void DumpAddressBooks();
 			bool ReadAddressBooks(bool only_if_current=false);
 			void RecoverAddressBooks();
+			void RecoverAddressBook(CAddressBook* adbk);
+			bool HasOfflineChanges(CAddressBook* adbk);
 	
 			void SynchroniseRemote(CAddressBook* adbk, bool fast);
 			void SyncRemote(CAddressBook* remote, CAddressBook* local, bool fast);

@@ -732,6 +732,9 @@ void CAdbkProtocol::LoadList()
 
 	SyncList();
 	Broadcast_Message(eBroadcast_RefreshList, this);
+
+	// Changes may be left from an earlier session
+	RecoverAddressBooks();
 }
 
 
@@ -2308,11 +2311,11 @@ void CAdbkProtocol::GoOnline()
 	if (!DoPlayback())
 		return;
 
-	// Reset state of address books
-	RecoverAddressBooks();
-
 	// Now do inherited connection switch
 	CINETProtocol::GoOnline();
+
+	// Reset state of address books - this needs the server
+	RecoverAddressBooks();
 }
 
 const char* cAdbkListName = "adbklist.xml";
@@ -2390,8 +2393,59 @@ bool CAdbkProtocol::ReadAddressBooks(bool only_if_current)
 	return is_current;
 }
 
+// Send changes made whilst disconnected
 void CAdbkProtocol::RecoverAddressBooks()
 {
+	// Only these servers get the changes at the next sync
+	if (!IsReadComponentAdbk() || (mCacheClient == NULL) || mCacheIsPrimary || IsDisconnected() || !IsLoggedOn())
+		return;
+
+	RecoverAddressBook(&mStoreRoot);
+}
+
+void CAdbkProtocol::RecoverAddressBook(CAddressBook* adbk)
+{
+	if (adbk->GetChildren() != NULL)
+	{
+		// Recover each child recursively
+		for(CAddressBookList::iterator iter = adbk->GetChildren()->begin(); iter != adbk->GetChildren()->end(); iter++)
+			RecoverAddressBook(*iter);
+	}
+
+	// Opening it does the sync - one already open has been synchronised
+	if (adbk->IsAdbk() && !adbk->IsOpen() && HasOfflineChanges(adbk))
+	{
+		adbk->Open();
+		adbk->Close();
+	}
+}
+
+bool CAdbkProtocol::HasOfflineChanges(CAddressBook* adbk)
+{
+	if (!mCacheClient->_TestAdbk(adbk))
+		return false;
+
+	// Create temp node and address book
+	vCard::CVCardAddressBook vadbk;
+	CAddressBook node(this, &mStoreRoot, true, false, adbk->GetName());
+	node.SetVCardAdbk(&vadbk);
+
+	bool result = false;
+	try
+	{
+		mCacheClient->_ReadFullAddressBook(&node);
+		result = vadbk.NeedsSync();
+	}
+	catch(...)
+	{
+		CLOG_LOGCATCH(...);
+
+		// Do not allow one failure to prevent others from being recovered
+	}
+
+	// Clean-up
+	node.SetVCardAdbk(NULL);
+	return result;
 }
 
 void CAdbkProtocol::SynchroniseRemoteAll(bool fast)
