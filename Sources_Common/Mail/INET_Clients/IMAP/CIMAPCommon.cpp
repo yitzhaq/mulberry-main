@@ -171,7 +171,6 @@ const char* cTHREADID =					"THREADID";
 const char* cNOMODSEQ =					"NOMODSEQ";
 const char* cCHANGEDSINCE =			"CHANGEDSINCE";
 const char* cUNCHANGEDSINCE =			"UNCHANGEDSINCE";
-const char* cMODIFIED =					"MODIFIED";
 const char* cVANISHED =					"VANISHED";
 const char* cEARLIER =					"(EARLIER)";
 const char* cCLOSED =					"CLOSED";

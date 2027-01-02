@@ -3440,9 +3440,10 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	INETSendString(cSpace, eQueueNoFlags, false);
 	INETSendString(msgnum_txt, eQueueNoFlags, false);
 
+	// Only one client may start sending a message that is waiting to be submitted (RFC 5550 §5.10)
 	// UNCHANGEDSINCE modifier goes between seqset and flags (RFC 7162 §3.1.3)
 	uint64_t maxModSeq = 0;
-	if (mHasCondstore && uids && GetCurrentMbox() && GetCurrentMbox()->IsFullOpen())
+	if (set && (flags & (NMessage::eSubmitPending | NMessage::eSubmitted)) && mHasCondstore && uids && GetCurrentMbox() && GetCurrentMbox()->IsFullOpen())
 	{
 		for(ulvector::const_iterator iter = nums.begin(); iter != nums.end(); iter++)
 		{
@@ -3473,68 +3474,6 @@ void CIMAPClient::_SetFlag(const ulvector& nums, bool uids, NMessage::EFlags fla
 	INETSendString(cSpace, eQueueNoFlags, false);
 	INETSendString(flag, eQueueNoFlags, false);
 	INETFinishSend();
-
-	// MODIFIED: conditional STORE failed for some UIDs (RFC 7162 §3.1.3).
-	// Server sends updated flags via unsolicited FETCH. Re-read the new
-	// MODSEQ values and retry once for the failed UIDs.
-	if (maxModSeq > 0 && mLastResponse.FindTagged(cMODIFIED))
-	{
-		// Parse failed uid-set from [MODIFIED <uid-set>]
-		const char* mod_p = ::strstrnocase(mLastResponse.GetTagged(), cMODIFIED);
-		if (mod_p)
-		{
-			mod_p += ::strlen(cMODIFIED);
-			while (*mod_p == ' ') mod_p++;
-
-			CSequence failed_uids;
-			failed_uids.ParseSequence(&mod_p);
-
-			if (!failed_uids.empty())
-			{
-				// Retry once with updated MODSEQ values
-				ulvector retry_nums(failed_uids.begin(), failed_uids.end());
-				CSequence retry_seq(retry_nums);
-				const char* retry_txt = retry_seq.GetSequenceText();
-
-				INETStartSend(status_strid, oserr_strid, nobad_strid, GetCurrentMbox()->GetName());
-				INETSendString(uids ? cUIDSTORE : cSTORE, eQueueNoFlags, false);
-				INETSendString(cSpace, eQueueNoFlags, false);
-				INETSendString(retry_txt, eQueueNoFlags, false);
-
-				// Get updated maximum MODSEQ for retry
-				uint64_t retryModSeq = 0;
-				for(ulvector::const_iterator iter = retry_nums.begin(); iter != retry_nums.end(); iter++)
-				{
-					CMessage* msg = NULL;
-					try { msg = GetCurrentMbox()->GetMessageUID(*iter); }
-					catch (...) { CLOG_LOGCATCH(...); }
-
-					if (msg && msg->GetModSeq() > 0)
-					{
-						if (msg->GetModSeq() > retryModSeq)
-							retryModSeq = msg->GetModSeq();
-					}
-					else
-					{
-						retryModSeq = 0;
-						break;
-					}
-				}
-
-				if (retryModSeq > 0)
-				{
-					char buf[64];
-					::snprintf(buf, sizeof(buf), " (UNCHANGEDSINCE %llu)",
-						(unsigned long long)retryModSeq);
-					INETSendString(buf, eQueueNoFlags, false);
-				}
-
-				INETSendString(cSpace, eQueueNoFlags, false);
-				INETSendString(flag, eQueueNoFlags, false);
-				INETFinishSend();
-			}
-		}
-	}
 
 } // CIMAPClient::_SetFlag
 

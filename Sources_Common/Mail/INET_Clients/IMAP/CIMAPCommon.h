@@ -174,7 +174,6 @@ extern const char* cTHREADID;
 extern const char* cNOMODSEQ;
 extern const char* cCHANGEDSINCE;
 extern const char* cUNCHANGEDSINCE;
-extern const char* cMODIFIED;
 extern const char* cVANISHED;
 extern const char* cEARLIER;
 extern const char* cCLOSED;
