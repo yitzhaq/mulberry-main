@@ -1217,16 +1217,9 @@ bool CActionManager::ReplyMessages(CMessageList& msgs, bool quote, NMessage::ERe
 
 	// Set Subject: text
 	cdstring subject("Re: ");
-	const char* osubject = msgs.front()->GetEnvelope()->GetSubject();
-	if (osubject)
-	{
-		if (((osubject[0]!='R') && (osubject[0]!='r')) ||
-			((osubject[1]!='E') && (osubject[1]!='e')) ||
-			(osubject[2]!=':'))
-			subject += osubject;
-		else
-			subject = osubject;
-	}
+	cdstring osubject = msgs.front()->GetEnvelope()->GetSubject();
+	CPreferences::sPrefs->StripSubjectPrefixes(osubject);
+	subject += osubject;
 
 	// Create body
 	cdstring body_txt;
@@ -1372,16 +1365,9 @@ bool CActionManager::CreateReplyMessages(CMessageList& msgs, bool quote, NMessag
 
 	// Set Subject: text
 	cdstring subject("Re: ");
-	const char* osubject = msgs.front()->GetEnvelope()->GetSubject();
-	if (osubject)
-	{
-		if (((osubject[0]!='R') && (osubject[0]!='r')) ||
-			((osubject[1]!='E') && (osubject[1]!='e')) ||
-			(osubject[2]!=':'))
-			subject += osubject;
-		else
-			subject = osubject;
-	}
+	cdstring osubject = msgs.front()->GetEnvelope()->GetSubject();
+	CPreferences::sPrefs->StripSubjectPrefixes(osubject);
+	subject += osubject;
 
 	// Create body
 	cdstring body_txt;
@@ -1476,6 +1462,7 @@ bool CActionManager::ForwardMessages(CMessageList& msgs, bool quote, bool attach
 
 	// Set Subject: text
 	cdstring subject = msgs.front()->GetEnvelope()->GetSubject();
+	CPreferences::sPrefs->StripSubjectPrefixes(subject);
 	CPreferences::sPrefs->ForwardSubject(subject);
 
 	// Create body

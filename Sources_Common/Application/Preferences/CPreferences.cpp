@@ -981,7 +981,7 @@ void CPreferences::StripSubjectPrefixes(cdstring& subj) const
 		for(cdstrvect::const_iterator iter = prefixes.begin(); iter != prefixes.end(); iter++)
 		{
 			size_t len = (*iter).length();
-			if (len && (::strncasecmp(p, (*iter).c_str(), len) == 0) && (p[len] == ':'))
+			if (len && (::strncmpnocase(p, (*iter).c_str(), len) == 0) && (p[len] == ':'))
 			{
 				p += len + 1;
 				while(*p == ' ')
