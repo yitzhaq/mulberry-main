@@ -113,6 +113,7 @@ void CIMAPClient::InitIMAPClient()
 {
 	// Init instance variables
 	mVersion = eIMAP2bis;
+	mAuthEmptyData = "=";
 
 	mFindingHier = false;
 	mFindingSubs = false;

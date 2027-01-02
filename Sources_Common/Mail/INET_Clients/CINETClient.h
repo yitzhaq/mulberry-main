@@ -178,6 +178,7 @@ protected:
 	bool				mAuthAnonAllowed;				// Has 'AUTH=ANONYMOUS' command
 	bool				mAuthInitialClientData;			// Allows initial client data with AUTH
 	bool				mAuthBase64;					// Do Base64 encoding of AUTH data
+	cdstring			mAuthEmptyData;					// Stands for empty initial client data (RFC 4959)
 	bool				mSTARTTLSAllowed;				// Has STARTTLS capability
 	char*				mLineData;						// Receive line buffer
 	char*				mLongLine;						// Receive long line buffer

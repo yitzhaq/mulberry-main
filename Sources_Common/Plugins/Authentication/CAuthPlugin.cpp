@@ -347,7 +347,9 @@ bool CAuthPlugin::DoAuthentication(const CAuthenticator* acct_auth,
 				if ((len < 0) || ((size_t) len >= buflen))
 				{
 					// Reject oversized/invalid literal length from server
+					char dummy[256];
 					stream << "*" << net_endl << std::flush;
+					stream.qgetline(dummy, 256);
 					result = false;
 					done = true;
 					break;
