@@ -259,14 +259,8 @@ void CSMTPAccountManager::SetConnected(bool connected, bool wait_disconnect)
 		return;
 
 	if (connected)
-	{
 		// Resume all threads
-		for(CSMTPThreads::iterator iter = mSMTPThreads.begin(); iter != mSMTPThreads.end(); iter++)
-		{
-			if (*iter)
-				(*iter)->Resume();
-		}
-	}
+		ResumeAll();
 	else
 		// Suspend all threads
 		SuspendAll(wait_disconnect);
@@ -279,6 +273,17 @@ void CSMTPAccountManager::SetConnected(bool connected, bool wait_disconnect)
 	// Refresh any queue window
 	if (CSMTPWindow::sSMTPWindow)
 		CSMTPWindow::sSMTPWindow->ResetConnection();
+}
+
+void CSMTPAccountManager::ResumeAll()
+{
+	// Resume all threads
+	for(CSMTPThreads::iterator iter = mSMTPThreads.begin(); iter != mSMTPThreads.end(); iter++)
+	{
+		// Might not be threaded
+		if (*iter)
+			(*iter)->Resume();
+	}
 }
 
 void CSMTPAccountManager::SuspendAll(bool allow_finish)

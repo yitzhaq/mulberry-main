@@ -57,6 +57,7 @@ public:
 	bool GetConnected() const
 		{ return mConnected; }
 	void SetConnected(bool connect, bool wait_disconnect = true);
+	void ResumeAll();
 	void SuspendAll(bool allow_finish);
 
 	// SMTP related

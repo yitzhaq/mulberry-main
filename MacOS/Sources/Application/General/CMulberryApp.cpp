@@ -737,7 +737,10 @@ void CMulberryApp::StartNetworkMail()
 	CMailAccountManager::sMailAccountManager->SyncAccounts(CPreferences::sPrefs->mMailAccounts.GetValue());
 	if (smtp_init_required)
 	{
-		
+		// Send those left from last time, now that the mail accounts are there
+		if (CSMTPAccountManager::sSMTPAccountManager->GetConnected())
+			CSMTPAccountManager::sSMTPAccountManager->ResumeAll();
+
 		// Check to see whether there are messages available and force queue window on screen
 		// Check default window state for matching
 		if (!CAdminLock::sAdminLock.mNoSMTPQueues && CSMTPAccountManager::sSMTPAccountManager->CanSendDisconnected() &&
@@ -1814,6 +1817,10 @@ bool CMulberryApp::DoMyPreferences()
 					CSMTPWindow::CloseSMTPWindow();
 
 					CSMTPAccountManager::sSMTPAccountManager->SyncSMTPSenders(CPreferences::sPrefs->mSMTPAccounts.GetValue());
+
+					// The sending threads are new, so start them for those still waiting
+					if (CSMTPAccountManager::sSMTPAccountManager->GetConnected())
+						CSMTPAccountManager::sSMTPAccountManager->ResumeAll();
 				}
 
 				// Sync address books
