@@ -433,7 +433,7 @@ void CLetterWindow::SetReplyMessages(CMessageList* msgs,
 	for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 	{
 		const CMessageCryptoInfo* crypto = (*iter)->GetCryptoInfo();
-		if (crypto && crypto->GetDidDecrypt())
+		if (crypto && crypto->GetDidDecrypt() && crypto->GetSuccess())
 			mOriginalEncrypted = true;
 	}
 
@@ -492,7 +492,7 @@ void CLetterWindow::SetForwardMessages(CMessageList* msgs, EForwardOptions forwa
 	for(CMessageList::const_iterator iter = msgs->begin(); iter != msgs->end(); iter++)
 	{
 		const CMessageCryptoInfo* crypto = (*iter)->GetCryptoInfo();
-		if (crypto && crypto->GetDidDecrypt())
+		if (crypto && crypto->GetDidDecrypt() && crypto->GetSuccess())
 			mOriginalEncrypted = true;
 	}
 
@@ -739,7 +739,7 @@ void CLetterWindow::SetiTIP(const cdstring& subject, const cdstring& description
 		for(CMessageList::const_iterator iter = mMsgs->begin(); iter != mMsgs->end(); iter++)
 		{
 			const CMessageCryptoInfo* crypto = (*iter)->GetCryptoInfo();
-			if (crypto && crypto->GetDidDecrypt())
+			if (crypto && crypto->GetDidDecrypt() && crypto->GetSuccess())
 				mOriginalEncrypted = true;
 		}
 	}

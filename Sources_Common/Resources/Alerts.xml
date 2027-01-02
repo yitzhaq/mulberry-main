@@ -213,6 +213,7 @@
 	<string id="Alerts::Message::CannotDownload">Some of the selected attachments are blocked for downloading.</string>
 	<string id="Alerts::Message::UNKNOWN_CRYPTO">Mulberry is unable to handle this cryptographic format: '%s'. Make sure you have the appropriate secure messaging plug-ins installed if you want to process this type of message.</string>
 	<string id="Alerts::Message::UNKNOWN_CRYPTO_SHORT">Cannot handle type: '%s'.</string>
+	<string id="Alerts::Message::NoSigningKey">This message cannot be signed or encrypted because its identity has no address to find the signing key with. Set one in the security settings of that identity.</string>
 	<string id="Alerts::Message::CannotReject">The message cannot be rejected as it does not contain the required headers needed to generate the reject message.</string>
 	<string id="Alerts::Message::CannotMDNSent">The message requested that a read receipt be sent back to the sender. However, the mailbox '%s' does not support saving the receipt sent status, so an auto-generated receipt cannot be sent.</string>
 

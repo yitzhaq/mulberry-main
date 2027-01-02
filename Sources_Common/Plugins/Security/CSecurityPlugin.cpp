@@ -66,6 +66,7 @@
 #include "CStringResources.h"
 #endif
 #include "CStringUtils.h"
+#include "CTaskClasses.h"
 #include "CTextListChoice.h"
 #include "CUtils.h"
 
@@ -194,10 +195,18 @@ bool CSecurityPlugin::ProcessMessage(CMessage* msg, ESecureMessage mode, const c
 	if (mode == eNone)
 		return true;
 
+	// RFC 9787 §5.3: encrypt-only is not permitted — always sign when encrypting
+	if (mode == eEncrypt)
+		mode = eEncryptSign;
+
 	// Cannot sign without key
-	if (((mode == eSign) || (mode == eEncryptSign)) &&
-		(!key || !*key))
+	if (!key || !*key)
+	{
+		// Alert using task in case of call from worker thread
+		CStopAlertRsrcTxtTask* task = new CStopAlertRsrcTxtTask("Alerts::Message::NoSigningKey");
+		task->Go();
 		return false;
+	}
 
 	// Load plugin
 	StLoadPlugin load(this);
@@ -670,10 +679,6 @@ void CSecurityPlugin::ExtractProtectedHeaders(const CAttachment* payload, const 
 
 void CSecurityPlugin::ProcessBody(CMessage* msg, ESecureMessage mode, const char* key)
 {
-	// RFC 9787 §5.3: encrypt-only is not permitted — always sign when encrypting
-	if (mode == eEncrypt)
-		mode = eEncryptSign;
-
 	// Special processing for Encrypt&Sign separate
 	if ((mode == eEncryptSign) && !DoesEncryptSignAllInOne())
 	{
@@ -1075,10 +1080,6 @@ bool CSecurityPlugin::FileAttachment(const CAttachment* part) const
 
 void CSecurityPlugin::ProcessAttachment(CMessage* msg, CAttachment* part, ESecureMessage mode, const char* key)
 {
-	// RFC 9787 §5.3: encrypt-only is not permitted — always sign when encrypting
-	if (mode == eEncrypt)
-		mode = eEncryptSign;
-
 	if (!part)
 		return;
 
@@ -1519,6 +1520,7 @@ bool CSecurityPlugin::VerifyDecryptPart(CMessage* msg, CAttachment* part, CMessa
 				cdstring errstr;
 				errstr.FromResource("Alerts::Message::UNKNOWN_CRYPTO_SHORT");
 				errstr.Substitute(err_protocol);
+				info.SetDidDecrypt(true);
 				info.SetError(errstr);
 
 				// Only show alert if requested by user
@@ -1549,6 +1551,7 @@ bool CSecurityPlugin::VerifyDecryptPart(CMessage* msg, CAttachment* part, CMessa
 				cdstring errstr;
 				errstr.FromResource("Alerts::Message::UNKNOWN_CRYPTO_SHORT");
 				errstr.Substitute(err_protocol);
+				info.SetDidDecrypt(!msg->GetBody()->IsVerifiable());
 				info.SetError(errstr);
 
 				// Only show alert if requested by user
@@ -1751,6 +1754,7 @@ bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part
 				return false;
 
 			// Do decrypt
+			info.SetDidDecrypt(true);
 			result = DecryptMessage(msg, info, true);
 
 			// Now see if signature failed
@@ -1765,8 +1769,12 @@ bool CSecurityPlugin::VerifyDecryptPartInternal(CMessage* msg, CAttachment* part
 			if (!CMailControl::CheckSizeWarning(msg, true))
 				return false;
 
-			// Do decrypt
+			// Do decrypt - it may only be signed
+			bool is_signed = msg->GetBody()->IsVerifiable();
+			info.SetDidDecrypt(!is_signed);
 			result = DecryptMessage(msg, info, false);
+			if (result && info.GetEncryptedTo().empty())
+				info.SetDidDecrypt(false);
 
 			// Now see if signature failed
 			if (!result)

@@ -2088,7 +2088,10 @@ CMessage* CActionManager::CreateMessage(CAddressList* to_list, CAddressList* cc_
 				key = identity->GetSigningID();
 			}
 			else if (!sign && encrypt)
+			{
 				mode = CSecurityPlugin::eEncrypt;
+				key = identity->GetSigningID();
+			}
 			else if (sign && encrypt)
 			{
 				mode = CSecurityPlugin::eEncryptSign;

@@ -103,7 +103,7 @@ void CMessageCryptoInfo::GetCryptoSummary(cdstring& summary, cdstring& detail, E
 	severity = eSeverityNone;
 
 	// Failed decrypt is always negative
-	if (mDidDecrypt && !mSuccess)
+	if (mDidDecrypt && !mSuccess && !mBadPassphrase)
 	{
 		summary = rsrc::GetString("CMessageCryptoInfo::DecryptFailed");
 		if (!mError.empty())
